@@ -158,6 +158,12 @@ export interface Settings {
   awayDismissed?: string[]
   /** Basisvarer, fx "2 l mælk". auto = kommer med, når listen hentes fra madplanen. Mangler = standardlisten */
   staples?: Staple[]
+  /** Basisvarer husstanden selv har tilføjet */
+  staplesAdded?: Staple[]
+  /** Standard-basisvarer husstanden har fjernet (navne, små bogstaver) */
+  staplesRemoved?: string[]
+  /** Basisvarer der kommer med hver gang, listen hentes fra madplanen (navne) */
+  staplesAuto?: string[]
   /** Varer man altid har hjemme (salt, olie …). Kommer ikke med fra madplanen. Mangler = standardlisten */
   pantry?: string[]
   /** Det der ligger i fryseren, ældst først. Deles i husstanden */
@@ -174,6 +180,9 @@ export interface FreezerItem {
 export interface Staple {
   line: string
   auto?: boolean
+  /** Gruppe og undergruppe i lib/staples.ts, fx 'mad' og 'smag' */
+  group?: 'mad' | 'hygiejne' | 'rengoering' | 'praktisk'
+  sub?: string
 }
 
 export interface ShopDays {
