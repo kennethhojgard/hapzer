@@ -106,12 +106,8 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
           </button>
         </div>
       </div>
-      {recipe.tags.includes('vores madplan') && !recipe.steps.length && (
-        <p className="hint">
-          {recipe.url?.includes('cookidoo')
-            ? 'Ingredienserne er hentet fra Cookidoo og regnet om til 4 personer.'
-            : 'Ingredienserne er gættet ud fra rettens navn, så indkøbslisten og prisen bliver cirka rigtige. Ret dem til under Rediger.'}
-        </p>
+      {recipe.url?.includes('cookidoo') && (
+        <p className="hint">Ingredienserne er hentet fra Cookidoo og regnet om til 4 personer.</p>
       )}
       <ul className="ingredient-list">
         {recipe.ingredients.map((ing, i) => {
