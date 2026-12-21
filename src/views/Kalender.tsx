@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { CuisineLabel } from '../components/CuisineIcon'
 import { useData, useRecipes, useRemoteLoaded, useSuitable, setMeal, suggestWeek, clearWeek, generateShopping, rerollDay, autofillUpcoming } from '../store'
 import { useSync } from '../sync/sync'
 import { holidayOf, prefsOf, summarizeWeek } from '../lib/planner'
@@ -349,7 +350,9 @@ function DayView({ date, meal, recipe, todayKey, onOpenRecipe, onPick }: DayProp
           <div className="day-hero-body">
             <h2 className="day-hero-title">{recipe.title}</h2>
             <div className="recipe-meta">
-              <span className="chip small">{recipe.cuisine}</span>
+              <span className="chip small">
+                <CuisineLabel cuisine={recipe.cuisine} />
+              </span>
               <span className="meta">
                 <Icon name="clock" size={14} /> {recipe.timeMinutes} min
               </span>
