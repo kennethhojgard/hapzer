@@ -16,6 +16,8 @@ const paths: Record<string, string> = {
   trash: 'M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13',
   edit: 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4',
   check: 'M5 12l5 5 9-10',
+  share: 'M12 15V4M7 9l5-5 5 5M5 14v6h14v-6',
+  print: 'M7 9V4h10v5M7 17H4v-8h16v8h-3M7 14h10v6H7z',
   list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
   camera: 'M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zm8 3a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z',
   filter: 'M4 6h16M7 12h10M10 18h4',
