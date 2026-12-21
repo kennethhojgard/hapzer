@@ -1,8 +1,7 @@
-import { isLeftoverDish } from './leftovers'
 import type { MealPlan, PlanPrefs, Protein, Recipe } from '../types'
 import { seasonInfo } from './season'
 import { perServingOn, recipeCost } from './prices'
-import { leftoverCovered } from './leftovers'
+import { coversLeftover, isLeftoverDish, leftoverCovered } from './leftovers'
 import { fromKey } from './dates'
 import type { Taste } from './taste'
 
@@ -143,9 +142,14 @@ export interface PlanPick {
 
 export function planWeek(input: PlanInput): PlanPick[] {
   const { recipes, plan, dateKeys, fillKeys, servings, prefs, seed, busyDays, taste, allowed } = input
-  // Rester-retter kræver grundretten dagen før, så de foreslås ikke af sig selv
-  const pool = recipes.filter((r) => !isLeftoverDish(r) && !avoidHit(r, prefs.avoid) && (!allowed || allowed(r)))
-  if (!pool.length) return []
+  // Rester-retter foreslås kun, når grundretten er valgt dagene før
+  const pool = recipes.filter((r) => !avoidHit(r, prefs.avoid) && (!allowed || allowed(r)))
+  if (!pool.some((r) => !isLeftoverDish(r))) return []
+  // Retter der kan give rester til en anden ret i puljen (fx hel kylling → kyllingesuppe)
+  const leftoverUsers = pool.filter((r) => r.ingredients.some((i) => i.leftover))
+  const givesLeftovers = new Set(
+    pool.filter((b) => leftoverUsers.some((u) => u.id !== b.id && u.ingredients.some((i) => coversLeftover(b, i)))).map((b) => b.id),
+  )
   const rand = seededRandom(seed)
   const fill = new Set(fillKeys)
   const recent = recentIds(plan, dateKeys[0], 21)
@@ -175,6 +179,10 @@ export function planWeek(input: PlanInput): PlanPick[] {
   // Dage med "Rester" eller "Ude at spise" koster ikke noget fra budgettet
   const mealDays = Math.max(1, daysToPlan - dateKeys.filter((k) => !fill.has(k) && plan[k]?.note).length)
 
+  // Madplanen som den ser ud undervejs, så rester kan følge grundretten
+  const vplan: MealPlan = { ...plan }
+  for (const k of fillKeys) delete vplan[k]
+  let leftoverDays = 0
   const picks: PlanPick[] = []
   let prevProtein: Protein | undefined
   let prevCuisine: string | undefined
@@ -207,15 +215,23 @@ export function planWeek(input: PlanInput): PlanPick[] {
 
     const score = (r: Recipe) => {
       const p = proteinOf(r)
-      const cost = recipeCost(r).perServing
+      const rest = r.ingredients.filter((i) => i.leftover)
+      const covered = rest.filter((i) => leftoverCovered(i, key, vplan, byId))
+      const usesLeftovers = rest.length > 0 && covered.length === rest.length
+      if (isLeftoverDish(r) && !usesLeftovers) return Infinity
+      const cost = rest.length ? perServingOn(r, (i) => covered.includes(i)) : recipeCost(r).perServing
       const season = seasonInfo(r, month)
       let s = 0
+      // Rester: brug dem dagene efter grundretten, og vælg gerne grundretter der giver rester
+      if (usesLeftovers) s -= leftoverDays < 2 ? 14 : 1
+      else if (rest.length) s += 3
+      if (givesLeftovers.has(r.id) && remainingFill > 1 && leftoverDays < 2) s -= 5
       // Gentagelser
       if (st.ids.has(r.id)) s += 100
       const ago = recent.get(r.id)
       if (ago != null) s += ago <= 7 ? 40 : ago <= 14 ? 18 : 6
       // Variation
-      if (p === prevProtein) s += 7
+      if (p === prevProtein && !usesLeftovers) s += 7
       if (r.cuisine === prevCuisine) s += 5
       s += st.cuisines.filter((c) => c === r.cuisine).length * 2.5
       s += st.proteins.filter((x) => x === p).length * 2
@@ -268,6 +284,8 @@ export function planWeek(input: PlanInput): PlanPick[] {
       }
     }
     picks.push({ key, recipeId: best.id })
+    vplan[key] = { recipeId: best.id, servings }
+    if (best.ingredients.some((i) => i.leftover && leftoverCovered(i, key, vplan, byId))) leftoverDays++
     add(best, servings)
     prevProtein = proteinOf(best)
     prevCuisine = best.cuisine

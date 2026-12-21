@@ -12,6 +12,7 @@ import { buyable } from '../lib/buyable'
 import { addDays, dayName, shortDate, toKey } from '../lib/dates'
 import { formatKr, recipeCost } from '../lib/prices'
 import { buyableLeftover } from '../lib/leftovers'
+import { LeftoverTip } from '../components/LeftoverTip'
 import { seasonInfo } from '../lib/season'
 import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
 import { dishNutrition } from '../lib/nutrition'
@@ -150,6 +151,7 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
             : 'Der er ingen fremgangsmåde endnu. Tryk Rediger for at skrive den eller tilføje et link.'}
         </p>
       )}
+      <LeftoverTip recipeId={recipe.id} prefix />
 
       <h3>Læg i madplanen</h3>
       <div className="chip-row">
