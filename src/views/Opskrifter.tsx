@@ -29,7 +29,7 @@ export function Opskrifter({ onOpenRecipe, onNewRecipe }: { onOpenRecipe: (id: s
           Alle retter
         </button>
         <button className={mode === 'koeleskab' ? 'on' : ''} onClick={() => setMode('koeleskab')}>
-          Køleskab
+          På køl
         </button>
         <button className={mode === 'koekkener' ? 'on' : ''} onClick={() => setMode('koekkener')}>
           Køkkener
