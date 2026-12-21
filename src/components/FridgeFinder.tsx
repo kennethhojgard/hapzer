@@ -4,6 +4,7 @@ import { useData, useRecipes, useSuitable, pantryOf } from '../store'
 import { FreezerCard } from './FreezerCard'
 import { inPantry, shopName } from '../lib/ingredients'
 import { isLeftoverDish } from '../lib/leftovers'
+import { ingredientHas as has } from '../lib/fridge'
 import { Icon } from './Icon'
 import { RecipeCard } from './RecipeCard'
 
@@ -15,18 +16,6 @@ const load = (): string[] => {
   } catch {
     return []
   }
-}
-
-/** "gulerødder" finder også "gulerod" i en opskrift: sammenlign på ordets stamme */
-const stem = (w: string) => (w.length >= 5 ? w.replace(/(erne|ene|er|e|r)$/, '') : w)
-const split = (t: string) => t.toLowerCase().split(/[\s,()/-]+/).filter(Boolean)
-/** Alle ord i søgningen skal passe, så "hakket oksekød" også finder "oksekød, hakket" */
-const has = (ingredient: string, term: string) => {
-  const parts = split(ingredient)
-  return split(term).every((word) => {
-    const s = stem(word)
-    return parts.some((x) => x.startsWith(word) || (s.length >= 3 && x.startsWith(s)))
-  })
 }
 
 interface Hit {

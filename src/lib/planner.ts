@@ -1,6 +1,7 @@
 import type { MealPlan, PlanPrefs, Protein, Recipe } from '../types'
 import { seasonInfo } from './season'
 import { perServingOn, recipeCost } from './prices'
+import { usesTerm, type FreezerUse } from './fridge'
 import { coversLeftover, isLeftoverDish, leftoverCovered } from './leftovers'
 import { fromKey } from './dates'
 import type { Taste } from './taste'
@@ -102,6 +103,8 @@ export interface PlanInput {
   taste?: Taste
   /** Retter der må foreslås (udstyr, allergier og fravalg). Mangler = alle */
   allowed?: (r: Recipe) => boolean
+  /** Det der ligger i fryseren. Retter der bruger det, foreslås gerne, det ældste først */
+  freezer?: FreezerUse[]
 }
 
 interface WeekState {
@@ -141,7 +144,7 @@ export interface PlanPick {
 }
 
 export function planWeek(input: PlanInput): PlanPick[] {
-  const { recipes, plan, dateKeys, fillKeys, servings, prefs, seed, busyDays, taste, allowed } = input
+  const { recipes, plan, dateKeys, fillKeys, servings, prefs, seed, busyDays, taste, allowed, freezer = [] } = input
   // Rester-retter foreslås kun, når grundretten er valgt dagene før
   const pool = recipes.filter((r) => !avoidHit(r, prefs.avoid) && (!allowed || allowed(r)))
   if (!pool.some((r) => !isLeftoverDish(r))) return []
@@ -155,6 +158,14 @@ export function planWeek(input: PlanInput): PlanPick[] {
   const recent = recentIds(plan, dateKeys[0], 21)
   const byId = new Map(recipes.map((r) => [r.id, r]))
   const daysToPlan = dateKeys.length
+  // Hver ting fra fryseren skal kun bruges én gang i ugen
+  const frozenLeft = new Set(freezer.map((f) => f.term))
+  const frozenIn = new Map<string, FreezerUse[]>()
+  const frozenOf = (r: Recipe) => {
+    let hit = frozenIn.get(r.id)
+    if (!hit) frozenIn.set(r.id, (hit = freezer.filter((f) => usesTerm(r, f.term))))
+    return hit
+  }
   const budget = prefs.weeklyBudget
 
   // Hvad ligger der allerede i ugen
@@ -174,7 +185,11 @@ export function planWeek(input: PlanInput): PlanPick[] {
   for (const k of dateKeys) {
     const m = plan[k]
     if (fill.has(k)) continue
-    if (m?.recipeId && byId.get(m.recipeId)) add(byId.get(m.recipeId)!, m.servings || servings)
+    const r = m?.recipeId ? byId.get(m.recipeId) : undefined
+    if (r) {
+      add(r, m!.servings || servings)
+      frozenOf(r).forEach((f) => frozenLeft.delete(f.term))
+    }
   }
   // Dage med "Rester" eller "Ude at spise" koster ikke noget fra budgettet
   const mealDays = Math.max(1, daysToPlan - dateKeys.filter((k) => !fill.has(k) && plan[k]?.note).length)
@@ -226,6 +241,8 @@ export function planWeek(input: PlanInput): PlanPick[] {
       if (usesLeftovers) s -= leftoverDays < 2 ? 14 : 1
       else if (rest.length) s += 3
       if (givesLeftovers.has(r.id) && remainingFill > 1 && leftoverDays < 2) s -= 5
+      // Fryseren er et venteværelse: brug det der ligger der, og det ældste først
+      for (const f of frozenOf(r)) if (frozenLeft.has(f.term)) s -= 9 + Math.min(6, f.days / 15)
       // Gentagelser
       if (st.ids.has(r.id)) s += 100
       const ago = recent.get(r.id)
@@ -287,6 +304,7 @@ export function planWeek(input: PlanInput): PlanPick[] {
     vplan[key] = { recipeId: best.id, servings }
     if (best.ingredients.some((i) => i.leftover && leftoverCovered(i, key, vplan, byId))) leftoverDays++
     add(best, servings)
+    frozenOf(best).forEach((f) => frozenLeft.delete(f.term))
     prevProtein = proteinOf(best)
     prevCuisine = best.cuisine
     remainingFill--

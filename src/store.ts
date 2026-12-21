@@ -6,6 +6,7 @@ import { addDays, fromKey, startOfWeek, toKey, weekDays } from './lib/dates'
 import { uid } from './lib/id'
 import { buildPlanItems, DEFAULT_PANTRY, guessAisle, parseIngredientLine } from './lib/ingredients'
 import { setPricePantry } from './lib/prices'
+import { freezerUses } from './lib/fridge'
 import { applyCustomOffers } from './offers/offers'
 import { buildTaste } from './lib/taste'
 import { householdPortions, portionsFor } from './lib/portions'
@@ -182,6 +183,7 @@ const planContext = (firstKey: string) => {
     taste: buildTaste(recipes, settings.ratings, state.plan, firstKey),
     // Retter husstanden ikke kan lave (udstyr) eller nogen ikke tåler eller har fravalgt
     allowed: (r: Recipe) => isSuitable(r, settings),
+    freezer: freezerUses(settings.freezer, toKey(new Date())),
   }
 }
 

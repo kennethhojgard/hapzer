@@ -737,3 +737,4 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .freezer-age { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .freezer-age.old { color: var(--danger, #b3261e); font-weight: 600; }
 .freezer-list .icon-btn.on { opacity: .4; }
+.freezer-tip { background: #E6F0F7; color: #1F4E6E; }
