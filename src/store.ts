@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { AppData, CustomOffer, MealPlan, Person, PlannedMeal, Rating, Receipt, Recipe, Settings, ShopDays, ShoppingItem, Staple } from './types'
+import type { AppData, CustomOffer, MealPlan, Person, PlannedMeal, Rating, Receipt, Recipe, Settings, ShopDays, ShoppingItem, Staple, FreezerItem } from './types'
 import { catalog } from './data/catalog'
 import { planWeek, prefsOf } from './lib/planner'
 import { addDays, fromKey, startOfWeek, toKey, weekDays } from './lib/dates'
@@ -344,6 +344,8 @@ export const generateShopping = (dateKeys: string[]): { added: number; skipped: 
 
 export const pantryOf = (s: Settings): string[] => s.pantry ?? DEFAULT_PANTRY
 export const setPantry = (pantry: string[] | undefined) => updateSettings({ pantry })
+
+export const setFreezer = (freezer: FreezerItem[]) => updateSettings({ freezer })
 
 // ---------- Basisvarer ----------
 export const DEFAULT_STAPLES: Staple[] = [

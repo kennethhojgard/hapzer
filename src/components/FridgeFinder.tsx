@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { Recipe } from '../types'
 import { useData, useRecipes, useSuitable, pantryOf } from '../store'
+import { FreezerCard } from './FreezerCard'
 import { inPantry, shopName } from '../lib/ingredients'
 import { isLeftoverDish } from '../lib/leftovers'
 import { Icon } from './Icon'
@@ -18,10 +19,14 @@ const load = (): string[] => {
 
 /** "gulerødder" finder også "gulerod" i en opskrift: sammenlign på ordets stamme */
 const stem = (w: string) => (w.length >= 5 ? w.replace(/(erne|ene|er|e|r)$/, '') : w)
-const has = (ingredient: string, word: string) => {
-  const n = ingredient.toLowerCase()
-  const s = stem(word)
-  return n.split(/[\s,()/-]+/).some((x) => x.startsWith(word) || (s.length >= 3 && x.startsWith(s)))
+const split = (t: string) => t.toLowerCase().split(/[\s,()/-]+/).filter(Boolean)
+/** Alle ord i søgningen skal passe, så "hakket oksekød" også finder "oksekød, hakket" */
+const has = (ingredient: string, term: string) => {
+  const parts = split(ingredient)
+  return split(term).every((word) => {
+    const s = stem(word)
+    return parts.some((x) => x.startsWith(word) || (s.length >= 3 && x.startsWith(s)))
+  })
 }
 
 interface Hit {
@@ -41,6 +46,10 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
   const save = (next: string[]) => {
     setItems(next)
     localStorage.setItem(KEY, JSON.stringify(next))
+  }
+  const addWord = (w: string) => {
+    const t = w.toLowerCase().trim()
+    if (t && !items.includes(t)) save([...items, t])
   }
   const add = () => {
     const words = text
@@ -81,6 +90,7 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
 
   return (
     <>
+      <FreezerCard onSearch={addWord} searching={items} />
       <p className="hint">Skriv det, I har i køleskab, fryser eller skab, der skal bruges. Så finder appen retter, og viser hvad I mangler. Salt, olie og krydderier regnes som noget, I har.</p>
       <form
         className="add-row"

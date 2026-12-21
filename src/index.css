@@ -727,3 +727,13 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .fridge-line { font-size: 13px; color: var(--muted); padding: 0 6px; line-height: 1.35; overflow-wrap: anywhere; }
 .fridge-line strong { color: var(--text); font-weight: 600; }
 .fridge-line.ready { color: var(--primary); font-weight: 600; display: flex; align-items: center; gap: 4px; }
+
+/* Fryseren */
+.freezer-panel h3 { display: flex; align-items: center; gap: 6px; }
+.freezer-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.freezer-list li { display: flex; align-items: center; gap: 8px; min-height: 44px; border-bottom: 1px solid var(--border); }
+.freezer-list li:last-child { border-bottom: 0; }
+.freezer-name { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+.freezer-age { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.freezer-age.old { color: var(--danger, #b3261e); font-weight: 600; }
+.freezer-list .icon-btn.on { opacity: .4; }

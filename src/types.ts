@@ -160,6 +160,15 @@ export interface Settings {
   staples?: Staple[]
   /** Varer man altid har hjemme (salt, olie …). Kommer ikke med fra madplanen. Mangler = standardlisten */
   pantry?: string[]
+  /** Det der ligger i fryseren, ældst først. Deles i husstanden */
+  freezer?: FreezerItem[]
+}
+
+export interface FreezerItem {
+  /** Fx "500 g hakket oksekød" */
+  line: string
+  /** Dato den kom i fryseren, YYYY-MM-DD */
+  added: string
 }
 
 export interface Staple {
