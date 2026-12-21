@@ -9,7 +9,6 @@ import { useSync } from '../sync/sync'
 
 const roadmap = [
   { title: 'Flere tilbud automatisk', text: 'Ugeaviserne hentes automatisk, hvis kæderne åbner for det.' },
-  { title: 'Sundhed og variation', text: 'Næringsdata, flere køkkener og en balanceret uge.' },
 ]
 
 export function Profil() {

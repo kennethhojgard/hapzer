@@ -1,13 +1,18 @@
 import { useState } from 'react'
-import { useRecipes } from '../store'
+import { useData, useRecipes, useTaste } from '../store'
+import { averageRating } from '../lib/taste'
 import { RecipeCard } from '../components/RecipeCard'
 import { Icon } from '../components/Icon'
 
 export function Opskrifter({ onOpenRecipe, onNewRecipe }: { onOpenRecipe: (id: string) => void; onNewRecipe: () => void }) {
   const recipes = useRecipes()
-  const [filter, setFilter] = useState<'alle' | 'favoritter'>('alle')
+  const taste = useTaste()
+  const ratings = useData((d) => d.settings.ratings)
+  const [filter, setFilter] = useState<'alle' | 'favoritter' | 'elsket' | 'nye'>('alle')
   const list = recipes
-    .filter((r) => filter === 'alle' || r.favorite)
+    .filter((r) =>
+      filter === 'favoritter' ? r.favorite : filter === 'elsket' ? (averageRating(ratings, r.id) ?? 0) >= 2.5 : filter === 'nye' ? !taste.tried.has(r.id) : true,
+    )
     .sort((a, b) => a.title.localeCompare(b.title, 'da'))
 
   return (
@@ -29,6 +34,12 @@ export function Opskrifter({ onOpenRecipe, onNewRecipe }: { onOpenRecipe: (id: s
         <button className={filter === 'favoritter' ? 'on' : ''} onClick={() => setFilter('favoritter')}>
           Favoritter
         </button>
+        <button className={filter === 'elsket' ? 'on' : ''} onClick={() => setFilter('elsket')}>
+          Elsket
+        </button>
+        <button className={filter === 'nye' ? 'on' : ''} onClick={() => setFilter('nye')}>
+          Ikke smagt
+        </button>
       </div>
       <div className="card-list">
         {list.map((r) => (
@@ -36,7 +47,13 @@ export function Opskrifter({ onOpenRecipe, onNewRecipe }: { onOpenRecipe: (id: s
         ))}
         {!list.length && (
           <p className="empty">
-            {filter === 'favoritter' ? 'Tryk på hjertet i en opskrift for at gøre den til favorit.' : 'Ingen opskrifter endnu.'}
+            {filter === 'favoritter'
+              ? 'Tryk på hjertet i en opskrift for at gøre den til favorit.'
+              : filter === 'elsket'
+                ? 'Giv retter ❤️ efter I har spist dem, så samles de her.'
+                : filter === 'nye'
+                  ? 'I har smagt alle retterne.'
+                  : 'Ingen opskrifter endnu.'}
           </p>
         )}
       </div>

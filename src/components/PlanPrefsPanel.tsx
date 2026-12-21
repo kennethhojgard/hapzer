@@ -13,7 +13,7 @@ export function PlanPrefsPanel() {
   const [avoid, setAvoid] = useState(prefs.avoid.join(', '))
   const set = (patch: Partial<PlanPrefs>) => updateSettings({ planPrefs: { ...stored, ...patch } })
 
-  const stepper = (label: string, key: 'fishDays' | 'veggieDays' | 'maxRedMeatDays', max = 7) => (
+  const stepper = (label: string, key: 'fishDays' | 'veggieDays' | 'maxRedMeatDays' | 'newPerWeek', max = 7) => (
     <div className="field-row">
       <span>{label}</span>
       <div className="stepper">
@@ -32,7 +32,7 @@ export function PlanPrefsPanel() {
     <div className="panel">
       <h3>Madplanen</h3>
       <p className="subtle">
-        Hver uge fyldes madplanen med forslag ud fra årstiden, jeres budget og en varieret, sund uge. Retter I selv vælger, bliver
+        Hver uge fyldes madplanen med forslag ud fra årstiden, jeres budget, jeres bedømmelser og en varieret, sund uge. Retter I selv vælger, bliver
         aldrig skiftet ud.
       </p>
       <label>
@@ -51,6 +51,7 @@ export function PlanPrefsPanel() {
       {stepper('Fiskedage pr. uge', 'fishDays')}
       {stepper('Vegetardage pr. uge', 'veggieDays')}
       {stepper('Højst dage med rødt kød', 'maxRedMeatDays')}
+      {stepper('Nye retter pr. uge', 'newPerWeek', 4)}
       <div className="field-row">
         <span>Max tid på hverdage</span>
         <div className="stepper">

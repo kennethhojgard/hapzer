@@ -9,6 +9,8 @@ import { Icon } from '../components/Icon'
 import { Sheet } from '../components/Sheet'
 import { RecipeCard } from '../components/RecipeCard'
 import { BusyLine, CalendarWeekBar } from '../components/CalendarWeek'
+import { WeekHealth } from '../components/WeekHealth'
+import { RatingButtons } from '../components/RatingButtons'
 import type { PlannedMeal } from '../types'
 
 const quickNotes = ['Rester', 'Ude at spise', 'Takeaway', 'Hos familie']
@@ -98,6 +100,7 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
             <span className="chip small">{summary.veg}× vegetar</span>
             <span className="chip small">{summary.red}× rødt kød</span>
           </div>
+          <WeekHealth recipes={recipes} plan={plan} dateKeys={keys} />
           <p className="season-line">
             <strong>I sæson i {monthNamesLong[month - 1]}:</strong> {seasonal.join(', ')}
           </p>
@@ -146,6 +149,12 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
                 <button className="add-meal" onClick={() => setPicking(key)}>
                   <Icon name="plus" size={18} /> Vælg ret
                 </button>
+              )}
+              {recipe && key <= todayKey && (
+                <div className="day-rate">
+                  <span>Hvordan smagte det?</span>
+                  <RatingButtons recipeId={recipe.id} compact />
+                </div>
               )}
             </li>
           )

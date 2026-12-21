@@ -3,12 +3,13 @@ import { useRecipes } from '../store'
 import { RecipeCard } from '../components/RecipeCard'
 import { Icon } from '../components/Icon'
 import { OffersView } from '../components/OffersView'
+import { CuisineExplorer } from '../components/CuisineExplorer'
 
 const timeFilters = [20, 30, 45]
 
 export function Sog({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
   const recipes = useRecipes()
-  const [mode, setMode] = useState<'opskrifter' | 'tilbud'>(() => (location.hash === '#tilbud' ? 'tilbud' : 'opskrifter'))
+  const [mode, setMode] = useState<'opskrifter' | 'koekkener' | 'tilbud'>(() => (location.hash === '#tilbud' ? 'tilbud' : 'opskrifter'))
   const [q, setQ] = useState('')
   const [cuisine, setCuisine] = useState<string | null>(null)
   const [maxTime, setMaxTime] = useState<number | null>(null)
@@ -40,12 +41,23 @@ export function Sog({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
         <button className={mode === 'opskrifter' ? 'on' : ''} onClick={() => setMode('opskrifter')}>
           Opskrifter
         </button>
+        <button className={mode === 'koekkener' ? 'on' : ''} onClick={() => setMode('koekkener')}>
+          Køkkener
+        </button>
         <button className={mode === 'tilbud' ? 'on' : ''} onClick={() => setMode('tilbud')}>
           Ugens tilbud
         </button>
       </div>
       {mode === 'tilbud' ? (
         <OffersView onOpenRecipe={onOpenRecipe} />
+      ) : mode === 'koekkener' ? (
+        <CuisineExplorer
+          onOpenRecipe={onOpenRecipe}
+          onPickCuisine={(c) => {
+            setCuisine(c)
+            setMode('opskrifter')
+          }}
+        />
       ) : (
       <>
       <div className="search-box">
