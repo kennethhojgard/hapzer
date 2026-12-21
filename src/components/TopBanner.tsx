@@ -4,7 +4,7 @@ import opskrifter from '../assets/banners/opskrifter.webp'
 import indkob from '../assets/banners/indkob.webp'
 import profil from '../assets/banners/profil.webp'
 
-const images = { kalender, opskrifter, indkob, profil, sog: indkob } as const
+const images = { kalender, opskrifter, indkob, profil, budget: indkob } as const
 
 /** Illustreret topbanner øverst på hver fane, med overskrift og evt. knapper */
 export function TopBanner({

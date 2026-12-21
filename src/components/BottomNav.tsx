@@ -1,12 +1,12 @@
 import { Icon } from './Icon'
 
-export type Tab = 'kalender' | 'opskrifter' | 'indkob' | 'sog' | 'profil'
+export type Tab = 'kalender' | 'opskrifter' | 'indkob' | 'budget' | 'profil'
 
 const tabs: { id: Tab; label: string }[] = [
   { id: 'kalender', label: 'Kalender' },
   { id: 'opskrifter', label: 'Opskrifter' },
   { id: 'indkob', label: 'Indkøb' },
-  { id: 'sog', label: 'Søg' },
+  { id: 'budget', label: 'Budget' },
   { id: 'profil', label: 'Profil' },
 ]
 

@@ -32,22 +32,9 @@ export function PlanPrefsPanel() {
     <div className="panel">
       <h3>Madplanen</h3>
       <p className="subtle">
-        Hver uge fyldes madplanen med forslag ud fra årstiden, jeres budget, jeres bedømmelser og en varieret, sund uge. Retter I selv vælger, bliver
+        Hver uge fyldes madplanen med forslag ud fra årstiden, jeres budget (under Budget), jeres bedømmelser og en varieret, sund uge. Retter I selv vælger, bliver
         aldrig skiftet ud.
       </p>
-      <label>
-        Budget til aftensmad pr. uge (kr.)
-        <input
-          className="input"
-          type="number"
-          inputMode="numeric"
-          min={0}
-          step={50}
-          value={prefs.weeklyBudget || ''}
-          placeholder="Intet budget"
-          onChange={(e) => set({ weeklyBudget: Math.max(0, Number(e.target.value) || 0) })}
-        />
-      </label>
       {stepper('Fiskedage pr. uge', 'fishDays')}
       {stepper('Vegetardage pr. uge', 'veggieDays')}
       {stepper('Højst dage med rødt kød', 'maxRedMeatDays')}
