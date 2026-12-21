@@ -1,7 +1,7 @@
 import { TimeChip } from './TimeChip'
 import { PriceChip } from './PriceChip'
 import type { Recipe } from '../types'
-import { CuisineLabel } from './CuisineIcon'
+import { CuisineIcon } from './CuisineIcon'
 import { Icon } from './Icon'
 import { RecipeImage } from './RecipeImage'
 import { recipeCost } from '../lib/prices'
@@ -27,8 +27,8 @@ export function RecipeCard({ recipe, onClick, compact, servings }: { recipe: Rec
           )}
         </span>
         <span className="recipe-meta">
-          <span className="chip small">
-            <CuisineLabel cuisine={recipe.cuisine} />
+          <span className="chip small cuisine-chip" title={recipe.cuisine} aria-label={recipe.cuisine}>
+            <CuisineIcon cuisine={recipe.cuisine} />
           </span>
           <TimeChip minutes={recipe.timeMinutes} small />
           <PriceChip kr={price} perPerson={!servings} small offer={cost.onOffer.length > 0} />
