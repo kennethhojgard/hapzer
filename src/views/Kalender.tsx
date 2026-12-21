@@ -20,6 +20,7 @@ import { RecipeImage } from '../components/RecipeImage'
 import { AbsenceBadge } from '../components/AbsenceBadge'
 import { BirthdayLine, BirthdayMini } from '../components/BirthdayFlag'
 import { weekChallenge } from '../lib/challenge'
+import { isLeftoverDish } from '../lib/leftovers'
 import { hasShopDays, shopTripKeys } from '../lib/shopDays'
 import { EatersField, type Eating } from '../components/EatersField'
 
@@ -483,7 +484,7 @@ function MealPicker({
   const { servings } = eating
   const [showAll, setShowAll] = useState(false)
   const date = new Date(dateKey + 'T12:00')
-  const matching = recipes.filter((r) => (r.title + ' ' + r.cuisine + ' ' + r.tags.join(' ')).toLowerCase().includes(q.toLowerCase()))
+  const matching = recipes.filter((r) => !isLeftoverDish(r) && (r.title + ' ' + r.cuisine + ' ' + r.tags.join(' ')).toLowerCase().includes(q.toLowerCase()))
   const unsuitable = matching.filter((r) => !suitable(r, eating.eaters)).length
   const filtered = matching
     .filter((r) => showAll || suitable(r, eating.eaters))

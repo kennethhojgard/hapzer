@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { CuisineLabel } from './CuisineIcon'
 import { setMeal, useData, useRecipes, useSuitable, useTaste } from '../store'
 import { weekChallenge } from '../lib/challenge'
+import { isLeftoverDish } from '../lib/leftovers'
 import { dayName, shortDate, startOfWeek, toKey, weekDays } from '../lib/dates'
 import { Icon } from './Icon'
 import { cuisineColor } from '../lib/cuisine'
@@ -11,7 +12,7 @@ import type { Rating } from '../types'
 
 /** Alle køkkener i kogebogen, med hvad husstanden har prøvet, og en ugentlig udfordring */
 export function CuisineExplorer({ onPickCuisine, onOpenRecipe }: { onPickCuisine: (c: string) => void; onOpenRecipe: (id: string) => void }) {
-  const recipes = useRecipes()
+  const recipes = useRecipes().filter((r) => !isLeftoverDish(r))
   const taste = useTaste()
   const ratings = useData((d) => d.settings.ratings)
 

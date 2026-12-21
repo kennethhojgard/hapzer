@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { CuisineIcon, CuisineLabel } from './CuisineIcon'
 import { useData, useRecipes, useSuitable } from '../store'
 import { isFavorite } from '../lib/taste'
+import { isLeftoverDish } from '../lib/leftovers'
 import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
 import { seasonInfo } from '../lib/season'
 import type { EquipmentId, Protein, Recipe } from '../types'
@@ -47,7 +48,8 @@ function matches(r: Recipe, f: Filters, month: number) {
 
 /** Søgning og filtre i opskrifterne: køkken, tid, type, sæson og køkkenredskaber */
 export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: string) => void; cuisine?: string | null }) {
-  const recipes = useRecipes()
+  // Rester-retter står kun i madplanen
+  const recipes = useRecipes().filter((r) => !isLeftoverDish(r))
   const ratings = useData((d) => d.settings.ratings)
   const [q, setQ] = useState('')
   const [quick, setQuick] = useState<Quick>('alle')
