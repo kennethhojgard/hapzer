@@ -11,6 +11,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Push-notifikationer håndteres i public/push-sw.js
+      workbox: { importScripts: ['push-sw.js'] },
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Hapzer – madplan',
