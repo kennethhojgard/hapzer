@@ -10,7 +10,7 @@ import { needsThawing } from '../lib/thaw'
  *
  * Indstillinger og adgangsnøgle gemmes kun på denne enhed, for hver person har sin egen Google-konto.
  */
-const FALLBACK_CLIENT_ID = ''
+const FALLBACK_CLIENT_ID = '74702702422-gp4cb7tjkk81l9sraud07lnlsbq1n2as.apps.googleusercontent.com'
 export const clientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) || FALLBACK_CLIENT_ID
 export const googleConfigured = !!clientId
 
