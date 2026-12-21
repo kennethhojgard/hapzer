@@ -17,6 +17,8 @@ interface BasePrice {
   w?: number
   /** Krydderier og andet man har i skabet: fast lav pris pr. brug */
   pantry?: number
+  /** Pris pr. skive (brød, pålæg, ost) */
+  slice?: number
 }
 
 const base: Record<string, BasePrice> = {
@@ -48,10 +50,24 @@ const base: Record<string, BasePrice> = {
   'pulled pork': { kg: 75 },
   svinekam: { kg: 75 },
   svinekød: { kg: 70 },
-  skinke: { kg: 120, pak: 18 },
+  parmaskinke: { kg: 350, slice: 4 },
+  serranoskinke: { kg: 300, slice: 4 },
+  skinke: { kg: 120, pak: 18, slice: 2 },
+  roastbeef: { kg: 200, slice: 4 },
+  salami: { kg: 150, slice: 1.5 },
   hamburgerryg: { kg: 90 },
   chorizo: { kg: 160 },
   oksekød: { kg: 160 },
+  flanksteak: { kg: 220 },
+  flankesteg: { kg: 220 },
+  schnitzl: { kg: 150 },
+  nakkesteg: { kg: 75 },
+  pancetta: { kg: 200 },
+  pepperoni: { kg: 180 },
+  tofu: { kg: 50, pak: 20 },
+  falafl: { pak: 25, stk: 2 },
+  entrecote: { kg: 280 },
+  schnitzel: { kg: 150 },
   oksesteg: { kg: 180 },
   oksebov: { kg: 130 },
   højreb: { kg: 300 },
@@ -63,9 +79,9 @@ const base: Record<string, BasePrice> = {
   torsk: { kg: 170 },
   sej: { kg: 120 },
   kulmule: { kg: 120 },
-  rødspætte: { kg: 140 },
+  rødspætte: { kg: 140, w: 80 },
   fiskefars: { kg: 90 },
-  fisk: { kg: 130 },
+  fisk: { kg: 130, w: 110 },
   rejer: { kg: 160 },
   muslinger: { kg: 60 },
   tun: { pak: 15, kg: 120 },
@@ -79,6 +95,7 @@ const base: Record<string, BasePrice> = {
   madlavningsfløde: { l: 30 },
   fløde: { l: 40 },
   'creme fraiche': { pak: 14, l: 50 },
+  cremefraiche: { pak: 14, l: 50 },
   'græsk yoghurt': { l: 30 },
   yoghurt: { l: 20 },
   skyr: { l: 25 },
@@ -91,8 +108,14 @@ const base: Record<string, BasePrice> = {
   mascarpone: { kg: 90 },
   hytteost: { kg: 45 },
   flødeost: { kg: 70 },
-  ost: { kg: 85 },
+  cheddar: { kg: 110 },
+  gruyère: { kg: 220 },
+  gruyére: { kg: 220 },
+  kvark: { kg: 35 },
+  ost: { kg: 85, slice: 1.5 },
   kokosmælk: { pak: 12, l: 30 },
+  kokoscreme: { pak: 15, l: 45 },
+  ghee: { kg: 150, pantry: 3 },
 
   // Frugt og grønt
   'nye kartofler': { kg: 25 },
@@ -105,6 +128,9 @@ const base: Record<string, BasePrice> = {
   skalotteløg: { kg: 30, stk: 1.5, w: 40 },
   løg: { kg: 12, stk: 1.5, w: 130 },
   gulerød: { kg: 10, stk: 1, w: 90 },
+  gulerod: { kg: 10, stk: 1, w: 90 },
+  'blandede grøntsager': { kg: 25 },
+  bladbede: { pak: 20 },
   porre: { stk: 6, w: 250 },
   knoldselleri: { stk: 15, w: 700 },
   bladselleri: { stk: 15, pak: 15, w: 400 },
@@ -112,6 +138,9 @@ const base: Record<string, BasePrice> = {
   pastinak: { kg: 25, stk: 4, w: 180 },
   persillerod: { kg: 30, stk: 4, w: 150 },
   rødbede: { kg: 15, stk: 2, w: 150 },
+  beder: { kg: 15, stk: 2, w: 150 },
+  jordbær: { kg: 60, pak: 25 },
+  coleslaw: { pak: 20 },
   græskar: { kg: 20, stk: 25, w: 1200 },
   butternut: { kg: 20, stk: 22, w: 1000 },
   grønkål: { kg: 40, pak: 15 },
@@ -140,6 +169,11 @@ const base: Record<string, BasePrice> = {
   bønnespirer: { pak: 12 },
   majs: { pak: 8, stk: 6 },
   avocado: { stk: 8, w: 180 },
+  avokado: { stk: 8, w: 180 },
+  jalapeñ: { stk: 2, pak: 15, w: 20 },
+  jalapen: { stk: 2, pak: 15, w: 20 },
+  appelsin: { stk: 4, kg: 18, w: 200 },
+  mango: { stk: 12, w: 350 },
   citron: { stk: 3, w: 120 },
   lime: { stk: 3, w: 80 },
   æble: { stk: 3, kg: 20, w: 150 },
@@ -151,6 +185,10 @@ const base: Record<string, BasePrice> = {
   dild: { pak: 10 },
   koriander: { pak: 12 },
   basilikum: { pak: 15 },
+  salvie: { pak: 15 },
+  estragon: { pak: 15 },
+  krydderurter: { pak: 15, pantry: 1 },
+  pandan: { pak: 15 },
   purløg: { pak: 10 },
   mynte: { pak: 12 },
   timian: { pak: 12, pantry: 1 },
@@ -171,14 +209,25 @@ const base: Record<string, BasePrice> = {
   edamame: { kg: 50 },
 
   // Brød
-  rugbrød: { stk: 22 },
+  rugbrød: { stk: 22, slice: 1.2 },
+  baguette: { stk: 15, slice: 1.5 },
+  toastbrød: { stk: 15, slice: 0.8 },
+  baoboller: { pak: 30, stk: 3 },
+  tacoskaller: { pak: 20, stk: 1.7 },
+  filodej: { pak: 25 },
   burgerboller: { stk: 4, pak: 20 },
   pitabrød: { stk: 3 },
   pita: { stk: 3 },
   tortilla: { stk: 2.5, pak: 20 },
   naan: { stk: 6 },
+  fladbrød: { stk: 6, pak: 20 },
+  tostada: { stk: 2, pak: 25 },
+  boller: { stk: 4, pak: 20 },
+  croutoner: { pak: 15 },
+  tarteletskaller: { pak: 20, stk: 2 },
+  kammerjunkere: { pak: 20 },
   flutes: { stk: 12 },
-  brød: { stk: 25 },
+  brød: { stk: 25, slice: 1.5 },
   pizzadej: { pak: 15 },
   butterdej: { pak: 15 },
   tærtedej: { pak: 15 },
@@ -188,6 +237,9 @@ const base: Record<string, BasePrice> = {
   spaghetti: { kg: 15 },
   lasagneplader: { kg: 30, pak: 15 },
   gnocchi: { kg: 40, pak: 15 },
+  tortellini: { kg: 60, pak: 25, w: 400 },
+  orzo: { kg: 25 },
+  fusilli: { kg: 15 },
   pasta: { kg: 15 },
   ægnudler: { kg: 45 },
   risnudler: { kg: 45 },
@@ -198,6 +250,7 @@ const base: Record<string, BasePrice> = {
   ris: { kg: 20 },
   couscous: { kg: 25 },
   bulgur: { kg: 25 },
+  perlebyg: { kg: 25 },
   quinoa: { kg: 60 },
   'røde linser': { kg: 30 },
   linser: { kg: 30 },
@@ -225,24 +278,49 @@ const base: Record<string, BasePrice> = {
   kapers: { pak: 15, pantry: 2 },
   'syltede rødbeder': { pak: 15 },
   rødbeder: { pak: 15 },
-  'syltede agurker': { pak: 15 },
+  'syltede agurker': { pak: 15, stk: 2, w: 60 },
   tacokrydderi: { pak: 8 },
   salsa: { pak: 15 },
+  hummus: { pak: 15, kg: 75 },
+  chutney: { pak: 20, pantry: 3 },
+  chipotle: { pak: 20, pantry: 3 },
+  hoisin: { pantry: 2, pak: 20 },
+  bearnaise: { pak: 15, pantry: 5 },
+  kecap: { pantry: 2 },
+  ketjap: { pantry: 2 },
   karrypasta: { pak: 15, pantry: 4 },
   tahin: { pantry: 4 },
   peanutbutter: { pantry: 3 },
   jordnødder: { kg: 50 },
+  peanuts: { kg: 50 },
+  frø: { kg: 60 },
   cashewnødder: { kg: 120 },
   nødder: { kg: 120 },
   mandler: { kg: 120 },
   rosiner: { kg: 40 },
   vin: { l: 60 },
+  brandy: { l: 200, pantry: 5 },
+  isterning: { pantry: 0 },
+  vermouth: { l: 120, pantry: 4 },
+  rom: { l: 200, pantry: 5 },
+  cola: { l: 12 },
+  'brun sovs': { l: 30, pak: 12 },
+  dashi: { pantry: 3 },
+  bonito: { pantry: 4 },
+  balsamico: { pantry: 1.5 },
+  sambal: { pantry: 2 },
   øl: { stk: 8 },
   bouillon: { pantry: 2, l: 4, stk: 2 },
+  boullion: { pantry: 2, l: 4, stk: 2 },
   ribsgelé: { pak: 18, pantry: 3 },
   barbecuesauce: { l: 50, pak: 20 },
   rispapir: { stk: 1 },
+  salamblade: { pantry: 1 },
   'brun farin': { kg: 20, pantry: 0.5 },
+  farin: { kg: 20, pantry: 0.5 },
+  kakao: { pantry: 1.5 },
+  kaffe: { pantry: 1 },
+  nori: { pak: 25, stk: 2.5 },
   vand: { pantry: 0 },
   fiskefond: { l: 25 },
   fond: { l: 20, pantry: 3 },
@@ -256,10 +334,14 @@ const base: Record<string, BasePrice> = {
   sesamolie: { pantry: 1.5 },
   eddike: { pantry: 0.5 },
   soja: { pantry: 1 },
+  soya: { pantry: 1 },
+  shoyu: { pantry: 1 },
   fiskesauce: { pantry: 1 },
   østerssauce: { pantry: 1.5 },
   sriracha: { pantry: 1 },
   'garam masala': { pantry: 1 },
+  korianderfrø: { pantry: 0.8 },
+  majsmel: { kg: 20 },
   karry: { pantry: 0.8 },
   paprika: { pantry: 0.8 },
   spidskommen: { pantry: 0.8 },
@@ -273,6 +355,20 @@ const base: Record<string, BasePrice> = {
   sesamfrø: { pantry: 1 },
   worcestershire: { pantry: 1 },
   stjerneanis: { pantry: 1 },
+  nellike: { pantry: 0.5 },
+  kardemomme: { pantry: 1 },
+  safran: { pantry: 8 },
+  bukkehorn: { pantry: 0.8 },
+  sumak: { pantry: 1 },
+  "za'atar": { pantry: 1 },
+  '5-spice': { pantry: 1 },
+  '5-krydderi': { pantry: 1 },
+  'ras el hanout': { pantry: 1.5 },
+  berbere: { pantry: 1.5 },
+  krydderi: { pantry: 1 },
+  urter: { pak: 15, pantry: 1 },
+  vanilje: { pantry: 6 },
+  'bouquet garni': { pantry: 2 },
   kanelstang: { pantry: 1 },
   peberkorn: { pantry: 0.3 },
   maizena: { pantry: 0.5 },
@@ -395,6 +491,11 @@ function priceWith(p: BasePrice, ing: Ingredient): number | undefined {
     if (p.stk != null) return amount * p.stk
     if (p.kg != null) return amount * 0.4 * p.kg
   }
+  if (unit === 'skive' || unit === 'skiver') {
+    if (p.slice != null) return amount * p.slice
+    if (p.kg != null) return amount * 0.025 * p.kg
+    if (p.stk != null) return (amount * p.stk) / 20
+  }
   if (pieceUnits.includes(unit)) {
     if (p.stk != null) return amount * p.stk
     if (p.pak != null) return amount * p.pak
@@ -419,10 +520,42 @@ export interface IngredientPrice {
   normal: number
 }
 
+const HERBS = ['persille', 'dild', 'koriander', 'basilikum', 'purløg', 'mynte', 'timian', 'rosmarin', 'salvie', 'estragon', 'krydderurter', 'pandan', 'kørvel']
+
+/**
+ * Mange opskrifter skriver mængden i navnet, fx "5 kviste koriander",
+ * "16 basilikumblade" eller "3 cm ingefær". Regn dem om, så et blad ikke
+ * koster som et helt bundt.
+ */
+function measured(ing: Ingredient, b: { key: string; price: BasePrice }): number | undefined {
+  if (ing.unit && !['stk', 'bundt', 'håndfuld', 'tsk', 'spsk', 'g'].includes(ing.unit.toLowerCase())) return undefined
+  const n = ing.name.toLowerCase()
+  const amount = ing.amount ?? 1
+  const p = b.price
+  const unit = (ing.unit ?? '').toLowerCase()
+  if (HERBS.includes(b.key) && unit !== 'bundt' && !/frø|tørre/.test(n)) {
+    const pack = p.pak ?? 12
+    if (unit === 'g') return Math.min(2, amount / 30) * pack
+    if (unit === 'tsk' || unit === 'spsk') return Math.min(1, (amount * (unit === 'spsk' ? 3 : 1)) / 12) * pack
+    if (unit === 'håndfuld' || /\bhåndfuld/.test(n)) return Math.min(1, amount * 0.5) * pack
+    if (/kvist|stilk|blad|stængel/.test(n) || unit === 'stk' || !unit) return Math.min(1, amount / 25) * pack
+  }
+  if (unit) return undefined
+  if (/^cm\b/.test(n)) {
+    const grams = amount * (b.key === 'ingefær' ? 5 : 10)
+    return priceWith(p, { name: ing.name, amount: grams, unit: 'g' })
+  }
+  if (/^ark\b/.test(n) && p.pak != null) return (amount * p.pak) / 10
+  if (/^(skive|skiver)\b/.test(n)) return priceWith(p, { name: ing.name, amount, unit: 'skiver' })
+  if (/^(stilk|stilke)\b|stilk\b/.test(n) && p.stk != null) return amount * (p.stk / 8)
+  if (/^(knivspids|knivspidser)\b/.test(n) && p.pantry != null) return p.pantry
+  return undefined
+}
+
 export function priceIngredient(ing: Ingredient, today = new Date().toISOString().slice(0, 10)): IngredientPrice {
   const label = ing.name
   const b = findBase(label)
-  const normal = b ? (priceWith(b.price, ing) ?? DEFAULT_UNKNOWN) : DEFAULT_UNKNOWN
+  const normal = b ? (measured(ing, b) ?? priceWith(b.price, ing) ?? DEFAULT_UNKNOWN) : DEFAULT_UNKNOWN
   const offer = findOffer(label, today)
   if (offer) {
     const p = priceWith(offerAsBase(offer, b?.price), ing)
