@@ -3,7 +3,8 @@ import { useData, useRecipes, useSuitable, useTaste } from '../store'
 import { averageRating } from '../lib/taste'
 import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
 import { seasonInfo } from '../lib/season'
-import type { Protein, Recipe } from '../types'
+import type { EquipmentId, Protein, Recipe } from '../types'
+import { EQUIPMENT, recipeEquipment } from '../lib/equipment'
 import { RecipeCard } from './RecipeCard'
 import { Icon } from './Icon'
 import { Sheet } from './Sheet'
@@ -17,9 +18,9 @@ interface Filters {
   proteins: Protein[]
   health: (1 | 3)[]
   season: Season | null
-  thermomix: boolean
+  equipment: EquipmentId[]
 }
-const empty: Filters = { cuisines: [], maxTime: null, proteins: [], health: [], season: null, thermomix: false }
+const empty: Filters = { cuisines: [], maxTime: null, proteins: [], health: [], season: null, equipment: [] }
 
 const quickLabels: Record<Quick, string> = { alle: 'Alle', favoritter: 'Favoritter', elsket: 'Elsket', nye: 'Ikke smagt' }
 const times = [20, 30, 45, 60]
@@ -28,14 +29,14 @@ const seasonLabels: Record<Season, string> = { nu: 'I sæson nu', saesonret: 'S�
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 const countActive = (f: Filters) =>
-  f.cuisines.length + f.proteins.length + f.health.length + (f.maxTime ? 1 : 0) + (f.season ? 1 : 0) + (f.thermomix ? 1 : 0)
+  f.cuisines.length + f.proteins.length + f.health.length + (f.maxTime ? 1 : 0) + (f.season ? 1 : 0) + f.equipment.length
 
 function matches(r: Recipe, f: Filters, month: number) {
   if (f.cuisines.length && !f.cuisines.includes(r.cuisine)) return false
   if (f.maxTime && r.timeMinutes > f.maxTime) return false
   if (f.proteins.length && !f.proteins.includes(proteinOf(r))) return false
   if (f.health.length && !f.health.includes(healthOf(r) as 1 | 3)) return false
-  if (f.thermomix && !r.thermomix) return false
+  if (f.equipment.length && !f.equipment.some((e) => recipeEquipment(r).includes(e))) return false
   if (f.season) {
     const s = seasonInfo(r, month)
     if (f.season === 'saesonret' ? !s.seasonalDish : s.offSeasonDish || !(s.seasonalDish || s.score > 0.3)) return false
@@ -57,6 +58,11 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
   const suitable = useSuitable()
   const [showAll, setShowAll] = useState(false)
 
+  // Kun redskaber som mindst én ret bruger
+  const tools = useMemo(() => {
+    const used = new Set(recipes.flatMap(recipeEquipment))
+    return EQUIPMENT.filter((e) => used.has(e.id))
+  }, [recipes])
   const cuisines = useMemo(() => [...new Set(recipes.map((r) => r.cuisine))].sort((a, b) => a.localeCompare(b, 'da')), [recipes])
   // Flere ord = alle skal matche (titel, køkken, mærker eller ingredienser)
   const words = q.toLowerCase().split(/[\s,]+/).filter(Boolean)
@@ -81,7 +87,7 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
     ...filters.proteins.map((p) => ({ label: proteinLabels[p], clear: () => setFilters({ ...filters, proteins: toggle(filters.proteins, p) }) })),
     ...filters.health.map((h) => ({ label: healthLabels[h], clear: () => setFilters({ ...filters, health: toggle(filters.health, h) }) })),
     ...(filters.season ? [{ label: seasonLabels[filters.season], clear: () => setFilters({ ...filters, season: null }) }] : []),
-    ...(filters.thermomix ? [{ label: 'Thermomix', clear: () => setFilters({ ...filters, thermomix: false }) }] : []),
+    ...filters.equipment.map((e) => ({ label: EQUIPMENT.find((x) => x.id === e)?.label ?? e, clear: () => setFilters({ ...filters, equipment: toggle(filters.equipment, e) }) })),
   ]
 
   return (
@@ -196,9 +202,11 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
           <fieldset className="filter-group">
             <legend>Køkkenredskaber</legend>
             <div className="chip-row">
-              <button className={`chip${filters.thermomix ? ' on' : ''}`} onClick={() => setFilters({ ...filters, thermomix: !filters.thermomix })}>
-                Thermomix
-              </button>
+              {tools.map((e) => (
+                <button key={e.id} className={`chip${filters.equipment.includes(e.id) ? ' on' : ''}`} onClick={() => setFilters({ ...filters, equipment: toggle(filters.equipment, e.id) })}>
+                  <span aria-hidden="true">{e.emoji}</span> {e.label}
+                </button>
+              ))}
             </div>
           </fieldset>
           <fieldset className="filter-group">

@@ -526,6 +526,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .day-hero-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .day-hero-title { font-size: 21px; line-height: 1.25; font-weight: 700; color: var(--heading); }
 .day-hero .busy-line { order: 0; }
+.day-card .away-badge { order: 3; grid-column: 1 / -1; }
 .day-hero .day-rate { padding-left: 0; }
 .day-hero .action-row > .btn.icon-only { flex: none; }
 .empty-day { align-items: flex-start; }
@@ -556,6 +557,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .recipe-img.xs .recipe-img-emoji { font-size: 22px; }
 .recipe-img.hero .recipe-img-emoji { font-size: 72px; }
 .recipe-img img.recipe-img-icon { width: 78%; height: 78%; object-fit: contain; }
+.recipe-img.hero img.recipe-img-icon { width: 60%; height: 60%; }
 .recipe-img.placeholder { background: var(--tone-veg); color: var(--tone-veg-ink); }
 .recipe-img.tone-fisk, .recipe-img.tone-skaldyr { background: var(--tone-sea); color: var(--tone-sea-ink); }
 .recipe-img.tone-kylling { background: var(--tone-bird); color: var(--tone-bird-ink); }
