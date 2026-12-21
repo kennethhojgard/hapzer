@@ -1,0 +1,180 @@
+// Hapzer: push-notifikationer (Supabase Edge Function, Deno)
+//
+// Kaldes hvert 10. minut af pg_cron (se supabase/003_push.sql) og sender påmindelser,
+// der er "forfaldne": tag op af fryseren aftenen før og hvad der er til aftensmad.
+// Hver påmindelse sendes kun én gang (tabellen push_log).
+//
+// Andre kald fra appen:
+//   { action: "key" }               → offentlig VAPID-nøgle til at tilmelde telefonen
+//   { action: "test", endpoint }    → send en prøve-notifikation til én telefon
+//
+// VAPID-nøglerne laves automatisk første gang og gemmes i tabellen app_secrets,
+// som kun funktionen (service role) kan læse. Der er ingen hemmeligheder i koden.
+//
+// Deploy: Supabase → Edge Functions → Deploy a new function → Via Editor,
+// navn "push-reminders", indsæt filen, og slå "Verify JWT" fra.
+
+import { createClient } from 'npm:@supabase/supabase-js@2'
+import * as webpush from 'jsr:@negrel/webpush@0.5.0'
+
+const TZ = 'Europe/Copenhagen'
+const CONTACT = 'https://kennethhojgard.github.io/hapzer/'
+const APP_URL = 'https://kennethhojgard.github.io/hapzer/#kalender'
+/** Hvor længe efter det valgte tidspunkt en påmindelse stadig må sendes */
+const WINDOW_MIN = 45
+
+// Samme ord som src/lib/thaw.ts
+const THAW_WORDS = [
+  'hakket', 'kylling', 'oksekød', 'svinekød', 'kalvekød', 'lammekød', 'kalkun', 'and ', 'mørbrad', 'kotelet',
+  'flæsk', 'medister', 'pølse', 'bøf', 'steak', 'culotte', 'filet', 'laks', 'torsk', 'sej', 'rødspætte',
+  'fisk', 'rejer', 'muslinger',
+]
+const NOT_THAW = ['bouillon', 'fond', 'fiskesauce', 'tun (dåse)', 'tun i vand']
+
+interface Recipe { id: string; title: string; timeMinutes?: number; ingredients?: { name: string }[] }
+interface Meal { recipeId?: string; note?: string; servings?: number }
+interface Prefs { thaw?: boolean; thawTime?: string; dinner?: boolean; dinnerTime?: string }
+interface Sub { endpoint: string; household_id: string; p256dh: string; auth: string; prefs: Prefs }
+
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+}
+const json = (b: unknown, status = 200) =>
+  new Response(JSON.stringify(b), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
+
+const db = createClient(
+  Deno.env.get('SUPABASE_URL')!,
+  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+  { auth: { persistSession: false } },
+)
+
+let appServerPromise: Promise<{ server: webpush.ApplicationServer; publicKey: string }> | null = null
+
+async function loadKeys() {
+  const { data } = await db.from('app_secrets').select('value').eq('name', 'vapid').maybeSingle()
+  let exported = data?.value as webpush.ExportedVapidKeys | undefined
+  if (!exported) {
+    exported = await webpush.exportVapidKeys(await webpush.generateVapidKeys({ extractable: true }))
+    // ignoreDuplicates: hvis to kald laver nøgler samtidig, vinder den første
+    await db.from('app_secrets').upsert({ name: 'vapid', value: exported }, { onConflict: 'name', ignoreDuplicates: true })
+    const again = await db.from('app_secrets').select('value').eq('name', 'vapid').single()
+    exported = again.data!.value as webpush.ExportedVapidKeys
+  }
+  const vapidKeys = await webpush.importVapidKeys(exported, { extractable: false })
+  const server = await webpush.ApplicationServer.new({ contactInformation: CONTACT, vapidKeys })
+  return { server, publicKey: await webpush.exportApplicationServerKey(vapidKeys) }
+}
+const appServer = () => (appServerPromise ??= loadKeys().catch((e) => { appServerPromise = null; throw e }))
+
+async function send(sub: Sub, payload: Record<string, unknown>) {
+  const { server } = await appServer()
+  try {
+    await server
+      .subscribe({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } })
+      .pushTextMessage(JSON.stringify(payload), { ttl: 6 * 3600, urgency: webpush.Urgency.High })
+    return true
+  } catch (e) {
+    const status = e instanceof webpush.PushMessageError ? e.response.status : 0
+    if (status === 404 || status === 410) await db.from('push_subscriptions').delete().eq('endpoint', sub.endpoint)
+    console.error('push fejlede', status, String(e))
+    return false
+  }
+}
+
+/** Dato (YYYY-MM-DD) og minutter efter midnat i dansk tid */
+function local(d: Date) {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(d)
+      .map((x) => [x.type, x.value]),
+  )
+  return { date: `${p.year}-${p.month}-${p.day}`, minutes: Number(p.hour) * 60 + Number(p.minute) }
+}
+const toMin = (t: string | undefined, fallback: string) => {
+  const [h, m] = (t || fallback).split(':').map(Number)
+  return h * 60 + (m || 0)
+}
+const due = (now: number, at: number) => now >= at && now < at + WINDOW_MIN
+
+const needsThawing = (r: Recipe) =>
+  (r.ingredients ?? []).some((i) => {
+    const n = ` ${i.name.toLowerCase()} `
+    return !NOT_THAW.some((w) => n.includes(w)) && THAW_WORDS.some((w) => n.includes(w))
+  })
+
+async function householdDay(hid: string, date: string) {
+  const { data: plan } = await db.from('entries').select('data').eq('household_id', hid).eq('kind', 'plan').eq('id', date).eq('deleted', false).maybeSingle()
+  const meal = plan?.data as Meal | undefined
+  if (!meal) return { meal: undefined, recipe: undefined }
+  let recipe: Recipe | undefined
+  if (meal.recipeId) {
+    const { data } = await db.from('entries').select('data').eq('household_id', hid).eq('kind', 'recipe').eq('id', meal.recipeId).eq('deleted', false).maybeSingle()
+    recipe = data?.data as Recipe | undefined
+  }
+  return { meal, recipe }
+}
+
+/** Sæt en påmindelse som sendt. Returnerer false hvis den allerede var sendt. */
+async function claim(key: string) {
+  const { error } = await db.from('push_log').insert({ key })
+  return !error
+}
+
+async function run() {
+  const now = new Date()
+  const today = local(now)
+  const tomorrow = local(new Date(now.getTime() + 24 * 3600 * 1000)).date
+  const { data: subs, error } = await db.from('push_subscriptions').select('endpoint, household_id, p256dh, auth, prefs')
+  if (error) throw error
+  const cache = new Map<string, Awaited<ReturnType<typeof householdDay>>>()
+  const day = async (hid: string, date: string) => {
+    const k = `${hid}:${date}`
+    if (!cache.has(k)) cache.set(k, await householdDay(hid, date))
+    return cache.get(k)!
+  }
+  let sent = 0
+  for (const sub of (subs ?? []) as Sub[]) {
+    const p = sub.prefs ?? {}
+    if (p.thaw !== false && due(today.minutes, toMin(p.thawTime, '20:00'))) {
+      const { recipe } = await day(sub.household_id, tomorrow)
+      if (recipe && needsThawing(recipe) && (await claim(`thaw:${tomorrow}:${sub.endpoint}`))) {
+        if (await send(sub, { title: '🧊 Tag op af fryseren', body: `Til i morgen: ${recipe.title}`, tag: `thaw-${tomorrow}`, url: APP_URL })) sent++
+      }
+    }
+    if (p.dinner !== false && due(today.minutes, toMin(p.dinnerTime, '16:00'))) {
+      const { meal, recipe } = await day(sub.household_id, today.date)
+      if (await claim(`dinner:${today.date}:${sub.endpoint}`)) {
+        const payload = recipe
+          ? { title: `🍽 I aften: ${recipe.title}`, body: recipe.timeMinutes ? `Tager ca. ${recipe.timeMinutes} min.` : 'Velbekomme!' }
+          : meal?.note
+            ? { title: `🍽 I aften: ${meal.note}`, body: 'Ingen madlavning i dag.' }
+            : { title: '🍽 Hvad skal I have i aften?', body: 'Der er ingen ret på madplanen i dag.' }
+        if (await send(sub, { ...payload, tag: `dinner-${today.date}`, url: APP_URL })) sent++
+      }
+    }
+  }
+  // Ryd gammel log
+  await db.from('push_log').delete().lt('sent_at', new Date(now.getTime() - 7 * 24 * 3600 * 1000).toISOString())
+  return { subscriptions: subs?.length ?? 0, sent }
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+  try {
+    const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {}
+    const action = body.action ?? new URL(req.url).searchParams.get('action') ?? 'run'
+    if (action === 'key') return json({ publicKey: (await appServer()).publicKey })
+    if (action === 'test') {
+      const { data } = await db.from('push_subscriptions').select('endpoint, household_id, p256dh, auth, prefs').eq('endpoint', body.endpoint ?? '').maybeSingle()
+      if (!data) return json({ error: 'Telefonen er ikke tilmeldt' }, 404)
+      const ok = await send(data as Sub, { title: 'Hapzer', body: 'Notifikationer virker 🎉', tag: 'test', url: APP_URL })
+      return json({ ok }, ok ? 200 : 502)
+    }
+    return json(await run())
+  } catch (e) {
+    console.error(e)
+    return json({ error: String(e) }, 500)
+  }
+})

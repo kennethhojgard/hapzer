@@ -11,6 +11,7 @@ import { useData } from './store'
 import { useSync } from './sync/sync'
 import { Login, NewPassword } from './views/Login'
 import { HouseholdSetup } from './views/HouseholdSetup'
+import { useCalendarAutoSync } from './google/autoSync'
 
 const tabFromHash = (): Tab => {
   const h = location.hash.replace('#', '') as Tab
@@ -33,6 +34,7 @@ function MainApp() {
   const [openId, setOpenId] = useState<string | null>(null)
   const [editing, setEditing] = useState<{ id?: string } | null>(null)
   const remaining = useData((d) => d.shopping.filter((i) => !i.checked).length)
+  useCalendarAutoSync()
 
   useEffect(() => {
     const onHash = () => setTab(tabFromHash())
