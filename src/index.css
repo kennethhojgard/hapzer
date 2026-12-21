@@ -116,7 +116,7 @@ h1, h2, .auth-title { font-family: var(--font-heading); }
 
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100dvh; font-size: 15px; line-height: 1.45; }
-button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; min-width: 0; overflow-wrap: break-word; }
 /* Tekst må aldrig løbe ud over en knap */
 .btn, .chip, .segmented button, .rating-btn { max-width: 100%; }
 .btn > span, .chip > span { min-width: 0; }
@@ -276,10 +276,13 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .error { color: var(--danger); font-size: 14px; }
 .add-row { display: flex; gap: 8px; }
 .field-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.field-row > span:first-child { flex: 1; min-width: 0; }
+.field-stack { display: flex; flex-direction: column; gap: 8px; }
+.field-stack > span:first-child { font-size: 15px; }
 .stepper-label { font-weight: 600; }
-.stepper { display: inline-flex; align-items: center; background: var(--surface-2); border-radius: 12px; overflow: hidden; }
+.stepper { flex: none; display: inline-flex; align-items: center; background: var(--surface-2); border-radius: 12px; overflow: hidden; }
 .stepper button { width: 44px; height: 40px; font-size: 18px; font-weight: 600; color: var(--heading); }
-.stepper span { min-width: 54px; text-align: center; font-weight: 600; font-size: 14px; }
+.stepper span { min-width: 64px; text-align: center; font-weight: 600; font-size: 14px; }
 .segmented { display: flex; background: var(--seg-bg); border-radius: var(--radius-md); padding: 4px; }
 .segmented button { flex: 1; min-height: 38px; padding: 6px 8px; border-radius: var(--radius-sm); font-weight: 600; font-size: 14px; color: var(--muted); line-height: 1.2; transition: background .2s var(--ease), color .2s var(--ease); }
 .segmented button.on { background: var(--seg-on); color: var(--heading); box-shadow: var(--elev-1); }
@@ -487,7 +490,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .top-banner {
   position: relative; overflow: hidden; isolation: isolate;
   margin: calc(-1 * (env(safe-area-inset-top) + 20px)) calc(-1 * var(--gutter)) 2px;
-  min-height: calc(env(safe-area-inset-top) + 184px);
+  min-height: calc(env(safe-area-inset-top) + clamp(124px, 21vh, 184px));
   border-radius: 0 0 var(--radius-xl) var(--radius-xl);
   background: #1D4F27; color: var(--banner-ink);
   display: flex; align-items: flex-end;
@@ -499,9 +502,9 @@ textarea.input { resize: vertical; line-height: 1.45; }
     linear-gradient(180deg, rgba(var(--banner-shade), 0) 30%, rgba(var(--banner-shade), .82) 100%),
     linear-gradient(90deg, rgba(var(--banner-shade), .55) 0%, rgba(var(--banner-shade), 0) 65%);
 }
-.top-banner-content { width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 16px var(--gutter) 18px; }
+.top-banner-content { width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 12px var(--gutter) clamp(12px, 2vh, 18px); }
 .top-banner-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; text-shadow: 0 1px 12px rgba(0, 0, 0, .25); }
-.top-banner h1 { font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; color: var(--banner-ink); overflow-wrap: anywhere; }
+.top-banner h1 { font-size: clamp(24px, 7.5vw, 30px); line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; color: var(--banner-ink); overflow-wrap: anywhere; }
 .top-banner-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #EAE56B; }
 .top-banner-sub { font-size: 14px; color: color-mix(in srgb, var(--banner-ink) 85%, transparent); }
 .top-banner-actions { display: flex; gap: 6px; flex: none; }
@@ -515,7 +518,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .banner-btn:active { transform: scale(.96); }
 .banner-btn.primary { background: var(--hapzer-cream-100); color: var(--hapzer-basil-700); border-color: transparent; }
 /* Kalender-illustrationen har kortene i midten: skub dem op, så overskriften står frit */
-.banner-kalender .top-banner-img { top: -14%; height: 114%; object-position: 50% 0; }
+.banner-kalender .top-banner-img { top: -30%; height: 130%; object-position: 50% 0; }
 @media (min-width: 560px) { .top-banner { min-height: 220px; } }
 
 /* ---------- Kalender: visninger ---------- */
@@ -526,10 +529,12 @@ textarea.input { resize: vertical; line-height: 1.45; }
 @keyframes slide-prev { from { transform: translateX(-28px); opacity: 0 } }
 .day-hero { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow: hidden; }
 .day-hero-img { position: relative; display: block; width: 100%; }
-.day-hero-img .recipe-img.hero { border-radius: 0; }
+.day-hero-img .recipe-img.hero { border-radius: 0; aspect-ratio: auto; height: clamp(96px, 20vh, 220px); }
+.day-hero-img .recipe-img.hero .recipe-img-emoji { font-size: clamp(40px, 9vh, 72px); }
+.day-hero-img .recipe-img.hero img.recipe-img-icon { width: auto; height: 80%; }
 .day-hero-tag { position: absolute; left: 12px; top: 12px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--surface); color: var(--heading); box-shadow: var(--elev-1); }
-.day-hero-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-.day-hero-title { font-size: 21px; line-height: 1.25; font-weight: 700; color: var(--heading); }
+.day-hero-body { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
+.day-hero-title { font-size: clamp(18px, 5.4vw, 21px); line-height: 1.25; font-weight: 700; color: var(--heading); }
 .day-hero .busy-line { order: 0; }
 .day-card .away-badge { order: 3; grid-column: 1 / -1; }
 .day-hero .day-rate { padding-left: 0; }
@@ -608,3 +613,12 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .budget-bar.spent span { background: var(--hapzer-teal-500, #2B7A8C); }
 .budget-bar.spent.over span { background: var(--accent); }
 .budget-card .stepper span { min-width: 72px; }
+
+/* Lave skærme (og stor systemskrift): mere kompakt, så det vigtigste står over bundmenuen */
+@media (max-height: 760px) {
+  .view { gap: 10px; padding-top: calc(env(safe-area-inset-top) + 14px); }
+  .top-banner { margin-top: calc(-1 * (env(safe-area-inset-top) + 14px)); }
+  .top-banner-sub { font-size: 13px; }
+  .segmented button { min-height: 34px; padding: 4px 8px; }
+  .day-hero .action-row .btn { min-height: 44px; }
+}

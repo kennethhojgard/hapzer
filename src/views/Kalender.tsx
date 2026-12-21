@@ -14,6 +14,7 @@ import { WeekHealth } from '../components/WeekHealth'
 import { RatingButtons } from '../components/RatingButtons'
 import type { PlannedMeal, Recipe } from '../types'
 import { TopBanner } from '../components/TopBanner'
+import { formatPortions } from '../lib/portions'
 import { RecipeImage } from '../components/RecipeImage'
 import { AbsenceBadge } from '../components/AbsenceBadge'
 import { hasShopDays, shopTripKeys } from '../lib/shopDays'
@@ -24,6 +25,7 @@ const quickNotes = ['Rester', 'Ude at spise', 'Takeaway', 'Hos familie']
 type Mode = 'dag' | 'uge' | 'maaned'
 const modeLabels: Record<Mode, string> = { dag: 'I dag', uge: 'Uge', maaned: 'Måned' }
 const monthLong = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'december']
+const portionLabel = (n: number) => (Number.isInteger(n) ? `${n} pers.` : `${formatPortions(n)} port.`)
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: string) => void; onGoShopping: () => void }) {
@@ -352,7 +354,7 @@ function DayView({ date, meal, recipe, todayKey, onOpenRecipe, onPick }: DayProp
                 <Icon name="clock" size={14} /> {recipe.timeMinutes} min
               </span>
               <span className="meta">
-                <Icon name="users" size={14} /> {meal?.servings} pers.
+                <Icon name="users" size={14} /> {portionLabel(meal?.servings ?? 1)}
               </span>
               {cost && <span className="meta num">{formatKr(cost.perServing * (meal?.servings ?? 1))}</span>}
             </div>
