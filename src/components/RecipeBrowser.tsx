@@ -10,6 +10,8 @@ import { EQUIPMENT, recipeEquipment } from '../lib/equipment'
 import { RecipeCard } from './RecipeCard'
 import { Icon } from './Icon'
 import { Sheet } from './Sheet'
+import { ThermomixBadge } from './ThermomixBadge'
+import { timeColor } from './TimeChip'
 
 type Quick = 'alle' | 'favoritter'
 type Season = 'nu' | 'saesonret'
@@ -27,6 +29,9 @@ const empty: Filters = { cuisines: [], maxTime: null, proteins: [], health: [], 
 const quickLabels: Record<Quick, string> = { alle: 'Alle', favoritter: 'Favoritter' }
 const times = [20, 30, 45, 60]
 const healthLabels = { 3: 'Let og sund', 1: 'Hyggemad' } as const
+const healthIcons = { 3: '🥗', 1: '🍕' } as const
+const proteinIcons: Record<Protein, string> = { okse: '🐄', svin: '🐖', lam: '🐑', kylling: '🐔', fisk: '🐟', skaldyr: '🦐', vegetar: '🥦' }
+const seasonIcons: Record<Season, string> = { nu: '🌱', saesonret: '🎄' }
 const seasonLabels: Record<Season, string> = { nu: 'I sæson nu', saesonret: 'Sæsonretter (fx jul)' }
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
@@ -164,6 +169,9 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
             <div className="chip-row">
               {times.map((t) => (
                 <button key={t} className={`chip${filters.maxTime === t ? ' on' : ''}`} onClick={() => setFilters({ ...filters, maxTime: filters.maxTime === t ? null : t })}>
+                  <span className="filter-clock" style={{ color: filters.maxTime === t ? undefined : timeColor(t).color }}>
+                    <Icon name="clock" size={16} />
+                  </span>
                   Under {t} min
                 </button>
               ))}
@@ -174,12 +182,12 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
             <div className="chip-row">
               {(Object.keys(proteinLabels) as Protein[]).map((p) => (
                 <button key={p} className={`chip${filters.proteins.includes(p) ? ' on' : ''}`} onClick={() => setFilters({ ...filters, proteins: toggle(filters.proteins, p) })}>
-                  {proteinLabels[p]}
+                  <span aria-hidden="true">{proteinIcons[p]}</span> {proteinLabels[p]}
                 </button>
               ))}
               {([3, 1] as const).map((h) => (
                 <button key={h} className={`chip${filters.health.includes(h) ? ' on' : ''}`} onClick={() => setFilters({ ...filters, health: toggle(filters.health, h) })}>
-                  {healthLabels[h]}
+                  <span aria-hidden="true">{healthIcons[h]}</span> {healthLabels[h]}
                 </button>
               ))}
             </div>
@@ -189,7 +197,7 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
             <div className="chip-row">
               {(Object.keys(seasonLabels) as Season[]).map((s) => (
                 <button key={s} className={`chip${filters.season === s ? ' on' : ''}`} onClick={() => setFilters({ ...filters, season: filters.season === s ? null : s })}>
-                  {seasonLabels[s]}
+                  <span aria-hidden="true">{seasonIcons[s]}</span> {seasonLabels[s]}
                 </button>
               ))}
             </div>
@@ -199,7 +207,7 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
             <div className="chip-row">
               {tools.map((e) => (
                 <button key={e.id} className={`chip${filters.equipment.includes(e.id) ? ' on' : ''}`} onClick={() => setFilters({ ...filters, equipment: toggle(filters.equipment, e.id) })}>
-                  <span aria-hidden="true">{e.emoji}</span> {e.label}
+                  {e.id === 'thermomix' ? <ThermomixBadge /> : <span aria-hidden="true">{e.emoji}</span>} {e.label}
                 </button>
               ))}
             </div>
