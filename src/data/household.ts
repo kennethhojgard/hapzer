@@ -1,5 +1,6 @@
 import type { Protein, Recipe } from '../types'
 import { parseIngredientLine } from '../lib/ingredients'
+import { HOUSEHOLD_DROP, HOUSEHOLD_STEPS, householdExtra } from './householdSteps'
 
 /**
  * Husstandens egne retter fra regnearket "Madplan.xlsx" (fanen Retter og månedsfanerne).
@@ -7,7 +8,7 @@ import { parseIngredientLine } from '../lib/ingredients'
  *
  * Retter med et Cookidoo-link har ingredienserne fra Cookidoo (regnet om til 4 personer,
  * engelske opskrifter oversat). De andre er gættet ud fra rettens navn, så indkøbslisten
- * og prisen bliver nogenlunde rigtige. Fremgangsmåden står i opskriften (url).
+ * og prisen bliver nogenlunde rigtige. Fremgangsmåden står i householdSteps.ts.
  * Alle retter er til 4 personer.
  * [id, titel, køkken, minutter, protein, sundhed 1-3, tags, ingredienser, måneder (0 = hele året), url (0 = ingen), thermomix 1/0]
  */
@@ -326,6 +327,10 @@ const defs: Def[] = [
   ["andesandwich-med-roedkaal-agurkesalat-og-brun-so", "Andesandwich med rødkål, agurkesalat og brun sovs", "Dansk", 25, "kylling", 3, ["vores madplan", "billig"], ["1 hel and", "1 brød", "1 agurk", "1 salathoved"], [1, 11, 12], 0, 0],
 ]
 
+/** Ord i ingrediensens navn, der matcher en fjernet ingrediens */
+const dropped = (id: string, name: string) =>
+  (HOUSEHOLD_DROP[id] ?? []).some((d) => name.toLowerCase().split(/\s+/).includes(d))
+
 let cached: Recipe[] | null = null
 
 export const householdRecipes = (): Recipe[] =>
@@ -339,8 +344,11 @@ export const householdRecipes = (): Recipe[] =>
     health,
     tags,
     months: months || undefined,
-    ingredients: ingredients.map(parseIngredientLine),
-    steps: [],
+    ingredients: ingredients
+      .map(parseIngredientLine)
+      .filter((ing) => !dropped(id, ing.name))
+      .concat(householdExtra(id).map(parseIngredientLine)),
+    steps: HOUSEHOLD_STEPS[id] ?? [],
     favorite: false,
     builtin: true,
     url: url || undefined,
