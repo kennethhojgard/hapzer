@@ -4,7 +4,7 @@ import { catalog } from './data/catalog'
 import { planWeek, prefsOf } from './lib/planner'
 import { addDays, fromKey, startOfWeek, toKey, weekDays } from './lib/dates'
 import { uid } from './lib/id'
-import { buildPlanItems, guessAisle, parseIngredientLine } from './lib/ingredients'
+import { buildPlanItems, DEFAULT_PANTRY, guessAisle, parseIngredientLine } from './lib/ingredients'
 import { applyCustomOffers } from './offers/offers'
 import { buildTaste } from './lib/taste'
 import { householdPortions, portionsFor } from './lib/portions'
@@ -320,8 +320,9 @@ export const useTaste = () =>
 
 // ---------- Indkøb ----------
 /** Erstatter varer fra madplanen, men beholder manuelle varer og afkrydsninger */
-export const generateShopping = (dateKeys: string[]) => {
-  const fresh = buildPlanItems(state.plan, allRecipes(state), dateKeys)
+export const generateShopping = (dateKeys: string[]): { added: number; skipped: string[] } => {
+  const skipped = new Set<string>()
+  const fresh = buildPlanItems(state.plan, allRecipes(state), dateKeys, pantryOf(state.settings), skipped)
   const checkedNames = new Set(
     state.shopping.filter((i) => i.source === 'plan' && i.checked).map((i) => i.name.toLowerCase()),
   )
@@ -337,8 +338,12 @@ export const generateShopping = (dateKeys: string[]) => {
   }
   const planItems = fresh.map((i) => ({ ...i, checked: checkedNames.has(i.name.toLowerCase()) }))
   commit({ ...state, shopping: [...planItems, ...manual] })
-  return planItems.length
+  const listed = new Set(planItems.map((i) => i.name.toLowerCase()))
+  return { added: planItems.length, skipped: [...skipped].filter((n) => !listed.has(n)).sort() }
 }
+
+export const pantryOf = (s: Settings): string[] => s.pantry ?? DEFAULT_PANTRY
+export const setPantry = (pantry: string[] | undefined) => updateSettings({ pantry })
 
 // ---------- Basisvarer ----------
 export const DEFAULT_STAPLES: Staple[] = [

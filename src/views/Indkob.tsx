@@ -36,6 +36,7 @@ export function Indkob() {
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
   const [shopping, setShopping] = useState(false)
+  const [skipped, setSkipped] = useState<string[]>([])
   const done = items.filter((i) => i.checked).length
   useOffers() // tegn listen igen, når tilbuddene ændres
 
@@ -48,7 +49,8 @@ export function Indkob() {
 
   const fromPlan = () => {
     // Faste indkøbsdage: aftenerne frem til næste indkøb. Ellers de næste 7 dage
-    const n = generateShopping(shopTripKeys(shopDays))
+    const { added: n, skipped: sk } = generateShopping(shopTripKeys(shopDays))
+    setSkipped(sk)
     if (!n) showAlert(shopDays?.days.length ? 'Der er ingen retter i madplanen frem til næste indkøb.' : 'Der er ingen retter i madplanen de næste 7 dage.')
   }
 
@@ -100,6 +102,12 @@ export function Indkob() {
           <Icon name={copied ? 'check' : 'list'} size={18} /> {copied ? 'Kopieret' : 'Kopiér liste'}
         </button>
       </div>
+
+      {skipped.length > 0 && (
+        <p className="hint pantry-hint">
+          Ikke med, fordi I altid har det hjemme: {skipped.join(', ')}. Ret listen under Basisvarer.
+        </p>
+      )}
 
       <StaplesCard />
 
