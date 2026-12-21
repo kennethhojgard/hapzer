@@ -15,6 +15,7 @@ import { Sheet } from '../components/Sheet'
 import { RecipeCard } from '../components/RecipeCard'
 import { BusyLine, CalendarWeekBar } from '../components/CalendarWeek'
 import { WeekHealth } from '../components/WeekHealth'
+import { WeekShareSheet } from '../components/WeekShareSheet'
 import { RatingButtons } from '../components/RatingButtons'
 import type { PlannedMeal, Recipe } from '../types'
 import { TopBanner } from '../components/TopBanner'
@@ -41,6 +42,7 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
   const [mode, setMode] = useState<Mode>('uge')
   const [anchor, setAnchor] = useState(() => new Date())
   const [picking, setPicking] = useState<string | null>(null)
+  const [sharing, setSharing] = useState(false)
   const [slide, setSlide] = useState<'' | 'next' | 'prev'>('')
   const plan = useData((d) => d.plan)
   const recipes = useRecipes()
@@ -252,12 +254,18 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
         <CalendarWeekBar dateKeys={keys} />
         <CookidooWeek recipes={recipes} plan={plan} dateKeys={keys} />
         {plannedCount > 0 && (
+          <button className="btn secondary full" onClick={() => setSharing(true)}>
+            <Icon name="share" size={18} /> Del eller print ugens madplan
+          </button>
+        )}
+        {plannedCount > 0 && (
           <button className="text-btn danger center" onClick={() => void askConfirm('Ryd hele ugens madplan?').then((ok): unknown => ok && clearWeek(keys))}>
             Ryd ugen
           </button>
         )}
       </section>
 
+      {sharing && <WeekShareSheet keys={keys} plan={plan} byId={byId} onClose={() => setSharing(false)} />}
       {picking && (
         <MealPicker
           dateKey={picking}

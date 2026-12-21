@@ -739,6 +739,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .freezer-list .icon-btn.on { opacity: .4; }
 .freezer-tip { background: #E6F0F7; color: #1F4E6E; }
 
+/* Del madplanen */
+.week-share-img { width: 100%; height: auto; border-radius: var(--radius-md); box-shadow: var(--shadow); }
 /* Opskriftskort: land, tid og pris på én linje, alle lige høje. Landets navn forkortes med … når der ikke er plads */
 .recipe-meta { flex-wrap: nowrap; gap: 5px; min-width: 0; }
 .recipe-meta > * { flex: none; }
