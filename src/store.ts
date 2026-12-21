@@ -359,6 +359,8 @@ export const DEFAULT_STAPLES: Staple[] = [
   { line: '1 bundt bananer' },
   { line: '1 kg æbler' },
   { line: '1 pose kaffe' },
+  { line: '1 pakke salt' },
+  { line: '1 glas peber' },
   { line: '1 pakke køkkenrulle' },
   { line: '1 pakke toiletpapir' },
 ]

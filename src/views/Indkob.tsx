@@ -109,8 +109,6 @@ export function Indkob() {
         </p>
       )}
 
-      <StaplesCard />
-
       {items.length > done && (
         <button className="btn primary full shop-online-btn" onClick={() => setShopping(true)}>
           <Icon name="indkob" size={18} /> Læg i kurv hos Nemlig eller Bilka
@@ -164,6 +162,8 @@ export function Indkob() {
           <p>Lav en madplan i Kalender, og tryk “Indkøbsliste”. Så samles og sorteres alle ingredienser efter butikkens afdelinger.</p>
         </div>
       )}
+
+      <StaplesCard />
 
       <button className="btn secondary full" onClick={() => setReceipt(true)}>
         <Icon name="check" size={18} /> Færdig med at handle? Gem kvitteringen
