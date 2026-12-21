@@ -1,7 +1,7 @@
-import { useState } from 'react'
 import { useData, updateSettings, restoreHiddenRecipes } from '../store'
 import { prefsOf } from '../lib/planner'
 import type { PlanPrefs } from '../types'
+import { Icon } from './Icon'
 
 const healthLabels = ['Ligeglad', 'Lidt', 'Meget']
 
@@ -10,7 +10,6 @@ export function PlanPrefsPanel() {
   const stored = useData((d) => d.settings.planPrefs)
   const hidden = useData((d) => d.settings.hiddenRecipes?.length ?? 0)
   const prefs = prefsOf(stored)
-  const [avoid, setAvoid] = useState(prefs.avoid.join(', '))
   const set = (patch: Partial<PlanPrefs>) => updateSettings({ planPrefs: { ...stored, ...patch } })
 
   const stepper = (label: string, key: 'fishDays' | 'veggieDays' | 'maxRedMeatDays' | 'newPerWeek', max = 7) => (
@@ -51,9 +50,9 @@ export function PlanPrefsPanel() {
           </button>
         </div>
       </div>
-      <div className="field-row">
+      <div className="field-stack">
         <span>Fokus på sundhed</span>
-        <div className="segmented compact">
+        <div className="segmented">
           {healthLabels.map((l, i) => (
             <button key={l} className={prefs.healthFocus === i ? 'on' : ''} onClick={() => set({ healthFocus: i as 0 | 1 | 2 })}>
               {l}
@@ -61,15 +60,19 @@ export function PlanPrefsPanel() {
           ))}
         </div>
       </div>
-      <label>
-        Undgå <span className="hint">adskilt med komma, fx svampe, koriander, rejer</span>
-        <input
-          className="input"
-          value={avoid}
-          onChange={(e) => setAvoid(e.target.value)}
-          onBlur={() => set({ avoid: avoid.split(',').map((w) => w.trim()).filter(Boolean) })}
-        />
-      </label>
+      {prefs.avoid.length > 0 && (
+        <div className="field-stack">
+          <span>Fravalg for hele husstanden</span>
+          <div className="chip-row">
+            {prefs.avoid.map((w) => (
+              <button key={w} className="chip small active-filter" onClick={() => set({ avoid: prefs.avoid.filter((x) => x !== w) })} aria-label={`Fjern ${w}`}>
+                {w} <Icon name="close" size={12} />
+              </button>
+            ))}
+          </div>
+          <p className="hint">Fravalg sættes nu pr. person under Personer i husstanden. Fjern dem her, når de er flyttet.</p>
+        </div>
+      )}
       {hidden > 0 && (
         <button className="text-btn" onClick={restoreHiddenRecipes}>
           Hent {hidden} slettede standardopskrifter tilbage

@@ -22,11 +22,11 @@
 .chip.warn { border-color: var(--danger); color: var(--danger); background: transparent; }
 .chip.small.warn { background: #FDECEC; color: var(--danger); }
 
-.equip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr)); gap: 8px; }
-.equip-btn { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 48px; padding: 8px 10px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); font-weight: 600; font-size: 14px; text-align: left; }
+.equip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(128px, 100%), 1fr)); gap: 8px; }
+.equip-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; min-width: 0; min-height: 72px; padding: 8px 6px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); font-weight: 600; font-size: 14px; }
 .equip-btn.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
 .equip-btn .e { font-size: 18px; flex: none; }
-.equip-label { min-width: 0; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
+.equip-label { min-width: 0; line-height: 1.2; font-size: 13px; }
 
 .conflict-box { background: #FDECEC; color: #7A1E1E; border-radius: var(--radius-md); padding: 10px 12px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
 .allergen-line { font-size: 14px; color: var(--muted); }
