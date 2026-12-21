@@ -721,3 +721,9 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .pantry-hint { margin: 4px 0 8px; }
 .shop-name { min-width: 0; align-items: center; }
 .shop-label { flex: 1; overflow-wrap: anywhere; hyphens: auto; }
+
+/* Hvad har vi i køleskabet? */
+.fridge-hit { display: flex; flex-direction: column; gap: 4px; }
+.fridge-line { font-size: 13px; color: var(--muted); padding: 0 6px; line-height: 1.35; overflow-wrap: anywhere; }
+.fridge-line strong { color: var(--text); font-weight: 600; }
+.fridge-line.ready { color: var(--primary); font-weight: 600; display: flex; align-items: center; gap: 4px; }
