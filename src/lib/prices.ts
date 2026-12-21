@@ -227,7 +227,7 @@ const base: Record<string, BasePrice> = {
   tarteletskaller: { pak: 20, stk: 2 },
   kammerjunkere: { pak: 20 },
   flutes: { stk: 12 },
-  brød: { stk: 25, slice: 1.5 },
+  brød: { kg: 50, stk: 25, slice: 1.5 },
   pizzadej: { pak: 15 },
   butterdej: { pak: 15 },
   tærtedej: { pak: 15 },

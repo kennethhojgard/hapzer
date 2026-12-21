@@ -83,9 +83,25 @@ const prettify = (amount: number | undefined, unit: string) => {
   return { amount, unit }
 }
 
+/**
+ * Pæne tal i køkkenet: 98 g → 100 g, 1,3 citron → 1,5, 1,95 fed → 2, 0,98 l → 1 l.
+ * Gram og ml til nærmeste 5 (10 over 100, 50 over 1000), stk. og skefulde til hele eller halve.
+ */
+export const niceAmount = (amount: number, unit?: string) => {
+  if (amount <= 0) return amount
+  const u = (unit ?? '').toLowerCase()
+  const step = (n: number, s: number) => Math.max(s, Math.round(n / s) * s)
+  if (u === 'g' || u === 'ml') return amount < 10 ? step(amount, 1) : amount < 100 ? step(amount, 5) : amount < 1000 ? step(amount, 10) : step(amount, 50)
+  if (u === 'kg' || u === 'l') return step(amount, 0.1)
+  if (u === 'dl') return step(amount, 0.5)
+  if (u === 'knivspids' || u === 'knivspidser') return step(amount, 1)
+  if ((u === 'tsk' || u === 'spsk') && amount < 1) return step(amount, 0.25)
+  return amount >= 5 ? Math.round(amount) : step(amount, 0.5)
+}
+
 export const formatAmount = (amount?: number, unit?: string) => {
   if (amount == null || Number.isNaN(amount)) return unit ?? ''
-  const rounded = amount >= 10 ? Math.round(amount) : Math.round(amount * 100) / 100
+  const rounded = niceAmount(amount, unit)
   const s = rounded.toLocaleString('da-DK', { maximumFractionDigits: 2 })
   return unit ? `${s} ${unit}` : s
 }
@@ -217,7 +233,7 @@ export const parseIngredientLine = (line: string): Ingredient => {
 }
 
 export const ingredientToLine = (i: Ingredient) =>
-  [i.amount != null ? formatAmount(i.amount) : '', i.unit ?? '', i.name].filter(Boolean).join(' ')
+  [i.amount != null ? (Math.round(i.amount * 100) / 100).toLocaleString('da-DK', { maximumFractionDigits: 2 }) : '', i.unit ?? '', i.name].filter(Boolean).join(' ')
 
 /** Mængde til indkøbslisten: rundet op til noget man kan købe og altid med enhed, fx "2 stk." */
 export const formatBuyAmount = (amount?: number, unit?: string) => {
