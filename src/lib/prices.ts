@@ -323,7 +323,30 @@ const DEFAULT_UNKNOWN = 8
 const findBase = (name: string) => {
   const n = name.toLowerCase()
   const k = keys.find((key) => n.includes(key))
-  return k ? { key: k, price: base[k] } : undefined
+  if (!k) return undefined
+  const l = learned[k]
+  return { key: k, price: l ? { ...base[k], ...l } : base[k] }
+}
+
+// ---------- Husstandens egne priser fra kvitteringer ----------
+export type LearnedPrices = Record<string, Partial<Record<PriceUnit, number>>>
+let learned: LearnedPrices = {}
+
+/** Kaldes når kvitteringerne ændres. Priserne bruges i stedet for standardprisen */
+export const setLearnedPrices = (l: LearnedPrices) => {
+  learned = l
+  offerListeners.forEach((fn) => fn())
+}
+
+/** Standardprisen uden husstandens egne priser, fx til at sammenligne med */
+export function basePriceOf(key: string): Partial<Record<PriceUnit, number>> | undefined {
+  const p = base[key]
+  if (!p) return undefined
+  const out: Partial<Record<PriceUnit, number>> = {}
+  for (const u of ['kg', 'l', 'stk', 'pak'] as const) if (p[u] != null) out[u] = p[u]
+  if (out.kg == null && p.stk != null && p.w) out.kg = (p.stk / p.w) * 1000
+  if (out.stk == null && p.kg != null && p.w) out.stk = (p.kg * p.w) / 1000
+  return out
 }
 
 /** Alle nøgleord i pristabellen, længste først */
@@ -418,11 +441,11 @@ export interface RecipeCost {
   unknown: string[]
 }
 
-const costCache = new WeakMap<Recipe, { offers: Offer[]; cost: RecipeCost }>()
+const costCache = new WeakMap<Recipe, { offers: Offer[]; learned: LearnedPrices; cost: RecipeCost }>()
 
 export function recipeCost(recipe: Recipe): RecipeCost {
   const hit = costCache.get(recipe)
-  if (hit && hit.offers === offers) return hit.cost
+  if (hit && hit.offers === offers && hit.learned === learned) return hit.cost
   let total = 0
   let saved = 0
   const onOffer: string[] = []
@@ -435,7 +458,7 @@ export function recipeCost(recipe: Recipe): RecipeCost {
     if (!p.known) unknown.push(ing.name)
   }
   const cost = { total, perServing: total / (recipe.servings || 1), saved, onOffer, unknown }
-  costCache.set(recipe, { offers, cost })
+  costCache.set(recipe, { offers, learned, cost })
   return cost
 }
 

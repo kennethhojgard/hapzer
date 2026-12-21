@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { AppData, CustomOffer, MealPlan, Person, PlannedMeal, Rating, Recipe, Settings, ShoppingItem } from './types'
+import type { AppData, CustomOffer, MealPlan, Person, PlannedMeal, Rating, Receipt, Recipe, Settings, ShopDays, ShoppingItem } from './types'
 import { catalog } from './data/catalog'
 import { planWeek, prefsOf } from './lib/planner'
 import { addDays, fromKey, startOfWeek, toKey, weekDays } from './lib/dates'
@@ -10,6 +10,7 @@ import { buildTaste } from './lib/taste'
 import { householdPortions, portionsFor } from './lib/portions'
 import { canMake } from './lib/equipment'
 import { fitsHousehold } from './lib/allergens'
+import { applyReceiptPrices } from './receipts/learned'
 
 /**
  * Datalagring. Alt går gennem dette modul. Data gemmes altid i localStorage,
@@ -39,6 +40,7 @@ const load = (): AppData => {
 let state: AppData = load()
 // Husstandens egne tilbud bruges af madplanen og indkøbslisten
 applyCustomOffers(state.settings.customOffers)
+applyReceiptPrices(state.receipts, toKey(new Date()))
 const listeners = new Set<() => void>()
 
 type CommitHook = (prev: AppData, next: AppData) => void
@@ -52,6 +54,7 @@ const commit = (next: AppData, origin: 'local' | 'remote' = 'local') => {
   const prev = state
   state = next
   applyCustomOffers(state.settings.customOffers)
+  applyReceiptPrices(state.receipts, toKey(new Date()))
   try {
     localStorage.setItem(KEY, JSON.stringify(state))
   } catch {
@@ -72,6 +75,7 @@ window.addEventListener('storage', (e) => {
   if (e.key === KEY) {
     state = load()
     applyCustomOffers(state.settings.customOffers)
+    applyReceiptPrices(state.receipts, toKey(new Date()))
     listeners.forEach((l) => l())
   }
 })
@@ -393,3 +397,87 @@ export const importPlanEntries = (entries: Record<string, string>) => {
   if (n) commit({ ...state, plan })
   return n
 }
+
+// ---------- Fravær ----------
+export const AWAY_NOTE = 'Ude at spise'
+
+/** Markér at hele husstanden spiser ude. Dagen får ingen ret og kommer ikke på indkøbslisten */
+export const markAway = (dateKey: string, title?: string, from: 'calendar' | 'manual' = 'manual') =>
+  setMeal(dateKey, { note: AWAY_NOTE, servings: state.settings.defaultServings, away: { from, title } })
+
+/**
+ * Fortryd "ude". En markering fra kalenderen huskes som fortrudt, så den ikke kommer igen,
+ * og dagen får et nyt forslag.
+ */
+export const clearAway = (dateKey: string) => {
+  const meal = state.plan[dateKey]
+  if (meal?.away?.from === 'calendar') {
+    const dismissed = new Set(state.settings.awayDismissed ?? [])
+    dismissed.add(dateKey)
+    const today = todayKey()
+    updateSettings({ awayDismissed: [...dismissed].filter((k) => k >= today).sort() })
+  }
+  setMeal(dateKey, null)
+  if (dateKey >= todayKey()) rerollDay(dateKey)
+}
+
+/**
+ * Læg kalenderens "spiser ude"-aftaler ind i madplanen. found: dato → aftalens titel for de dage
+ * kalenderen er læst. Dage en person selv har valgt en ret til, røres ikke (de får et forslag i
+ * dagkortet i stedet). Forsvinder aftalen fra kalenderen, fjernes markeringen igen.
+ * device: denne telefons id, så en markering kun fjernes af den telefon der satte den.
+ */
+export const applyAwayFromCalendar = (checked: string[], found: Record<string, string>, device: string) => {
+  const today = todayKey()
+  const dismissed = new Set(state.settings.awayDismissed ?? [])
+  const plan = { ...state.plan }
+  const refill: string[] = []
+  let changed = false
+  for (const k of checked) {
+    if (k < today) continue
+    const cur = plan[k]
+    const title = found[k]
+    if (title && !dismissed.has(k)) {
+      if (cur?.away) {
+        if (cur.away.from === 'calendar' && cur.away.device === device && cur.away.title !== title) {
+          plan[k] = { ...cur, away: { from: 'calendar', title, device } }
+          changed = true
+        }
+      } else if (!cur || cur.auto) {
+        plan[k] = { note: AWAY_NOTE, servings: state.settings.defaultServings, away: { from: 'calendar', title, device } }
+        changed = true
+      }
+    } else if (!title && cur?.away?.from === 'calendar' && cur.away.device === device) {
+      // Kun den telefon der fandt aftalen, kan se at den er væk (de andre læser måske andre kalendere)
+      delete plan[k]
+      refill.push(k)
+      changed = true
+    }
+  }
+  if (changed) commit({ ...state, plan })
+  refill.forEach(rerollDay)
+}
+
+// ---------- Faste indkøbsdage ----------
+export const updateShopDays = (s: Partial<ShopDays>) => {
+  const cur: ShopDays = state.settings.shopDays ?? { days: [], mode: 'butik' }
+  const today = todayKey()
+  const next = { ...cur, ...s }
+  // Ryd gamle undtagelser
+  next.skip = next.skip?.filter((k) => k >= today)
+  next.extra = next.extra?.filter((k) => k >= today)
+  updateSettings({ shopDays: next })
+}
+
+// ---------- Kvitteringer ----------
+export const saveReceipt = (r: Omit<Receipt, 'id' | 'createdAt'> & { id?: string; createdAt?: number }) => {
+  const receipt: Receipt = { ...r, id: r.id ?? uid(), createdAt: r.createdAt ?? Date.now() }
+  const list = state.receipts ?? []
+  const exists = list.some((x) => x.id === receipt.id)
+  const receipts = exists ? list.map((x) => (x.id === receipt.id ? receipt : x)) : [receipt, ...list]
+  receipts.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)
+  commit({ ...state, receipts })
+  return receipt.id
+}
+
+export const deleteReceipt = (id: string) => commit({ ...state, receipts: (state.receipts ?? []).filter((r) => r.id !== id) })
