@@ -1,4 +1,5 @@
 import { TimeChip } from '../components/TimeChip'
+import { PriceChip } from '../components/PriceChip'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CuisineLabel } from '../components/CuisineIcon'
 import { useData, useRecipes, useRemoteLoaded, useSuitable, setMeal, suggestWeek, clearWeek, generateShopping, rerollDay, autofillUpcoming } from '../store'
@@ -330,7 +331,7 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
               <span className="meta">
                 <Icon name="users" size={14} /> {portionLabel(meal?.servings ?? 1)}
               </span>
-              {cost && <span className="meta num">{formatKr(cost.perServing * (meal?.servings ?? 1))}</span>}
+              {cost && <PriceChip kr={cost.perServing * (meal?.servings ?? 1)} small />}
             </div>
             <BirthdayLine dateKey={key} />
             <BusyLine dateKey={key} />
