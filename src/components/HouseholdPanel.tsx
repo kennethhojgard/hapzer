@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { displayName, leaveHousehold, setLocalOnly, signOut, syncLabel, useSync } from '../sync/sync'
+import { displayName, isAdmin, leaveHousehold, newInviteCode, removeMember, setLocalOnly, signOut, syncLabel, useSync } from '../sync/sync'
+import { Icon } from './Icon'
 
 export function HouseholdPanel() {
   const st = useSync()
@@ -35,6 +36,7 @@ export function HouseholdPanel() {
   }
 
   const me = st.session?.user.id
+  const admin = isAdmin(st)
   return (
     <div className="panel">
       <div className="field-row">
@@ -51,13 +53,37 @@ export function HouseholdPanel() {
           {copied ? 'Kopieret' : 'Del kode'}
         </button>
       </div>
+      {admin && (
+        <button
+          className="text-btn align-start"
+          onClick={() =>
+            confirm('Lav en ny kode? Den gamle virker så ikke længere, men nuværende medlemmer bliver.') &&
+            newInviteCode().catch((e: Error) => alert(e.message))
+          }
+        >
+          Lav ny kode
+        </button>
+      )}
 
       <ul className="member-list">
         {st.members.map((m) => (
           <li key={m.user_id}>
             <span className="avatar" aria-hidden="true">{(m.display_name ?? '?').slice(0, 1).toUpperCase()}</span>
             <span>{m.display_name ?? 'Ukendt'}</span>
+            {m.role === 'admin' && <span className="chip small admin">Admin</span>}
             {m.user_id === me && <span className="chip small">Dig</span>}
+            {admin && m.user_id !== me && (
+              <button
+                className="icon-btn small subtle member-remove"
+                aria-label={`Fjern ${m.display_name ?? 'medlem'}`}
+                onClick={() =>
+                  confirm(`Fjern ${m.display_name ?? 'medlemmet'} fra husstanden?`) &&
+                  removeMember(m.user_id).catch((e: Error) => alert(e.message))
+                }
+              >
+                <Icon name="close" size={18} />
+              </button>
+            )}
           </li>
         ))}
       </ul>

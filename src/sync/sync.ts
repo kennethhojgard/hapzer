@@ -12,6 +12,7 @@ export interface Household {
 export interface Member {
   user_id: string
   display_name: string | null
+  role?: 'admin' | 'member'
 }
 
 export type Phase = 'disabled' | 'starting' | 'signed-out' | 'recovery' | 'no-household' | 'ready'
@@ -172,8 +173,17 @@ async function pull() {
 async function loadMembers() {
   const h = status.household
   if (!supabase || !h) return
-  const { data } = await supabase.from('household_members').select('user_id,display_name').eq('household_id', h.id).order('joined_at')
+  const { data } = await supabase.from('household_members').select('*').eq('household_id', h.id).order('joined_at')
   if (data) set({ members: data as Member[] })
+  // Er man selv blevet fjernet, sendes man tilbage til husstandsskærmen
+  const me = status.session?.user.id
+  if (data && me && !data.some((m: Member) => m.user_id === me)) {
+    leaveSession()
+    rememberHousehold(null)
+    outbox = {}
+    saveOutbox()
+    set({ household: null, members: [], phase: 'no-household' })
+  }
 }
 
 // ---------- Live-opdateringer ----------
@@ -371,6 +381,26 @@ export async function leaveHousehold() {
   outbox = {}
   saveOutbox()
   set({ household: null, members: [], phase: 'no-household' })
+}
+
+export const isAdmin = (st: SyncStatus) => st.members.some((m) => m.user_id === st.session?.user.id && m.role === 'admin')
+
+export async function removeMember(userId: string) {
+  const h = status.household
+  if (!h) return
+  const { error } = await need().from('household_members').delete().eq('household_id', h.id).eq('user_id', userId)
+  if (error) throw error
+  await loadMembers()
+}
+
+export async function newInviteCode() {
+  const h = status.household
+  if (!h) return
+  const { data, error } = await need().rpc('new_invite_code', { hid: h.id })
+  if (error) throw error
+  const next = { ...h, invite_code: data as string }
+  rememberHousehold(next)
+  set({ household: next })
 }
 
 export function setLocalOnly(on: boolean) {

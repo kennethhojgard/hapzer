@@ -340,3 +340,6 @@ textarea.input { resize: vertical; line-height: 1.45; }
   width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center;
   background: var(--secondary); color: var(--secondary-ink); font-weight: 700; font-size: 14px;
 }
+.chip.small.admin { background: #FCFBE6; color: #524E06; }
+.member-remove { margin-left: auto; }
+.text-btn.align-start { align-self: flex-start; margin-top: -6px; }
