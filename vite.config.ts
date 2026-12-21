@@ -13,7 +13,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       // Push-notifikationer håndteres i public/push-sw.js
       workbox: { importScripts: ['push-sw.js'] },
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.ico', 'favicon.png', 'favicon-32.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'Hapzer – madplan',
         short_name: 'Hapzer',
@@ -27,7 +27,8 @@ export default defineConfig({
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
     }),
