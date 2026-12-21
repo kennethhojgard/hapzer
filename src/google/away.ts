@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { applyAwayFromCalendar, useRemoteLoaded } from '../store'
+import { addCalendarBirthdays, applyAwayFromCalendar, useRemoteLoaded } from '../store'
 import { useSync } from '../sync/sync'
 import { awayEvent } from '../lib/absence'
 import { useGoogle } from './calendar'
@@ -25,6 +25,11 @@ export function useAwayDetection() {
   const remoteLoaded = useRemoteLoaded()
   const ready = phase === 'disabled' || localOnly || (phase === 'ready' && remoteLoaded)
   const busy = g.settings.connected ? g.busy : null
+  const scan = g.birthdayScan
+
+  useEffect(() => {
+    if (ready && Object.keys(scan).length) addCalendarBirthdays(scan)
+  }, [ready, scan])
 
   useEffect(() => {
     if (!ready || !busy) return
@@ -34,5 +39,8 @@ export function useAwayDetection() {
       if (e) found[k] = e.title
     }
     applyAwayFromCalendar(Object.keys(busy), found, deviceId())
+    const birthdays: Record<string, string[]> = {}
+    for (const [k, day] of Object.entries(busy)) if (day.birthdays?.length) birthdays[k] = day.birthdays
+    addCalendarBirthdays(birthdays)
   }, [ready, busy])
 }

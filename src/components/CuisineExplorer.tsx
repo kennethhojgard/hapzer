@@ -1,6 +1,9 @@
 import { useMemo } from 'react'
 import { CuisineLabel } from './CuisineIcon'
-import { useData, useRecipes, useTaste } from '../store'
+import { setMeal, useData, useRecipes, useSuitable, useTaste } from '../store'
+import { weekChallenge } from '../lib/challenge'
+import { dayName, shortDate, startOfWeek, toKey, weekDays } from '../lib/dates'
+import { Icon } from './Icon'
 import { cuisineColor } from '../lib/cuisine'
 import { averageRating, ratingEmoji } from '../lib/taste'
 import { RecipeCard } from './RecipeCard'
@@ -26,14 +29,15 @@ export function CuisineExplorer({ onPickCuisine, onOpenRecipe }: { onPickCuisine
     return [...m.values()].sort((a, b) => Number(a.tried > 0) - Number(b.tried > 0) || b.total - a.total || a.name.localeCompare(b.name, 'da'))
   }, [recipes, taste, ratings])
 
-  // Ugens udfordring: en ret fra et køkken I ikke har prøvet. Skifter hver uge
-  const challenge = useMemo(() => {
-    const fresh = recipes.filter((r) => !taste.triedCuisines.has(r.cuisine) && !taste.tried.has(r.id))
-    const pool = fresh.length ? fresh : recipes.filter((r) => !taste.tried.has(r.id))
-    if (!pool.length) return undefined
-    const week = Math.floor(Date.now() / (7 * 86400000))
-    return [...pool].sort((a, b) => a.id.localeCompare(b.id))[week % pool.length]
-  }, [recipes, taste])
+  // Ugens udfordring hører til madplanen: den nye ret i ugens plan, ellers et forslag man kan lægge ind
+  const plan = useData((d) => d.plan)
+  const defaultServings = useData((d) => d.settings.defaultServings)
+  const suitable = useSuitable()
+  const todayKey = toKey(new Date())
+  const weekKeys = useMemo(() => weekDays(startOfWeek(new Date())).map(toKey), [])
+  const challenge = useMemo(() => weekChallenge(recipes, ratings, plan, weekKeys, (r) => suitable(r)), [recipes, ratings, plan, weekKeys, suitable])
+  // Dage tilbage i ugen, hvor man kan lægge den ind. Ledige dage og forslag først
+  const freeDays = weekKeys.filter((k) => k >= todayKey && !plan[k]?.away && (!plan[k] || plan[k].auto))
 
   const untried = cuisines.filter((c) => c.tried === 0).length
 
@@ -43,9 +47,30 @@ export function CuisineExplorer({ onPickCuisine, onOpenRecipe }: { onPickCuisine
         <div className="challenge">
           <strong>Ugens udfordring</strong>
           <p className="subtle">
-            {taste.triedCuisines.has(challenge.cuisine) ? 'En ret I ikke har smagt endnu' : `Et køkken I ikke har smagt endnu: ${challenge.cuisine}`}
+            {challenge.newCuisine ? `Et køkken I ikke har smagt før: ${challenge.recipe.cuisine}` : 'En ret I ikke har smagt før'}
           </p>
-          <RecipeCard recipe={challenge} compact onClick={() => onOpenRecipe(challenge.id)} />
+          <RecipeCard recipe={challenge.recipe} compact onClick={() => onOpenRecipe(challenge.recipe.id)} />
+          {challenge.dateKey ? (
+            <p className="challenge-day">
+              <Icon name="kalender" size={16} /> Står på madplanen {dayName(new Date(challenge.dateKey + 'T12:00'))} {shortDate(new Date(challenge.dateKey + 'T12:00'))}
+            </p>
+          ) : freeDays.length ? (
+            <>
+              <p className="hint">Læg den på madplanen i denne uge:</p>
+              <div className="chip-row">
+                {freeDays.map((k) => {
+                  const d = new Date(k + 'T12:00')
+                  return (
+                    <button key={k} className="chip" onClick={() => setMeal(k, { recipeId: challenge.recipe.id, servings: defaultServings })}>
+                      {dayName(d).slice(0, 3)} {d.getDate()}.
+                    </button>
+                  )
+                })}
+              </div>
+            </>
+          ) : (
+            <p className="hint">Ugens madplan er fuld. Åbn retten for at lægge den ind en anden dag.</p>
+          )}
         </div>
       )}
       <p className="subtle">

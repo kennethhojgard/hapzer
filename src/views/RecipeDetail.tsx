@@ -63,7 +63,9 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
 
   return (
     <Sheet title={recipe.title} onClose={onClose}>
-      <RecipeImage recipe={recipe} size="hero" />
+      <div className="detail-hero">
+        <RecipeImage recipe={recipe} size="hero" />
+      </div>
       <div className="detail-meta">
         {recipe.thermomix && <ThermomixBadge large />}
         <span className="chip">
@@ -72,18 +74,7 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
         <span className="meta">
           <Icon name="clock" size={16} /> {recipe.timeMinutes} min
         </span>
-        {recipe.tags.map((t) => (
-          <span key={t} className="chip outline">
-            {t}
-          </span>
-        ))}
       </div>
-
-      {recipe.url && (
-        <a className="btn primary full recipe-link" href={recipe.url} target="_blank" rel="noopener noreferrer">
-          {recipeLinkLabel(recipe.url)}
-        </a>
-      )}
 
       {(conflicts.length > 0 || missing.length > 0) && (
         <div className="conflict-box">
@@ -96,70 +87,11 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
         </div>
       )}
 
-      <div className="facts">
-        <div>
-          <span className="fact-label">Pris</span>
-          <strong>{formatKr(cost.perServing * s)}</strong>
-          <span className="hint">ca. {formatKr(cost.perServing)} pr. person</span>
-        </div>
-        <div>
-          <span className="fact-label">Hovedingrediens</span>
-          <strong>{proteinLabels[proteinOf(recipe)]}</strong>
-          <span className="hint">{healthText[healthOf(recipe)]}</span>
-        </div>
-      </div>
-      {(season.inSeason.length > 0 || season.outOfSeason.length > 0 || season.seasonalDish) && (
-        <p className="season-line">
-          {season.seasonalDish && <strong>Sæsonret lige nu. </strong>}
-          {season.inSeason.length > 0 && <>I sæson: {season.inSeason.join(', ')}. </>}
-          {season.outOfSeason.length > 0 && <>Ikke dansk sæson nu: {season.outOfSeason.join(', ')}.</>}
-        </p>
+      {recipe.url && (
+        <a className="btn primary full recipe-link" href={recipe.url} target="_blank" rel="noopener noreferrer">
+          {recipeLinkLabel(recipe.url)}
+        </a>
       )}
-      <p className="season-line">
-        <strong>Sundhed:</strong> {nutBits.join(', ')}.
-      </p>
-      {nutrients.coverage >= 0.6 && recipe.ingredients.length >= 4 && nutrients.perPortion.kcal >= 150 && nutrients.perPortion.kcal <= 2000 && (
-        <div className="nutri-grid" aria-label="Næringsindhold pr. voksenportion">
-          <div>
-            <span className="fact-label">Energi, ca.</span>
-            <strong>{Math.round(nutrients.perPortion.kcal / 10) * 10} kcal</strong>
-          </div>
-          <div>
-            <span className="fact-label">Protein</span>
-            <strong>{Math.round(nutrients.perPortion.protein)} g</strong>
-          </div>
-          <div>
-            <span className="fact-label">Kostfibre</span>
-            <strong>{Math.round(nutrients.perPortion.fiber)} g</strong>
-          </div>
-        </div>
-      )}
-      {allergens.length > 0 && (
-        <p className="allergen-line">
-          Indeholder sandsynligvis:{' '}
-          {allergens.map((a, i) => (
-            <span key={a} className={myAllergens.has(a) ? 'offer-text' : ''}>
-              {i > 0 && ', '}
-              {allergenLabel(a)}
-            </span>
-          ))}
-        </p>
-      )}
-      {cost.onOffer.length > 0 && <p className="season-line offer-text">På tilbud: {cost.onOffer.join(', ')}</p>}
-
-      <div className="detail-actions">
-        <button className={`btn secondary${recipe.favorite ? ' fav-on' : ''}`} onClick={() => toggleFavorite(recipe.id)}>
-          <Icon name="heart" size={18} filled={recipe.favorite} /> {recipe.favorite ? 'Favorit' : 'Gør til favorit'}
-        </button>
-        <button className="btn secondary" onClick={onEdit}>
-          <Icon name="edit" size={18} /> Rediger
-        </button>
-      </div>
-
-      <h3>Hvad synes du?</h3>
-      <RatingButtons recipeId={recipe.id} />
-      <OthersRatings recipeId={recipe.id} />
-      <p className="hint">Madplanen lærer af jeres bedømmelser: flere retter som dem I elsker, og ikke dem I siger nej tak til.</p>
 
       <div className="field-row">
         <h3>Ingredienser</h3>
@@ -227,6 +159,82 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
         ))}
       </div>
       {planned && <p className="toast-inline">{planned}</p>}
+
+      <div className="detail-actions">
+        <button className={`btn secondary${recipe.favorite ? ' fav-on' : ''}`} onClick={() => toggleFavorite(recipe.id)}>
+          <Icon name="heart" size={18} filled={recipe.favorite} /> {recipe.favorite ? 'Favorit' : 'Gør til favorit'}
+        </button>
+        <button className="btn secondary" onClick={onEdit}>
+          <Icon name="edit" size={18} /> Rediger
+        </button>
+      </div>
+
+      <h3>Hvad synes du?</h3>
+      <RatingButtons recipeId={recipe.id} />
+      <OthersRatings recipeId={recipe.id} />
+      <p className="hint">Madplanen lærer af jeres bedømmelser: flere retter som dem I elsker, og ikke dem I siger nej tak til.</p>
+
+      <h3>Pris og sundhed</h3>
+      <div className="facts">
+        <div>
+          <span className="fact-label">Pris</span>
+          <strong>{formatKr(cost.perServing * s)}</strong>
+          <span className="hint">ca. {formatKr(cost.perServing)} pr. person</span>
+        </div>
+        <div>
+          <span className="fact-label">Hovedingrediens</span>
+          <strong>{proteinLabels[proteinOf(recipe)]}</strong>
+          <span className="hint">{healthText[healthOf(recipe)]}</span>
+        </div>
+      </div>
+      {(season.inSeason.length > 0 || season.outOfSeason.length > 0 || season.seasonalDish) && (
+        <p className="season-line">
+          {season.seasonalDish && <strong>Sæsonret lige nu. </strong>}
+          {season.inSeason.length > 0 && <>I sæson: {season.inSeason.join(', ')}. </>}
+          {season.outOfSeason.length > 0 && <>Ikke dansk sæson nu: {season.outOfSeason.join(', ')}.</>}
+        </p>
+      )}
+      <p className="season-line">
+        <strong>Sundhed:</strong> {nutBits.join(', ')}.
+      </p>
+      {nutrients.coverage >= 0.6 && recipe.ingredients.length >= 4 && nutrients.perPortion.kcal >= 150 && nutrients.perPortion.kcal <= 2000 && (
+        <div className="nutri-grid" aria-label="Næringsindhold pr. voksenportion">
+          <div>
+            <span className="fact-label">Energi, ca.</span>
+            <strong>{Math.round(nutrients.perPortion.kcal / 10) * 10} kcal</strong>
+          </div>
+          <div>
+            <span className="fact-label">Protein</span>
+            <strong>{Math.round(nutrients.perPortion.protein)} g</strong>
+          </div>
+          <div>
+            <span className="fact-label">Kostfibre</span>
+            <strong>{Math.round(nutrients.perPortion.fiber)} g</strong>
+          </div>
+        </div>
+      )}
+      {allergens.length > 0 && (
+        <p className="allergen-line">
+          Indeholder sandsynligvis:{' '}
+          {allergens.map((a, i) => (
+            <span key={a} className={myAllergens.has(a) ? 'offer-text' : ''}>
+              {i > 0 && ', '}
+              {allergenLabel(a)}
+            </span>
+          ))}
+        </p>
+      )}
+      {cost.onOffer.length > 0 && <p className="season-line offer-text">På tilbud: {cost.onOffer.join(', ')}</p>}
+
+      {recipe.tags.length > 0 && (
+        <div className="detail-meta">
+        {recipe.tags.map((t) => (
+          <span key={t} className="chip outline">
+            {t}
+          </span>
+        ))}
+        </div>
+      )}
 
       <button
         className="btn ghost danger full"

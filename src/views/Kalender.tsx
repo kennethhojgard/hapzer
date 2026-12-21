@@ -18,6 +18,8 @@ import { TopBanner } from '../components/TopBanner'
 import { formatPortions } from '../lib/portions'
 import { RecipeImage } from '../components/RecipeImage'
 import { AbsenceBadge } from '../components/AbsenceBadge'
+import { BirthdayLine, BirthdayMini } from '../components/BirthdayFlag'
+import { weekChallenge } from '../lib/challenge'
 import { hasShopDays, shopTripKeys } from '../lib/shopDays'
 import { EatersField, type Eating } from '../components/EatersField'
 
@@ -50,6 +52,11 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
   const month = days[3].getMonth() + 1
   const seasonal = useMemo(() => inSeasonNow(month).slice(0, 8), [month])
   const byId = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes])
+  const ratings = useData((d) => d.settings.ratings)
+  // Ugens udfordring (en ny ret) markeres på sin dag, så den hænger sammen med Opskrifter → Køkkener
+  const challengeKey = useMemo(() => weekChallenge(recipes, ratings, plan, keys)?.dateKey, [recipes, ratings, plan, keys])
+  const dayAnchorKeys = useMemo(() => weekDays(startOfWeek(anchor)).map(toKey), [anchor])
+  const dayChallengeKey = useMemo(() => weekChallenge(recipes, ratings, plan, dayAnchorKeys)?.dateKey, [recipes, ratings, plan, dayAnchorKeys])
 
   // Præudfyld denne og næste uge. I en husstand venter vi til husstandens madplan er hentet,
   // så vi ikke fylder dage ud som en anden allerede har planlagt.
@@ -145,6 +152,7 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
             meal={plan[toKey(anchor)]}
             recipe={plan[toKey(anchor)]?.recipeId ? byId.get(plan[toKey(anchor)]!.recipeId!) : undefined}
             todayKey={todayKey}
+            challenge={dayChallengeKey === toKey(anchor)}
             onOpenRecipe={onOpenRecipe}
             onPick={setPicking}
           />
@@ -173,6 +181,7 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
                     meal={meal}
                     recipe={recipe}
                     todayKey={todayKey}
+                    challenge={challengeKey === key}
                     onOpenRecipe={onOpenRecipe}
                     onPick={setPicking}
                   />
@@ -279,11 +288,13 @@ type DayProps = {
   meal?: PlannedMeal
   recipe?: Recipe
   todayKey: string
+  /** Dagens ret er ugens udfordring */
+  challenge?: boolean
   onOpenRecipe: (id: string) => void
   onPick: (key: string) => void
 }
 
-function DayCard({ date, dateKey: key, meal, recipe, todayKey, onOpenRecipe, onPick }: DayProps & { dateKey: string }) {
+function DayCard({ date, dateKey: key, meal, recipe, todayKey, challenge, onOpenRecipe, onPick }: DayProps & { dateKey: string }) {
   const isToday = key === todayKey
   const holiday = holidayOf(key)
   const past = key < todayKey
@@ -293,8 +304,10 @@ function DayCard({ date, dateKey: key, meal, recipe, todayKey, onOpenRecipe, onP
         <span className="day-name">{dayName(date).slice(0, 3)}</span>
         <span className="day-num">{date.getDate()}</span>
         {holiday && <span className="day-tag">{holiday.label}</span>}
-        {!holiday && meal?.auto && recipe && <span className="day-tag soft">Forslag</span>}
+        {!holiday && challenge && recipe && <span className="day-tag challenge-tag">Udfordring</span>}
+        {!holiday && !challenge && meal?.auto && recipe && <span className="day-tag soft">Forslag</span>}
       </div>
+      <BirthdayLine dateKey={key} />
       <BusyLine dateKey={key} />
       <AbsenceBadge dateKey={key} />
       {recipe ? (
@@ -334,7 +347,7 @@ function DayCard({ date, dateKey: key, meal, recipe, todayKey, onOpenRecipe, onP
 }
 
 /** "I dag"-visningen: dagens ret stort med billede */
-function DayView({ date, meal, recipe, todayKey, onOpenRecipe, onPick }: DayProps) {
+function DayView({ date, meal, recipe, todayKey, challenge, onOpenRecipe, onPick }: DayProps) {
   const key = toKey(date)
   const holiday = holidayOf(key)
   const past = key < todayKey
@@ -345,7 +358,9 @@ function DayView({ date, meal, recipe, todayKey, onOpenRecipe, onPick }: DayProp
         <>
           <button className="day-hero-img" onClick={() => onOpenRecipe(recipe.id)} aria-label={`Åbn ${recipe.title}`}>
             <RecipeImage recipe={recipe} size="hero" />
-            {(holiday || meal?.auto) && <span className="day-hero-tag">{holiday ? holiday.label : 'Forslag'}</span>}
+            {(holiday || challenge || meal?.auto) && (
+              <span className="day-hero-tag">{holiday ? holiday.label : challenge ? 'Ugens udfordring' : 'Forslag'}</span>
+            )}
           </button>
           <div className="day-hero-body">
             <h2 className="day-hero-title">{recipe.title}</h2>
@@ -361,6 +376,7 @@ function DayView({ date, meal, recipe, todayKey, onOpenRecipe, onPick }: DayProp
               </span>
               {cost && <span className="meta num">{formatKr(cost.perServing * (meal?.servings ?? 1))}</span>}
             </div>
+            <BirthdayLine dateKey={key} />
             <BusyLine dateKey={key} />
             <AbsenceBadge dateKey={key} />
             <div className="action-row">
@@ -386,6 +402,7 @@ function DayView({ date, meal, recipe, todayKey, onOpenRecipe, onPick }: DayProp
         </>
       ) : (
         <div className="day-hero-body empty-day">
+          <BirthdayLine dateKey={key} />
           <BusyLine dateKey={key} />
           <AbsenceBadge dateKey={key} />
           {meal?.note ? <p className="note-pill">{meal.note}</p> : <p className="subtle">Der er ikke valgt en ret til {key === todayKey ? 'i dag' : 'denne dag'}.</p>}
@@ -437,6 +454,7 @@ function MonthGrid({
               aria-label={`${dayName(d)} ${shortDate(d)}${recipe ? `: ${recipe.title}` : meal?.note ? `: ${meal.note}` : ''}`}
             >
               <span className="month-num">{d.getDate()}</span>
+              <BirthdayMini dateKey={key} />
               {recipe ? <RecipeImage recipe={recipe} size="xs" /> : meal?.note ? <span className="month-note">{meal.note.slice(0, 5)}</span> : <span className="month-empty" />}
             </button>
           )
