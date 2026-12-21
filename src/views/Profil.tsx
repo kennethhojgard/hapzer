@@ -9,6 +9,8 @@ import { ShopDaysPanel } from '../components/ShopDaysPanel'
 import { ReceiptsPanel } from '../components/ReceiptsPanel'
 import { TopBanner } from '../components/TopBanner'
 import { useSync } from '../sync/sync'
+import { PeoplePanel } from '../components/PeoplePanel'
+import { EquipmentPanel } from '../components/EquipmentPanel'
 
 const roadmap = [
   { title: 'Flere tilbud automatisk', text: 'Ugeaviserne hentes automatisk, hvis kæderne åbner for det.' },
@@ -49,6 +51,7 @@ export function Profil() {
           Husstandens navn
           <input className="input" value={settings.householdName} onChange={(e) => updateSettings({ householdName: e.target.value })} />
         </label>
+        {settings.people?.length ? null : (
         <div className="field-row">
           <span>Antal personer som standard</span>
           <div className="stepper">
@@ -61,7 +64,11 @@ export function Profil() {
             </button>
           </div>
         </div>
+        )}
       </div>
+
+      <PeoplePanel />
+      <EquipmentPanel />
 
       <HouseholdPanel />
       <GooglePanel />

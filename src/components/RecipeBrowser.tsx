@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useData, useRecipes, useTaste } from '../store'
+import { useData, useRecipes, useSuitable, useTaste } from '../store'
 import { averageRating } from '../lib/taste'
 import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
 import { seasonInfo } from '../lib/season'
@@ -53,6 +53,9 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
   const [filters, setFilters] = useState<Filters>(() => (cuisine ? { ...empty, cuisines: [cuisine] } : empty))
   const [open, setOpen] = useState(false)
   const month = new Date().getMonth() + 1
+  // Retter husstanden ikke kan lave (udstyr) eller som nogen ikke tåler eller har fravalgt, skjules som standard
+  const suitable = useSuitable()
+  const [showAll, setShowAll] = useState(false)
 
   const cuisines = useMemo(() => [...new Set(recipes.map((r) => r.cuisine))].sort((a, b) => a.localeCompare(b, 'da')), [recipes])
   // Flere ord = alle skal matche (titel, køkken, mærker eller ingredienser)
@@ -67,7 +70,8 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
       const hay = [r.title, r.cuisine, ...r.tags, ...r.ingredients.map((i) => i.name)].join(' ').toLowerCase()
       return words.every((w) => hay.includes(w))
     })
-    .sort((a, b) => a.title.localeCompare(b.title, 'da'))
+  const unsuitable = showAll ? 0 : list.filter((r) => !suitable(r)).length
+  const shown = (showAll ? list : list.filter((r) => suitable(r))).sort((a, b) => a.title.localeCompare(b.title, 'da'))
   const n = countActive(filters)
 
   // De valgte filtre som små chips, man kan fjerne enkeltvis
@@ -126,13 +130,13 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
       )}
 
       <p className="result-count">
-        {list.length === recipes.length ? `${recipes.length} opskrifter` : `${list.length} af ${recipes.length} opskrifter`}
+        {shown.length === recipes.length ? `${recipes.length} opskrifter` : `${shown.length} af ${recipes.length} opskrifter`}
       </p>
       <div className="card-list">
-        {list.map((r) => (
+        {shown.map((r) => (
           <RecipeCard key={r.id} recipe={r} onClick={() => onOpenRecipe(r.id)} />
         ))}
-        {!list.length && (
+        {!shown.length && (
           <p className="empty">
             {n || words.length
               ? 'Ingen opskrifter matcher. Prøv færre filtre.'
@@ -146,6 +150,11 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
           </p>
         )}
       </div>
+      {(unsuitable > 0 || showAll) && (
+        <button className="text-btn" onClick={() => setShowAll(!showAll)}>
+          {showAll ? 'Skjul retter der ikke passer til jer' : `${unsuitable} retter er skjult (udstyr, allergier eller fravalg). Vis dem`}
+        </button>
+      )}
 
       {open && (
         <Sheet title="Filtrér opskrifter" onClose={() => setOpen(false)}>
@@ -207,7 +216,7 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
               Nulstil
             </button>
             <button className="btn primary" onClick={() => setOpen(false)}>
-              Vis {list.length} opskrifter
+              Vis {shown.length} opskrifter
             </button>
           </div>
         </Sheet>

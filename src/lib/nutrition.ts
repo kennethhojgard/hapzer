@@ -61,7 +61,7 @@ const notLegume = ['bønnespirer', 'grønne bønner', 'haricots']
 const wholegrain = ['rugbrød', 'fuldkorn', 'brune ris', 'havregryn', 'bulgur', 'quinoa', 'perlebyg', 'byg', 'grahams', 'speltkerner']
 const vegWords = pieceWeights.map(([w]) => w).concat(['tomater', 'grøntsager', 'rodfrugter', 'flåede', 'passata', 'hakkede tomater', 'frugt', 'bær'])
 
-const gramsOf = (ing: Ingredient, pieceWeight: number): number => {
+export const gramsOf = (ing: Ingredient, pieceWeight: number): number => {
   const u = (ing.unit ?? '').toLowerCase()
   const a = ing.amount ?? 1
   if (u === 'g' || u === 'gram') return a
@@ -76,6 +76,13 @@ const gramsOf = (ing: Ingredient, pieceWeight: number): number => {
   if (['dåse', 'dåser', 'glas'].includes(u)) return a * 250
   if (['pose', 'pakke', 'pk', 'bakke'].includes(u)) return a * Math.max(200, Math.min(pieceWeight, 400))
   return a * pieceWeight
+}
+
+/** Omtrentlig vægt i gram af en ingredienslinje, fx "2 løg" = 200 g */
+export const ingredientGrams = (ing: Ingredient): number => {
+  const n = ing.name.toLowerCase()
+  const pw = pieceWeights.find(([w]) => n.includes(w))
+  return gramsOf(ing, pw?.[1] ?? 100)
 }
 
 export interface DishNutrition {

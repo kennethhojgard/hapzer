@@ -3,6 +3,7 @@ import type { AppData } from '../types'
 import { addDays, fromKey, toKey } from '../lib/dates'
 import { needsThawing } from '../lib/thaw'
 import { setBusyDays } from '../store'
+import { servingsLabel } from '../lib/portions'
 
 /**
  * Google Kalender direkte fra browseren med Google Identity Services (ingen server).
@@ -291,7 +292,7 @@ function buildEvents(data: AppData, dateKey: string, s: GoogleSettings) {
   if (!title) return out
   const lines = recipe
     ? [
-        `${meal.servings} personer · ${recipe.timeMinutes} min · ${recipe.cuisine}`,
+        `${servingsLabel(meal.servings, !!meal.eaters || !Number.isInteger(meal.servings))} · ${recipe.timeMinutes} min · ${recipe.cuisine}`,
         '',
         'Ingredienser:',
         ...recipe.ingredients.map((i) => `• ${[i.amount, i.unit, i.name].filter(Boolean).join(' ')}`),

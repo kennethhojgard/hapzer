@@ -5,6 +5,7 @@ import { shopTripKeys } from '../lib/shopDays'
 import { ShopTripInfo } from '../components/ShopTripInfo'
 import { ReceiptSheet } from '../components/ReceiptSheet'
 import { Icon } from '../components/Icon'
+import { IngredientIcon } from '../components/IngredientIcon'
 import { ShopOnlineSheet } from '../components/ShopOnlineSheet'
 import { offerFor } from '../lib/prices'
 import { useOffers } from '../offers/offers'
@@ -126,6 +127,7 @@ export function Indkob() {
                     {i.checked && <Icon name="check" size={16} />}
                   </button>
                   <span className="shop-name" onClick={() => toggleShoppingItem(i.id)}>
+                    <IngredientIcon name={i.name} size="small" />
                     <span className="shop-label">
                       {i.name}
                       {!i.checked && <OfferLine name={i.name} />}
