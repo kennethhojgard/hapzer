@@ -2,7 +2,7 @@ import type { Protein, Recipe } from '../types'
 import { parseIngredientLine } from '../lib/ingredients'
 import { HOUSEHOLD_DROP, HOUSEHOLD_STEPS, householdExtra, householdLeftoverLines } from './householdSteps'
 import { leftoverIngredient } from '../lib/leftovers'
-import { recipeNutrients } from '../lib/foodNutrition'
+import { ingredientNutrients, recipeNutrients } from '../lib/foodNutrition'
 
 /**
  * Husstandens egne retter fra regnearket "Madplan.xlsx" (fanen Retter og månedsfanerne).
@@ -341,22 +341,51 @@ let cached: Recipe[] | null = null
  * opskriften op, så den mætter som aftensmad (ca. 650 kcal pr. voksen).
  */
 const DINNER_KCAL = 650
+/** Egne retter: lidt lavere mål, fordi der ofte er brød, salat eller rester ved siden af */
+const OWN_KCAL = 600
 const roundAmount = (a: number, unit?: string) => {
   const u = (unit ?? '').toLowerCase()
   if (u === 'g' || u === 'ml') return a >= 100 ? Math.round(a / 10) * 10 : Math.round(a / 5) * 5 || a
   if (u === 'kg' || u === 'l' || u === 'dl') return Math.round(a * 10) / 10
-  return Math.max(0.5, Math.round(a * 2) / 2)
+  return a >= 3 ? Math.round(a) : Math.max(0.5, Math.round(a * 2) / 2)
 }
+const scaleAll = (r: Recipe, f: number, which: (i: Recipe['ingredients'][number]) => boolean = () => true): Recipe => ({
+  ...r,
+  ingredients: r.ingredients.map((i) => (i.amount != null && which(i) ? { ...i, amount: roundAmount(i.amount * f, i.unit) } : i)),
+})
+
+/**
+ * Det man spiser sig mæt i: kartofler, ris, pasta, brød, kød og fisk (over 70 kcal pr. 100 g).
+ * Ikke grøntsager, bouillon, krydderier eller rester (dem er der kun så meget af, som der er)
+ */
+const isBody = (i: Recipe['ingredients'][number]) => {
+  const u = (i.unit ?? '').toLowerCase()
+  if (i.amount == null || i.leftover || ['tsk', 'spsk', 'knivspids', 'bundt', 'fed'].includes(u)) return false
+  if (/bouillon|fond\b|\bvand\b|eddike|olie|smør|fløde|sukker/i.test(i.name)) return false
+  const x = ingredientNutrients(i)
+  return !!x && x.grams > 0 && (x.n.kcal / x.grams) * 100 >= 70
+}
+
 const fillUp = (r: Recipe): Recipe => {
-  if (!r.url?.includes('cookidoo')) return r
   const n = recipeNutrients(r)
   const kcal = n.perPortion.kcal
-  if (n.coverage < 0.6 || kcal <= 0 || kcal >= 520) return r
-  const f = Math.min(3, DINNER_KCAL / kcal)
-  return {
-    ...r,
-    ingredients: r.ingredients.map((i) => (i.amount != null ? { ...i, amount: roundAmount(i.amount * f, i.unit) } : i)),
+  if (kcal <= 0) return r
+  // Cookidoo: hele opskriften skaleres som den er skrevet
+  if (r.url?.includes('cookidoo')) {
+    if (n.coverage < 0.6 || kcal >= 520) return r
+    return scaleAll(r, Math.min(3, DINNER_KCAL / kcal))
   }
+  // Egne retter med gættede mængder: kun det mættende skaleres op (ikke bouillon og krydderier)
+  if (n.coverage < 0.8 || kcal >= 450) return r
+  // Rester vi ikke kender næringsindholdet af (fx "cottage pie") kan ikke måles
+  if (r.ingredients.some((i) => i.leftover && !ingredientNutrients(i))) return r
+  const s = r.servings || 1
+  let body = 0
+  for (const i of r.ingredients) if (isBody(i)) body += ingredientNutrients(i)?.n.kcal ?? 0
+  const rest = kcal * s - body
+  if (body <= 0) return r
+  const f = Math.min(2, Math.max(1, (OWN_KCAL * s - rest) / body))
+  return f > 1.05 ? scaleAll(r, f, isBody) : r
 }
 
 export const householdRecipes = (): Recipe[] =>
