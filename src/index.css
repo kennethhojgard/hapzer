@@ -667,10 +667,12 @@ textarea.input { resize: vertical; line-height: 1.45; }
 
 /* ---------- Tid i en boks, farvet efter hvor hurtig retten er ---------- */
 .chip.time-chip { color: var(--t); background: color-mix(in srgb, var(--t) 13%, var(--surface)); border-color: color-mix(in srgb, var(--t) 30%, transparent); font-weight: 600; gap: 4px; }
+.chip.portion-chip { color: #4A4F4B; background: #ECEDEA; border-color: #D9DBD6; font-weight: 600; gap: 4px; font-variant-numeric: tabular-nums; }
 .chip.price-chip { color: #7A5A00; background: #FBF0C8; border-color: #EBD48A; font-weight: 600; gap: 4px; font-variant-numeric: tabular-nums; }
 .chip.price-chip svg { color: #C9A227; }
 .price-offer-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success-ink); margin-left: 2px; }
 @media (prefers-color-scheme: dark) {
+  .chip.portion-chip { color: #D6D9D4; background: #3A3E3B; border-color: #4C514D; }
   .chip.price-chip { color: #F3D77A; background: #4A3D12; border-color: #6B5719; }
   .chip.price-chip svg { color: #F3D77A; }
 }
