@@ -22,7 +22,9 @@ export interface CommonsPhoto {
  * under public/recipe-photos/<opskrift-id>.webp. Tilføj opskriftens id her, når billedet er lagt ind.
  * De går forud for Wikimedia-fotoene.
  */
-export const LOCAL_PHOTOS: readonly string[] = []
+export const LOCAL_PHOTOS: readonly string[] = [
+  'hz-v-albansk-kyllinge-og-spinatsuppe-med-broed-og-cit',
+]
 const local = new Set(LOCAL_PHOTOS)
 
 export type RecipePhoto = ({ kind: 'local'; src: string } | ({ kind: 'commons' } & CommonsPhoto))
