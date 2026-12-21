@@ -4,6 +4,7 @@ import { addDays, dayName, isSameDay, shortDate, startOfWeek, toKey, weekDays, w
 import { Icon } from '../components/Icon'
 import { Sheet } from '../components/Sheet'
 import { RecipeCard } from '../components/RecipeCard'
+import { BusyLine, CalendarWeekBar } from '../components/CalendarWeek'
 import type { PlannedMeal } from '../types'
 
 const quickNotes = ['Rester', 'Ude at spise', 'Takeaway', 'Hos familie']
@@ -56,6 +57,7 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
           <Icon name="indkob" size={18} /> Indkøbsliste
         </button>
       </div>
+      <CalendarWeekBar dateKeys={keys} />
 
       <ol className="day-list">
         {days.map((d, i) => {
@@ -69,6 +71,7 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
                 <span className="day-name">{dayName(d)}</span>
                 <span className="day-date">{shortDate(d)}</span>
               </div>
+              <BusyLine dateKey={key} />
               {recipe ? (
                 <div className="day-meal">
                   <RecipeCard recipe={recipe} compact onClick={() => onOpenRecipe(recipe.id)} />

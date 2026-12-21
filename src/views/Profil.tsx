@@ -2,11 +2,11 @@ import { useRef, useState } from 'react'
 import { useData, updateSettings, exportData, importData, resetData } from '../store'
 import { Icon } from '../components/Icon'
 import { HouseholdPanel } from '../components/HouseholdPanel'
+import { GooglePanel } from '../components/GooglePanel'
+import { NotificationsPanel } from '../components/NotificationsPanel'
 import { useSync } from '../sync/sync'
 
 const roadmap = [
-  { title: 'Google Kalender', text: 'Madplanen lægges i jeres kalender, og travle dage får hurtige retter.' },
-  { title: 'Notifikationer', text: 'Påmindelser om at tø op, handle ind og hvad der er til aftensmad.' },
   { title: 'Tilbudsaviser', text: 'Ugens tilbud fra Netto, Føtex, Bilka og flere bruges til at foreslå retter.' },
   { title: 'Sundhed og variation', text: 'Næringsdata, flere køkkener og en balanceret uge.' },
 ]
@@ -69,6 +69,8 @@ export function Profil() {
       </div>
 
       <HouseholdPanel />
+      <GooglePanel />
+      <NotificationsPanel />
 
       {!shared && (
       <div className="panel">
@@ -146,7 +148,7 @@ export function Profil() {
           ))}
         </ul>
       </div>
-      <p className="subtle center">Hapzer · version 0.2</p>
+      <p className="subtle center">Hapzer · version 0.3</p>
     </section>
   )
 }

@@ -26,10 +26,29 @@ Log ind med e-mail og adgangskode, opret en husstand og del den 6-tegns kode med
 
 Uden disse værdier kører appen som før, kun lokalt.
 
+## Google Kalender og notifikationer (version 0.3)
+- **Google Kalender:** hver person forbinder sin egen Google-konto under *Profil*. Madplanen lægges som begivenheder (🍽) kl. 17.30, og aftenen før en ret med kød eller fisk kommer en begivenhed "🧊 Tag op af fryseren" med påmindelse. Kalenderen opdateres automatisk, når madplanen ændres, eller med knappen *Læg ugen i Google Kalender*. Appen læser også de valgte kalendere og viser travle aftener (optaget mellem 15 og 20) i madplanen. Det kører helt i browseren med Google Identity Services, så der er ingen server og ingen hemmeligheder.
+- **Push-notifikationer:** "Tag op af fryseren" aftenen før og "I aften: …" om eftermiddagen. Sendes af Supabase Edge Function `push-reminders`, som pg_cron kalder hvert 10. minut. På iPhone skal appen ligge på hjemmeskærmen.
+
+Travle dage kan bruges af andre dele af appen med `getBusyDays()` fra `src/google/calendar.ts`.
+
+### Opsætning af Google Kalender
+1. Opret et projekt på [console.cloud.google.com](https://console.cloud.google.com/).
+2. *APIs & Services → Library*: slå **Google Calendar API** til.
+3. *Google Auth Platform*: appnavn "Hapzer", målgruppe *External*. Under *Audience → Test users* tilføjes husstandens Google-konti.
+4. *Clients → Create client → Web application*. Under *Authorized JavaScript origins* tilføjes `https://kennethhojgard.github.io` (og `http://localhost:5173` til udvikling).
+5. Sæt Client ID som repo-variablen `GOOGLE_CLIENT_ID` (*Settings → Secrets and variables → Actions → Variables*) eller i `FALLBACK_CLIENT_ID` i `src/google/calendar.ts`. Client ID er offentligt.
+
+### Opsætning af notifikationer
+1. Supabase → *Edge Functions → Deploy a new function → Via Editor*. Navn `push-reminders`, indsæt `supabase/functions/push-reminders/index.ts`, og deploy. Slå *Verify JWT* fra under funktionens indstillinger.
+2. Kør `supabase/003_push.sql` i *SQL Editor*. Den opretter tabellerne og planlægger kørslen hvert 10. minut.
+
+Nøglerne til web push (VAPID) laves automatisk første gang og gemmes i tabellen `app_secrets`, som kun funktionen kan læse.
+
 ## Køreplan
 1. ✅ Opskrifter, madplan og indkøbsliste
 1. ✅ Fælles data for husstanden (Supabase, gratis niveau)
-2. Google Kalender og notifikationer (web push)
+2. ✅ Google Kalender og notifikationer (web push)
 3. Tilbudsaviser (Salling Group API, Tjek)
 4. Variation, køkkener og sundhed
 
