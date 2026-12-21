@@ -17,7 +17,7 @@ import { equipmentLabel, missingEquipment } from '../lib/equipment'
 import { recipeNutrients } from '../lib/foodNutrition'
 import { formatPortions } from '../lib/portions'
 import type { Ingredient } from '../types'
-import { RecipeImage } from '../components/RecipeImage'
+import { PhotoCredit, RecipeImage } from '../components/RecipeImage'
 
 const healthText = { 1: 'Hyggemad', 2: 'Almindelig', 3: 'Let og sund' } as const
 
@@ -60,7 +60,10 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
 
   return (
     <Sheet title={recipe.title} onClose={onClose}>
-      <RecipeImage recipe={recipe} size="hero" />
+      <div className="hero-photo">
+        <RecipeImage recipe={recipe} size="hero" />
+        <PhotoCredit recipe={recipe} />
+      </div>
       <div className="detail-meta">
         {recipe.thermomix && <ThermomixBadge large />}
         <span className="chip">{recipe.cuisine}</span>

@@ -566,6 +566,10 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .recipe-img-emoji { font-size: 30px; line-height: 1; filter: saturate(.9); }
 .recipe-img.xs .recipe-img-emoji { font-size: 22px; }
 .recipe-img.hero .recipe-img-emoji { font-size: 72px; }
+.recipe-img img.recipe-img-photo { position: absolute; inset: 0; }
+.hero-photo { display: flex; flex-direction: column; gap: 4px; }
+.photo-credit { margin: 0; font-size: 11px; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
+.photo-credit a { color: inherit; text-decoration: underline; }
 .recipe-img img.recipe-img-icon { width: 78%; height: 78%; object-fit: contain; }
 .recipe-img.hero img.recipe-img-icon { width: 60%; height: 60%; }
 .recipe-img.placeholder { background: var(--tone-veg); color: var(--tone-veg-ink); }
