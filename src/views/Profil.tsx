@@ -5,7 +5,7 @@ import { HouseholdPanel } from '../components/HouseholdPanel'
 import { PlanPrefsPanel } from '../components/PlanPrefsPanel'
 import { GooglePanel } from '../components/GooglePanel'
 import { NotificationsPanel } from '../components/NotificationsPanel'
-import { HouseholdPlanPanel } from '../components/HouseholdPlanPanel'
+import { TopBanner } from '../components/TopBanner'
 import { useSync } from '../sync/sync'
 import { PeoplePanel } from '../components/PeoplePanel'
 import { EquipmentPanel } from '../components/EquipmentPanel'
@@ -42,15 +42,7 @@ export function Profil() {
 
   return (
     <section className="view">
-      <header className="view-header">
-        <div>
-          <p className="eyebrow">Husstanden</p>
-          <h1>{settings.householdName}</h1>
-          <p className="subtle">
-            {recipeCount} opskrifter · {plannedCount} planlagte dage
-          </p>
-        </div>
-      </header>
+      <TopBanner image="profil" eyebrow="Husstanden" title={settings.householdName} subtitle={`${recipeCount} opskrifter · ${plannedCount} planlagte dage`} />
 
       <div className="panel">
         <label>
@@ -81,7 +73,6 @@ export function Profil() {
       <NotificationsPanel />
 
       <PlanPrefsPanel />
-      <HouseholdPlanPanel />
 
       {!shared && (
       <div className="panel">

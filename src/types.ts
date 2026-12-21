@@ -42,6 +42,8 @@ export interface Recipe {
   url?: string
   /** Kan laves i Thermomix (typisk en Cookidoo-opskrift) */
   thermomix?: boolean
+  /** Foto af retten (nedskaleret JPEG som data-URL) eller et billed-link */
+  image?: string
   /** Køkkenudstyr retten kræver. Mangler det, gættes det ud fra trin og tags (lib/equipment.ts) */
   equipment?: EquipmentId[]
 }
