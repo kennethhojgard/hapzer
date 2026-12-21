@@ -22,6 +22,7 @@ import { formatPortions } from '../lib/portions'
 import { RecipeImage } from '../components/RecipeImage'
 import { AbsenceBadge } from '../components/AbsenceBadge'
 import { LeftoverTip } from '../components/LeftoverTip'
+import { FreezerTip } from '../components/FreezerTip'
 import { BirthdayLine, BirthdayMini } from '../components/BirthdayFlag'
 import { weekChallenge } from '../lib/challenge'
 import { isLeftoverDish, leftoverCovered } from '../lib/leftovers'
@@ -342,6 +343,7 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
               {perServing != null && <PriceChip kr={perServing * (meal?.servings ?? 1)} small />}
             </div>
             <LeftoverTip dateKey={key} />
+            <FreezerTip dateKey={key} />
             <BirthdayLine dateKey={key} />
             <BusyLine dateKey={key} />
             <AbsenceBadge dateKey={key} />

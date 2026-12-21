@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FreezerItem } from '../types'
 import { useData, setFreezer } from '../store'
-import { parseIngredientLine, shopName } from '../lib/ingredients'
+import { freezerTerm } from '../lib/fridge'
 import { Icon } from './Icon'
 
 const NONE: FreezerItem[] = []
@@ -9,8 +9,6 @@ const today = () => new Date().toLocaleDateString('sv-SE')
 const daysSince = (iso: string) => Math.max(0, Math.round((Date.parse(today()) - Date.parse(iso)) / 86_400_000))
 const age = (days: number) =>
   days === 0 ? 'i dag' : days < 14 ? `${days} ${days === 1 ? 'dag' : 'dage'}` : days < 60 ? `${Math.round(days / 7)} uger` : `${Math.round(days / 30)} mdr.`
-/** Navnet man søger på: "500 g hakket oksekød" → "hakket oksekød" */
-export const freezerTerm = (line: string) => shopName(parseIngredientLine(line).name).name.toLowerCase()
 
 /**
  * Fryseren er et venteværelse: det der ligger der, står altid øverst i "På køl", ældst først,
