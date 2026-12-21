@@ -175,17 +175,18 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
                 const meal = plan[key]
                 const recipe = meal?.recipeId ? byId.get(meal.recipeId) : undefined
                 return (
-                  <DayCard
-                    key={key}
-                    date={d}
-                    dateKey={key}
-                    meal={meal}
-                    recipe={recipe}
-                    todayKey={todayKey}
-                    challenge={challengeKey === key}
-                    onOpenRecipe={onOpenRecipe}
-                    onPick={setPicking}
-                  />
+                  <li key={key}>
+                    <DayView
+                      date={d}
+                      meal={meal}
+                      recipe={recipe}
+                      todayKey={todayKey}
+                      challenge={challengeKey === key}
+                      inWeek
+                      onOpenRecipe={onOpenRecipe}
+                      onPick={setPicking}
+                    />
+                  </li>
                 )
               })}
             </ol>
@@ -295,70 +296,25 @@ type DayProps = {
   onPick: (key: string) => void
 }
 
-function DayCard({ date, dateKey: key, meal, recipe, todayKey, challenge, onOpenRecipe, onPick }: DayProps & { dateKey: string }) {
-  const isToday = key === todayKey
-  const holiday = holidayOf(key)
-  const past = key < todayKey
-  return (
-    <li className={`day-card${isToday ? ' today' : ''}${past ? ' past' : ''}`}>
-      <div className="day-label">
-        <span className="day-name">{dayName(date).slice(0, 3)}</span>
-        <span className="day-num">{date.getDate()}</span>
-        {holiday && <span className="day-tag">{holiday.label}</span>}
-        {!holiday && challenge && recipe && <span className="day-tag challenge-tag">Udfordring</span>}
-        {!holiday && !challenge && meal?.auto && recipe && <span className="day-tag soft">Forslag</span>}
-      </div>
-      <BirthdayLine dateKey={key} />
-      <BusyLine dateKey={key} />
-      <AbsenceBadge dateKey={key} />
-      {recipe ? (
-        <div className="day-meal">
-          <RecipeCard recipe={recipe} compact servings={meal?.servings} onClick={() => onOpenRecipe(recipe.id)} />
-          <div className="day-actions">
-            {!past && (
-              <button className="icon-btn small" aria-label="Foreslå en anden ret" onClick={() => rerollDay(key)}>
-                <Icon name="refresh" size={16} />
-              </button>
-            )}
-            <button className="icon-btn small" aria-label="Vælg selv" onClick={() => onPick(key)}>
-              <Icon name="edit" size={16} />
-            </button>
-          </div>
-        </div>
-      ) : meal?.note ? (
-        <div className="day-meal">
-          <span className="note-pill">{meal.note}</span>
-          <button className="icon-btn small" aria-label="Skift" onClick={() => onPick(key)}>
-            <Icon name="edit" size={16} />
-          </button>
-        </div>
-      ) : (
-        <button className="add-meal" onClick={() => onPick(key)}>
-          <Icon name="plus" size={18} /> Vælg ret
-        </button>
-      )}
-      {recipe && key <= todayKey && (
-        <div className="day-rate">
-          <span>Hvordan smagte det?</span>
-          <RatingButtons recipeId={recipe.id} compact />
-        </div>
-      )}
-    </li>
-  )
-}
-
 /** "I dag"-visningen: dagens ret stort med billede */
-function DayView({ date, meal, recipe, todayKey, challenge, onOpenRecipe, onPick }: DayProps) {
+function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe, onPick }: DayProps & { inWeek?: boolean }) {
   const key = toKey(date)
   const holiday = holidayOf(key)
   const past = key < todayKey
   const cost = recipe ? recipeCost(recipe) : null
+  // I ugevisningen står dagen øverst på hvert kort
+  const dateLabel = inWeek ? (
+    <span className="day-hero-date">
+      {key === todayKey ? 'I dag' : cap(dayName(date))} {date.getDate()}.
+    </span>
+  ) : null
   return (
-    <div className="day-hero">
+    <div className={`day-hero${inWeek ? ' in-week' : ''}${key === todayKey ? ' today' : ''}${past ? ' past' : ''}`}>
       {recipe ? (
         <>
           <button className="day-hero-img" onClick={() => onOpenRecipe(recipe.id)} aria-label={`Åbn ${recipe.title}`}>
             <RecipeImage recipe={recipe} size="hero" />
+            {dateLabel}
             {(holiday || challenge || meal?.auto) && (
               <span className="day-hero-tag">{holiday ? holiday.label : challenge ? 'Ugens udfordring' : 'Forslag'}</span>
             )}
@@ -403,6 +359,12 @@ function DayView({ date, meal, recipe, todayKey, challenge, onOpenRecipe, onPick
         </>
       ) : (
         <div className="day-hero-body empty-day">
+          {inWeek && (
+            <div className="day-hero-head">
+              {dateLabel}
+              {holiday && <span className="day-tag">{holiday.label}</span>}
+            </div>
+          )}
           <BirthdayLine dateKey={key} />
           <BusyLine dateKey={key} />
           <AbsenceBadge dateKey={key} />
