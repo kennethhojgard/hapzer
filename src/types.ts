@@ -70,8 +70,25 @@ export interface Settings {
   hiddenRecipes?: string[]
   /** Uger (mandagens dato) der allerede er præudfyldt */
   filledWeeks?: string[]
-  /** Kæder hvis tilbudsaviser bruges, fx ["netto", "lidl"] */
-  offerChains?: string[]
+  /** Tilbud husstanden selv har tastet ind fra ugens aviser */
+  customOffers?: CustomOffer[]
+  /** Postnummer til madspild-tilbud fra Netto, Føtex og Bilka */
+  offerZip?: string
+}
+
+export interface CustomOffer {
+  id: string
+  /** Varen, fx "Hakket oksekød" */
+  name: string
+  /** Kr. for hele mængden */
+  price: number
+  amount?: number
+  /** g, kg, ml, l, stk */
+  unit?: string
+  /** Kæde-id eller butiksnavn */
+  chain?: string
+  /** YYYY-MM-DD, sidste dag tilbuddet gælder */
+  validTo?: string
 }
 
 export interface PlanPrefs {

@@ -12,7 +12,6 @@ import { useSync } from './sync/sync'
 import { Login, NewPassword } from './views/Login'
 import { HouseholdSetup } from './views/HouseholdSetup'
 import { useCalendarAutoSync } from './google/autoSync'
-import { loadOffers } from './offers/offers'
 
 const tabFromHash = (): Tab => {
   const h = location.hash.replace('#', '') as Tab
@@ -36,17 +35,7 @@ function MainApp() {
   const [openId, setOpenId] = useState<string | null>(null)
   const [editing, setEditing] = useState<{ id?: string } | null>(null)
   const remaining = useData((d) => d.shopping.filter((i) => !i.checked).length)
-  const offerChains = useData((d) => d.settings.offerChains)
   useCalendarAutoSync()
-
-  // Ugens tilbud: hent når appen åbnes, når kæderne skiftes, og når appen kommer frem igen
-  const chainKey = (offerChains ?? []).join(',')
-  useEffect(() => {
-    loadOffers(offerChains)
-    const onShow = () => document.visibilityState === 'visible' && loadOffers(offerChains)
-    document.addEventListener('visibilitychange', onShow)
-    return () => document.removeEventListener('visibilitychange', onShow)
-  }, [chainKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const onHash = () => setTab(tabFromHash())

@@ -15,7 +15,7 @@ function OfferLine({ name }: { name: string }) {
   if (!o) return null
   return (
     <span className="shop-offer">
-      Tilbud i {o.store}: {kr(o.price)} kr./{per[o.per]}
+      {o.store ? `Tilbud i ${o.store}` : 'På tilbud'}: {kr(o.price)} kr./{per[o.per]}
       {o.normal ? ` (normalt ca. ${Math.round(o.normal)})` : ''}
     </span>
   )
@@ -26,7 +26,7 @@ export function Indkob() {
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
   const done = items.filter((i) => i.checked).length
-  useOffers() // tegn listen igen, når nye tilbud er hentet
+  useOffers() // tegn listen igen, når tilbuddene ændres
 
   const add = () => {
     if (!text.trim()) return

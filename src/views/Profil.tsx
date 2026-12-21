@@ -5,10 +5,10 @@ import { HouseholdPanel } from '../components/HouseholdPanel'
 import { PlanPrefsPanel } from '../components/PlanPrefsPanel'
 import { GooglePanel } from '../components/GooglePanel'
 import { NotificationsPanel } from '../components/NotificationsPanel'
-import { OffersPanel } from '../components/OffersPanel'
 import { useSync } from '../sync/sync'
 
 const roadmap = [
+  { title: 'Flere tilbud automatisk', text: 'Ugeaviserne hentes automatisk, hvis kæderne åbner for det.' },
   { title: 'Sundhed og variation', text: 'Næringsdata, flere køkkener og en balanceret uge.' },
 ]
 
@@ -74,7 +74,6 @@ export function Profil() {
       <NotificationsPanel />
 
       <PlanPrefsPanel />
-      <OffersPanel />
 
       {!shared && (
       <div className="panel">

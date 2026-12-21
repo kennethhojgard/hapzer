@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { getData, useData, useRecipes, useRemoteLoaded, setMeal, suggestWeek, clearWeek, generateShopping, rerollDay, autofillUpcoming } from '../store'
+import { useData, useRecipes, useRemoteLoaded, setMeal, suggestWeek, clearWeek, generateShopping, rerollDay, autofillUpcoming } from '../store'
 import { useSync } from '../sync/sync'
 import { holidayOf, prefsOf, summarizeWeek } from '../lib/planner'
 import { formatKr } from '../lib/prices'
-import { loadOffers, offersSettled } from '../offers/offers'
 import { inSeasonNow, monthNamesLong } from '../lib/season'
 import { addDays, dayName, isSameDay, shortDate, startOfWeek, toKey, weekDays, weekNumber } from '../lib/dates'
 import { Icon } from '../components/Icon'
@@ -37,15 +36,8 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
   const { phase, localOnly } = useSync()
   const remoteLoaded = useRemoteLoaded()
   const canAutofill = phase === 'disabled' || localOnly || (phase === 'ready' && remoteLoaded)
-  // Vent kort på ugens tilbud, så forslagene kan bruge tilbudspriserne
   useEffect(() => {
-    if (!canAutofill) return
-    let cancelled = false
-    loadOffers(getData().settings.offerChains)
-    offersSettled().then(() => !cancelled && autofillUpcoming())
-    return () => {
-      cancelled = true
-    }
+    if (canAutofill) autofillUpcoming()
   }, [canAutofill])
 
   const makeList = () => {
