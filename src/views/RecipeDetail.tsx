@@ -4,6 +4,7 @@ import { Sheet } from '../components/Sheet'
 import { Icon } from '../components/Icon'
 import { ThermomixBadge, recipeLinkLabel } from '../components/ThermomixBadge'
 import { formatAmount, guessAisle, scaleIngredient } from '../lib/ingredients'
+import { buyable } from '../lib/buyable'
 import { addDays, dayName, shortDate, toKey } from '../lib/dates'
 import { formatKr, recipeCost } from '../lib/prices'
 import { seasonInfo } from '../lib/season'
@@ -53,7 +54,8 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
   const addToList = () => {
     recipe.ingredients.forEach((ing) => {
       const sc = scaleIngredient(ing, factor)
-      addShoppingItem({ name: sc.name, amount: sc.amount, unit: sc.unit, aisle: guessAisle(sc.name) })
+      const b = buyable(sc.amount, sc.unit)
+      addShoppingItem({ name: sc.name, amount: b.amount, unit: b.unit, aisle: guessAisle(sc.name) })
     })
     setPlanned('Ingredienserne er lagt på indkøbslisten.')
   }
