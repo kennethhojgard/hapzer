@@ -2,7 +2,7 @@ import { TimeChip } from '../components/TimeChip'
 import { askConfirm, showAlert } from '../components/Dialog'
 import { PriceChip } from '../components/PriceChip'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CuisineLabel } from '../components/CuisineIcon'
+import { CuisineIcon } from '../components/CuisineIcon'
 import { useData, useRecipes, useRemoteLoaded, useSuitable, setMeal, suggestWeek, clearWeek, generateShopping, rerollDay, autofillUpcoming } from '../store'
 import { useSync } from '../sync/sync'
 import { holidayOf, prefsOf, summarizeWeek } from '../lib/planner'
@@ -332,8 +332,8 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
           <div className="day-hero-body">
             <h2 className="day-hero-title">{recipe.title}</h2>
             <div className="recipe-meta">
-              <span className="chip small">
-                <CuisineLabel cuisine={recipe.cuisine} />
+              <span className="chip small cuisine-chip" title={recipe.cuisine} aria-label={recipe.cuisine}>
+                <CuisineIcon cuisine={recipe.cuisine} />
               </span>
               <TimeChip minutes={recipe.timeMinutes} small />
               <span className="chip small portion-chip">

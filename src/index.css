@@ -743,6 +743,6 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .recipe-meta > * { flex: none; }
 .recipe-meta .chip { height: 28px; min-height: 28px; padding: 0 8px; font-size: 12.5px; gap: 4px; }
 .recipe-meta > .cuisine-chip { width: 34px; padding: 0; justify-content: center; }
-@media (max-width: 340px) { .recipe-meta .price-chip .per { display: none; } .recipe-meta .chip { padding: 0 6px; } }
+@media (max-width: 340px) { .recipe-meta { gap: 3px; } .recipe-meta .price-chip .per { display: none; } .recipe-meta .chip { padding: 0 6px; font-size: 12px; gap: 3px; } .recipe-meta > .cuisine-chip { width: 30px; } }
 .recipe-card > .recipe-info { flex: 1; }
 .chip.price-chip .per { margin-left: -4px; }
