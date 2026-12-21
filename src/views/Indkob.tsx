@@ -3,11 +3,13 @@ import { useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clear
 import { aisleLabels, aisleOrder, formatAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
 import { addDays, toKey } from '../lib/dates'
 import { Icon } from '../components/Icon'
+import { ShopOnlineSheet } from '../components/ShopOnlineSheet'
 
 export function Indkob() {
   const items = useData((d) => d.shopping)
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
+  const [shopping, setShopping] = useState(false)
   const done = items.filter((i) => i.checked).length
 
   const add = () => {
@@ -76,6 +78,12 @@ export function Indkob() {
         </button>
       </div>
 
+      {items.length > done && (
+        <button className="btn primary full shop-online-btn" onClick={() => setShopping(true)}>
+          <Icon name="indkob" size={18} /> Læg i kurv hos Nemlig eller Bilka
+        </button>
+      )}
+
       {aisleOrder.map((a) => {
         const group = items.filter((i) => i.aisle === a).sort((x, y) => Number(x.checked) - Number(y.checked))
         if (!group.length) return null
@@ -119,6 +127,7 @@ export function Indkob() {
           </button>
         </div>
       )}
+      {shopping && <ShopOnlineSheet onClose={() => setShopping(false)} />}
     </section>
   )
 }

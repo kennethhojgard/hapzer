@@ -387,3 +387,13 @@ textarea.input { resize: vertical; line-height: 1.45; }
 @media (prefers-color-scheme: dark) {
   .busy-line.busy { background: #3A3516; color: #F0E79A; }
 }
+
+/* Læg i kurv online */
+.shop-help { margin: 12px 0 16px; font-size: 14px; }
+.shop-step { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 18px; background: var(--surface-2); }
+.shop-step-name { margin: 0; font-size: 22px; }
+.shop-step .subtle { margin: 0; }
+.shop-next-title { margin: 20px 0 8px; font-size: 15px; }
+.shop-next { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.shop-next li { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.shop-online-btn { margin-top: 10px; }
