@@ -12,7 +12,21 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       // Push-notifikationer håndteres i public/push-sw.js
-      workbox: { importScripts: ['push-sw.js'] },
+      workbox: {
+        importScripts: ['push-sw.js'],
+        // Rettens fotos hentes fra Wikimedia Commons og gemmes, så de også vises uden net bagefter
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/upload\.wikimedia\.org\//,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'recipe-photos',
+              expiration: { maxEntries: 600, maxAgeSeconds: 60 * 60 * 24 * 90 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
+      },
       includeAssets: ['favicon.ico', 'favicon.png', 'favicon-32.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'Hapzer – madplan',
