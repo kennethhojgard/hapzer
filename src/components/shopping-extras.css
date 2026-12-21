@@ -46,3 +46,10 @@
 .panel strong.up { color: var(--danger-ink); }
 .panel strong.down { color: var(--success-ink); }
 .trip-info { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.reminder-line {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 14px; text-align: left;
+  border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow); font-size: 14px; color: var(--heading);
+}
+.reminder-line > span:first-of-type { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.reminder-line .text-btn { flex: none; }
+.reminder-panel h3 { margin: 0; }

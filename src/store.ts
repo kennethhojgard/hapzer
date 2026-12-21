@@ -458,6 +458,39 @@ export const applyAwayFromCalendar = (checked: string[], found: Record<string, s
   refill.forEach(rerollDay)
 }
 
+/**
+ * Fødselsdage fra Google Kalender gemmes i husstandens indstillinger (dag og måned), så alle
+ * i husstanden ser flaget. Der lægges kun til: en anden telefon læser måske andre kalendere.
+ */
+export const addCalendarBirthdays = (found: Record<string, string[]>) => {
+  const cur = state.settings.birthdays ?? {}
+  const next = { ...cur }
+  let changed = false
+  for (const [key, names] of Object.entries(found)) {
+    const md = key.slice(5)
+    const list = [...(next[md] ?? [])]
+    for (const n of names) {
+      const first = n.toLowerCase().split(' ')[0]
+      if (!list.some((x) => x.toLowerCase() === n.toLowerCase() || x.toLowerCase().split(' ')[0] === first)) {
+        list.push(n)
+        changed = true
+      }
+    }
+    next[md] = list
+  }
+  if (changed) updateSettings({ birthdays: next })
+}
+
+/** Fjern en fødselsdag fra kalenderen igen (fx hvis navnet er læst forkert) */
+export const removeCalendarBirthday = (md: string, name: string) => {
+  const cur = state.settings.birthdays ?? {}
+  const list = (cur[md] ?? []).filter((n) => n !== name)
+  const next = { ...cur }
+  if (list.length) next[md] = list
+  else delete next[md]
+  updateSettings({ birthdays: next })
+}
+
 // ---------- Faste indkøbsdage ----------
 export const updateShopDays = (s: Partial<ShopDays>) => {
   const cur: ShopDays = state.settings.shopDays ?? { days: [], mode: 'butik' }

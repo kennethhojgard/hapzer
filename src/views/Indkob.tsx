@@ -3,6 +3,7 @@ import { useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clear
 import { aisleLabels, aisleOrder, formatBuyAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
 import { shopTripKeys } from '../lib/shopDays'
 import { ShopTripInfo } from '../components/ShopTripInfo'
+import { ShopReminder } from '../components/ShopReminder'
 import { ReceiptSheet } from '../components/ReceiptSheet'
 import { Icon } from '../components/Icon'
 import { IngredientIcon } from '../components/IngredientIcon'
@@ -74,6 +75,7 @@ export function Indkob() {
       />
 
       <ShopTripInfo />
+      <ShopReminder />
 
       <form
         className="add-row"

@@ -33,6 +33,9 @@ export const averageRating = (ratings: Ratings | undefined, id: string) => {
   return v.length ? mean(v) : undefined
 }
 
+/** Favorit = hjerte på opskriften, eller husstanden har givet den "Elsker" */
+export const isFavorite = (r: Recipe, ratings: Ratings | undefined) => r.favorite || (averageRating(ratings, r.id) ?? 0) >= 2.5
+
 export function buildTaste(recipes: Recipe[], ratings: Ratings | undefined, plan: MealPlan, beforeKey: string): Taste {
   const byId = new Map(recipes.map((r) => [r.id, r]))
   const tried = new Set<string>()

@@ -482,6 +482,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
   background: var(--surface); box-shadow: var(--shadow); border-left: 6px solid var(--c, var(--primary));
 }
 .cuisine-card strong { font-size: 15px; }
+.cuisine-card { min-width: 0; }
+.cuisine-card .cuisine-name { min-width: 0; overflow-wrap: anywhere; }
 .cuisine-card .hint { font-size: 12px; }
 .cuisine-card.new { background: var(--primary-soft); }
 .challenge { background: var(--surface); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
@@ -517,8 +519,6 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .banner-btn:hover { background: rgba(246, 244, 220, .26); }
 .banner-btn:active { transform: scale(.96); }
 .banner-btn.primary { background: var(--hapzer-cream-100); color: var(--hapzer-basil-700); border-color: transparent; }
-/* Kalender-illustrationen har kortene i midten: skub dem op, så overskriften står frit */
-.banner-kalender .top-banner-img { top: -30%; height: 130%; object-position: 50% 0; }
 @media (min-width: 560px) { .top-banner { min-height: 220px; } }
 
 /* ---------- Kalender: visninger ---------- */
@@ -631,3 +631,22 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .chip.on .cuisine-region { fill: var(--primary-hover); stroke: currentColor; }
 .cuisine-name { display: inline-flex; align-items: center; gap: 6px; }
 @media (prefers-color-scheme: dark) { .cuisine-flag { box-shadow: 0 0 0 1px rgb(255 255 255 / 18%); } }
+
+/* ---------- Fødselsdage: flag i madplanen ---------- */
+.flag-icon { flex: none; color: var(--muted); }
+.birthday-line {
+  order: 3; grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; margin: 0; padding: 6px 10px;
+  border-radius: var(--radius-sm); background: #FBEDEE; color: #8A1C2B; font-size: 13px; font-weight: 600; line-height: 1.35; min-width: 0;
+}
+@media (prefers-color-scheme: dark) { .birthday-line { background: #3B1E22; color: #F4C7CC; } }
+.day-hero .birthday-line { order: 0; }
+.detail-hero .recipe-img.hero { aspect-ratio: auto; height: clamp(110px, 18vh, 170px); }
+.birthday-line span { overflow-wrap: anywhere; }
+.month-cell { position: relative; }
+.birthday-mini { position: absolute; top: 2px; right: 2px; line-height: 0; }
+.challenge-day { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 600; color: var(--success-ink); }
+.day-tag.challenge-tag { background: var(--hapzer-basil-700, #1D4F27); color: #fff; font-size: 10px; padding: 1px 5px; }
+
+.birthday-list summary { display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; color: var(--heading); min-height: 32px; }
+.birthday-list ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; }
+.birthday-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }

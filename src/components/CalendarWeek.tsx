@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getData } from '../store'
-import { eventTime, hasValidToken, refreshBusy, syncPlanToCalendar, useGoogle } from '../google/calendar'
+import { eventTime, hasValidToken, refreshBusy, scanBirthdays, syncPlanToCalendar, useGoogle } from '../google/calendar'
 import { Icon } from './Icon'
 
 /** Knap til at lægge ugen i Google Kalender. Henter også travle aftener for ugen. */
@@ -14,6 +14,9 @@ export function CalendarWeekBar({ dateKeys }: { dateKeys: string[] }) {
   useEffect(() => {
     if (connected && hasValidToken()) refreshBusy(keysStr.split(',')).catch(() => {})
   }, [keysStr, connected, calKey])
+  useEffect(() => {
+    if (connected && hasValidToken()) scanBirthdays().catch(() => {})
+  }, [connected, calKey])
 
   if (!connected) return null
 
@@ -23,6 +26,7 @@ export function CalendarWeekBar({ dateKeys }: { dateKeys: string[] }) {
       setSynced(true)
       setTimeout(() => setSynced(false), 4000)
       await refreshBusy(dateKeys)
+      await scanBirthdays()
     } catch {
       /* fejlen vises herunder */
     }

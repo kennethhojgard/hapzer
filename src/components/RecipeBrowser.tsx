@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { CuisineIcon, CuisineLabel } from './CuisineIcon'
-import { useData, useRecipes, useSuitable, useTaste } from '../store'
-import { averageRating } from '../lib/taste'
+import { useData, useRecipes, useSuitable } from '../store'
+import { isFavorite } from '../lib/taste'
 import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
 import { seasonInfo } from '../lib/season'
 import type { EquipmentId, Protein, Recipe } from '../types'
@@ -10,7 +10,7 @@ import { RecipeCard } from './RecipeCard'
 import { Icon } from './Icon'
 import { Sheet } from './Sheet'
 
-type Quick = 'alle' | 'favoritter' | 'elsket' | 'nye'
+type Quick = 'alle' | 'favoritter'
 type Season = 'nu' | 'saesonret'
 
 interface Filters {
@@ -23,7 +23,7 @@ interface Filters {
 }
 const empty: Filters = { cuisines: [], maxTime: null, proteins: [], health: [], season: null, equipment: [] }
 
-const quickLabels: Record<Quick, string> = { alle: 'Alle', favoritter: 'Favoritter', elsket: 'Elsket', nye: 'Ikke smagt' }
+const quickLabels: Record<Quick, string> = { alle: 'Alle', favoritter: 'Favoritter' }
 const times = [20, 30, 45, 60]
 const healthLabels = { 3: 'Let og sund', 1: 'Hyggemad' } as const
 const seasonLabels: Record<Season, string> = { nu: 'I sæson nu', saesonret: 'Sæsonretter (fx jul)' }
@@ -48,7 +48,6 @@ function matches(r: Recipe, f: Filters, month: number) {
 /** Søgning og filtre i opskrifterne: køkken, tid, type, sæson og køkkenredskaber */
 export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: string) => void; cuisine?: string | null }) {
   const recipes = useRecipes()
-  const taste = useTaste()
   const ratings = useData((d) => d.settings.ratings)
   const [q, setQ] = useState('')
   const [quick, setQuick] = useState<Quick>('alle')
@@ -68,9 +67,8 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
   // Flere ord = alle skal matche (titel, køkken, mærker eller ingredienser)
   const words = q.toLowerCase().split(/[\s,]+/).filter(Boolean)
   const list = recipes
-    .filter((r) =>
-      quick === 'favoritter' ? r.favorite : quick === 'elsket' ? (averageRating(ratings, r.id) ?? 0) >= 2.5 : quick === 'nye' ? !taste.tried.has(r.id) : true,
-    )
+    // Favoritter = retter med hjerte og retter I har givet "Elsker den"
+    .filter((r) => (quick === 'favoritter' ? isFavorite(r, ratings) : true))
     .filter((r) => matches(r, filters, month))
     .filter((r) => {
       if (!words.length) return true
@@ -149,12 +147,8 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
             {n || words.length
               ? 'Ingen opskrifter matcher. Prøv færre filtre.'
               : quick === 'favoritter'
-                ? 'Tryk på hjertet i en opskrift for at gøre den til favorit.'
-                : quick === 'elsket'
-                  ? 'Giv retter ❤️ efter I har spist dem, så samles de her.'
-                  : quick === 'nye'
-                    ? 'I har smagt alle retterne.'
-                    : 'Ingen opskrifter endnu.'}
+                ? 'Tryk på hjertet i en opskrift, eller giv den "Elsker den", så samles den her.'
+                : 'Ingen opskrifter endnu.'}
           </p>
         )}
       </div>
