@@ -1,4 +1,5 @@
 import { TimeChip } from './TimeChip'
+import { PriceChip } from './PriceChip'
 import type { Recipe } from '../types'
 import { CuisineLabel } from './CuisineIcon'
 import { Icon } from './Icon'
@@ -30,9 +31,7 @@ export function RecipeCard({ recipe, onClick, compact, servings }: { recipe: Rec
             <CuisineLabel cuisine={recipe.cuisine} />
           </span>
           <TimeChip minutes={recipe.timeMinutes} small />
-          <span className={`meta${cost.onOffer.length ? ' offer-text' : ''}`}>
-            {servings ? `${Math.round(price)} kr.` : `${Math.round(price)} kr./pers.`}
-          </span>
+          <PriceChip kr={price} perPerson={!servings} small offer={cost.onOffer.length > 0} />
         </span>
       </span>
     </button>
