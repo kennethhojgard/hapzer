@@ -2,6 +2,7 @@ import type { Protein, Recipe } from '../types'
 import { parseIngredientLine } from '../lib/ingredients'
 import { HOUSEHOLD_DROP, HOUSEHOLD_STEPS, householdExtra, householdLeftoverLines } from './householdSteps'
 import { leftoverIngredient } from '../lib/leftovers'
+import { recipeNutrients } from '../lib/foodNutrition'
 
 /**
  * Husstandens egne retter fra regnearket "Madplan.xlsx" (fanen Retter og månedsfanerne).
@@ -334,6 +335,30 @@ const dropped = (id: string, name: string) =>
 
 let cached: Recipe[] | null = null
 
+/**
+ * Cookidoo-opskrifter er regnet om fra deres eget antal portioner, og nogle er
+ * små (tapas, forretter, desserter). Er en portion under ca. 520 kcal, skaleres
+ * opskriften op, så den mætter som aftensmad (ca. 650 kcal pr. voksen).
+ */
+const DINNER_KCAL = 650
+const roundAmount = (a: number, unit?: string) => {
+  const u = (unit ?? '').toLowerCase()
+  if (u === 'g' || u === 'ml') return a >= 100 ? Math.round(a / 10) * 10 : Math.round(a / 5) * 5 || a
+  if (u === 'kg' || u === 'l' || u === 'dl') return Math.round(a * 10) / 10
+  return Math.max(0.5, Math.round(a * 2) / 2)
+}
+const fillUp = (r: Recipe): Recipe => {
+  if (!r.url?.includes('cookidoo')) return r
+  const n = recipeNutrients(r)
+  const kcal = n.perPortion.kcal
+  if (n.coverage < 0.6 || kcal <= 0 || kcal >= 520) return r
+  const f = Math.min(3, DINNER_KCAL / kcal)
+  return {
+    ...r,
+    ingredients: r.ingredients.map((i) => (i.amount != null ? { ...i, amount: roundAmount(i.amount * f, i.unit) } : i)),
+  }
+}
+
 export const householdRecipes = (): Recipe[] =>
   (cached ??= defs.map(([id, title, cuisine, timeMinutes, protein, health, tags, ingredients, months, url, tm], i) => ({
     id: `hz-v-${id}`,
@@ -356,4 +381,4 @@ export const householdRecipes = (): Recipe[] =>
     url: url || undefined,
     thermomix: tm === 1 || undefined,
     createdAt: 1000 + i,
-  })))
+  })).map(fillUp))
