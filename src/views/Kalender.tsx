@@ -75,7 +75,7 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
   const shopDays = useData((d) => d.settings.shopDays)
   const makeList = () => {
     // Med faste indkøbsdage dækker listen næste indkøbstur, ellers den viste uge
-    const n = generateShopping(hasShopDays(shopDays) ? shopTripKeys(shopDays) : keys)
+    const { added: n } = generateShopping(hasShopDays(shopDays) ? shopTripKeys(shopDays) : keys)
     if (n > 0) onGoShopping()
     else showAlert('Der er ingen retter i ugens madplan endnu.')
   }

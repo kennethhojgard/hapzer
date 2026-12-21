@@ -158,6 +158,8 @@ export interface Settings {
   awayDismissed?: string[]
   /** Basisvarer, fx "2 l mælk". auto = kommer med, når listen hentes fra madplanen. Mangler = standardlisten */
   staples?: Staple[]
+  /** Varer man altid har hjemme (salt, olie …). Kommer ikke med fra madplanen. Mangler = standardlisten */
+  pantry?: string[]
 }
 
 export interface Staple {

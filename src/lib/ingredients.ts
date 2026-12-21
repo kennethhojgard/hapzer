@@ -95,11 +95,58 @@ export const scaleIngredient = (ing: Ingredient, factor: number): Ingredient => 
   amount: ing.amount != null ? ing.amount * factor : undefined,
 })
 
+// ---------- Rene navne til indkøbslisten ----------
+const MEASURE = /^(kvist|kviste|kvister|stilk|stilke|blad|blade|cm|skive|skiver|ark|terning|terninger|knivspids|knivspidser|håndfuld|drys|skvæt|stk\.?)\s+/i
+const LEADING = /^(frisk|friske|friskt|tørret|tørrede|stødt|stødte|hel|hele)\s+(?=\S)/i
+const HERB_SUFFIX = /^(persille|basilikum|koriander|mynte|salvie|estragon|dild|timian|rosmarin|oregano)(blade?|kviste?|stilke?)$/i
+const SPOON = new Set(['tsk', 'spsk', 'knivspids', 'knivspidser'])
+
+/**
+ * Gør et opskriftsnavn til et varenavn: "kvist bredbladet persille, frisk" → "bredbladet persille",
+ * "sort peber, stødt" → "sort peber", "basilikumblade" → "basilikum".
+ * measured = navnet startede med en mængde (kvist, cm, blade …), så tallet giver ikke mening at købe.
+ */
+export function shopName(raw: string): { name: string; measured: boolean; spice: boolean } {
+  let n = raw.trim()
+  const spice = /,\s*(stødt|stødte|tørret|tørrede|knust|knuste)\b/i.test(n)
+  n = n.replace(/\s*\([^)]*\)/g, '').split(',')[0].trim()
+  let measured = false
+  if (MEASURE.test(n)) {
+    n = n.replace(MEASURE, '')
+    measured = true
+  }
+  if (!/^tørrede? (tomater|abrikoser|frugt|bønner)/i.test(n)) n = n.replace(LEADING, '')
+  const herb = n.match(HERB_SUFFIX)
+  if (herb) {
+    n = herb[1]
+    measured = true
+  }
+  return { name: n.toLowerCase() || raw.trim().toLowerCase(), measured, spice }
+}
+
+/** Skabsvarer de fleste altid har hjemme. Kan rettes under Basisvarer */
+export const DEFAULT_PANTRY = [
+  'salt', 'havsalt', 'flagesalt', 'peber', 'olie', 'olivenolie', 'jomfruolivenolie', 'sukker', 'mel', 'hvedemel', 'eddike', 'bagepulver', 'natron',
+  'laurbær', 'laurbærblade', 'laurbærblad', 'kanel', 'paprika', 'spidskommen', 'oregano', 'karry', 'gurkemeje', 'muskat', 'muskatnød',
+  'chiliflager', 'cayennepeber', 'garam masala', 'vand', 'isterninger',
+]
+
+/** Har husstanden altid varen hjemme? "sort peber" og "vegetabilsk olie" passer på "peber" og "olie" */
+export const inPantry = (name: string, pantry: string[]) => {
+  const n = name.toLowerCase().trim()
+  return pantry.some((p) => {
+    const q = p.toLowerCase().trim()
+    return q && (n === q || n.endsWith(' ' + q))
+  })
+}
+
 /** Saml ingredienser fra madplanen i et datointerval til indkøbslinjer */
 export const buildPlanItems = (
   plan: MealPlan,
   recipes: Recipe[],
   dateKeys: string[],
+  pantry: string[] = DEFAULT_PANTRY,
+  skipped?: Set<string>,
 ): ShoppingItem[] => {
   const byId = new Map(recipes.map((r) => [r.id, r]))
   const acc = new Map<string, { name: string; amount?: number; unit: string; hasAmount: boolean }>()
@@ -110,11 +157,18 @@ export const buildPlanItems = (
     if (!recipe) continue
     const factor = (meal!.servings || recipe.servings) / (recipe.servings || 1)
     for (const ing of recipe.ingredients) {
-      const name = ing.name.trim()
-      if (!name || !needsBuying(ing, key, plan, byId)) continue
+      if (!ing.name.trim() || !needsBuying(ing, key, plan, byId)) continue
+      const clean = shopName(ing.name)
+      const name = clean.name
+      if (inPantry(name, pantry) || (clean.spice && SPOON.has((ing.unit ?? '').toLowerCase()))) {
+        skipped?.add(name)
+        continue
+      }
       const scaled = scaleIngredient(ing, factor)
-      const n = normalize(scaled.amount, scaled.unit)
-      const k = `${name.toLowerCase()}|${n.unit}`
+      // En kvist, en skefuld eller "3 cm" køber man ikke: vis kun varen
+      const plain = clean.measured || SPOON.has((scaled.unit ?? '').toLowerCase())
+      const n = plain ? { amount: undefined, unit: '' } : normalize(scaled.amount, scaled.unit)
+      const k = `${name}|${n.unit}`
       const prev = acc.get(k)
       if (prev) {
         if (n.amount != null) {
@@ -125,6 +179,11 @@ export const buildPlanItems = (
         acc.set(k, { name, amount: n.amount, unit: n.unit, hasAmount: n.amount != null })
       }
     }
+  }
+  // Samme vare med og uden mængde: behold kun den med mængde
+  for (const [k, v] of acc) {
+    if (v.hasAmount || v.unit) continue
+    if ([...acc.values()].some((o) => o !== v && o.name === v.name)) acc.delete(k)
   }
 
   return [...acc.values()].map((v) => {

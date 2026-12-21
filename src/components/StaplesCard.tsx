@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useData, addShoppingItem, setStaples, staplesOf, DEFAULT_STAPLES } from '../store'
+import { useData, addShoppingItem, setStaples, staplesOf, DEFAULT_STAPLES, pantryOf, setPantry } from '../store'
+import { DEFAULT_PANTRY } from '../lib/ingredients'
 import { guessAisle, parseIngredientLine } from '../lib/ingredients'
 import { Icon } from './Icon'
 import { Sheet } from './Sheet'
@@ -98,6 +99,47 @@ function StaplesSheet({ staples, onClose }: { staples: Staple[]; onClose: () => 
       <button className="text-btn align-start" onClick={() => save(DEFAULT_STAPLES)}>
         Brug standardlisten igen
       </button>
+      <PantryEditor />
     </Sheet>
+  )
+}
+
+/** Varer man altid har hjemme. De kommer ikke på listen fra madplanen */
+function PantryEditor() {
+  const settings = useData((d) => d.settings)
+  const pantry = pantryOf(settings)
+  const [text, setText] = useState('')
+  const add = () => {
+    const v = text.trim().toLowerCase()
+    if (v && !pantry.includes(v)) setPantry([...pantry, v])
+    setText('')
+  }
+  return (
+    <div className="pantry-editor">
+      <h3>Har vi altid hjemme</h3>
+      <p className="hint">Kommer ikke på listen, når den hentes fra madplanen. Tryk på en vare for at fjerne den.</p>
+      <div className="chip-row">
+        {pantry.map((p) => (
+          <button key={p} className="chip small active-filter" onClick={() => setPantry(pantry.filter((x) => x !== p))} aria-label={`Fjern ${p}`}>
+            {p} <Icon name="close" size={12} />
+          </button>
+        ))}
+      </div>
+      <form
+        className="add-row"
+        onSubmit={(e) => {
+          e.preventDefault()
+          add()
+        }}
+      >
+        <input className="input" placeholder="Fx sojasauce" value={text} onChange={(e) => setText(e.target.value)} />
+        <button className="btn primary icon-only" aria-label="Tilføj">
+          <Icon name="plus" />
+        </button>
+      </form>
+      <button className="text-btn align-start" onClick={() => setPantry(DEFAULT_PANTRY)}>
+        Brug standardlisten igen
+      </button>
+    </div>
   )
 }
