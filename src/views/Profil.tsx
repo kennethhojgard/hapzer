@@ -8,7 +8,7 @@ import { NotificationsPanel } from '../components/NotificationsPanel'
 import { useSync } from '../sync/sync'
 
 const roadmap = [
-  { title: 'Tilbudsaviser', text: 'Ugens tilbud fra Netto, Føtex, Bilka og flere bruges til at foreslå retter.' },
+  { title: 'Flere tilbud automatisk', text: 'Ugeaviserne hentes automatisk, hvis kæderne åbner for det.' },
   { title: 'Sundhed og variation', text: 'Næringsdata, flere køkkener og en balanceret uge.' },
 ]
 
@@ -151,7 +151,7 @@ export function Profil() {
           ))}
         </ul>
       </div>
-      <p className="subtle center">Hapzer · version 0.3</p>
+      <p className="subtle center">Hapzer · version 0.4</p>
     </section>
   )
 }

@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react'
-import type { AppData, MealPlan, PlannedMeal, Recipe, Settings, ShoppingItem } from './types'
+import type { AppData, CustomOffer, MealPlan, PlannedMeal, Recipe, Settings, ShoppingItem } from './types'
 import { catalog } from './data/catalog'
 import { planWeek, prefsOf } from './lib/planner'
 import { addDays, fromKey, startOfWeek, toKey, weekDays } from './lib/dates'
 import { uid } from './lib/id'
 import { buildPlanItems } from './lib/ingredients'
+import { applyCustomOffers } from './offers/offers'
 
 /**
  * Datalagring. Alt går gennem dette modul. Data gemmes altid i localStorage,
@@ -32,6 +33,8 @@ const load = (): AppData => {
 }
 
 let state: AppData = load()
+// Husstandens egne tilbud bruges af madplanen og indkøbslisten
+applyCustomOffers(state.settings.customOffers)
 const listeners = new Set<() => void>()
 
 type CommitHook = (prev: AppData, next: AppData) => void
@@ -44,6 +47,7 @@ export const setCommitHook = (h: CommitHook | null) => {
 const commit = (next: AppData, origin: 'local' | 'remote' = 'local') => {
   const prev = state
   state = next
+  applyCustomOffers(state.settings.customOffers)
   try {
     localStorage.setItem(KEY, JSON.stringify(state))
   } catch {
@@ -63,6 +67,7 @@ export const applyRemote = (next: AppData) => {
 window.addEventListener('storage', (e) => {
   if (e.key === KEY) {
     state = load()
+    applyCustomOffers(state.settings.customOffers)
     listeners.forEach((l) => l())
   }
 })
@@ -248,6 +253,21 @@ export const clearShopping = () => commit({ ...state, shopping: [] })
 
 // ---------- Profil ----------
 export const updateSettings = (s: Partial<Settings>) => commit({ ...state, settings: { ...state.settings, ...s } })
+
+// ---------- Egne tilbud ----------
+export const addCustomOffer = (o: Omit<CustomOffer, 'id'>) =>
+  updateSettings({ customOffers: [...(state.settings.customOffers ?? []), { ...o, id: uid() }] })
+
+export const removeCustomOffer = (id: string) =>
+  updateSettings({ customOffers: (state.settings.customOffers ?? []).filter((o) => o.id !== id) })
+
+/** Fjern tilbud der er udløbet for mere end en uge siden, så listen ikke vokser */
+export const pruneCustomOffers = () => {
+  const cutoff = toKey(addDays(new Date(), -7))
+  const list = state.settings.customOffers ?? []
+  const keep = list.filter((o) => !o.validTo || o.validTo >= cutoff)
+  if (keep.length !== list.length) updateSettings({ customOffers: keep })
+}
 
 export const exportData = () => JSON.stringify(state, null, 2)
 

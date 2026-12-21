@@ -45,11 +45,24 @@ Travle dage kan bruges af andre dele af appen med `getBusyDays()` fra `src/googl
 
 Nøglerne til web push (VAPID) laves automatisk første gang og gemmes i tabellen `app_secrets`, som kun funktionen kan læse.
 
+## Tilbud (version 0.4)
+Under **Søg → Ugens tilbud**:
+- **Egne tilbud:** tast et tilbud ind fra ugens avis (vare, pris, mængde, butik). Hele husstanden ser det, madplanen foreslår retter med varen og regner budgettet med tilbudsprisen, og indkøbslisten viser "Tilbud i Netto: 70 kr./kg".
+- **Retter der er billige denne uge:** opskrifter hvor tilbuddene sparer mest.
+- **Madspild nær jer:** nedsatte varer med kort holdbarhed fra Netto, Føtex og Bilka via Salling Groups officielle Anti Food Waste API. Kræver login i en husstand.
+
+Ugeaviserne hentes ikke automatisk: Tjek/eTilbudsavis forbyder andre apps at bruge deres API, og Salling Group har ikke et API for ugeaviser.
+
+### Opsætning af madspild
+1. Opret en gratis konto på [developer.sallinggroup.com](https://developer.sallinggroup.com), lav et projekt, giv det adgang til *Anti Food Waste*, og kopiér projektets bearer token.
+2. Supabase → *Edge Functions → Secrets*: tilføj `SALLING_API_KEY` med tokenet.
+3. Supabase → *Edge Functions → Deploy a new function → Via Editor*. Navn `food-waste`, indsæt `supabase/functions/food-waste/index.ts`, og deploy. Lad *Verify JWT* være slået til.
+
 ## Køreplan
 1. ✅ Opskrifter, madplan og indkøbsliste
 1. ✅ Fælles data for husstanden (Supabase, gratis niveau)
 2. ✅ Google Kalender og notifikationer (web push)
-3. Tilbudsaviser (Salling Group API, Tjek)
+3. ✅ Tilbud: egne tilbud og madspild (Salling Group)
 4. Variation, køkkener og sundhed
 
 ## Udvikling

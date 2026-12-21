@@ -15,6 +15,7 @@ import { useCalendarAutoSync } from './google/autoSync'
 
 const tabFromHash = (): Tab => {
   const h = location.hash.replace('#', '') as Tab
+  if ((h as string) === 'tilbud') return 'sog'
   return ['kalender', 'opskrifter', 'indkob', 'sog', 'profil'].includes(h) ? h : 'kalender'
 }
 
