@@ -1,3 +1,4 @@
+import { TimeChip } from '../components/TimeChip'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CuisineLabel } from '../components/CuisineIcon'
 import { useData, useRecipes, useRemoteLoaded, useSuitable, setMeal, suggestWeek, clearWeek, generateShopping, rerollDay, autofillUpcoming } from '../store'
@@ -325,9 +326,7 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
               <span className="chip small">
                 <CuisineLabel cuisine={recipe.cuisine} />
               </span>
-              <span className="meta">
-                <Icon name="clock" size={14} /> {recipe.timeMinutes} min
-              </span>
+              <TimeChip minutes={recipe.timeMinutes} small />
               <span className="meta">
                 <Icon name="users" size={14} /> {portionLabel(meal?.servings ?? 1)}
               </span>
