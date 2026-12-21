@@ -12,6 +12,7 @@ import { useSync } from './sync/sync'
 import { Login, NewPassword } from './views/Login'
 import { HouseholdSetup } from './views/HouseholdSetup'
 import { useCalendarAutoSync } from './google/autoSync'
+import { useAwayDetection } from './google/away'
 
 const tabFromHash = (): Tab => {
   const h = location.hash.replace('#', '') as Tab
@@ -36,6 +37,7 @@ function MainApp() {
   const [editing, setEditing] = useState<{ id?: string } | null>(null)
   const remaining = useData((d) => d.shopping.filter((i) => !i.checked).length)
   useCalendarAutoSync()
+  useAwayDetection()
 
   useEffect(() => {
     const onHash = () => setTab(tabFromHash())

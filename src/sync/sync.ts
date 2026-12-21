@@ -26,6 +26,8 @@ export interface SyncStatus {
   members: Member[]
   sync: SyncState
   lastError?: string
+  /** Databasen kender ikke kvitteringer endnu (004_kvitteringer.sql mangler) */
+  receiptsBlocked?: boolean
 }
 
 const HOUSEHOLD_KEY = 'hapzer:household:v1'
@@ -93,6 +95,7 @@ const message = (e: unknown) => (e instanceof Error ? e.message : typeof e === '
 
 // ---------- Send og hent ----------
 let flushing: Promise<void> | null = null
+let receiptsBlocked = false
 let flushTimer: ReturnType<typeof setTimeout> | undefined
 
 const scheduleFlush = (delay = 400) => {
@@ -104,7 +107,8 @@ async function flush(): Promise<void> {
   const h = status.household
   if (!supabase || !h || status.phase !== 'ready') return
   if (flushing) return flushing.then(() => flush())
-  const batch = Object.values(outbox)
+  // Kvitteringer kræver 004_kvitteringer.sql. Indtil den er kørt, bliver de i køen på telefonen
+  const batch = Object.values(outbox).filter((e) => !(receiptsBlocked && e.kind === 'receipt'))
   if (!batch.length) {
     set({ sync: 'synced' })
     return
@@ -119,6 +123,11 @@ async function flush(): Promise<void> {
     const rows = batch.map((e) => ({ household_id: h.id, kind: e.kind, id: e.id, data: e.data, deleted: !!e.deleted }))
     for (let i = 0; i < rows.length; i += 500) {
       const { error } = await client.from('entries').upsert(rows.slice(i, i + 500), { onConflict: 'household_id,kind,id' })
+      if (error && error.code === '23514' && !receiptsBlocked && rows.some((r) => r.kind === 'receipt')) {
+        receiptsBlocked = true
+        set({ receiptsBlocked: true })
+        throw new Error('Kvitteringer kan ikke deles endnu. Kør 004_kvitteringer.sql i Supabase.')
+      }
       if (error) throw error
     }
     // Fjern kun det, der ikke er ændret igen imens
