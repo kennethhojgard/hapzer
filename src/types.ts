@@ -38,6 +38,10 @@ export interface Recipe {
   months?: number[]
   /** Fra Hapzers egen kogebog */
   builtin?: boolean
+  /** Link til den fulde opskrift, fx på Cookidoo */
+  url?: string
+  /** Kan laves i Thermomix (typisk en Cookidoo-opskrift) */
+  thermomix?: boolean
 }
 
 export interface PlannedMeal {

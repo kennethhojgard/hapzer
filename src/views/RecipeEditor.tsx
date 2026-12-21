@@ -17,6 +17,8 @@ export function RecipeEditor({ id, onClose, onSaved }: { id?: string; onClose: (
   const [ingredients, setIngredients] = useState(existing?.ingredients.map(ingredientToLine).join('\n') ?? '')
   const [steps, setSteps] = useState(existing?.steps.join('\n') ?? '')
   const [protein, setProtein] = useState<Protein | ''>(existing?.protein ?? '')
+  const [url, setUrl] = useState(existing?.url ?? '')
+  const [thermomix, setThermomix] = useState(existing?.thermomix ?? false)
   const [error, setError] = useState('')
 
   const save = () => {
@@ -36,6 +38,8 @@ export function RecipeEditor({ id, onClose, onSaved }: { id?: string; onClose: (
       health: existing?.health,
       months: existing?.months,
       builtin: existing?.builtin,
+      url: /^https?:\/\//.test(url.trim()) ? url.trim() : undefined,
+      thermomix: thermomix || undefined,
     })
     onSaved(newId)
   }
@@ -82,6 +86,14 @@ export function RecipeEditor({ id, onClose, onSaved }: { id?: string; onClose: (
               </option>
             ))}
           </select>
+        </label>
+        <label>
+          Link til opskriften <span className="hint">fx fra Cookidoo</span>
+          <input className="input" type="url" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://cookidoo.dk/…" />
+        </label>
+        <label className="check-row">
+          <input type="checkbox" checked={thermomix} onChange={(e) => setThermomix(e.target.checked)} />
+          Kan laves i Thermomix
         </label>
         <label>
           Mærker <span className="hint">adskilt med komma, fx vegetar, hurtig</span>
