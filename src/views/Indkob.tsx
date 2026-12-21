@@ -3,8 +3,8 @@ import { askConfirm, showAlert } from '../components/Dialog'
 import { useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping } from '../store'
 import { aisleLabels, aisleOrder, formatBuyAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
 import { shopTripKeys } from '../lib/shopDays'
-import { ShopTripInfo } from '../components/ShopTripInfo'
-import { ShopReminder } from '../components/ShopReminder'
+import { ShopDaysPanel } from '../components/ShopDaysPanel'
+import { Sheet } from '../components/Sheet'
 import { ReceiptSheet } from '../components/ReceiptSheet'
 import { Icon } from '../components/Icon'
 import { IngredientIcon } from '../components/IngredientIcon'
@@ -33,6 +33,7 @@ export function Indkob() {
   const items = useData((d) => d.shopping)
   const shopDays = useData((d) => d.settings.shopDays)
   const [receipt, setReceipt] = useState(false)
+  const [settings, setSettings] = useState(false)
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
   const [shopping, setShopping] = useState(false)
@@ -76,10 +77,12 @@ export function Indkob() {
         eyebrow="Indkøbsliste"
         title="Indkøb"
         subtitle={items.length ? `${done} af ${items.length} i kurven` : 'Listen er tom'}
+        actions={
+          <button className="banner-btn primary" onClick={() => setSettings(true)} aria-label="Indstillinger for indkøb">
+            <Icon name="settings" />
+          </button>
+        }
       />
-
-      <ShopTripInfo />
-      <ShopReminder />
 
       <form
         className="add-row"
@@ -180,6 +183,11 @@ export function Indkob() {
         </div>
       )}
       {shopping && <ShopOnlineSheet onClose={() => setShopping(false)} />}
+      {settings && (
+        <Sheet title="Indstillinger for indkøb" onClose={() => setSettings(false)}>
+          <ShopDaysPanel />
+        </Sheet>
+      )}
       {receipt && <ReceiptSheet onClose={() => setReceipt(false)} />}
     </section>
   )
