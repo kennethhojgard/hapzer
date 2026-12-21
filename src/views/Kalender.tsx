@@ -1,5 +1,9 @@
-import { useMemo, useState } from 'react'
-import { useData, setMeal, suggestWeek, clearWeek, generateShopping } from '../store'
+import { useEffect, useMemo, useState } from 'react'
+import { useData, useRecipes, useRemoteLoaded, setMeal, suggestWeek, clearWeek, generateShopping, rerollDay, autofillUpcoming } from '../store'
+import { useSync } from '../sync/sync'
+import { holidayOf, prefsOf, summarizeWeek } from '../lib/planner'
+import { formatKr } from '../lib/prices'
+import { inSeasonNow, monthNamesLong } from '../lib/season'
 import { addDays, dayName, isSameDay, shortDate, startOfWeek, toKey, weekDays, weekNumber } from '../lib/dates'
 import { Icon } from '../components/Icon'
 import { Sheet } from '../components/Sheet'
@@ -13,12 +17,28 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
   const [monday, setMonday] = useState(() => startOfWeek(new Date()))
   const [picking, setPicking] = useState<string | null>(null)
   const plan = useData((d) => d.plan)
-  const recipes = useData((d) => d.recipes)
+  const recipes = useRecipes()
   const defaultServings = useData((d) => d.settings.defaultServings)
+  const planPrefs = useData((d) => d.settings.planPrefs)
   const days = useMemo(() => weekDays(monday), [monday])
-  const keys = days.map(toKey)
+  const keys = useMemo(() => days.map(toKey), [days])
   const today = new Date()
+  const todayKey = toKey(today)
   const plannedCount = keys.filter((k) => plan[k]?.recipeId).length
+  const autoCount = keys.filter((k) => k >= todayKey && (!plan[k] || plan[k].auto)).length
+  const budget = prefsOf(planPrefs).weeklyBudget
+  const summary = useMemo(() => summarizeWeek(recipes, plan, keys, defaultServings), [recipes, plan, keys, defaultServings])
+  const month = days[3].getMonth() + 1
+  const seasonal = useMemo(() => inSeasonNow(month).slice(0, 8), [month])
+
+  // Præudfyld denne og næste uge. I en husstand venter vi til husstandens madplan er hentet,
+  // så vi ikke fylder dage ud som en anden allerede har planlagt.
+  const { phase, localOnly } = useSync()
+  const remoteLoaded = useRemoteLoaded()
+  const canAutofill = phase === 'disabled' || localOnly || (phase === 'ready' && remoteLoaded)
+  useEffect(() => {
+    if (canAutofill) autofillUpcoming()
+  }, [canAutofill])
 
   const makeList = () => {
     const n = generateShopping(keys)
@@ -50,8 +70,8 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
       </header>
 
       <div className="action-row">
-        <button className="btn secondary" onClick={() => suggestWeek(keys)}>
-          <Icon name="sparkle" size={18} /> Foreslå retter
+        <button className="btn secondary" onClick={() => suggestWeek(keys, { replaceAuto: true })} disabled={!autoCount}>
+          <Icon name="sparkle" size={18} /> Nye forslag
         </button>
         <button className="btn primary" onClick={makeList} disabled={!plannedCount}>
           <Icon name="indkob" size={18} /> Indkøbsliste
@@ -59,25 +79,61 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
       </div>
       <CalendarWeekBar dateKeys={keys} />
 
+      {summary.meals > 0 && (
+        <div className="week-summary">
+          <div className="field-row">
+            <span className="week-cost">
+              Ca. {formatKr(summary.cost)}
+              {budget > 0 && <span className="subtle"> af {formatKr(budget)}</span>}
+            </span>
+            {summary.saved > 1 && <span className="chip small offer">Sparer {formatKr(summary.saved)}</span>}
+          </div>
+          {budget > 0 && (
+            <div className={`budget-bar${summary.cost > budget ? ' over' : ''}`}>
+              <span style={{ width: `${Math.min(100, (summary.cost / budget) * 100)}%` }} />
+            </div>
+          )}
+          <div className="chip-row">
+            <span className="chip small">{summary.fish}× fisk</span>
+            <span className="chip small">{summary.veg}× vegetar</span>
+            <span className="chip small">{summary.red}× rødt kød</span>
+          </div>
+          <p className="season-line">
+            <strong>I sæson i {monthNamesLong[month - 1]}:</strong> {seasonal.join(', ')}
+          </p>
+        </div>
+      )}
+
       <ol className="day-list">
         {days.map((d, i) => {
           const key = keys[i]
           const meal = plan[key]
           const recipe = meal?.recipeId ? recipes.find((r) => r.id === meal.recipeId) : undefined
           const isToday = isSameDay(d, today)
+          const holiday = holidayOf(key)
+          const past = key < todayKey
           return (
-            <li key={key} className={`day-card${isToday ? ' today' : ''}`}>
+            <li key={key} className={`day-card${isToday ? ' today' : ''}${past ? ' past' : ''}`}>
               <div className="day-label">
                 <span className="day-name">{dayName(d)}</span>
                 <span className="day-date">{shortDate(d)}</span>
+                {holiday && <span className="day-tag">{holiday.label}</span>}
+                {!holiday && meal?.auto && recipe && <span className="day-tag soft">Forslag</span>}
               </div>
               <BusyLine dateKey={key} />
               {recipe ? (
                 <div className="day-meal">
-                  <RecipeCard recipe={recipe} compact onClick={() => onOpenRecipe(recipe.id)} />
-                  <button className="icon-btn small" aria-label="Skift ret" onClick={() => setPicking(key)}>
-                    <Icon name="edit" size={18} />
-                  </button>
+                  <RecipeCard recipe={recipe} compact servings={meal?.servings} onClick={() => onOpenRecipe(recipe.id)} />
+                  <div className="day-actions">
+                    {!past && (
+                      <button className="icon-btn small" aria-label="Foreslå en anden ret" onClick={() => rerollDay(key)}>
+                        <Icon name="refresh" size={16} />
+                      </button>
+                    )}
+                    <button className="icon-btn small" aria-label="Vælg selv" onClick={() => setPicking(key)}>
+                      <Icon name="edit" size={16} />
+                    </button>
+                  </div>
                 </div>
               ) : meal?.note ? (
                 <div className="day-meal">
@@ -125,7 +181,7 @@ function MealPicker({
   defaultServings: number
   onClose: () => void
 }) {
-  const recipes = useData((d) => d.recipes)
+  const recipes = useRecipes()
   const [q, setQ] = useState('')
   const [servings, setServings] = useState(current?.servings ?? defaultServings)
   const date = new Date(dateKey + 'T12:00')

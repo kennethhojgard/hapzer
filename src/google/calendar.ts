@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { AppData } from '../types'
 import { addDays, fromKey, toKey } from '../lib/dates'
 import { needsThawing } from '../lib/thaw'
+import { setBusyDays } from '../store'
 
 /**
  * Google Kalender direkte fra browseren med Google Identity Services (ingen server).
@@ -122,6 +123,16 @@ export const getGoogle = () => state
 
 /** Travle dage fra Google Kalender (nøgle YYYY-MM-DD). Bruges også af madplansforslag. */
 export const getBusyDays = () => state.busy
+
+// Madplansforslag vælger hurtige retter på travle aftener. Holdes ajour ved opstart og når kalenderen hentes.
+let lastBusy: State['busy'] | null = null
+const pushBusy = () => {
+  if (state.busy === lastBusy) return
+  lastBusy = state.busy
+  setBusyDays(Object.entries(state.busy).filter(([, d]) => d.busyEvening).map(([k]) => k))
+}
+pushBusy()
+subscribe(pushBusy)
 
 export const updateGoogleSettings = (s: Partial<GoogleSettings>) => set({ settings: { ...state.settings, ...s } })
 

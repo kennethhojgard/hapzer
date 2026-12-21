@@ -1,0 +1,287 @@
+import type { MealPlan, PlanPrefs, Protein, Recipe } from '../types'
+import { seasonInfo } from './season'
+import { recipeCost } from './prices'
+import { fromKey } from './dates'
+
+export const defaultPrefs: PlanPrefs = {
+  weeklyBudget: 600,
+  fishDays: 2,
+  veggieDays: 2,
+  // Fødevarestyrelsen anbefaler højst 350 g rødt kød om ugen
+  maxRedMeatDays: 2,
+  weekdayMaxMinutes: 40,
+  healthFocus: 1,
+  avoid: [],
+}
+
+export const prefsOf = (p?: Partial<PlanPrefs>): PlanPrefs => ({ ...defaultPrefs, ...p })
+
+const RED: Protein[] = ['okse', 'svin', 'lam']
+const SEA: Protein[] = ['fisk', 'skaldyr']
+
+export const proteinLabels: Record<Protein, string> = {
+  okse: 'Okse',
+  svin: 'Svin',
+  lam: 'Lam',
+  kylling: 'Fjerkræ',
+  fisk: 'Fisk',
+  skaldyr: 'Skaldyr',
+  vegetar: 'Vegetar',
+}
+
+/** Gæt hovedingrediensen for egne opskrifter uden protein-felt */
+export function proteinOf(r: Recipe): Protein {
+  if (r.protein) return r.protein
+  const text = r.ingredients.map((i) => i.name.toLowerCase()).join(' | ')
+  const has = (...w: string[]) => w.some((x) => text.includes(x))
+  if (has('laks', 'torsk', 'sej', 'rødspætte', 'fisk', 'tun', 'makrel', 'sild', 'kulmule')) return 'fisk'
+  if (has('rejer', 'muslinger', 'hummer', 'krabbe')) return 'skaldyr'
+  if (has('kylling', 'kalkun', 'and ', 'andebryst')) return 'kylling'
+  if (has('lam')) return 'lam'
+  if (has('okse', 'bøf', 'kalv')) return 'okse'
+  if (has('svin', 'flæsk', 'bacon', 'pølse', 'medister', 'skinke', 'mørbrad', 'kotelet', 'chorizo', 'hamburgerryg')) return 'svin'
+  if (has('hakket')) return 'okse'
+  return 'vegetar'
+}
+
+export function healthOf(r: Recipe): 1 | 2 | 3 {
+  if (r.health) return r.health
+  const t = r.tags.map((x) => x.toLowerCase())
+  if (t.includes('sund') || t.includes('let')) return 3
+  if (t.includes('hygge') || t.includes('fredag')) return 1
+  const p = proteinOf(r)
+  return SEA.includes(p) || p === 'vegetar' ? 3 : 2
+}
+
+export const isRed = (p: Protein) => RED.includes(p)
+export const isSea = (p: Protein) => SEA.includes(p)
+
+// ---------- Tilfældighed der kan gentages ----------
+/** Samme uge og samme data giver samme forslag på alle husstandens telefoner */
+export function seededRandom(seed: string) {
+  let h = 1779033703 ^ seed.length
+  for (let i = 0; i < seed.length; i++) {
+    h = Math.imul(h ^ seed.charCodeAt(i), 3432918353)
+    h = (h << 13) | (h >>> 19)
+  }
+  let a = h >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+// ---------- Højtider ----------
+/** Dage hvor en bestemt slags ret hører til, uanset hverdag og budget */
+export const holidayOf = (key: string): { tag: string; label: string } | undefined => {
+  const md = key.slice(5)
+  if (md === '12-24') return { tag: 'jul', label: 'Juleaften' }
+  if (md === '12-31') return { tag: 'nytår', label: 'Nytårsaften' }
+  return undefined
+}
+
+// ---------- Planlægning ----------
+export interface PlanInput {
+  recipes: Recipe[]
+  plan: MealPlan
+  /** Datoerne der skal planlægges, i rækkefølge (hele ugen, også dage der allerede har en ret) */
+  dateKeys: string[]
+  /** Datoer der må udfyldes. Andre dage tæller med i variation og budget, men røres ikke */
+  fillKeys: string[]
+  servings: number
+  prefs: PlanPrefs
+  seed: string
+  /** Dage hvor kalenderen viser travlhed om aftenen: vælg hurtige retter */
+  busyDays?: Set<string>
+}
+
+interface WeekState {
+  proteins: Protein[]
+  cuisines: string[]
+  ids: Set<string>
+  cost: number
+  fish: number
+  veg: number
+  red: number
+  meals: number
+}
+
+const avoidHit = (r: Recipe, avoid: string[]) => {
+  if (!avoid.length) return false
+  const text = (r.title + ' ' + r.ingredients.map((i) => i.name).join(' ')).toLowerCase()
+  return avoid.some((w) => w.trim() && text.includes(w.trim().toLowerCase()))
+}
+
+const recentIds = (plan: MealPlan, firstKey: string, days: number) => {
+  const start = fromKey(firstKey).getTime()
+  const out = new Map<string, number>()
+  for (const [k, v] of Object.entries(plan)) {
+    if (!v.recipeId) continue
+    const diff = (start - fromKey(k).getTime()) / 86400000
+    if (diff > 0 && diff <= days) out.set(v.recipeId, Math.min(out.get(v.recipeId) ?? 99, diff))
+  }
+  return out
+}
+
+/** En valgt ret til en dato */
+export interface PlanPick {
+  key: string
+  recipeId: string
+}
+
+export function planWeek(input: PlanInput): PlanPick[] {
+  const { recipes, plan, dateKeys, fillKeys, servings, prefs, seed, busyDays } = input
+  const pool = recipes.filter((r) => !avoidHit(r, prefs.avoid))
+  if (!pool.length) return []
+  const rand = seededRandom(seed)
+  const fill = new Set(fillKeys)
+  const recent = recentIds(plan, dateKeys[0], 21)
+  const byId = new Map(recipes.map((r) => [r.id, r]))
+  const daysToPlan = dateKeys.length
+  const budget = prefs.weeklyBudget
+
+  // Hvad ligger der allerede i ugen
+  const st: WeekState = { proteins: [], cuisines: [], ids: new Set(), cost: 0, fish: 0, veg: 0, red: 0, meals: 0 }
+  const add = (r: Recipe, s: number) => {
+    const p = proteinOf(r)
+    st.ids.add(r.id)
+    st.proteins.push(p)
+    st.meals++
+    st.cuisines.push(r.cuisine)
+    st.cost += recipeCost(r).perServing * s
+    if (isSea(p)) st.fish++
+    if (p === 'vegetar') st.veg++
+    if (isRed(p)) st.red++
+  }
+  for (const k of dateKeys) {
+    const m = plan[k]
+    if (fill.has(k)) continue
+    if (m?.recipeId && byId.get(m.recipeId)) add(byId.get(m.recipeId)!, m.servings || servings)
+  }
+  // Dage med "Rester" eller "Ude at spise" koster ikke noget fra budgettet
+  const mealDays = Math.max(1, daysToPlan - dateKeys.filter((k) => !fill.has(k) && plan[k]?.note).length)
+
+  const picks: PlanPick[] = []
+  let prevProtein: Protein | undefined
+  let prevCuisine: string | undefined
+  let remainingFill = fillKeys.length
+
+  for (const key of dateKeys) {
+    const existing = plan[key]
+    if (!fill.has(key)) {
+      const r = existing?.recipeId ? byId.get(existing.recipeId) : undefined
+      prevProtein = r ? proteinOf(r) : undefined
+      prevCuisine = r?.cuisine
+      continue
+    }
+    const date = fromKey(key)
+    const month = date.getMonth() + 1
+    const dow = date.getDay() // 0 søndag
+    const weekend = dow === 5 || dow === 6
+    const holiday = holidayOf(key)
+    const busy = !holiday && (busyDays?.has(key) ?? false)
+    const maxMin = holiday ? 600 : busy ? Math.min(25, prefs.weekdayMaxMinutes) : weekend || dow === 0 ? 240 : prefs.weekdayMaxMinutes
+
+    // Hvad mangler vi stadig for at nå ugens mål
+    const needFish = Math.max(0, prefs.fishDays - st.fish)
+    const needVeg = Math.max(0, prefs.veggieDays - st.veg)
+    const redLeft = prefs.maxRedMeatDays - st.red
+    const budgetLeft = budget - st.cost
+    const daysLeft = Math.max(1, mealDays - st.meals)
+    const target = budgetLeft / daysLeft / Math.max(1, servings)
+
+    const score = (r: Recipe) => {
+      const p = proteinOf(r)
+      const cost = recipeCost(r).perServing
+      const season = seasonInfo(r, month)
+      let s = 0
+      // Gentagelser
+      if (st.ids.has(r.id)) s += 100
+      const ago = recent.get(r.id)
+      if (ago != null) s += ago <= 7 ? 40 : ago <= 14 ? 18 : 6
+      // Variation
+      if (p === prevProtein) s += 7
+      if (r.cuisine === prevCuisine) s += 5
+      s += st.cuisines.filter((c) => c === r.cuisine).length * 2.5
+      s += st.proteins.filter((x) => x === p).length * 2
+      // Sundhed og ugens mål
+      const urgency = (n: number) => (n / Math.max(1, remainingFill)) * 10
+      if (isSea(p)) s -= urgency(needFish)
+      if (p === 'vegetar') s -= urgency(needVeg)
+      if (isRed(p)) s += redLeft <= 0 ? 14 : 0
+      s -= (healthOf(r) - 2) * (1 + prefs.healthFocus * 1.5)
+      // Årstid
+      s -= season.score * 4
+      if (season.seasonalDish) s -= 4
+      if (season.offSeasonDish) s += 30
+      // Tid
+      if (r.timeMinutes > maxMin) s += busy ? 12 : 6 + (r.timeMinutes - maxMin) / 15
+      if (weekend && r.timeMinutes > 60) s -= 1.5
+      if (dow === 5 && r.tags.includes('fredag')) s -= 3
+      if (busy && r.timeMinutes <= 25) s -= 3
+      // Budget: dyrere end hvad der er råd til giver strafpoint, billigere en lille bonus
+      if (holiday) s += r.tags.includes(holiday.tag) ? -40 : 0
+      else if (budget > 0 && target > 0) {
+        const over = (cost - target) / target
+        s += over > 0 ? over * 8 : over * 2
+      }
+      // Tilbud
+      const saved = recipeCost(r).saved
+      if (saved > 0) s -= Math.min(4, saved / 10)
+      if (r.favorite) s -= 1.5
+      // Lidt tilfældighed, så ugerne ikke ligner hinanden
+      s += rand() * 3
+      return s
+    }
+
+    let best = pool[0]
+    let bestScore = Infinity
+    for (const r of pool) {
+      const sc = score(r)
+      if (sc < bestScore) {
+        bestScore = sc
+        best = r
+      }
+    }
+    picks.push({ key, recipeId: best.id })
+    add(best, servings)
+    prevProtein = proteinOf(best)
+    prevCuisine = best.cuisine
+    remainingFill--
+  }
+  return picks
+}
+
+// ---------- Opsummering af en uge ----------
+export interface WeekSummary {
+  cost: number
+  saved: number
+  meals: number
+  fish: number
+  veg: number
+  red: number
+  inSeason: string[]
+}
+
+export function summarizeWeek(recipes: Recipe[], plan: MealPlan, dateKeys: string[], fallbackServings: number): WeekSummary {
+  const byId = new Map(recipes.map((r) => [r.id, r]))
+  const out: WeekSummary = { cost: 0, saved: 0, meals: 0, fish: 0, veg: 0, red: 0, inSeason: [] }
+  for (const k of dateKeys) {
+    const m = plan[k]
+    const r = m?.recipeId ? byId.get(m.recipeId) : undefined
+    if (!r) continue
+    const s = m!.servings || fallbackServings
+    const c = recipeCost(r)
+    out.cost += c.perServing * s
+    out.saved += (c.saved / (r.servings || 1)) * s
+    out.meals++
+    const p = proteinOf(r)
+    if (isSea(p)) out.fish++
+    if (p === 'vegetar') out.veg++
+    if (isRed(p)) out.red++
+    for (const x of seasonInfo(r, fromKey(k).getMonth() + 1).inSeason) if (!out.inSeason.includes(x)) out.inSeason.push(x)
+  }
+  return out
+}

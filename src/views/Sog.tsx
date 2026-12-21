@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import { useData } from '../store'
+import { useRecipes } from '../store'
 import { RecipeCard } from '../components/RecipeCard'
 import { Icon } from '../components/Icon'
 
 const timeFilters = [20, 30, 45]
 
 export function Sog({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
-  const recipes = useData((d) => d.recipes)
+  const recipes = useRecipes()
   const [q, setQ] = useState('')
   const [cuisine, setCuisine] = useState<string | null>(null)
   const [maxTime, setMaxTime] = useState<number | null>(null)

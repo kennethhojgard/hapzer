@@ -16,6 +16,9 @@ export interface Ingredient {
   unit?: string
 }
 
+/** Hovedingrediens, bruges til variation og sundhed i madplanen */
+export type Protein = 'okse' | 'svin' | 'lam' | 'kylling' | 'fisk' | 'skaldyr' | 'vegetar'
+
 export interface Recipe {
   id: string
   title: string
@@ -27,12 +30,22 @@ export interface Recipe {
   tags: string[]
   favorite: boolean
   createdAt: number
+  /** Gættes ud fra ingredienserne, hvis den mangler */
+  protein?: Protein
+  /** 1 = hygge, 2 = almindelig, 3 = let og sund */
+  health?: 1 | 2 | 3
+  /** Måneder (1-12) hvor retten hører til, fx julemad. Tom = hele året */
+  months?: number[]
+  /** Fra Hapzers egen kogebog */
+  builtin?: boolean
 }
 
 export interface PlannedMeal {
   recipeId?: string
   note?: string
   servings: number
+  /** Foreslået automatisk og ikke valgt af en person endnu */
+  auto?: boolean
 }
 
 /** Nøgle: dato som YYYY-MM-DD */
@@ -52,6 +65,25 @@ export interface Settings {
   householdName: string
   defaultServings: number
   members: string[]
+  planPrefs?: Partial<PlanPrefs>
+  /** Standardopskrifter man har slettet */
+  hiddenRecipes?: string[]
+  /** Uger (mandagens dato) der allerede er præudfyldt */
+  filledWeeks?: string[]
+}
+
+export interface PlanPrefs {
+  /** Kr. til aftensmad pr. uge for hele husstanden */
+  weeklyBudget: number
+  fishDays: number
+  veggieDays: number
+  maxRedMeatDays: number
+  /** Max tilberedningstid mandag-torsdag */
+  weekdayMaxMinutes: number
+  /** 0 = ligeglad, 1 = lidt, 2 = meget */
+  healthFocus: 0 | 1 | 2
+  /** Ord der ikke må indgå, fx "svampe" eller "koriander" */
+  avoid: string[]
 }
 
 export interface AppData {

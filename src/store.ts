@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import type { AppData, MealPlan, PlannedMeal, Recipe, Settings, ShoppingItem } from './types'
-import { seedRecipes } from './seed'
+import { catalog } from './data/catalog'
+import { planWeek, prefsOf } from './lib/planner'
+import { addDays, fromKey, startOfWeek, toKey, weekDays } from './lib/dates'
 import { uid } from './lib/id'
 import { buildPlanItems } from './lib/ingredients'
 
@@ -12,7 +14,8 @@ const KEY = 'hapzer:data:v1'
 
 const defaults = (): AppData => ({
   version: 1,
-  recipes: seedRecipes(),
+  // Standardopskrifterne kommer fra data/catalog.ts, her ligger kun husstandens egne
+  recipes: [],
   plan: {},
   shopping: [],
   settings: { householdName: 'Vores husstand', defaultServings: 4, members: [] },
@@ -50,8 +53,12 @@ const commit = (next: AppData, origin: 'local' | 'remote' = 'local') => {
   if (origin === 'local') onLocalCommit?.(prev, next)
 }
 
+let remoteSeen = false
 /** Data fra husstanden (Supabase). Sendes ikke tilbage igen. */
-export const applyRemote = (next: AppData) => commit(next, 'remote')
+export const applyRemote = (next: AppData) => {
+  remoteSeen = true
+  commit(next, 'remote')
+}
 
 window.addEventListener('storage', (e) => {
   if (e.key === KEY) {
@@ -71,6 +78,40 @@ export function useData<T>(select: (d: AppData) => T): T {
 
 export const getData = () => state
 
+/** Er husstandens data hentet mindst én gang siden appen startede */
+export const useRemoteLoaded = () => useSyncExternalStore(subscribe, () => remoteSeen)
+
+// ---------- Alle opskrifter: egne + Hapzers kogebog ----------
+const norm = (t: string) => t.trim().toLowerCase()
+const catalogByTitle = new Map(catalog().map((r) => [norm(r.title), r]))
+const catalogById = new Map(catalog().map((r) => [r.id, r]))
+
+/** Standardopskriften som en egen opskrift stammer fra (samme id, eller samme navn fra den gamle eksempelliste) */
+export const catalogMatch = (r: Recipe) => catalogById.get(r.id) ?? catalogByTitle.get(norm(r.title))
+
+let mergedCache: { recipes: Recipe[]; hidden?: string[]; out: Recipe[] } | null = null
+
+/** Egne opskrifter og kogebogens, uden dubletter. Egne vinder og får kogebogens sæson- og prisdata med */
+export const allRecipes = (d: AppData): Recipe[] => {
+  const hidden = d.settings.hiddenRecipes
+  if (mergedCache && mergedCache.recipes === d.recipes && mergedCache.hidden === hidden) return mergedCache.out
+  const hiddenSet = new Set(hidden ?? [])
+  const taken = new Set<string>()
+  const own = d.recipes.map((r) => {
+    const c = catalogMatch(r)
+    if (!c) return r
+    taken.add(c.id)
+    return { protein: c.protein, health: c.health, months: c.months, ...r }
+  })
+  const fromCatalog = catalog().filter((r) => !taken.has(r.id) && !hiddenSet.has(r.id))
+  const out = [...own, ...fromCatalog]
+  mergedCache = { recipes: d.recipes, hidden, out }
+  return out
+}
+
+export const useRecipes = () => useData(allRecipes)
+export const useRecipe = (id: string | undefined) => useData((d) => (id ? allRecipes(d).find((r) => r.id === id) : undefined))
+
 // ---------- Opskrifter ----------
 export const saveRecipe = (r: Omit<Recipe, 'id' | 'createdAt'> & { id?: string; createdAt?: number }) => {
   const recipe: Recipe = { ...r, id: r.id ?? uid(), createdAt: r.createdAt ?? Date.now() }
@@ -85,11 +126,25 @@ export const saveRecipe = (r: Omit<Recipe, 'id' | 'createdAt'> & { id?: string; 
 export const deleteRecipe = (id: string) => {
   const plan: MealPlan = {}
   for (const [k, v] of Object.entries(state.plan)) if (v.recipeId !== id) plan[k] = v
-  commit({ ...state, recipes: state.recipes.filter((r) => r.id !== id), plan })
+  const target = allRecipes(state).find((r) => r.id === id)
+  const fromCatalog = target && catalogMatch(target)
+  const settings = fromCatalog
+    ? { ...state.settings, hiddenRecipes: [...new Set([...(state.settings.hiddenRecipes ?? []), fromCatalog.id])] }
+    : state.settings
+  commit({ ...state, recipes: state.recipes.filter((r) => r.id !== id), plan, settings })
 }
 
-export const toggleFavorite = (id: string) =>
-  commit({ ...state, recipes: state.recipes.map((r) => (r.id === id ? { ...r, favorite: !r.favorite } : r)) })
+export const restoreHiddenRecipes = () => updateSettings({ hiddenRecipes: [] })
+
+/** En standardopskrift kopieres ind i husstandens egne, første gang den ændres */
+export const toggleFavorite = (id: string) => {
+  if (state.recipes.some((r) => r.id === id)) {
+    commit({ ...state, recipes: state.recipes.map((r) => (r.id === id ? { ...r, favorite: !r.favorite } : r)) })
+    return
+  }
+  const r = allRecipes(state).find((x) => x.id === id)
+  if (r) commit({ ...state, recipes: [{ ...r, favorite: true }, ...state.recipes] })
+}
 
 // ---------- Madplan ----------
 export const setMeal = (dateKey: string, meal: PlannedMeal | null) => {
@@ -99,42 +154,66 @@ export const setMeal = (dateKey: string, meal: PlannedMeal | null) => {
   commit({ ...state, plan })
 }
 
+const planContext = () => ({
+  recipes: allRecipes(state),
+  servings: state.settings.defaultServings,
+  prefs: prefsOf(state.settings.planPrefs),
+})
+
+/** Dage hvor kalenderen viser travlhed. Sættes af Google Kalender-modulet */
+let busyDays = new Set<string>()
+export const setBusyDays = (keys: Iterable<string>) => {
+  busyDays = new Set(keys)
+}
+
+const todayKey = () => toKey(new Date())
+
 /**
- * Fyld tomme dage med retter, og undgå gentagelser og samme køkken to dage i træk.
- * Retter brugt de seneste 14 dage nedprioriteres.
+ * Fyld ugen med forslag: tomme dage, og hvis replaceAuto også dage der selv blev foreslået.
+ * Dage en person har valgt, og dage der er gået, røres ikke.
  */
-export const suggestWeek = (dateKeys: string[]) => {
-  const { recipes, plan, settings } = state
-  if (!recipes.length) return
-  const recent = new Set(
-    Object.entries(plan)
-      .filter(([k]) => {
-        const diff = (Date.parse(dateKeys[0]) - Date.parse(k)) / 86400000
-        return diff > 0 && diff <= 14
-      })
-      .map(([, v]) => v.recipeId),
-  )
-  const used = new Set(dateKeys.map((k) => plan[k]?.recipeId).filter(Boolean))
-  const next = { ...plan }
-  let lastCuisine = ''
-  for (const k of dateKeys) {
-    const existing = next[k]
-    if (existing?.recipeId || existing?.note) {
-      lastCuisine = recipes.find((r) => r.id === existing.recipeId)?.cuisine ?? ''
-      continue
-    }
-    const score = (r: Recipe) =>
-      (used.has(r.id) ? 100 : 0) +
-      (recent.has(r.id) ? 10 : 0) +
-      (r.cuisine === lastCuisine ? 5 : 0) -
-      (r.favorite ? 2 : 0) +
-      Math.random() * 4
-    const pick = [...recipes].sort((a, b) => score(a) - score(b))[0]
-    used.add(pick.id)
-    lastCuisine = pick.cuisine
-    next[k] = { recipeId: pick.id, servings: settings.defaultServings }
-  }
-  commit({ ...state, plan: next })
+export const suggestWeek = (dateKeys: string[], opts: { replaceAuto?: boolean; seed?: string } = {}) => {
+  const today = todayKey()
+  const fillKeys = dateKeys.filter((k) => {
+    if (k < today) return false
+    const m = state.plan[k]
+    return !m || (opts.replaceAuto && m.auto)
+  })
+  if (!fillKeys.length) return 0
+  const ctx = planContext()
+  const picks = planWeek({ ...ctx, plan: state.plan, dateKeys, fillKeys, seed: opts.seed ?? `${dateKeys[0]}:${Date.now()}`, busyDays })
+  const plan = { ...state.plan }
+  for (const p of picks) plan[p.key] = { recipeId: p.recipeId, servings: ctx.servings, auto: true }
+  commit({ ...state, plan })
+  return picks.length
+}
+
+/** Find et nyt forslag til én dag, forskelligt fra det nuværende */
+export const rerollDay = (dateKey: string) => {
+  const monday = startOfWeek(fromKey(dateKey))
+  const dateKeys = weekDays(monday).map(toKey)
+  const current = state.plan[dateKey]?.recipeId
+  const ctx = planContext()
+  const recipes = ctx.recipes.filter((r) => r.id !== current)
+  const without = { ...state.plan }
+  delete without[dateKey]
+  const [pick] = planWeek({ ...ctx, recipes, plan: without, dateKeys, fillKeys: [dateKey], seed: `${dateKey}:${Date.now()}`, busyDays })
+  if (pick) setMeal(dateKey, { recipeId: pick.recipeId, servings: state.plan[dateKey]?.servings ?? ctx.servings, auto: true })
+}
+
+/**
+ * Præudfyld denne og næste uge, én gang pr. uge. Ugen huskes i indstillingerne, så en
+ * uge man selv har ryddet ikke fyldes igen. Seed er ugens dato, så to telefoner i
+ * husstanden der gør det samtidig, foreslår det samme.
+ */
+export const autofillUpcoming = (weeks = 2) => {
+  const filled = new Set(state.settings.filledWeeks ?? [])
+  const mondays = Array.from({ length: weeks }, (_, i) => toKey(addDays(startOfWeek(new Date()), i * 7)))
+  const todo = mondays.filter((m) => !filled.has(m))
+  if (!todo.length) return
+  for (const m of todo) suggestWeek(weekDays(fromKey(m)).map(toKey), { seed: m })
+  const keep = [...filled, ...todo].sort().slice(-12)
+  updateSettings({ filledWeeks: keep })
 }
 
 export const clearWeek = (dateKeys: string[]) => {

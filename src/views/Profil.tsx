@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
-import { useData, updateSettings, exportData, importData, resetData } from '../store'
+import { useData, useRecipes, updateSettings, exportData, importData, resetData } from '../store'
 import { Icon } from '../components/Icon'
 import { HouseholdPanel } from '../components/HouseholdPanel'
+import { PlanPrefsPanel } from '../components/PlanPrefsPanel'
 import { GooglePanel } from '../components/GooglePanel'
 import { NotificationsPanel } from '../components/NotificationsPanel'
 import { useSync } from '../sync/sync'
@@ -13,7 +14,7 @@ const roadmap = [
 
 export function Profil() {
   const settings = useData((d) => d.settings)
-  const recipeCount = useData((d) => d.recipes.length)
+  const recipeCount = useRecipes().length
   const plannedCount = useData((d) => Object.keys(d.plan).length)
   const [member, setMember] = useState('')
   const shared = useSync().phase === 'ready'
@@ -71,6 +72,8 @@ export function Profil() {
       <HouseholdPanel />
       <GooglePanel />
       <NotificationsPanel />
+
+      <PlanPrefsPanel />
 
       {!shared && (
       <div className="panel">
