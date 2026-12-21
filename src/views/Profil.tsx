@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react'
 import { useData, updateSettings, exportData, importData, resetData } from '../store'
 import { Icon } from '../components/Icon'
+import { HouseholdPanel } from '../components/HouseholdPanel'
+import { useSync } from '../sync/sync'
 
 const roadmap = [
   { title: 'Google Kalender', text: 'Madplanen lægges i jeres kalender, og travle dage får hurtige retter.' },
   { title: 'Notifikationer', text: 'Påmindelser om at tø op, handle ind og hvad der er til aftensmad.' },
   { title: 'Tilbudsaviser', text: 'Ugens tilbud fra Netto, Føtex, Bilka og flere bruges til at foreslå retter.' },
-  { title: 'Fælles husstand', text: 'Alle i husstanden ser den samme madplan og indkøbsliste.' },
   { title: 'Sundhed og variation', text: 'Næringsdata, flere køkkener og en balanceret uge.' },
 ]
 
@@ -15,6 +16,7 @@ export function Profil() {
   const recipeCount = useData((d) => d.recipes.length)
   const plannedCount = useData((d) => Object.keys(d.plan).length)
   const [member, setMember] = useState('')
+  const shared = useSync().phase === 'ready'
   const fileRef = useRef<HTMLInputElement>(null)
 
   const download = () => {
@@ -66,6 +68,9 @@ export function Profil() {
         </div>
       </div>
 
+      <HouseholdPanel />
+
+      {!shared && (
       <div className="panel">
         <h3>Medlemmer</h3>
         <div className="chip-row">
@@ -94,10 +99,15 @@ export function Profil() {
           </button>
         </form>
       </div>
+      )}
 
       <div className="panel">
         <h3>Data</h3>
-        <p className="subtle">Data gemmes indtil videre kun på denne enhed. Tag en sikkerhedskopi, hvis du skifter telefon.</p>
+        <p className="subtle">
+          {shared
+            ? 'Data gemmes i skyen og deles med husstanden. Du kan stadig tage en kopi som fil.'
+            : 'Data gemmes kun på denne enhed. Tag en sikkerhedskopi, hvis du skifter telefon.'}
+        </p>
         <div className="action-row">
           <button className="btn secondary" onClick={download}>
             Gem sikkerhedskopi
@@ -115,7 +125,11 @@ export function Profil() {
         </div>
         <button
           className="text-btn danger"
-          onClick={() => confirm('Slet alle data og start forfra med eksempelopskrifterne?') && resetData()}
+          onClick={() => confirm(
+              shared
+                ? 'Slet alle data for HELE husstanden og start forfra med eksempelopskrifterne?'
+                : 'Slet alle data og start forfra med eksempelopskrifterne?',
+            ) && resetData()}
         >
           Nulstil appen
         </button>
@@ -132,7 +146,7 @@ export function Profil() {
           ))}
         </ul>
       </div>
-      <p className="subtle center">Hapzer · version 0.1</p>
+      <p className="subtle center">Hapzer · version 0.2</p>
     </section>
   )
 }
