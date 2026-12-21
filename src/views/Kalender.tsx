@@ -15,6 +15,8 @@ import { RatingButtons } from '../components/RatingButtons'
 import type { PlannedMeal, Recipe } from '../types'
 import { TopBanner } from '../components/TopBanner'
 import { RecipeImage } from '../components/RecipeImage'
+import { AbsenceBadge } from '../components/AbsenceBadge'
+import { hasShopDays, shopTripKeys } from '../lib/shopDays'
 
 const quickNotes = ['Rester', 'Ude at spise', 'Takeaway', 'Hos familie']
 
@@ -54,8 +56,10 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
     if (canAutofill) autofillUpcoming()
   }, [canAutofill])
 
+  const shopDays = useData((d) => d.settings.shopDays)
   const makeList = () => {
-    const n = generateShopping(keys)
+    // Med faste indkøbsdage dækker listen næste indkøbstur, ellers den viste uge
+    const n = generateShopping(hasShopDays(shopDays) ? shopTripKeys(shopDays) : keys)
     if (n > 0) onGoShopping()
     else alert('Der er ingen retter i ugens madplan endnu.')
   }
@@ -193,7 +197,7 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
         <h2 className="section-title">Overblik · uge {weekNumber(monday)}</h2>
         {mode !== 'uge' && (
           <button className="btn primary full" onClick={makeList} disabled={!plannedCount}>
-            <Icon name="indkob" size={18} /> Indkøbsliste for ugen
+            <Icon name="indkob" size={18} /> Lav indkøbsliste
           </button>
         )}
         <div className="week-summary">
@@ -288,6 +292,7 @@ function DayCard({ date, dateKey: key, meal, recipe, todayKey, onOpenRecipe, onP
         {!holiday && meal?.auto && recipe && <span className="day-tag soft">Forslag</span>}
       </div>
       <BusyLine dateKey={key} />
+      <AbsenceBadge dateKey={key} />
       {recipe ? (
         <div className="day-meal">
           <RecipeCard recipe={recipe} compact servings={meal?.servings} onClick={() => onOpenRecipe(recipe.id)} />
@@ -351,6 +356,7 @@ function DayView({ date, meal, recipe, todayKey, onOpenRecipe, onPick }: DayProp
               {cost && <span className="meta num">{formatKr(cost.perServing * (meal?.servings ?? 1))}</span>}
             </div>
             <BusyLine dateKey={key} />
+            <AbsenceBadge dateKey={key} />
             <div className="action-row">
               <button className="btn primary" onClick={() => onOpenRecipe(recipe.id)}>
                 Se opskriften
@@ -375,6 +381,7 @@ function DayView({ date, meal, recipe, todayKey, onOpenRecipe, onPick }: DayProp
       ) : (
         <div className="day-hero-body empty-day">
           <BusyLine dateKey={key} />
+          <AbsenceBadge dateKey={key} />
           {meal?.note ? <p className="note-pill">{meal.note}</p> : <p className="subtle">Der er ikke valgt en ret til {key === todayKey ? 'i dag' : 'denne dag'}.</p>}
           <button className="btn primary" onClick={() => onPick(key)}>
             <Icon name={meal?.note ? 'edit' : 'plus'} size={18} /> {meal?.note ? 'Skift' : 'Vælg ret'}
