@@ -1,5 +1,6 @@
 import type { Aisle, Ingredient, MealPlan, Recipe, ShoppingItem } from '../types'
 import { uid } from './id'
+import { buyable } from './buyable'
 
 export const aisleLabels: Record<Aisle, string> = {
   'frugt-groent': 'Frugt og grønt',
@@ -126,7 +127,7 @@ export const buildPlanItems = (
   }
 
   return [...acc.values()].map((v) => {
-    const p = prettify(v.hasAmount ? v.amount : undefined, v.unit)
+    const p = v.hasAmount ? buyable(v.amount, v.unit) : prettify(undefined, v.unit)
     return {
       id: uid(),
       name: v.name,
@@ -157,3 +158,9 @@ export const parseIngredientLine = (line: string): Ingredient => {
 
 export const ingredientToLine = (i: Ingredient) =>
   [i.amount != null ? formatAmount(i.amount) : '', i.unit ?? '', i.name].filter(Boolean).join(' ')
+
+/** Mængde til indkøbslisten: rundet op til noget man kan købe og altid med enhed, fx "2 stk." */
+export const formatBuyAmount = (amount?: number, unit?: string) => {
+  const b = buyable(amount, unit)
+  return formatAmount(b.amount, b.unit)
+}

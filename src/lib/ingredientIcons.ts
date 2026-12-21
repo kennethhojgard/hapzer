@@ -3,7 +3,8 @@ import { proteinOf } from './planner'
 
 /**
  * Ikoner til ingredienser. Husstandens egne tegnede ikoner ligger i public/ingredients/<slug>.webp
- * (160 px). Har en ingrediens ikke sit eget ikon endnu, bruges en emoji, så alle varer har et billede.
+ * (160 px). Har en ingrediens ikke sit eget ikon endnu, bruges en emoji, der ligner varen,
+ * ellers en neutral kurv (fx porre, pastinak, knoldselleri, rødbede), hellere end en forkert grøntsag.
  * Nyt ikon: læg filen i public/ingredients og tilføj en linje i drawn herunder.
  */
 
@@ -59,12 +60,11 @@ const notIcon: Record<string, string[]> = {
 const emoji: [string, string[]][] = [
   ['🥥', ['kokos']],
   ['🌱', ['asparges', 'bønnespirer', 'karse']],
-  ['🥕', ['radise', 'rødbede', 'pastinak', 'persillerod', 'knoldselleri', 'rodfrugt']],
   ['🧄', ['hvidløg']],
-  ['🧅', ['løg', 'porre', 'skalotte']],
+  ['🧅', ['løg', 'skalotte']],
   ['🌶️', ['chili', 'jalapeño']],
   ['🥦', ['broccoli', 'blomkål', 'romanesco']],
-  ['🥬', ['kål', 'grønkål', 'pak choi', 'selleri', 'spinat', 'fennikel']],
+  ['🥬', ['kål', 'grønkål', 'pak choi', 'bladselleri', 'spinat']],
   ['🍄', ['svampe', 'champignon', 'kantarel', 'portobello', 'shiitake']],
   ['🌽', ['majs']],
   ['🫛', ['ærter', 'edamame', 'sukkerærter']],
@@ -145,7 +145,8 @@ export const ingredientIcon = (name: string): string | undefined => {
 export const ingredientEmoji = (name: string): string => {
   const n = ` ${name.toLowerCase()} `
   for (const [e, words] of emoji) if (match(n, words)) return e
-  return '🥄'
+  // Neutral kurv, når der hverken er et tegnet ikon eller en emoji, der ligner varen
+  return '🧺'
 }
 
 /** Ikon for rettens hovedingrediens. Bruges som billede på opskrifter uden foto */
