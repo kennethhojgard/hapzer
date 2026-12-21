@@ -740,3 +740,11 @@ textarea.input { resize: vertical; line-height: 1.45; }
 
 /* Del madplanen */
 .week-share-img { width: 100%; height: auto; border-radius: var(--radius-md); box-shadow: var(--shadow); }
+/* Opskriftskort: land, tid og pris på én linje, alle lige høje. Landets navn forkortes med … når der ikke er plads */
+.recipe-meta { flex-wrap: nowrap; gap: 5px; min-width: 0; }
+.recipe-meta > * { flex: none; }
+.recipe-meta .chip { height: 28px; min-height: 28px; padding: 0 8px; font-size: 12.5px; gap: 4px; }
+.recipe-meta > .cuisine-chip { width: 34px; padding: 0; justify-content: center; }
+@media (max-width: 340px) { .recipe-meta .price-chip .per { display: none; } .recipe-meta .chip { padding: 0 6px; } }
+.recipe-card > .recipe-info { flex: 1; }
+.chip.price-chip .per { margin-left: -4px; }
