@@ -22,8 +22,8 @@ export function EquipmentPanel() {
       <div className="equip-grid">
         {EQUIPMENT.map((e) => (
           <button key={e.id} className={`equip-btn${chosen.includes(e.id) ? ' on' : ''}`} onClick={() => toggle(e.id)} aria-pressed={chosen.includes(e.id)}>
-            <span className="e">{e.emoji}</span>
-            {e.label}
+            <span className="e" aria-hidden="true">{e.emoji}</span>
+            <span className="equip-label">{e.label}</span>
           </button>
         ))}
       </div>

@@ -3,7 +3,7 @@ import { BottomNav, type Tab } from './components/BottomNav'
 import { Kalender } from './views/Kalender'
 import { Opskrifter } from './views/Opskrifter'
 import { Indkob } from './views/Indkob'
-import { Sog } from './views/Sog'
+import { Budget } from './views/Budget'
 import { Profil } from './views/Profil'
 import { RecipeDetail } from './views/RecipeDetail'
 import { RecipeEditor } from './views/RecipeEditor'
@@ -16,8 +16,9 @@ import { useAwayDetection } from './google/away'
 
 const tabFromHash = (): Tab => {
   const h = location.hash.replace('#', '') as Tab
-  if ((h as string) === 'tilbud') return 'sog'
-  return ['kalender', 'opskrifter', 'indkob', 'sog', 'profil'].includes(h) ? h : 'kalender'
+  if ((h as string) === 'tilbud') return 'budget'
+  if ((h as string) === 'sog') return 'opskrifter'
+  return ['kalender', 'opskrifter', 'indkob', 'budget', 'profil'].includes(h) ? h : 'kalender'
 }
 
 export default function App() {
@@ -57,7 +58,7 @@ function MainApp() {
         {tab === 'kalender' && <Kalender onOpenRecipe={setOpenId} onGoShopping={() => go('indkob')} />}
         {tab === 'opskrifter' && <Opskrifter onOpenRecipe={setOpenId} onNewRecipe={() => setEditing({})} />}
         {tab === 'indkob' && <Indkob />}
-        {tab === 'sog' && <Sog onOpenRecipe={setOpenId} />}
+        {tab === 'budget' && <Budget onOpenRecipe={setOpenId} />}
         {tab === 'profil' && <Profil />}
       </main>
 

@@ -1,10 +1,14 @@
+import { useState } from 'react'
 import { useRecipes } from '../store'
 import { Icon } from '../components/Icon'
 import { TopBanner } from '../components/TopBanner'
 import { RecipeBrowser } from '../components/RecipeBrowser'
+import { CuisineExplorer } from '../components/CuisineExplorer'
 
 export function Opskrifter({ onOpenRecipe, onNewRecipe }: { onOpenRecipe: (id: string) => void; onNewRecipe: () => void }) {
   const count = useRecipes().length
+  const [mode, setMode] = useState<'retter' | 'koekkener'>('retter')
+  const [cuisine, setCuisine] = useState<string | null>(null)
   return (
     <section className="view">
       <TopBanner
@@ -18,7 +22,25 @@ export function Opskrifter({ onOpenRecipe, onNewRecipe }: { onOpenRecipe: (id: s
           </button>
         }
       />
-      <RecipeBrowser onOpenRecipe={onOpenRecipe} />
+      <div className="segmented">
+        <button className={mode === 'retter' ? 'on' : ''} onClick={() => setMode('retter')}>
+          Alle retter
+        </button>
+        <button className={mode === 'koekkener' ? 'on' : ''} onClick={() => setMode('koekkener')}>
+          Køkkener
+        </button>
+      </div>
+      {mode === 'koekkener' ? (
+        <CuisineExplorer
+          onOpenRecipe={onOpenRecipe}
+          onPickCuisine={(c) => {
+            setCuisine(c)
+            setMode('retter')
+          }}
+        />
+      ) : (
+        <RecipeBrowser key={cuisine ?? ''} onOpenRecipe={onOpenRecipe} cuisine={cuisine} />
+      )}
     </section>
   )
 }
