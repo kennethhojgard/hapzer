@@ -1,3 +1,4 @@
+import { TimeChip } from '../components/TimeChip'
 import { useState } from 'react'
 import { CuisineLabel } from '../components/CuisineIcon'
 import { useData, useRecipe, toggleFavorite, deleteRecipe, setMeal, addShoppingItem } from '../store'
@@ -71,9 +72,7 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
         <span className="chip">
           <CuisineLabel cuisine={recipe.cuisine} />
         </span>
-        <span className="meta">
-          <Icon name="clock" size={16} /> {recipe.timeMinutes} min
-        </span>
+        <TimeChip minutes={recipe.timeMinutes} />
       </div>
 
       {(conflicts.length > 0 || missing.length > 0) && (
