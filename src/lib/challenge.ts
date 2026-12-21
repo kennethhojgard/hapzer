@@ -1,5 +1,6 @@
 import type { MealPlan, Recipe } from '../types'
 import type { Ratings } from './taste'
+import { isLeftoverDish } from './leftovers'
 
 /**
  * Ugens udfordring: en ret I aldrig har smagt, helst fra et køkken der også er nyt for jer.
@@ -33,11 +34,12 @@ export function weekChallenge(
   // 1) En ny ret der allerede står i ugens madplan
   const planned = weekKeys
     .map((k) => ({ k, r: plan[k]?.recipeId ? byId.get(plan[k]!.recipeId!) : undefined }))
-    .filter((x): x is { k: string; r: Recipe } => !!x.r && !tried.has(x.r.id) && !plan[x.k]?.away)
+    .filter((x): x is { k: string; r: Recipe } => !!x.r && !isLeftoverDish(x.r) && !tried.has(x.r.id) && !plan[x.k]?.away)
   const best = planned.find((x) => !triedCuisines.has(x.r.cuisine)) ?? planned[0]
   if (best) return { recipe: best.r, dateKey: best.k, newCuisine: !triedCuisines.has(best.r.cuisine) }
 
   // 2) Ellers et forslag, der skifter hver uge
+  recipes = recipes.filter((r) => !isLeftoverDish(r))
   const fresh = recipes.filter((r) => !triedCuisines.has(r.cuisine) && !tried.has(r.id) && suitable(r))
   const pool = fresh.length ? fresh : recipes.filter((r) => !tried.has(r.id) && suitable(r))
   if (!pool.length) return undefined

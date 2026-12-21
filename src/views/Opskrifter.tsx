@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useRecipes } from '../store'
+import { isLeftoverDish } from '../lib/leftovers'
 import { Icon } from '../components/Icon'
 import { TopBanner } from '../components/TopBanner'
 import { RecipeBrowser } from '../components/RecipeBrowser'
 import { CuisineExplorer } from '../components/CuisineExplorer'
 
 export function Opskrifter({ onOpenRecipe, onNewRecipe }: { onOpenRecipe: (id: string) => void; onNewRecipe: () => void }) {
-  const count = useRecipes().length
+  const count = useRecipes().filter((r) => !isLeftoverDish(r)).length
   const [mode, setMode] = useState<'retter' | 'koekkener'>('retter')
   const [cuisine, setCuisine] = useState<string | null>(null)
   return (
