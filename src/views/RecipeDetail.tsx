@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CuisineLabel } from '../components/CuisineIcon'
 import { useData, useRecipe, toggleFavorite, deleteRecipe, setMeal, addShoppingItem } from '../store'
 import { Sheet } from '../components/Sheet'
 import { Icon } from '../components/Icon'
@@ -65,7 +66,9 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
       <RecipeImage recipe={recipe} size="hero" />
       <div className="detail-meta">
         {recipe.thermomix && <ThermomixBadge large />}
-        <span className="chip">{recipe.cuisine}</span>
+        <span className="chip">
+          <CuisineLabel cuisine={recipe.cuisine} />
+        </span>
         <span className="meta">
           <Icon name="clock" size={16} /> {recipe.timeMinutes} min
         </span>

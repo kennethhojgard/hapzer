@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { CuisineIcon, CuisineLabel } from './CuisineIcon'
 import { useData, useRecipes, useSuitable, useTaste } from '../store'
 import { averageRating } from '../lib/taste'
 import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
@@ -81,8 +82,8 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
   const n = countActive(filters)
 
   // De valgte filtre som små chips, man kan fjerne enkeltvis
-  const active: { label: string; clear: () => void }[] = [
-    ...filters.cuisines.map((c) => ({ label: c, clear: () => setFilters({ ...filters, cuisines: toggle(filters.cuisines, c) }) })),
+  const active: { label: string; cuisine?: string; clear: () => void }[] = [
+    ...filters.cuisines.map((c) => ({ label: c, cuisine: c, clear: () => setFilters({ ...filters, cuisines: toggle(filters.cuisines, c) }) })),
     ...(filters.maxTime ? [{ label: `Under ${filters.maxTime} min`, clear: () => setFilters({ ...filters, maxTime: null }) }] : []),
     ...filters.proteins.map((p) => ({ label: proteinLabels[p], clear: () => setFilters({ ...filters, proteins: toggle(filters.proteins, p) }) })),
     ...filters.health.map((h) => ({ label: healthLabels[h], clear: () => setFilters({ ...filters, health: toggle(filters.health, h) }) })),
@@ -126,6 +127,7 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
         <div className="chip-row">
           {active.map((a) => (
             <button key={a.label} className="chip small active-filter" onClick={a.clear} aria-label={`Fjern filter ${a.label}`}>
+              {a.cuisine && <CuisineIcon cuisine={a.cuisine} />}
               {a.label} <Icon name="close" size={12} />
             </button>
           ))}
@@ -214,7 +216,7 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
             <div className="chip-row">
               {cuisines.map((c) => (
                 <button key={c} className={`chip${filters.cuisines.includes(c) ? ' on' : ''}`} onClick={() => setFilters({ ...filters, cuisines: toggle(filters.cuisines, c) })}>
-                  {c}
+                  <CuisineLabel cuisine={c} />
                 </button>
               ))}
             </div>

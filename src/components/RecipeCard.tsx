@@ -1,4 +1,5 @@
 import type { Recipe } from '../types'
+import { CuisineLabel } from './CuisineIcon'
 import { Icon } from './Icon'
 import { RecipeImage } from './RecipeImage'
 import { recipeCost } from '../lib/prices'
@@ -21,7 +22,9 @@ export function RecipeCard({ recipe, onClick, compact, servings }: { recipe: Rec
           )}
         </span>
         <span className="recipe-meta">
-          <span className="chip small">{recipe.cuisine}</span>
+          <span className="chip small">
+            <CuisineLabel cuisine={recipe.cuisine} />
+          </span>
           <span className="meta">
             <Icon name="clock" size={14} /> {recipe.timeMinutes} min
           </span>

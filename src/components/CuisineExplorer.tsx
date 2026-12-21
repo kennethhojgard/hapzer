@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { CuisineLabel } from './CuisineIcon'
 import { useData, useRecipes, useTaste } from '../store'
 import { cuisineColor } from '../lib/cuisine'
 import { averageRating, ratingEmoji } from '../lib/taste'
@@ -60,7 +61,9 @@ export function CuisineExplorer({ onPickCuisine, onOpenRecipe }: { onPickCuisine
               style={{ ['--c' as string]: cuisineColor(c.name) }}
               onClick={() => onPickCuisine(c.name)}
             >
-              <strong>{c.name}</strong>
+              <strong className="cuisine-name">
+                <CuisineLabel cuisine={c.name} />
+              </strong>
               <span className="hint">
                 {c.tried ? `Smagt ${c.tried} af ${c.total}` : `${c.total} ${c.total === 1 ? 'ret' : 'retter'} · nyt for jer`}
               </span>
