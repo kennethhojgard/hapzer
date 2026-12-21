@@ -81,7 +81,7 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
 
   return (
     <>
-      <p className="hint">Skriv det, I har, der skal bruges. Så finder appen retter, og viser hvad I mangler. Salt, olie og krydderier regnes som noget, I har.</p>
+      <p className="hint">Skriv det, I har i køleskab, fryser eller skab, der skal bruges. Så finder appen retter, og viser hvad I mangler. Salt, olie og krydderier regnes som noget, I har.</p>
       <form
         className="add-row"
         onSubmit={(e) => {
