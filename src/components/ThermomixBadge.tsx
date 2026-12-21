@@ -1,10 +1,11 @@
 import './thermomix.css'
+import logo from '../assets/thermomix-logo.png'
 
-/** Lille mærke på retter der kan laves i Thermomix */
+/** Rundt Thermomix-mærke på retter der kan laves i Thermomix */
 export function ThermomixBadge({ large }: { large?: boolean }) {
   return (
-    <span className={`tm-badge${large ? ' large' : ''}`} title="Kan laves i Thermomix">
-      TM
+    <span className={`tm-badge${large ? ' large' : ''}`} title="Kan laves i Thermomix" role="img" aria-label="Thermomix">
+      <img src={logo} alt="" />
     </span>
   )
 }

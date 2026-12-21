@@ -329,6 +329,12 @@ textarea.input { resize: vertical; line-height: 1.45; }
 @keyframes slide { from { transform: translateY(40px); opacity: .6 } }
 
 .detail-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.detail-chips { flex-wrap: nowrap; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+.detail-chips::-webkit-scrollbar { display: none; }
+.detail-chips > * { flex: none; }
+.detail-chips .chip { min-height: 34px; height: 34px; padding: 0 8px; font-size: 12.5px; gap: 4px; }
+.detail-chips > .cuisine-chip { flex: 0 1 auto; min-width: 0; }
+.detail-chips .cuisine-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .detail-actions { display: flex; gap: 10px; }
 .detail-actions .btn { flex: 1; }
 .sheet-body > * { flex-shrink: 0; }
