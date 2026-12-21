@@ -1,4 +1,7 @@
+import { TimeChip } from '../components/TimeChip'
+import { PriceChip } from '../components/PriceChip'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { CuisineLabel } from '../components/CuisineIcon'
 import { useData, useRecipes, useRemoteLoaded, useSuitable, setMeal, suggestWeek, clearWeek, generateShopping, rerollDay, autofillUpcoming } from '../store'
 import { useSync } from '../sync/sync'
 import { holidayOf, prefsOf, summarizeWeek } from '../lib/planner'
@@ -17,6 +20,9 @@ import { TopBanner } from '../components/TopBanner'
 import { formatPortions } from '../lib/portions'
 import { RecipeImage } from '../components/RecipeImage'
 import { AbsenceBadge } from '../components/AbsenceBadge'
+import { BirthdayLine, BirthdayMini } from '../components/BirthdayFlag'
+import { weekChallenge } from '../lib/challenge'
+import { isLeftoverDish } from '../lib/leftovers'
 import { hasShopDays, shopTripKeys } from '../lib/shopDays'
 import { EatersField, type Eating } from '../components/EatersField'
 
@@ -49,6 +55,11 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
   const month = days[3].getMonth() + 1
   const seasonal = useMemo(() => inSeasonNow(month).slice(0, 8), [month])
   const byId = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes])
+  const ratings = useData((d) => d.settings.ratings)
+  // Ugens udfordring (en ny ret) markeres på sin dag, så den hænger sammen med Opskrifter → Køkkener
+  const challengeKey = useMemo(() => weekChallenge(recipes, ratings, plan, keys)?.dateKey, [recipes, ratings, plan, keys])
+  const dayAnchorKeys = useMemo(() => weekDays(startOfWeek(anchor)).map(toKey), [anchor])
+  const dayChallengeKey = useMemo(() => weekChallenge(recipes, ratings, plan, dayAnchorKeys)?.dateKey, [recipes, ratings, plan, dayAnchorKeys])
 
   // Præudfyld denne og næste uge. I en husstand venter vi til husstandens madplan er hentet,
   // så vi ikke fylder dage ud som en anden allerede har planlagt.
@@ -144,6 +155,7 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
             meal={plan[toKey(anchor)]}
             recipe={plan[toKey(anchor)]?.recipeId ? byId.get(plan[toKey(anchor)]!.recipeId!) : undefined}
             todayKey={todayKey}
+            challenge={dayChallengeKey === toKey(anchor)}
             onOpenRecipe={onOpenRecipe}
             onPick={setPicking}
           />
@@ -165,16 +177,18 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
                 const meal = plan[key]
                 const recipe = meal?.recipeId ? byId.get(meal.recipeId) : undefined
                 return (
-                  <DayCard
-                    key={key}
-                    date={d}
-                    dateKey={key}
-                    meal={meal}
-                    recipe={recipe}
-                    todayKey={todayKey}
-                    onOpenRecipe={onOpenRecipe}
-                    onPick={setPicking}
-                  />
+                  <li key={key}>
+                    <DayView
+                      date={d}
+                      meal={meal}
+                      recipe={recipe}
+                      todayKey={todayKey}
+                      challenge={challengeKey === key}
+                      inWeek
+                      onOpenRecipe={onOpenRecipe}
+                      onPick={setPicking}
+                    />
+                  </li>
                 )
               })}
             </ol>
@@ -278,86 +292,48 @@ type DayProps = {
   meal?: PlannedMeal
   recipe?: Recipe
   todayKey: string
+  /** Dagens ret er ugens udfordring */
+  challenge?: boolean
   onOpenRecipe: (id: string) => void
   onPick: (key: string) => void
 }
 
-function DayCard({ date, dateKey: key, meal, recipe, todayKey, onOpenRecipe, onPick }: DayProps & { dateKey: string }) {
-  const isToday = key === todayKey
-  const holiday = holidayOf(key)
-  const past = key < todayKey
-  return (
-    <li className={`day-card${isToday ? ' today' : ''}${past ? ' past' : ''}`}>
-      <div className="day-label">
-        <span className="day-name">{dayName(date).slice(0, 3)}</span>
-        <span className="day-num">{date.getDate()}</span>
-        {holiday && <span className="day-tag">{holiday.label}</span>}
-        {!holiday && meal?.auto && recipe && <span className="day-tag soft">Forslag</span>}
-      </div>
-      <BusyLine dateKey={key} />
-      <AbsenceBadge dateKey={key} />
-      {recipe ? (
-        <div className="day-meal">
-          <RecipeCard recipe={recipe} compact servings={meal?.servings} onClick={() => onOpenRecipe(recipe.id)} />
-          <div className="day-actions">
-            {!past && (
-              <button className="icon-btn small" aria-label="Foreslå en anden ret" onClick={() => rerollDay(key)}>
-                <Icon name="refresh" size={16} />
-              </button>
-            )}
-            <button className="icon-btn small" aria-label="Vælg selv" onClick={() => onPick(key)}>
-              <Icon name="edit" size={16} />
-            </button>
-          </div>
-        </div>
-      ) : meal?.note ? (
-        <div className="day-meal">
-          <span className="note-pill">{meal.note}</span>
-          <button className="icon-btn small" aria-label="Skift" onClick={() => onPick(key)}>
-            <Icon name="edit" size={16} />
-          </button>
-        </div>
-      ) : (
-        <button className="add-meal" onClick={() => onPick(key)}>
-          <Icon name="plus" size={18} /> Vælg ret
-        </button>
-      )}
-      {recipe && key <= todayKey && (
-        <div className="day-rate">
-          <span>Hvordan smagte det?</span>
-          <RatingButtons recipeId={recipe.id} compact />
-        </div>
-      )}
-    </li>
-  )
-}
-
 /** "I dag"-visningen: dagens ret stort med billede */
-function DayView({ date, meal, recipe, todayKey, onOpenRecipe, onPick }: DayProps) {
+function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe, onPick }: DayProps & { inWeek?: boolean }) {
   const key = toKey(date)
   const holiday = holidayOf(key)
   const past = key < todayKey
   const cost = recipe ? recipeCost(recipe) : null
+  // I ugevisningen står dagen øverst på hvert kort
+  const dateLabel = inWeek ? (
+    <span className="day-hero-date">
+      {key === todayKey ? 'I dag' : cap(dayName(date))} {date.getDate()}.
+    </span>
+  ) : null
   return (
-    <div className="day-hero">
+    <div className={`day-hero${inWeek ? ' in-week' : ''}${key === todayKey ? ' today' : ''}${past ? ' past' : ''}`}>
       {recipe ? (
         <>
           <button className="day-hero-img" onClick={() => onOpenRecipe(recipe.id)} aria-label={`Åbn ${recipe.title}`}>
             <RecipeImage recipe={recipe} size="hero" />
-            {(holiday || meal?.auto) && <span className="day-hero-tag">{holiday ? holiday.label : 'Forslag'}</span>}
+            {dateLabel}
+            {(holiday || challenge || meal?.auto) && (
+              <span className="day-hero-tag">{holiday ? holiday.label : challenge ? 'Ugens udfordring' : 'Forslag'}</span>
+            )}
           </button>
           <div className="day-hero-body">
             <h2 className="day-hero-title">{recipe.title}</h2>
             <div className="recipe-meta">
-              <span className="chip small">{recipe.cuisine}</span>
-              <span className="meta">
-                <Icon name="clock" size={14} /> {recipe.timeMinutes} min
+              <span className="chip small">
+                <CuisineLabel cuisine={recipe.cuisine} />
               </span>
-              <span className="meta">
+              <TimeChip minutes={recipe.timeMinutes} small />
+              <span className="chip small portion-chip">
                 <Icon name="users" size={14} /> {portionLabel(meal?.servings ?? 1)}
               </span>
-              {cost && <span className="meta num">{formatKr(cost.perServing * (meal?.servings ?? 1))}</span>}
+              {cost && <PriceChip kr={cost.perServing * (meal?.servings ?? 1)} small />}
             </div>
+            <BirthdayLine dateKey={key} />
             <BusyLine dateKey={key} />
             <AbsenceBadge dateKey={key} />
             <div className="action-row">
@@ -383,6 +359,13 @@ function DayView({ date, meal, recipe, todayKey, onOpenRecipe, onPick }: DayProp
         </>
       ) : (
         <div className="day-hero-body empty-day">
+          {inWeek && (
+            <div className="day-hero-head">
+              {dateLabel}
+              {holiday && <span className="day-tag">{holiday.label}</span>}
+            </div>
+          )}
+          <BirthdayLine dateKey={key} />
           <BusyLine dateKey={key} />
           <AbsenceBadge dateKey={key} />
           {meal?.note ? <p className="note-pill">{meal.note}</p> : <p className="subtle">Der er ikke valgt en ret til {key === todayKey ? 'i dag' : 'denne dag'}.</p>}
@@ -434,6 +417,7 @@ function MonthGrid({
               aria-label={`${dayName(d)} ${shortDate(d)}${recipe ? `: ${recipe.title}` : meal?.note ? `: ${meal.note}` : ''}`}
             >
               <span className="month-num">{d.getDate()}</span>
+              <BirthdayMini dateKey={key} />
               {recipe ? <RecipeImage recipe={recipe} size="xs" /> : meal?.note ? <span className="month-note">{meal.note.slice(0, 5)}</span> : <span className="month-empty" />}
             </button>
           )
@@ -462,7 +446,7 @@ function MealPicker({
   const { servings } = eating
   const [showAll, setShowAll] = useState(false)
   const date = new Date(dateKey + 'T12:00')
-  const matching = recipes.filter((r) => (r.title + ' ' + r.cuisine + ' ' + r.tags.join(' ')).toLowerCase().includes(q.toLowerCase()))
+  const matching = recipes.filter((r) => !isLeftoverDish(r) && (r.title + ' ' + r.cuisine + ' ' + r.tags.join(' ')).toLowerCase().includes(q.toLowerCase()))
   const unsuitable = matching.filter((r) => !suitable(r, eating.eaters)).length
   const filtered = matching
     .filter((r) => showAll || suitable(r, eating.eaters))

@@ -2,8 +2,9 @@ import { useSyncExternalStore } from 'react'
 import type { AppData } from '../types'
 import { addDays, fromKey, toKey } from '../lib/dates'
 import { needsThawing } from '../lib/thaw'
-import { setBusyDays } from '../store'
+import { getData, setBusyDays } from '../store'
 import { servingsLabel } from '../lib/portions'
+import { birthdayName, isBirthdayEvent } from '../lib/birthdays'
 
 /**
  * Google Kalender direkte fra browseren med Google Identity Services (ingen server).
@@ -53,6 +54,8 @@ export interface BusyDay {
   /** Optaget i tidsrummet omkring aftensmaden (15–20) */
   busyEvening: boolean
   events: BusyEvent[]
+  /** Hvem der har fødselsdag (fra kalenderen) */
+  birthdays?: string[]
 }
 
 export interface CalendarListItem {
@@ -66,6 +69,8 @@ export interface CalendarListItem {
 interface State {
   settings: GoogleSettings
   busy: Record<string, BusyDay>
+  /** Fødselsdage fundet ved den årlige gennemgang af kalenderen (dato → navne) */
+  birthdayScan: Record<string, string[]>
   token: { value: string; expires: number } | null
   syncing: boolean
   error: string | null
@@ -102,6 +107,7 @@ const write = (key: string, v: unknown, store: Storage = localStorage) => {
 let state: State = {
   settings: { ...defaultSettings, ...(read<GoogleSettings>(SETTINGS_KEY) ?? {}) },
   busy: read<Record<string, BusyDay>>(BUSY_KEY) ?? {},
+  birthdayScan: {},
   token: read<State['token']>(TOKEN_KEY, sessionStorage),
   syncing: false,
   error: null,
@@ -381,6 +387,8 @@ export async function syncPlanToCalendar(data: AppData, dateKeys: string[], inte
 // ---------- Travle dage ----------
 interface GEvent {
   summary?: string
+  /** "birthday" for fødselsdage fra Google Kontakter */
+  eventType?: string
   status?: string
   transparency?: string
   start: { date?: string; dateTime?: string }
@@ -419,6 +427,13 @@ export async function refreshBusy(dateKeys: string[], interactive = false) {
       const endIso = e.end.dateTime ?? e.end.date!
       const startDay = allDay ? fromKey(e.start.date!) : new Date(startIso)
       const endDay = allDay ? addDays(fromKey(e.end.date!), -1) : new Date(endIso)
+      // Fødselsdage bliver til et flag i madplanen, ikke en optaget aften
+      if (isBirthdayEvent(e.summary ?? '', e.eventType, allDay)) {
+        const day = days[toKey(startDay)]
+        const name = birthdayName(e.summary ?? '', getData().settings.people?.map((p) => p.name))
+        if (day && !day.birthdays?.includes(name)) day.birthdays = [...(day.birthdays ?? []), name]
+        continue
+      }
       for (let d = new Date(startDay.getFullYear(), startDay.getMonth(), startDay.getDate()); d <= endDay; d = addDays(d, 1)) {
         const k = toKey(d)
         const day = days[k]
@@ -438,6 +453,45 @@ export async function refreshBusy(dateKeys: string[], interactive = false) {
   const busy: Record<string, BusyDay> = {}
   for (const [k, v] of Object.entries(state.busy)) if (k >= cutoff) busy[k] = v
   set({ busy: { ...busy, ...days } })
+}
+
+// ---------- Fødselsdage for et helt år ----------
+const BDAY_SCAN_KEY = 'hapzer:bday-scan:v1'
+const SCAN_EVERY = 14 * 86400000
+
+/**
+ * Gennemgå det næste år i de valgte kalendere og find fødselsdage, så flaget også står
+ * på dage langt ude i fremtiden. Køres højst hver 14. dag pr. telefon.
+ */
+export async function scanBirthdays(force = false) {
+  const s = state.settings
+  if (!s.connected || !tokenValid()) return
+  const last = Number(localStorage.getItem(BDAY_SCAN_KEY) ?? 0)
+  if (!force && Date.now() - last < SCAN_EVERY && last > 0) return
+  const from = new Date()
+  from.setHours(0, 0, 0, 0)
+  const to = addDays(from, 366)
+  const known = getData().settings.people?.map((p) => p.name)
+  const found: Record<string, string[]> = {}
+  for (const cal of s.busyCalendarIds) {
+    let pageToken: string | undefined
+    for (let page = 0; page < 8; page++) {
+      const q = new URLSearchParams({ timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: 'true', maxResults: '2500' })
+      if (pageToken) q.set('pageToken', pageToken)
+      const r = await api<{ items: GEvent[]; nextPageToken?: string }>(`/calendars/${encodeURIComponent(cal)}/events?${q}`)
+      for (const e of r.items ?? []) {
+        const allDay = !!e.start.date
+        if (e.status === 'cancelled' || !isBirthdayEvent(e.summary ?? '', e.eventType, allDay)) continue
+        const k = allDay ? e.start.date! : toKey(new Date(e.start.dateTime!))
+        const name = birthdayName(e.summary ?? '', known)
+        if (!found[k]?.includes(name)) found[k] = [...(found[k] ?? []), name]
+      }
+      pageToken = r.nextPageToken
+      if (!pageToken) break
+    }
+  }
+  localStorage.setItem(BDAY_SCAN_KEY, String(Date.now()))
+  set({ birthdayScan: found })
 }
 
 export const eventTime = (e: BusyEvent) => {

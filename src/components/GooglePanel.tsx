@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BirthdayList } from './BirthdayList'
 import {
   connectGoogle,
   disconnectGoogle,
@@ -137,6 +138,8 @@ export function GooglePanel() {
         <input type="checkbox" checked={s.autoSync} onChange={(e) => updateGoogleSettings({ autoSync: e.target.checked })} />
         Opdatér kalenderen automatisk, når madplanen ændres
       </label>
+
+      <BirthdayList />
 
       {(msg || g.error) && <p className="status-msg error-msg">{msg || g.error}</p>}
       {s.lastSync && <p className="subtle">Sidst opdateret {new Date(s.lastSync).toLocaleString('da-DK', { dateStyle: 'short', timeStyle: 'short' })}.</p>}

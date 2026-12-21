@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping } from '../store'
-import { aisleLabels, aisleOrder, formatAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
+import { aisleLabels, aisleOrder, formatBuyAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
 import { shopTripKeys } from '../lib/shopDays'
 import { ShopTripInfo } from '../components/ShopTripInfo'
+import { ShopReminder } from '../components/ShopReminder'
 import { ReceiptSheet } from '../components/ReceiptSheet'
 import { Icon } from '../components/Icon'
 import { IngredientIcon } from '../components/IngredientIcon'
@@ -53,7 +54,7 @@ export function Indkob() {
     const lines = aisleOrder.flatMap((a) => {
       const group = items.filter((i) => i.aisle === a && !i.checked)
       if (!group.length) return []
-      return [`${aisleLabels[a]}:`, ...group.map((i) => `- ${[formatAmount(i.amount, i.unit), i.name].filter(Boolean).join(' ')}`), '']
+      return [`${aisleLabels[a]}:`, ...group.map((i) => `- ${[formatBuyAmount(i.amount, i.unit), i.name].filter(Boolean).join(' ')}`), '']
     })
     try {
       await navigator.clipboard.writeText(lines.join('\n'))
@@ -74,6 +75,7 @@ export function Indkob() {
       />
 
       <ShopTripInfo />
+      <ShopReminder />
 
       <form
         className="add-row"
@@ -132,7 +134,7 @@ export function Indkob() {
                       {i.name}
                       {!i.checked && <OfferLine name={i.name} />}
                     </span>
-                    {i.amount != null || i.unit ? <span className="shop-amount">{formatAmount(i.amount, i.unit)}</span> : null}
+                    {i.amount != null || i.unit ? <span className="shop-amount">{formatBuyAmount(i.amount, i.unit)}</span> : null}
                   </span>
                   <button className="icon-btn small subtle" onClick={() => removeShoppingItem(i.id)} aria-label={`Fjern ${i.name}`}>
                     <Icon name="close" size={16} />

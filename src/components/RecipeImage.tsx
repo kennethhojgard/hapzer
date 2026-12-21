@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Recipe, Protein } from '../types'
 import { proteinOf } from '../lib/planner'
 import { recipeIcon } from '../lib/ingredientIcons'
-import { photoFor, photoSrc, photoSrcSet, photoPage, type RecipePhoto } from '../data/recipePhotos'
+import { photoFor, photoId, photoSrc, photoSrcSet, photoPage } from '../data/recipePhotos'
 
 const emoji: Record<Protein, string> = {
   vegetar: '🥦',
@@ -19,7 +19,8 @@ const sizes = { xs: '48px', sm: '64px', hero: '(min-width: 700px) 640px, 100vw' 
 /**
  * Billede af retten, i denne rækkefølge:
  * 1. husstandens eget foto (recipe.image)
- * 2. et frit licenseret foto fra Wikimedia Commons (data/recipePhotos.ts), hentet direkte fra Wikimedia
+ * 2. et billede fra data/recipePhotos.ts: husstandens egne (public/recipe-photos/) eller et frit licenseret
+ *    foto fra Wikimedia Commons, hentet direkte fra Wikimedia
  * 3. hovedingrediensens ikon på en flade i madkategoriens farve (designsystemet afsnit 1.4), ellers en emoji.
  * Kan fotoet ikke hentes (fx offline første gang), vises ikonet i stedet.
  * size: 'xs'/'sm' (lister), 'hero' (16:10 øverst i opskriften og i "I dag").
@@ -35,7 +36,7 @@ export function RecipeImage({ recipe, size = 'sm', icon }: { recipe: Recipe; siz
     )
   }
   const p = proteinOf(recipe)
-  if (photo && failed !== photo.file) {
+  if (photo && failed !== photoId(photo)) {
     const w = size === 'hero' ? 500 : 120
     return (
       <span className={`recipe-img ${size} placeholder tone-${p}`} aria-hidden="true">
@@ -48,7 +49,7 @@ export function RecipeImage({ recipe, size = 'sm', icon }: { recipe: Recipe; siz
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          onError={() => setFailed(photo.file)}
+          onError={() => setFailed(photoId(photo))}
         />
       </span>
     )
@@ -63,8 +64,8 @@ export function RecipeImage({ recipe, size = 'sm', icon }: { recipe: Recipe; siz
 
 /** Kreditering af et Wikimedia-foto, som licensen (fx CC BY-SA) kræver. Vises under billedet i opskriften. */
 export function PhotoCredit({ recipe }: { recipe: Recipe }) {
-  const photo: RecipePhoto | undefined = recipe.image ? undefined : photoFor(recipe)
-  if (!photo) return null
+  const photo = recipe.image ? undefined : photoFor(recipe)
+  if (photo?.kind !== 'commons') return null
   return (
     <p className="photo-credit">
       Foto: {photo.by || 'ukendt'} · {photo.lic} ·{' '}

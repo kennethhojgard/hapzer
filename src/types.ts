@@ -147,6 +147,8 @@ export interface Settings {
   equipment?: EquipmentId[]
   /** Faste indkøbsdage */
   shopDays?: ShopDays
+  /** Fødselsdage fundet i Google Kalender: "MM-DD" → navne. Vises som flag i madplanen */
+  birthdays?: Record<string, string[]>
   /** Dage hvor en automatisk "ude"-markering fra kalenderen er fortrudt */
   awayDismissed?: string[]
 }

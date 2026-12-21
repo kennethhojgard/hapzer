@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Sheet } from './Sheet'
 import { Icon } from './Icon'
 import { useData, toggleShoppingItem } from '../store'
-import { aisleOrder, formatAmount } from '../lib/ingredients'
+import { aisleOrder, formatBuyAmount } from '../lib/ingredients'
 import { getShopId, searchTerm, setShopId, shopById, shops, type ShopId } from '../lib/shops'
 
 /**
@@ -63,7 +63,7 @@ export function ShopOnlineSheet({ onClose }: { onClose: () => void }) {
             Vare {inCart + 1} af {total}
           </p>
           <h3 className="shop-step-name">{current.name}</h3>
-          {current.amount != null || current.unit ? <p className="subtle">Mængde: {formatAmount(current.amount, current.unit)}</p> : null}
+          {current.amount != null || current.unit ? <p className="subtle">Mængde: {formatBuyAmount(current.amount, current.unit)}</p> : null}
 
           <button className="btn primary full" onClick={() => open(current.name)}>
             <Icon name="sog" size={18} /> Find hos {shop.name}

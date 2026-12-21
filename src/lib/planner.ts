@@ -1,3 +1,4 @@
+import { isLeftoverDish } from './leftovers'
 import type { MealPlan, PlanPrefs, Protein, Recipe } from '../types'
 import { seasonInfo } from './season'
 import { recipeCost } from './prices'
@@ -141,7 +142,8 @@ export interface PlanPick {
 
 export function planWeek(input: PlanInput): PlanPick[] {
   const { recipes, plan, dateKeys, fillKeys, servings, prefs, seed, busyDays, taste, allowed } = input
-  const pool = recipes.filter((r) => !avoidHit(r, prefs.avoid) && (!allowed || allowed(r)))
+  // Rester-retter kræver grundretten dagen før, så de foreslås ikke af sig selv
+  const pool = recipes.filter((r) => !isLeftoverDish(r) && !avoidHit(r, prefs.avoid) && (!allowed || allowed(r)))
   if (!pool.length) return []
   const rand = seededRandom(seed)
   const fill = new Set(fillKeys)

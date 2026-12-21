@@ -37,9 +37,16 @@ const minutesOf = (iso: string) => {
   return d.getHours() * 60 + d.getMinutes()
 }
 
+/** Ord om at spise. Sammen med aftensmadstid betyder de, at man spiser et andet sted */
+const MEAL_WORDS = /\b(spis\w*|aftensmad\w*|middag\w*|dinner|aften(?:s)?mad|madklub|fællesspisning|buffet|grill(?:aften|fest)|pizza(?:aften)?|sushi|brunch)\b/
+/** Ord der betyder, at maden laves eller spises hjemme */
+const HOME_WORDS = /\b(hjemme|gæster|gæst|vi har|inviteret til os|hos os|lav(?:e|er)?|tilbered\w*|forbered\w*|handl\w*|indkøb|køb\w*|bestil\w*|optø\w*|fryser\w*)\b/
+
 export const isAwayTitle = (title: string) => {
   const t = ` ${title.toLowerCase()} `
-  return AWAY_WORDS.some((w) => t.includes(w))
+  if (AWAY_WORDS.some((w) => t.includes(w))) return true
+  // Fx "Til Give og spise aftensmad", "Middag hos Ole", "Aftensmad ved svigerforældre"
+  return MEAL_WORDS.test(t) && !HOME_WORDS.test(t)
 }
 
 /** Rammer aftalen aftensmaden på dagen `key` */

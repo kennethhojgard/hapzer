@@ -1,6 +1,7 @@
 import type { Protein, Recipe } from '../types'
 import { parseIngredientLine } from '../lib/ingredients'
 import { householdRecipes } from './household'
+import { CATALOG_STEPS } from './catalogSteps'
 
 /**
  * Hapzers egen kogebog. Opskrifterne ligger i koden (ikke i husstandens data),
@@ -379,7 +380,7 @@ export const catalog = (): Recipe[] =>
     tags,
     months,
     ingredients: ingredients.map(parseIngredientLine),
-    steps,
+    steps: CATALOG_STEPS[id] ?? steps,
     favorite: false,
     builtin: true,
     createdAt: i,
