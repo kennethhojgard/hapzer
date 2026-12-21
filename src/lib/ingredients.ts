@@ -46,8 +46,8 @@ const keywords: [Aisle, string[]][] = [
   ['broed', ['brød', 'boller', 'tortilla', 'pita', 'naan', 'rugbrød', 'burgerboller', 'wraps']],
   ['frugt-groent', ['løg', 'hvidløg', 'gulerod', 'gulerødder', 'kartof', 'tomat', 'agurk', 'salat', 'peberfrugt', 'squash', 'aubergine', 'broccoli', 'blomkål', 'spinat', 'citron', 'lime', 'æble', 'banan', 'avocado', 'ingefær', 'chili', 'koriander', 'persille', 'basilikum', 'porre', 'champignon', 'svampe', 'selleri', 'kål', 'majs', 'forårsløg', 'bønnespirer', 'mynte', 'dild', 'purløg', 'rødbede', 'pastinak', 'sød kartoffel', 'bladselleri', 'ærter']],
   ['kolonial', ['pasta', 'spaghetti', 'ris', 'mel', 'sukker', 'linser', 'bønner', 'kikærter', 'flåede', 'tomatpuré', 'passata', 'nudler', 'havregryn', 'honning', 'sennep', 'ketchup', 'mayonnaise', 'pesto', 'couscous', 'bulgur', 'quinoa', 'nødder', 'mandler', 'tacokrydderi', 'salsa', 'kapers', 'oliven', 'lasagneplader', 'rasp']],
-  ['drikke', ['vin', 'øl', 'juice', 'sodavand', 'vand']],
-  ['husholdning', ['folie', 'bagepapir', 'opvask', 'køkkenrulle', 'poser']],
+  ['drikke', ['vin', 'øl', 'juice', 'sodavand', 'vand', 'kaffe']],
+  ['husholdning', ['folie', 'bagepapir', 'opvask', 'køkkenrulle', 'poser', 'toiletpapir', 'opvasketabs', 'vaskemiddel', 'skraldeposer']],
 ]
 
 export const guessAisle = (name: string): Aisle => {

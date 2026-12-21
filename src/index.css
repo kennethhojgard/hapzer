@@ -702,6 +702,17 @@ textarea.input { resize: vertical; line-height: 1.45; }
 @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
 .leftover-tip { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: var(--primary-soft); color: var(--success-ink); font-size: 13px; line-height: 1.4; }
 .leftover-tip svg { flex: none; margin-top: 1px; }
+
+/* Basisvarer */
+.staples-head { display: flex; align-items: center; justify-content: space-between; }
+.staples-head h3 { margin: 0; font-size: 16px; }
+.chip.small.staple-chip { min-height: 30px; padding: 4px 10px; gap: 4px; cursor: pointer; }
+.chip.small.staple-chip.on { background: var(--primary-soft); color: var(--success-ink); }
+.staples-list { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; }
+.staples-list li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.staple-line { flex: 1; min-width: 0; }
+.panel label.staple-auto, .staple-auto { display: flex; flex-direction: row; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.staple-auto input { accent-color: var(--primary); }
 .chip .tm-badge { margin-left: 0; }
 .filter-clock { display: inline-flex; }
 .equip-btn .tm-badge { margin-left: 0; width: 24px; height: 24px; }

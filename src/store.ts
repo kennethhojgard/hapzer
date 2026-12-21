@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from 'react'
-import type { AppData, CustomOffer, MealPlan, Person, PlannedMeal, Rating, Receipt, Recipe, Settings, ShopDays, ShoppingItem } from './types'
+import type { AppData, CustomOffer, MealPlan, Person, PlannedMeal, Rating, Receipt, Recipe, Settings, ShopDays, ShoppingItem, Staple } from './types'
 import { catalog } from './data/catalog'
 import { planWeek, prefsOf } from './lib/planner'
 import { addDays, fromKey, startOfWeek, toKey, weekDays } from './lib/dates'
 import { uid } from './lib/id'
-import { buildPlanItems } from './lib/ingredients'
+import { buildPlanItems, guessAisle, parseIngredientLine } from './lib/ingredients'
 import { applyCustomOffers } from './offers/offers'
 import { buildTaste } from './lib/taste'
 import { householdPortions, portionsFor } from './lib/portions'
@@ -325,10 +325,40 @@ export const generateShopping = (dateKeys: string[]) => {
   const checkedNames = new Set(
     state.shopping.filter((i) => i.source === 'plan' && i.checked).map((i) => i.name.toLowerCase()),
   )
+  // Basisvarer, der skal med hver gang
+  const manual = state.shopping.filter((i) => i.source === 'manual')
+  const have = new Set([...fresh, ...manual].map((i) => i.name.toLowerCase()))
+  for (const st of staplesOf(state.settings)) {
+    if (!st.auto) continue
+    const ing = parseIngredientLine(st.line)
+    if (have.has(ing.name.toLowerCase())) continue
+    have.add(ing.name.toLowerCase())
+    fresh.push({ id: uid(), name: ing.name, amount: ing.amount, unit: ing.unit, aisle: guessAisle(ing.name), checked: false, source: 'plan' })
+  }
   const planItems = fresh.map((i) => ({ ...i, checked: checkedNames.has(i.name.toLowerCase()) }))
-  commit({ ...state, shopping: [...planItems, ...state.shopping.filter((i) => i.source === 'manual')] })
+  commit({ ...state, shopping: [...planItems, ...manual] })
   return planItems.length
 }
+
+// ---------- Basisvarer ----------
+export const DEFAULT_STAPLES: Staple[] = [
+  { line: '2 l mælk' },
+  { line: '1 rugbrød' },
+  { line: '1 franskbrød' },
+  { line: '250 g smør' },
+  { line: '10 æg' },
+  { line: '1 pakke ost i skiver' },
+  { line: '2 pk pålæg' },
+  { line: '1 l yoghurt' },
+  { line: '1 kg havregryn' },
+  { line: '1 bundt bananer' },
+  { line: '1 kg æbler' },
+  { line: '1 pose kaffe' },
+  { line: '1 pakke køkkenrulle' },
+  { line: '1 pakke toiletpapir' },
+]
+export const staplesOf = (s: Settings): Staple[] => s.staples ?? DEFAULT_STAPLES
+export const setStaples = (staples: Staple[] | undefined) => updateSettings({ staples })
 
 export const addShoppingItem = (item: Omit<ShoppingItem, 'id' | 'checked' | 'source'>) =>
   commit({ ...state, shopping: [...state.shopping, { ...item, id: uid(), checked: false, source: 'manual' }] })
