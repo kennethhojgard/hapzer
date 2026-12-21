@@ -1,6 +1,7 @@
 import type { Aisle, Ingredient, MealPlan, Recipe, ShoppingItem } from '../types'
 import { uid } from './id'
 import { buyable } from './buyable'
+import { needsBuying } from './leftovers'
 
 export const aisleLabels: Record<Aisle, string> = {
   'frugt-groent': 'Frugt og grønt',
@@ -110,7 +111,7 @@ export const buildPlanItems = (
     const factor = (meal!.servings || recipe.servings) / (recipe.servings || 1)
     for (const ing of recipe.ingredients) {
       const name = ing.name.trim()
-      if (!name) continue
+      if (!name || !needsBuying(ing, key, plan, byId)) continue
       const scaled = scaleIngredient(ing, factor)
       const n = normalize(scaled.amount, scaled.unit)
       const k = `${name.toLowerCase()}|${n.unit}`

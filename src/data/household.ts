@@ -1,6 +1,7 @@
 import type { Protein, Recipe } from '../types'
 import { parseIngredientLine } from '../lib/ingredients'
-import { HOUSEHOLD_DROP, HOUSEHOLD_STEPS, householdExtra } from './householdSteps'
+import { HOUSEHOLD_DROP, HOUSEHOLD_STEPS, householdExtra, householdLeftoverLines } from './householdSteps'
+import { leftoverIngredient } from '../lib/leftovers'
 
 /**
  * Husstandens egne retter fra regnearket "Madplan.xlsx" (fanen Retter og månedsfanerne).
@@ -347,7 +348,8 @@ export const householdRecipes = (): Recipe[] =>
     ingredients: ingredients
       .map(parseIngredientLine)
       .filter((ing) => !dropped(id, ing.name))
-      .concat(householdExtra(id).map(parseIngredientLine)),
+      .concat(householdExtra(id).map(parseIngredientLine))
+      .concat(householdLeftoverLines(id).map((l) => leftoverIngredient(l, parseIngredientLine))),
     steps: HOUSEHOLD_STEPS[id] ?? [],
     favorite: false,
     builtin: true,

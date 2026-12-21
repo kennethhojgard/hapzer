@@ -14,6 +14,11 @@ export interface Ingredient {
   name: string
   amount?: number
   unit?: string
+  /**
+   * Rester fra en tidligere ret, fx "kylling". Tæller med i prisen og på
+   * indkøbslisten, medmindre en ret med det navn står i madplanen dagene før.
+   */
+  leftover?: string
 }
 
 /** Hovedingrediens, bruges til variation og sundhed i madplanen */

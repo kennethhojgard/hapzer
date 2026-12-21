@@ -10,6 +10,7 @@ import { formatAmount, guessAisle, scaleIngredient } from '../lib/ingredients'
 import { buyable } from '../lib/buyable'
 import { addDays, dayName, shortDate, toKey } from '../lib/dates'
 import { formatKr, recipeCost } from '../lib/prices'
+import { buyableLeftover } from '../lib/leftovers'
 import { seasonInfo } from '../lib/season'
 import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
 import { dishNutrition } from '../lib/nutrition'
@@ -55,7 +56,7 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
   ].filter(Boolean)
 
   const addToList = () => {
-    recipe.ingredients.forEach((ing) => {
+    recipe.ingredients.filter(buyableLeftover).forEach((ing) => {
       const sc = scaleIngredient(ing, factor)
       const b = buyable(sc.amount, sc.unit)
       addShoppingItem({ name: sc.name, amount: b.amount, unit: b.unit, aisle: guessAisle(sc.name) })
@@ -119,7 +120,10 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
             <li key={i} className="with-icon" onClick={() => setInfo(sc)} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setInfo(sc)}>
               <IngredientIcon name={ing.name} />
               <span className="amount">{formatAmount(sc.amount, sc.unit)}</span>
-              <span>{ing.name}</span>
+              <span>
+                {ing.name}
+                {ing.leftover && <span className="leftover-note">eller rester af {ing.leftover}</span>}
+              </span>
               {bad.length ? <span className="warn">{bad.map(allergenLabel).join(', ')}</span> : <span className="info-dot">ⓘ</span>}
             </li>
           )

@@ -689,3 +689,5 @@ textarea.input { resize: vertical; line-height: 1.45; }
 @media (prefers-color-scheme: dark) {
   .chip.time-chip { color: color-mix(in srgb, var(--t) 45%, white); background: color-mix(in srgb, var(--t) 35%, var(--surface)); }
 }
+
+.leftover-note { display: block; font-size: 12px; color: var(--muted); }

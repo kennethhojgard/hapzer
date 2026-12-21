@@ -1,7 +1,8 @@
 import { isLeftoverDish } from './leftovers'
 import type { MealPlan, PlanPrefs, Protein, Recipe } from '../types'
 import { seasonInfo } from './season'
-import { recipeCost } from './prices'
+import { perServingOn, recipeCost } from './prices'
+import { leftoverCovered } from './leftovers'
 import { fromKey } from './dates'
 import type { Taste } from './taste'
 
@@ -295,7 +296,7 @@ export function summarizeWeek(recipes: Recipe[], plan: MealPlan, dateKeys: strin
     if (!r) continue
     const s = m!.servings || fallbackServings
     const c = recipeCost(r)
-    out.cost += c.perServing * s
+    out.cost += perServingOn(r, (ing) => leftoverCovered(ing, k, plan, byId)) * s
     out.saved += (c.saved / (r.servings || 1)) * s
     out.meals++
     const p = proteinOf(r)
