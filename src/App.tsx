@@ -8,6 +8,9 @@ import { Profil } from './views/Profil'
 import { RecipeDetail } from './views/RecipeDetail'
 import { RecipeEditor } from './views/RecipeEditor'
 import { useData } from './store'
+import { useSync } from './sync/sync'
+import { Login, NewPassword } from './views/Login'
+import { HouseholdSetup } from './views/HouseholdSetup'
 
 const tabFromHash = (): Tab => {
   const h = location.hash.replace('#', '') as Tab
@@ -15,6 +18,17 @@ const tabFromHash = (): Tab => {
 }
 
 export default function App() {
+  const { phase, localOnly } = useSync()
+  if (phase === 'recovery') return <NewPassword />
+  if (!localOnly) {
+    if (phase === 'starting') return <main className="auth" aria-busy="true" />
+    if (phase === 'signed-out') return <Login />
+    if (phase === 'no-household') return <HouseholdSetup />
+  }
+  return <MainApp />
+}
+
+function MainApp() {
   const [tab, setTab] = useState<Tab>(tabFromHash)
   const [openId, setOpenId] = useState<string | null>(null)
   const [editing, setEditing] = useState<{ id?: string } | null>(null)

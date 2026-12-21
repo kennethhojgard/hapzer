@@ -5,8 +5,8 @@ import { uid } from './lib/id'
 import { buildPlanItems } from './lib/ingredients'
 
 /**
- * Lokal datalagring (localStorage). Alt går gennem dette modul,
- * så det senere kan skiftes til Supabase for fælles data i husstanden.
+ * Datalagring. Alt går gennem dette modul. Data gemmes altid i localStorage,
+ * så appen virker uden net, og sync/ sender ændringer videre til husstanden.
  */
 const KEY = 'hapzer:data:v1'
 
@@ -31,7 +31,15 @@ const load = (): AppData => {
 let state: AppData = load()
 const listeners = new Set<() => void>()
 
-const commit = (next: AppData) => {
+type CommitHook = (prev: AppData, next: AppData) => void
+let onLocalCommit: CommitHook | null = null
+/** sync/ lytter med her og sender lokale ændringer til Supabase */
+export const setCommitHook = (h: CommitHook | null) => {
+  onLocalCommit = h
+}
+
+const commit = (next: AppData, origin: 'local' | 'remote' = 'local') => {
+  const prev = state
   state = next
   try {
     localStorage.setItem(KEY, JSON.stringify(state))
@@ -39,7 +47,11 @@ const commit = (next: AppData) => {
     /* fx privat browsing */
   }
   listeners.forEach((l) => l())
+  if (origin === 'local') onLocalCommit?.(prev, next)
 }
+
+/** Data fra husstanden (Supabase). Sendes ikke tilbage igen. */
+export const applyRemote = (next: AppData) => commit(next, 'remote')
 
 window.addEventListener('storage', (e) => {
   if (e.key === KEY) {
@@ -167,3 +179,6 @@ export const importData = (json: string) => {
 }
 
 export const resetData = () => commit(defaults())
+
+/** Tomme data uden eksempelopskrifter, bruges når man forlader en husstand */
+export const emptyData = (): AppData => ({ ...defaults(), recipes: [] })

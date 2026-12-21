@@ -1,0 +1,383 @@
+import { useSyncExternalStore } from 'react'
+import type { RealtimeChannel, Session } from '@supabase/supabase-js'
+import { supabase } from './client'
+import { applyRemote, getData, setCommitHook, emptyData } from '../store'
+import { applyEntries, diff, entryKey, fromEntries, toEntryMap, type Entry, type Kind } from './entries'
+
+export interface Household {
+  id: string
+  name: string
+  invite_code: string
+}
+export interface Member {
+  user_id: string
+  display_name: string | null
+}
+
+export type Phase = 'disabled' | 'starting' | 'signed-out' | 'recovery' | 'no-household' | 'ready'
+export type SyncState = 'synced' | 'pending' | 'offline' | 'error'
+
+export interface SyncStatus {
+  phase: Phase
+  localOnly: boolean
+  session: Session | null
+  household: Household | null
+  members: Member[]
+  sync: SyncState
+  lastError?: string
+}
+
+const HOUSEHOLD_KEY = 'hapzer:household:v1'
+const OUTBOX_KEY = 'hapzer:outbox:v1'
+const LOCAL_ONLY_KEY = 'hapzer:localOnly'
+
+// ---------- Status som React kan lytte på ----------
+let status: SyncStatus = {
+  phase: supabase ? 'starting' : 'disabled',
+  localOnly: localStorage.getItem(LOCAL_ONLY_KEY) === '1',
+  session: null,
+  household: null,
+  members: [],
+  sync: 'synced',
+}
+const listeners = new Set<() => void>()
+const set = (patch: Partial<SyncStatus>) => {
+  status = { ...status, ...patch }
+  listeners.forEach((l) => l())
+}
+export const useSync = () =>
+  useSyncExternalStore(
+    (l) => {
+      listeners.add(l)
+      return () => listeners.delete(l)
+    },
+    () => status,
+  )
+
+// ---------- Udbakke: lokale ændringer der venter på at blive sendt ----------
+type Outbox = Record<string, Entry>
+const readOutbox = (): Outbox => {
+  try {
+    return JSON.parse(localStorage.getItem(OUTBOX_KEY) ?? '{}') as Outbox
+  } catch {
+    return {}
+  }
+}
+let outbox: Outbox = readOutbox()
+const saveOutbox = () => {
+  try {
+    localStorage.setItem(OUTBOX_KEY, JSON.stringify(outbox))
+  } catch {
+    /* ignorer */
+  }
+}
+const queue = (entries: Entry[]) => {
+  for (const e of entries) outbox[entryKey(e.kind, e.id)] = e
+  saveOutbox()
+}
+
+const savedHousehold = (): Household | null => {
+  try {
+    return JSON.parse(localStorage.getItem(HOUSEHOLD_KEY) ?? 'null') as Household | null
+  } catch {
+    return null
+  }
+}
+const rememberHousehold = (h: Household | null) => {
+  if (h) localStorage.setItem(HOUSEHOLD_KEY, JSON.stringify(h))
+  else localStorage.removeItem(HOUSEHOLD_KEY)
+}
+
+const message = (e: unknown) => (e instanceof Error ? e.message : typeof e === 'object' && e && 'message' in e ? String(e.message) : String(e))
+
+// ---------- Send og hent ----------
+let flushing: Promise<void> | null = null
+let flushTimer: ReturnType<typeof setTimeout> | undefined
+
+const scheduleFlush = (delay = 400) => {
+  clearTimeout(flushTimer)
+  flushTimer = setTimeout(() => void flush(), delay)
+}
+
+async function flush(): Promise<void> {
+  const h = status.household
+  if (!supabase || !h || status.phase !== 'ready') return
+  if (flushing) return flushing.then(() => flush())
+  const batch = Object.values(outbox)
+  if (!batch.length) {
+    set({ sync: 'synced' })
+    return
+  }
+  if (!navigator.onLine) {
+    set({ sync: 'offline' })
+    return
+  }
+  const client = supabase
+  flushing = (async () => {
+    set({ sync: 'pending' })
+    const rows = batch.map((e) => ({ household_id: h.id, kind: e.kind, id: e.id, data: e.data, deleted: !!e.deleted }))
+    for (let i = 0; i < rows.length; i += 500) {
+      const { error } = await client.from('entries').upsert(rows.slice(i, i + 500), { onConflict: 'household_id,kind,id' })
+      if (error) throw error
+    }
+    // Fjern kun det, der ikke er ændret igen imens
+    for (const e of batch) {
+      const k = entryKey(e.kind, e.id)
+      if (outbox[k] === e) delete outbox[k]
+    }
+    saveOutbox()
+    set({ sync: Object.keys(outbox).length ? 'pending' : 'synced', lastError: undefined })
+  })()
+    .catch((e) => {
+      set({ sync: navigator.onLine ? 'error' : 'offline', lastError: message(e) })
+      scheduleFlush(15000)
+    })
+    .finally(() => {
+      flushing = null
+    })
+  await flushing
+  if (Object.keys(outbox).length && status.sync === 'pending') scheduleFlush()
+}
+
+interface Row {
+  kind: Kind
+  id: string
+  data: unknown
+  deleted: boolean
+}
+
+/** Hent alt fra husstanden og læg ventende lokale ændringer ovenpå */
+async function pull() {
+  const h = status.household
+  if (!supabase || !h) return
+  const rows: Row[] = []
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase
+      .from('entries')
+      .select('kind,id,data,deleted')
+      .eq('household_id', h.id)
+      .order('created_at')
+      .range(from, from + 999)
+    if (error) throw error
+    rows.push(...(data as Row[]))
+    if (data.length < 1000) break
+  }
+  const remote = fromEntries(rows, getData().settings)
+  // Bevar den lokale rækkefølge på indkøbslisten
+  const order = new Map(getData().shopping.map((s, i) => [s.id, i]))
+  remote.shopping.sort((a, b) => (order.get(a.id) ?? 1e9) - (order.get(b.id) ?? 1e9))
+  applyRemote(applyEntries(remote, Object.values(outbox)))
+}
+
+async function loadMembers() {
+  const h = status.household
+  if (!supabase || !h) return
+  const { data } = await supabase.from('household_members').select('user_id,display_name').eq('household_id', h.id).order('joined_at')
+  if (data) set({ members: data as Member[] })
+}
+
+// ---------- Live-opdateringer ----------
+let channel: RealtimeChannel | null = null
+
+function subscribe() {
+  const h = status.household
+  if (!supabase || !h) return
+  if (channel) void supabase.removeChannel(channel)
+  channel = supabase
+    .channel(`entries:${h.id}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'entries', filter: `household_id=eq.${h.id}` }, (payload) => {
+      const row = payload.new as Partial<Row> | undefined
+      if (!row?.kind || !row.id) return
+      if (outbox[entryKey(row.kind, row.id)]) return // vores egen ændring venter, den vinder
+      applyRemote(applyEntries(getData(), [{ kind: row.kind, id: row.id, data: row.data, deleted: row.deleted }]))
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'household_members', filter: `household_id=eq.${h.id}` }, () => {
+      void loadMembers()
+    })
+    .subscribe((s) => {
+      // Efter genforbindelse kan vi have misset noget, så hent det hele igen
+      if (s === 'SUBSCRIBED') void refresh()
+    })
+}
+
+async function refresh() {
+  try {
+    await flush()
+    await pull()
+    await loadMembers()
+    if (!Object.keys(outbox).length) set({ sync: 'synced' })
+  } catch (e) {
+    set({ sync: navigator.onLine ? 'error' : 'offline', lastError: message(e) })
+  }
+}
+
+// ---------- Start ----------
+function enterHousehold(h: Household) {
+  rememberHousehold(h)
+  set({ household: h, phase: 'ready' })
+  setCommitHook((prev, next) => {
+    queue(diff(prev, next))
+    set({ sync: navigator.onLine ? 'pending' : 'offline' })
+    scheduleFlush()
+  })
+  subscribe()
+  void refresh()
+}
+
+function leaveSession() {
+  setCommitHook(null)
+  if (channel && supabase) void supabase.removeChannel(channel)
+  channel = null
+}
+
+async function findHousehold(session: Session) {
+  const cached = savedHousehold()
+  if (cached) {
+    enterHousehold(cached)
+    // Tjek i baggrunden at man stadig er medlem
+    if (!supabase) return
+    const { data, error } = await supabase.from('households').select('id,name,invite_code').eq('id', cached.id).maybeSingle()
+    if (!error && !data) {
+      leaveSession()
+      rememberHousehold(null)
+      set({ household: null, phase: 'no-household' })
+    } else if (data) {
+      rememberHousehold(data as Household)
+      set({ household: data as Household })
+    }
+    return
+  }
+  if (!supabase) return
+  const { data } = await supabase
+    .from('household_members')
+    .select('households(id,name,invite_code)')
+    .eq('user_id', session.user.id)
+    .limit(1)
+    .maybeSingle()
+  const h = (data as { households: Household | null } | null)?.households
+  if (h) enterHousehold(h)
+  else set({ phase: 'no-household' })
+}
+
+export function startSync() {
+  if (!supabase) return
+  window.addEventListener('online', () => void refresh())
+  window.addEventListener('offline', () => set({ sync: 'offline' }))
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && status.phase === 'ready') void refresh()
+  })
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      set({ session, phase: 'recovery' })
+      return
+    }
+    if (location.search.includes('code=')) history.replaceState(null, '', location.pathname + location.hash)
+    if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
+      const prevUser = status.session?.user.id
+      set({ session })
+      if (!session) {
+        leaveSession()
+        set({ phase: 'signed-out', household: null, members: [] })
+      } else if (prevUser !== session.user.id || status.phase === 'starting' || status.phase === 'signed-out') {
+        // Kør uden for auth-callback'en, så Supabase ikke låser sig selv
+        setTimeout(() => void findHousehold(session), 0)
+      }
+    } else if (session) {
+      set({ session })
+    }
+  })
+}
+
+// ---------- Handlinger fra skærmene ----------
+const need = () => {
+  if (!supabase) throw new Error('Fælles data er ikke sat op')
+  return supabase
+}
+
+export const displayName = (s: Session | null) =>
+  (s?.user.user_metadata?.name as string | undefined) || s?.user.email?.split('@')[0] || 'Ukendt'
+
+export async function signIn(email: string, password: string) {
+  const { error } = await need().auth.signInWithPassword({ email, password })
+  if (error) throw error
+}
+
+/** Returnerer true hvis brugeren skal bekræfte sin e-mail først */
+export async function signUp(name: string, email: string, password: string) {
+  const { data, error } = await need().auth.signUp({
+    email,
+    password,
+    options: { data: { name }, emailRedirectTo: location.origin + location.pathname },
+  })
+  if (error) throw error
+  return !data.session
+}
+
+export async function sendReset(email: string) {
+  const { error } = await need().auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })
+  if (error) throw error
+}
+
+export async function setNewPassword(password: string) {
+  const sb = need()
+  const { error } = await sb.auth.updateUser({ password })
+  if (error) throw error
+  const { session } = (await sb.auth.getSession()).data
+  if (!session) return set({ phase: 'signed-out' })
+  set({ session, phase: 'starting' })
+  await findHousehold(session)
+}
+
+export async function signOut() {
+  leaveSession()
+  rememberHousehold(null)
+  outbox = {}
+  saveOutbox()
+  await need().auth.signOut()
+}
+
+export async function createHousehold(name: string) {
+  const { data, error } = await need().rpc('create_household', {
+    household_name: name || getData().settings.householdName,
+    member_name: displayName(status.session),
+  })
+  if (error) throw error
+  // Alt på denne telefon bliver husstandens udgangspunkt
+  queue([...toEntryMap(getData()).values()])
+  enterHousehold(data as Household)
+}
+
+export async function joinHousehold(code: string) {
+  const { data, error } = await need().rpc('join_household', { code, member_name: displayName(status.session) })
+  if (error) throw new Error(error.message.includes('Ukendt kode') ? 'Koden findes ikke. Tjek at den er skrevet rigtigt.' : error.message)
+  // Husstandens data erstatter det, der lå på telefonen
+  outbox = {}
+  saveOutbox()
+  applyRemote(emptyData())
+  enterHousehold(data as Household)
+}
+
+export async function leaveHousehold() {
+  const sb = need()
+  const h = status.household
+  const uid = status.session?.user.id
+  if (!h || !uid) return
+  await flush()
+  const { error } = await sb.from('household_members').delete().eq('household_id', h.id).eq('user_id', uid)
+  if (error) throw error
+  leaveSession()
+  rememberHousehold(null)
+  outbox = {}
+  saveOutbox()
+  set({ household: null, members: [], phase: 'no-household' })
+}
+
+export function setLocalOnly(on: boolean) {
+  if (on) localStorage.setItem(LOCAL_ONLY_KEY, '1')
+  else localStorage.removeItem(LOCAL_ONLY_KEY)
+  set({ localOnly: on })
+}
+
+export const syncLabel = (s: SyncState) =>
+  ({ synced: 'Synkroniseret', pending: 'Gemmer …', offline: 'Offline', error: 'Fejl i sync' })[s]
