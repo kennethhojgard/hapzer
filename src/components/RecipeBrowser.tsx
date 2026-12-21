@@ -1,0 +1,217 @@
+import { useMemo, useState } from 'react'
+import { useData, useRecipes, useTaste } from '../store'
+import { averageRating } from '../lib/taste'
+import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
+import { seasonInfo } from '../lib/season'
+import type { Protein, Recipe } from '../types'
+import { RecipeCard } from './RecipeCard'
+import { Icon } from './Icon'
+import { Sheet } from './Sheet'
+
+type Quick = 'alle' | 'favoritter' | 'elsket' | 'nye'
+type Season = 'nu' | 'saesonret'
+
+interface Filters {
+  cuisines: string[]
+  maxTime: number | null
+  proteins: Protein[]
+  health: (1 | 3)[]
+  season: Season | null
+  thermomix: boolean
+}
+const empty: Filters = { cuisines: [], maxTime: null, proteins: [], health: [], season: null, thermomix: false }
+
+const quickLabels: Record<Quick, string> = { alle: 'Alle', favoritter: 'Favoritter', elsket: 'Elsket', nye: 'Ikke smagt' }
+const times = [20, 30, 45, 60]
+const healthLabels = { 3: 'Let og sund', 1: 'Hyggemad' } as const
+const seasonLabels: Record<Season, string> = { nu: 'I sæson nu', saesonret: 'Sæsonretter (fx jul)' }
+
+const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
+const countActive = (f: Filters) =>
+  f.cuisines.length + f.proteins.length + f.health.length + (f.maxTime ? 1 : 0) + (f.season ? 1 : 0) + (f.thermomix ? 1 : 0)
+
+function matches(r: Recipe, f: Filters, month: number) {
+  if (f.cuisines.length && !f.cuisines.includes(r.cuisine)) return false
+  if (f.maxTime && r.timeMinutes > f.maxTime) return false
+  if (f.proteins.length && !f.proteins.includes(proteinOf(r))) return false
+  if (f.health.length && !f.health.includes(healthOf(r) as 1 | 3)) return false
+  if (f.thermomix && !r.thermomix) return false
+  if (f.season) {
+    const s = seasonInfo(r, month)
+    if (f.season === 'saesonret' ? !s.seasonalDish : s.offSeasonDish || !(s.seasonalDish || s.score > 0.3)) return false
+  }
+  return true
+}
+
+/** Søgning og filtre i opskrifterne: køkken, tid, type, sæson og køkkenredskaber */
+export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: string) => void; cuisine?: string | null }) {
+  const recipes = useRecipes()
+  const taste = useTaste()
+  const ratings = useData((d) => d.settings.ratings)
+  const [q, setQ] = useState('')
+  const [quick, setQuick] = useState<Quick>('alle')
+  const [filters, setFilters] = useState<Filters>(() => (cuisine ? { ...empty, cuisines: [cuisine] } : empty))
+  const [open, setOpen] = useState(false)
+  const month = new Date().getMonth() + 1
+
+  const cuisines = useMemo(() => [...new Set(recipes.map((r) => r.cuisine))].sort((a, b) => a.localeCompare(b, 'da')), [recipes])
+  // Flere ord = alle skal matche (titel, køkken, mærker eller ingredienser)
+  const words = q.toLowerCase().split(/[\s,]+/).filter(Boolean)
+  const list = recipes
+    .filter((r) =>
+      quick === 'favoritter' ? r.favorite : quick === 'elsket' ? (averageRating(ratings, r.id) ?? 0) >= 2.5 : quick === 'nye' ? !taste.tried.has(r.id) : true,
+    )
+    .filter((r) => matches(r, filters, month))
+    .filter((r) => {
+      if (!words.length) return true
+      const hay = [r.title, r.cuisine, ...r.tags, ...r.ingredients.map((i) => i.name)].join(' ').toLowerCase()
+      return words.every((w) => hay.includes(w))
+    })
+    .sort((a, b) => a.title.localeCompare(b.title, 'da'))
+  const n = countActive(filters)
+
+  // De valgte filtre som små chips, man kan fjerne enkeltvis
+  const active: { label: string; clear: () => void }[] = [
+    ...filters.cuisines.map((c) => ({ label: c, clear: () => setFilters({ ...filters, cuisines: toggle(filters.cuisines, c) }) })),
+    ...(filters.maxTime ? [{ label: `Under ${filters.maxTime} min`, clear: () => setFilters({ ...filters, maxTime: null }) }] : []),
+    ...filters.proteins.map((p) => ({ label: proteinLabels[p], clear: () => setFilters({ ...filters, proteins: toggle(filters.proteins, p) }) })),
+    ...filters.health.map((h) => ({ label: healthLabels[h], clear: () => setFilters({ ...filters, health: toggle(filters.health, h) }) })),
+    ...(filters.season ? [{ label: seasonLabels[filters.season], clear: () => setFilters({ ...filters, season: null }) }] : []),
+    ...(filters.thermomix ? [{ label: 'Thermomix', clear: () => setFilters({ ...filters, thermomix: false }) }] : []),
+  ]
+
+  return (
+    <>
+      <div className="search-row">
+        <div className="search-box">
+          <Icon name="sog" size={20} />
+          <input placeholder="Søg ret eller ingrediens, fx kylling ris" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Søg i opskrifter" />
+          {q && (
+            <button className="icon-btn small subtle" onClick={() => setQ('')} aria-label="Ryd søgning">
+              <Icon name="close" size={16} />
+            </button>
+          )}
+        </div>
+        <button className={`filter-btn${n ? ' on' : ''}`} onClick={() => setOpen(true)} aria-label={`Filtre${n ? `, ${n} valgt` : ''}`}>
+          <Icon name="filter" size={20} />
+          {n > 0 && <span className="filter-count">{n}</span>}
+        </button>
+      </div>
+
+      <div className="chip-row scroll" aria-label="Vis">
+        {(Object.keys(quickLabels) as Quick[]).map((k) => (
+          <button key={k} aria-pressed={quick === k} className={`chip${quick === k ? ' on' : ''}`} onClick={() => setQuick(k)}>
+            {quickLabels[k]}
+          </button>
+        ))}
+        <button className={`chip${filters.maxTime === 30 ? ' on' : ''}`} onClick={() => setFilters({ ...filters, maxTime: filters.maxTime === 30 ? null : 30 })}>
+          Under 30 min
+        </button>
+        <button className={`chip${filters.season === 'nu' ? ' on' : ''}`} onClick={() => setFilters({ ...filters, season: filters.season === 'nu' ? null : 'nu' })}>
+          I sæson
+        </button>
+      </div>
+
+      {active.length > 0 && (
+        <div className="chip-row">
+          {active.map((a) => (
+            <button key={a.label} className="chip small active-filter" onClick={a.clear} aria-label={`Fjern filter ${a.label}`}>
+              {a.label} <Icon name="close" size={12} />
+            </button>
+          ))}
+          <button className="text-btn small" onClick={() => setFilters(empty)}>
+            Nulstil
+          </button>
+        </div>
+      )}
+
+      <p className="result-count">
+        {list.length === recipes.length ? `${recipes.length} opskrifter` : `${list.length} af ${recipes.length} opskrifter`}
+      </p>
+      <div className="card-list">
+        {list.map((r) => (
+          <RecipeCard key={r.id} recipe={r} onClick={() => onOpenRecipe(r.id)} />
+        ))}
+        {!list.length && (
+          <p className="empty">
+            {n || words.length
+              ? 'Ingen opskrifter matcher. Prøv færre filtre.'
+              : quick === 'favoritter'
+                ? 'Tryk på hjertet i en opskrift for at gøre den til favorit.'
+                : quick === 'elsket'
+                  ? 'Giv retter ❤️ efter I har spist dem, så samles de her.'
+                  : quick === 'nye'
+                    ? 'I har smagt alle retterne.'
+                    : 'Ingen opskrifter endnu.'}
+          </p>
+        )}
+      </div>
+
+      {open && (
+        <Sheet title="Filtrér opskrifter" onClose={() => setOpen(false)}>
+          <fieldset className="filter-group">
+            <legend>Tid</legend>
+            <div className="chip-row">
+              {times.map((t) => (
+                <button key={t} className={`chip${filters.maxTime === t ? ' on' : ''}`} onClick={() => setFilters({ ...filters, maxTime: filters.maxTime === t ? null : t })}>
+                  Under {t} min
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="filter-group">
+            <legend>Type</legend>
+            <div className="chip-row">
+              {(Object.keys(proteinLabels) as Protein[]).map((p) => (
+                <button key={p} className={`chip${filters.proteins.includes(p) ? ' on' : ''}`} onClick={() => setFilters({ ...filters, proteins: toggle(filters.proteins, p) })}>
+                  {proteinLabels[p]}
+                </button>
+              ))}
+              {([3, 1] as const).map((h) => (
+                <button key={h} className={`chip${filters.health.includes(h) ? ' on' : ''}`} onClick={() => setFilters({ ...filters, health: toggle(filters.health, h) })}>
+                  {healthLabels[h]}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="filter-group">
+            <legend>Sæson</legend>
+            <div className="chip-row">
+              {(Object.keys(seasonLabels) as Season[]).map((s) => (
+                <button key={s} className={`chip${filters.season === s ? ' on' : ''}`} onClick={() => setFilters({ ...filters, season: filters.season === s ? null : s })}>
+                  {seasonLabels[s]}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="filter-group">
+            <legend>Køkkenredskaber</legend>
+            <div className="chip-row">
+              <button className={`chip${filters.thermomix ? ' on' : ''}`} onClick={() => setFilters({ ...filters, thermomix: !filters.thermomix })}>
+                Thermomix
+              </button>
+            </div>
+          </fieldset>
+          <fieldset className="filter-group">
+            <legend>Køkken</legend>
+            <div className="chip-row">
+              {cuisines.map((c) => (
+                <button key={c} className={`chip${filters.cuisines.includes(c) ? ' on' : ''}`} onClick={() => setFilters({ ...filters, cuisines: toggle(filters.cuisines, c) })}>
+                  {c}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <div className="sheet-footer">
+            <button className="btn ghost" onClick={() => setFilters(empty)} disabled={!n}>
+              Nulstil
+            </button>
+            <button className="btn primary" onClick={() => setOpen(false)}>
+              Vis {list.length} opskrifter
+            </button>
+          </div>
+        </Sheet>
+      )}
+    </>
+  )
+}

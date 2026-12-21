@@ -6,6 +6,7 @@ import { Icon } from '../components/Icon'
 import { ShopOnlineSheet } from '../components/ShopOnlineSheet'
 import { offerFor } from '../lib/prices'
 import { useOffers } from '../offers/offers'
+import { TopBanner } from '../components/TopBanner'
 
 const kr = (n: number) => n.toLocaleString('da-DK', { maximumFractionDigits: 2, minimumFractionDigits: 2 })
 const per = { kg: 'kg', l: 'l', stk: 'stk', pak: 'pk' } as const
@@ -60,19 +61,12 @@ export function Indkob() {
 
   return (
     <section className="view">
-      <header className="view-header">
-        <div>
-          <p className="eyebrow">Indkøbsliste</p>
-          <h1>Indkøb</h1>
-          <p className="subtle">{items.length ? `${done} af ${items.length} i kurven` : 'Listen er tom'}</p>
-        </div>
-      </header>
-
-      {items.length > 0 && (
-        <div className="progress" aria-hidden="true">
-          <span style={{ width: `${(done / items.length) * 100}%` }} />
-        </div>
-      )}
+      <TopBanner
+        image="indkob"
+        eyebrow="Indkøbsliste"
+        title="Indkøb"
+        subtitle={items.length ? `${done} af ${items.length} i kurven` : 'Listen er tom'}
+      />
 
       <form
         className="add-row"
@@ -89,7 +83,7 @@ export function Indkob() {
 
       <div className="action-row">
         <button className="btn secondary" onClick={fromPlan}>
-          <Icon name="refresh" size={18} /> Hent fra madplan
+          <Icon name="refresh" size={18} /> Fra madplanen
         </button>
         <button className="btn secondary" onClick={copy} disabled={!items.length}>
           <Icon name={copied ? 'check' : 'list'} size={18} /> {copied ? 'Kopieret' : 'Kopiér liste'}
@@ -100,6 +94,17 @@ export function Indkob() {
         <button className="btn primary full shop-online-btn" onClick={() => setShopping(true)}>
           <Icon name="indkob" size={18} /> Læg i kurv hos Nemlig eller Bilka
         </button>
+      )}
+
+      {items.length > 0 && (
+        <div className="list-toolbar">
+          <div className="progress" aria-hidden="true">
+            <span style={{ width: `${(done / items.length) * 100}%` }} />
+          </div>
+          <button className="text-btn danger" onClick={() => confirm('Fjern alle varer fra indkøbslisten?') && clearShopping()}>
+            <Icon name="trash" size={16} /> Fjern alt
+          </button>
+        </div>
       )}
 
       {aisleOrder.map((a) => {
@@ -134,7 +139,7 @@ export function Indkob() {
       {!items.length && (
         <div className="empty-state">
           <Icon name="indkob" size={40} />
-          <p>Lav en madplan i Kalender, og tryk “Lav indkøbsliste”. Så samles og sorteres alle ingredienser efter butikkens afdelinger.</p>
+          <p>Lav en madplan i Kalender, og tryk “Indkøbsliste”. Så samles og sorteres alle ingredienser efter butikkens afdelinger.</p>
         </div>
       )}
 
@@ -143,8 +148,8 @@ export function Indkob() {
           <button className="btn ghost" onClick={clearChecked} disabled={!done}>
             Fjern afkrydsede
           </button>
-          <button className="btn ghost danger" onClick={() => confirm('Tøm hele listen?') && clearShopping()}>
-            Tøm listen
+          <button className="btn ghost danger" onClick={() => confirm('Fjern alle varer fra indkøbslisten?') && clearShopping()}>
+            Fjern alt
           </button>
         </div>
       )}
