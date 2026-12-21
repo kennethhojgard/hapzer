@@ -60,18 +60,18 @@ export function IngredientInfoSheet({ ingredient, onClose }: { ingredient: Ingre
                 return (
                   <tr key={r.key}>
                     <td>{r.label}</td>
-                    <td>
-                      {fmt(v)} {r.unit}
-                    </td>
-                    <td>{ref ? `${Math.round((v / ref) * 100)} %` : ''}</td>
+                    <td>{v < 0 ? 'ikke målt' : `${fmt(v)} ${r.unit}`}</td>
+                    <td>{ref && v >= 0 ? `${Math.round((v / ref) * 100)} %` : ''}</td>
                   </tr>
                 )
               })}
             </tbody>
           </table>
           <p className="hint">
-            Omtrentlige værdier for rå vare ud fra Fødevaredatabanken (DTU) og lignende tabeller. Dagsbehov er for en voksen efter de nordiske
-            anbefalinger.
+            {food.fridaId
+              ? '© Den Danske Fødevaredatabase, version 6.1 (maj 2026), DTU Fødevareinstituttet.'
+              : 'Skøn ud fra varedeklarationer, varen findes ikke i Fødevaredatabasen.'}{' '}
+            Dagsbehov er for en voksen efter de nordiske anbefalinger.
           </p>
         </>
       ) : (

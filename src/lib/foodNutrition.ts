@@ -2,7 +2,7 @@ import type { Ingredient, Recipe } from '../types'
 import { foodFor, type Food } from '../data/foods'
 import { gramsOf } from './nutrition'
 
-export type Nutrients = Omit<Food, 'name' | 'piece'>
+export type Nutrients = Omit<Food, 'name' | 'piece' | 'fridaId'>
 
 const keys: (keyof Nutrients)[] = ['kcal', 'protein', 'fat', 'carbs', 'fiber', 'vitC', 'vitD', 'b12', 'folate', 'iron', 'calcium']
 
@@ -14,7 +14,8 @@ export const ingredientNutrients = (ing: Ingredient): { grams: number; n: Nutrie
   if (!f) return undefined
   const grams = gramsOf(ing, f.piece)
   const n = zero()
-  for (const k of keys) n[k] = (f[k] * grams) / 100
+  // -1 = ingen måling i databasen, tæller som 0
+  for (const k of keys) n[k] = (Math.max(0, f[k]) * grams) / 100
   return { grams, n }
 }
 
