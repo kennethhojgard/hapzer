@@ -72,6 +72,12 @@ export const gramsOf = (ing: Ingredient, pieceWeight: number): number => {
   if (u === 'spsk') return a * 15
   if (u === 'tsk' || u === 'fed') return a * 5
   if (u === 'håndfuld') return a * 30
+  if (u === 'skive' || u === 'skiver') return a * 30
+  const n = ing.name.toLowerCase()
+  if (!u && /^(skive|skiver)\b/.test(n)) return a * 30
+  if (!u && /^ark\b/.test(n)) return a * 15
+  if (!u && /^(kvist|kviste|blad|blade)\b|blade?\b/.test(n)) return a * 1
+  if (!u && /^cm\b/.test(n)) return a * 5
   if (u === 'bundt') return Math.min(pieceWeight, 100) * a
   if (['dåse', 'dåser', 'glas'].includes(u)) return a * 250
   if (['pose', 'pakke', 'pk', 'bakke'].includes(u)) return a * Math.max(200, Math.min(pieceWeight, 400))
