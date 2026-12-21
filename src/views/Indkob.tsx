@@ -3,12 +3,30 @@ import { useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clear
 import { aisleLabels, aisleOrder, formatAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
 import { addDays, toKey } from '../lib/dates'
 import { Icon } from '../components/Icon'
+import { offerFor } from '../lib/prices'
+import { useOffers } from '../offers/offers'
+
+const kr = (n: number) => n.toLocaleString('da-DK', { maximumFractionDigits: 2, minimumFractionDigits: 2 })
+const per = { kg: 'kg', l: 'l', stk: 'stk', pak: 'pk' } as const
+
+/** Ugens bedste tilbud på varen, hvis der er et */
+function OfferLine({ name }: { name: string }) {
+  const o = offerFor(name)
+  if (!o) return null
+  return (
+    <span className="shop-offer">
+      {o.store ? `Tilbud i ${o.store}` : 'På tilbud'}: {kr(o.price)} kr./{per[o.per]}
+      {o.normal ? ` (normalt ca. ${Math.round(o.normal)})` : ''}
+    </span>
+  )
+}
 
 export function Indkob() {
   const items = useData((d) => d.shopping)
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
   const done = items.filter((i) => i.checked).length
+  useOffers() // tegn listen igen, når tilbuddene ændres
 
   const add = () => {
     if (!text.trim()) return
@@ -89,7 +107,10 @@ export function Indkob() {
                     {i.checked && <Icon name="check" size={16} />}
                   </button>
                   <span className="shop-name" onClick={() => toggleShoppingItem(i.id)}>
-                    {i.name}
+                    <span className="shop-label">
+                      {i.name}
+                      {!i.checked && <OfferLine name={i.name} />}
+                    </span>
                     {i.amount != null || i.unit ? <span className="shop-amount">{formatAmount(i.amount, i.unit)}</span> : null}
                   </span>
                   <button className="icon-btn small subtle" onClick={() => removeShoppingItem(i.id)} aria-label={`Fjern ${i.name}`}>

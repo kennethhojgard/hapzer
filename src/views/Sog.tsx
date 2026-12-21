@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react'
 import { useRecipes } from '../store'
 import { RecipeCard } from '../components/RecipeCard'
 import { Icon } from '../components/Icon'
+import { OffersView } from '../components/OffersView'
 
 const timeFilters = [20, 30, 45]
 
 export function Sog({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
   const recipes = useRecipes()
+  const [mode, setMode] = useState<'opskrifter' | 'tilbud'>(() => (location.hash === '#tilbud' ? 'tilbud' : 'opskrifter'))
   const [q, setQ] = useState('')
   const [cuisine, setCuisine] = useState<string | null>(null)
   const [maxTime, setMaxTime] = useState<number | null>(null)
@@ -34,6 +36,18 @@ export function Sog({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
           <h1>Søg</h1>
         </div>
       </header>
+      <div className="segmented">
+        <button className={mode === 'opskrifter' ? 'on' : ''} onClick={() => setMode('opskrifter')}>
+          Opskrifter
+        </button>
+        <button className={mode === 'tilbud' ? 'on' : ''} onClick={() => setMode('tilbud')}>
+          Ugens tilbud
+        </button>
+      </div>
+      {mode === 'tilbud' ? (
+        <OffersView onOpenRecipe={onOpenRecipe} />
+      ) : (
+      <>
       <div className="search-box">
         <Icon name="sog" size={20} />
         <input
@@ -78,6 +92,8 @@ export function Sog({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
         ))}
         {!results.length && <p className="empty">Ingen opskrifter matcher. Prøv færre filtre.</p>}
       </div>
+      </>
+      )}
     </section>
   )
 }

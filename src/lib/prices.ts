@@ -292,6 +292,10 @@ export interface Offer {
   store?: string
   /** YYYY-MM-DD */
   validTo?: string
+  /** Varens navn i tilbudsavisen */
+  title?: string
+  /** Normalpris i samme enhed, til "spar"-visning */
+  normal?: number
 }
 
 let offers: Offer[] = []
@@ -321,6 +325,20 @@ const findBase = (name: string) => {
   const k = keys.find((key) => n.includes(key))
   return k ? { key: k, price: base[k] } : undefined
 }
+
+/** Alle nøgleord i pristabellen, længste først */
+export const priceKeys = () => keys
+
+/** Normalpris for 1 kg, 1 l, 1 stk eller 1 pakke af en vare i pristabellen */
+export function normalUnitPrice(key: string, per: PriceUnit): number | undefined {
+  const p = base[key]
+  if (!p || (p.pantry != null && p.kg == null && p.l == null && p.stk == null && p.pak == null)) return undefined
+  const ing: Ingredient = per === 'kg' ? { name: key, amount: 1, unit: 'kg' } : per === 'l' ? { name: key, amount: 1, unit: 'l' } : per === 'stk' ? { name: key, amount: 1, unit: 'stk' } : { name: key, amount: 1, unit: 'pakke' }
+  return priceWith(p, ing)
+}
+
+/** Ugens bedste tilbud på en vare, fx til indkøbslisten */
+export const offerFor = (name: string, today = new Date().toISOString().slice(0, 10)) => findOffer(name, today)
 
 const findOffer = (name: string, today: string) => {
   const n = name.toLowerCase()
