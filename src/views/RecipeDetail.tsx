@@ -1,7 +1,7 @@
 import { TimeChip } from '../components/TimeChip'
 import { PriceChip } from '../components/PriceChip'
 import { useState } from 'react'
-import { CuisineLabel } from '../components/CuisineIcon'
+import { CuisineIcon } from '../components/CuisineIcon'
 import { useData, useRecipe, toggleFavorite, deleteRecipe, setMeal, addShoppingItem } from '../store'
 import { Sheet } from '../components/Sheet'
 import { Icon } from '../components/Icon'
@@ -69,10 +69,11 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
         <RecipeImage recipe={recipe} size="hero" />
         <PhotoCredit recipe={recipe} />
       </div>
-      <div className="detail-meta">
+      <div className="detail-meta detail-chips">
         {recipe.thermomix && <ThermomixBadge large />}
-        <span className="chip">
-          <CuisineLabel cuisine={recipe.cuisine} />
+        <span className="chip cuisine-chip">
+          <CuisineIcon cuisine={recipe.cuisine} />
+          <span className="cuisine-name">{recipe.cuisine}</span>
         </span>
         <TimeChip minutes={recipe.timeMinutes} />
         <PriceChip kr={cost.perServing} perPerson offer={cost.onOffer.length > 0} />
