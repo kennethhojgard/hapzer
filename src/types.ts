@@ -156,6 +156,13 @@ export interface Settings {
   birthdays?: Record<string, string[]>
   /** Dage hvor en automatisk "ude"-markering fra kalenderen er fortrudt */
   awayDismissed?: string[]
+  /** Basisvarer, fx "2 l mælk". auto = kommer med, når listen hentes fra madplanen. Mangler = standardlisten */
+  staples?: Staple[]
+}
+
+export interface Staple {
+  line: string
+  auto?: boolean
 }
 
 export interface ShopDays {

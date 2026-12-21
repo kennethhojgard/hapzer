@@ -12,6 +12,7 @@ import { ShopOnlineSheet } from '../components/ShopOnlineSheet'
 import { offerFor } from '../lib/prices'
 import { useOffers } from '../offers/offers'
 import { TopBanner } from '../components/TopBanner'
+import { StaplesCard } from '../components/StaplesCard'
 
 const kr = (n: number) => n.toLocaleString('da-DK', { maximumFractionDigits: 2, minimumFractionDigits: 2 })
 const per = { kg: 'kg', l: 'l', stk: 'stk', pak: 'pk' } as const
@@ -99,6 +100,8 @@ export function Indkob() {
           <Icon name={copied ? 'check' : 'list'} size={18} /> {copied ? 'Kopieret' : 'Kopiér liste'}
         </button>
       </div>
+
+      <StaplesCard />
 
       {items.length > done && (
         <button className="btn primary full shop-online-btn" onClick={() => setShopping(true)}>
