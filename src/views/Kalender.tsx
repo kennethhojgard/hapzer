@@ -5,7 +5,7 @@ import { CuisineLabel } from '../components/CuisineIcon'
 import { useData, useRecipes, useRemoteLoaded, useSuitable, setMeal, suggestWeek, clearWeek, generateShopping, rerollDay, autofillUpcoming } from '../store'
 import { useSync } from '../sync/sync'
 import { holidayOf, prefsOf, summarizeWeek } from '../lib/planner'
-import { formatKr, recipeCost } from '../lib/prices'
+import { formatKr, perServingOn } from '../lib/prices'
 import { inSeasonNow, monthNamesLong } from '../lib/season'
 import { CookidooWeek } from '../components/CookidooWeek'
 import { addDays, dayName, isSameDay, shortDate, startOfWeek, toKey, weekDays, weekNumber } from '../lib/dates'
@@ -22,7 +22,7 @@ import { RecipeImage } from '../components/RecipeImage'
 import { AbsenceBadge } from '../components/AbsenceBadge'
 import { BirthdayLine, BirthdayMini } from '../components/BirthdayFlag'
 import { weekChallenge } from '../lib/challenge'
-import { isLeftoverDish } from '../lib/leftovers'
+import { isLeftoverDish, leftoverCovered } from '../lib/leftovers'
 import { hasShopDays, shopTripKeys } from '../lib/shopDays'
 import { EatersField, type Eating } from '../components/EatersField'
 
@@ -303,7 +303,13 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
   const key = toKey(date)
   const holiday = holidayOf(key)
   const past = key < todayKey
-  const cost = recipe ? recipeCost(recipe) : null
+  const plan = useData((d) => d.plan)
+  const recipes = useRecipes()
+  const perServing = useMemo(() => {
+    if (!recipe) return null
+    const byId = new Map(recipes.map((r) => [r.id, r]))
+    return perServingOn(recipe, (ing) => leftoverCovered(ing, key, plan, byId))
+  }, [recipe, recipes, plan, key])
   // I ugevisningen står dagen øverst på hvert kort
   const dateLabel = inWeek ? (
     <span className="day-hero-date">
@@ -331,7 +337,7 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
               <span className="chip small portion-chip">
                 <Icon name="users" size={14} /> {portionLabel(meal?.servings ?? 1)}
               </span>
-              {cost && <PriceChip kr={cost.perServing * (meal?.servings ?? 1)} small />}
+              {perServing != null && <PriceChip kr={perServing * (meal?.servings ?? 1)} small />}
             </div>
             <BirthdayLine dateKey={key} />
             <BusyLine dateKey={key} />

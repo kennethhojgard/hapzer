@@ -609,3 +609,6 @@ export const householdExtra = (id: string): string[] =>
   (HOUSEHOLD_EXTRA[id] ?? [])
     .filter((l) => !/^rester\b/i.test(l))
     .map((l) => l.replace(/\s*\(i stedet for[^)]*\)/, ''))
+
+/** Linjerne "rester af …" for en ret */
+export const householdLeftoverLines = (id: string): string[] => (HOUSEHOLD_EXTRA[id] ?? []).filter((l) => /^rester\b/i.test(l))

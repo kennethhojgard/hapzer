@@ -415,6 +415,8 @@ const packUnits = ['dåse', 'dåser', 'glas', 'pose', 'pakke', 'pk', 'bakke', 'b
 const pieceUnits = ['', 'stk', 'fed', 'skive', 'skiver']
 
 const DEFAULT_UNKNOWN = 8
+/** Rester af en hel ret (fx tikka masala), hvis de skal laves fra bunden */
+const LEFTOVER_UNKNOWN = 40
 
 const findBase = (name: string) => {
   const n = name.toLowerCase()
@@ -555,7 +557,8 @@ function measured(ing: Ingredient, b: { key: string; price: BasePrice }): number
 export function priceIngredient(ing: Ingredient, today = new Date().toISOString().slice(0, 10)): IngredientPrice {
   const label = ing.name
   const b = findBase(label)
-  const normal = b ? (measured(ing, b) ?? priceWith(b.price, ing) ?? DEFAULT_UNKNOWN) : DEFAULT_UNKNOWN
+  const unknown = ing.leftover ? LEFTOVER_UNKNOWN : DEFAULT_UNKNOWN
+  const normal = b ? (measured(ing, b) ?? priceWith(b.price, ing) ?? unknown) : unknown
   const offer = findOffer(label, today)
   if (offer) {
     const p = priceWith(offerAsBase(offer, b?.price), ing)
@@ -572,6 +575,8 @@ export interface RecipeCost {
   saved: number
   onOffer: string[]
   unknown: string[]
+  /** Pris pr. rest-ingrediens (samme rækkefølge som i opskriften), til fradrag når resterne findes */
+  leftovers: { ing: Ingredient; price: number }[]
 }
 
 const costCache = new WeakMap<Recipe, { offers: Offer[]; learned: LearnedPrices; cost: RecipeCost }>()
@@ -583,19 +588,31 @@ export function recipeCost(recipe: Recipe): RecipeCost {
   let saved = 0
   const onOffer: string[] = []
   const unknown: string[] = []
+  const leftovers: { ing: Ingredient; price: number }[] = []
   for (const ing of recipe.ingredients) {
     const p = priceIngredient(ing)
     total += p.price
+    if (ing.leftover) leftovers.push({ ing, price: p.price })
     saved += p.normal - p.price
     if (p.onOffer) onOffer.push(ing.name)
-    if (!p.known) unknown.push(ing.name)
+    if (!p.known && !ing.leftover) unknown.push(ing.name)
   }
-  const cost = { total, perServing: total / (recipe.servings || 1), saved, onOffer, unknown }
+  const cost = { total, perServing: total / (recipe.servings || 1), saved, onOffer, unknown, leftovers }
   costCache.set(recipe, { offers, learned, cost })
   return cost
 }
 
 /** Pris for en planlagt ret med et givet antal personer */
 export const mealCost = (recipe: Recipe, servings: number) => recipeCost(recipe).perServing * servings
+
+/**
+ * Pris pr. person for en ret på en bestemt dag i madplanen. Rester tæller kun
+ * med, hvis der ikke er lavet en ret, de kan komme fra, dagene før.
+ */
+export function perServingOn(recipe: Recipe, covered: (ing: Ingredient) => boolean): number {
+  const c = recipeCost(recipe)
+  const minus = c.leftovers.reduce((s, l) => s + (covered(l.ing) ? l.price : 0), 0)
+  return (c.total - minus) / (recipe.servings || 1)
+}
 
 export const formatKr = (n: number) => `${Math.round(n).toLocaleString('da-DK')} kr.`
