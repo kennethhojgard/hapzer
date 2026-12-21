@@ -2,6 +2,7 @@ import type { Recipe } from '../types'
 import { Icon } from './Icon'
 import { cuisineColor } from '../lib/cuisine'
 import { recipeCost } from '../lib/prices'
+import { ThermomixBadge } from './ThermomixBadge'
 
 export function RecipeCard({ recipe, onClick, compact, servings }: { recipe: Recipe; onClick: () => void; compact?: boolean; servings?: number }) {
   const cost = recipeCost(recipe)
@@ -14,6 +15,7 @@ export function RecipeCard({ recipe, onClick, compact, servings }: { recipe: Rec
       <span className="recipe-info">
         <span className="recipe-title">
           {recipe.title}
+          {recipe.thermomix && <ThermomixBadge />}
           {recipe.favorite && (
             <span className="fav">
               <Icon name="heart" size={14} filled />

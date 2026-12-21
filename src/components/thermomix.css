@@ -1,0 +1,9 @@
+/* Thermomix og Cookidoo */
+.tm-badge { display: inline-flex; align-items: center; justify-content: center; padding: 1px 6px; border-radius: 6px; font-size: 10px; font-weight: 700; letter-spacing: .04em; background: #1F6F43; color: #fff; vertical-align: middle; margin-left: 6px; }
+.tm-badge.large { font-size: 12px; padding: 3px 8px; margin-left: 0; }
+.recipe-link { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; margin: 4px 0 8px; }
+.cookidoo-week ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cookidoo-week li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
+.cookidoo-week li span { flex: 1; min-width: 0; }
+.btn.small { min-height: 34px; padding: 0 10px; font-size: 13px; white-space: nowrap; text-decoration: none; }
+.form label.check-row { flex-direction: row; align-items: center; gap: 10px; font-weight: 500; }

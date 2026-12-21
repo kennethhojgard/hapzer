@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useData, useRecipe, toggleFavorite, deleteRecipe, setMeal, addShoppingItem } from '../store'
 import { Sheet } from '../components/Sheet'
 import { Icon } from '../components/Icon'
+import { ThermomixBadge, recipeLinkLabel } from '../components/ThermomixBadge'
 import { formatAmount, guessAisle, scaleIngredient } from '../lib/ingredients'
 import { addDays, dayName, shortDate, toKey } from '../lib/dates'
 import { formatKr, recipeCost } from '../lib/prices'
@@ -33,6 +34,7 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
   return (
     <Sheet title={recipe.title} onClose={onClose}>
       <div className="detail-meta">
+        {recipe.thermomix && <ThermomixBadge large />}
         <span className="chip">{recipe.cuisine}</span>
         <span className="meta">
           <Icon name="clock" size={16} /> {recipe.timeMinutes} min
@@ -43,6 +45,12 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
           </span>
         ))}
       </div>
+
+      {recipe.url && (
+        <a className="btn primary full recipe-link" href={recipe.url} target="_blank" rel="noopener noreferrer">
+          {recipeLinkLabel(recipe.url)}
+        </a>
+      )}
 
       <div className="facts">
         <div>
@@ -86,6 +94,9 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
           </button>
         </div>
       </div>
+      {recipe.tags.includes('vores madplan') && !recipe.steps.length && (
+        <p className="hint">Ingredienserne er gættet ud fra rettens navn, så indkøbslisten og prisen bliver cirka rigtige. Ret dem til under Rediger.</p>
+      )}
       <ul className="ingredient-list">
         {recipe.ingredients.map((ing, i) => {
           const sc = scaleIngredient(ing, factor)
@@ -102,11 +113,19 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
       </button>
 
       <h3>Fremgangsmåde</h3>
-      <ol className="step-list">
-        {recipe.steps.map((st, i) => (
-          <li key={i}>{st}</li>
-        ))}
-      </ol>
+      {recipe.steps.length ? (
+        <ol className="step-list">
+          {recipe.steps.map((st, i) => (
+            <li key={i}>{st}</li>
+          ))}
+        </ol>
+      ) : (
+        <p className="subtle">
+          {recipe.url
+            ? `Fremgangsmåden står i opskriften. Tryk "${recipeLinkLabel(recipe.url)}" øverst.`
+            : 'Der er ingen fremgangsmåde endnu. Tryk Rediger for at skrive den eller tilføje et link.'}
+        </p>
+      )}
 
       <h3>Læg i madplanen</h3>
       <div className="chip-row">

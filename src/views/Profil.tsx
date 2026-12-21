@@ -5,6 +5,7 @@ import { HouseholdPanel } from '../components/HouseholdPanel'
 import { PlanPrefsPanel } from '../components/PlanPrefsPanel'
 import { GooglePanel } from '../components/GooglePanel'
 import { NotificationsPanel } from '../components/NotificationsPanel'
+import { HouseholdPlanPanel } from '../components/HouseholdPlanPanel'
 import { useSync } from '../sync/sync'
 
 const roadmap = [
@@ -74,6 +75,7 @@ export function Profil() {
       <NotificationsPanel />
 
       <PlanPrefsPanel />
+      <HouseholdPlanPanel />
 
       {!shared && (
       <div className="panel">

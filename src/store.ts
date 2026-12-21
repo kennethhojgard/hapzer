@@ -230,7 +230,7 @@ export const clearWeek = (dateKeys: string[]) => {
 // ---------- Indkøb ----------
 /** Erstatter varer fra madplanen, men beholder manuelle varer og afkrydsninger */
 export const generateShopping = (dateKeys: string[]) => {
-  const fresh = buildPlanItems(state.plan, state.recipes, dateKeys)
+  const fresh = buildPlanItems(state.plan, allRecipes(state), dateKeys)
   const checkedNames = new Set(
     state.shopping.filter((i) => i.source === 'plan' && i.checked).map((i) => i.name.toLowerCase()),
   )
@@ -281,3 +281,28 @@ export const resetData = () => commit(defaults())
 
 /** Tomme data uden eksempelopskrifter, bruges når man forlader en husstand */
 export const emptyData = (): AppData => ({ ...defaults(), recipes: [] })
+
+// ---------- Husstandens madplan fra regnearket ----------
+/**
+ * Lægger husstandens egen madplan ind i kalenderen. Dage fra i dag og frem, som er tomme
+ * eller kun har et automatisk forslag, udfyldes. Dage en person selv har valgt røres ikke.
+ * entries: dato → opskrift-id, eller "!tekst" for en dag med en note.
+ */
+export const importPlanEntries = (entries: Record<string, string>) => {
+  const today = todayKey()
+  const known = new Set(allRecipes(state).map((r) => r.id))
+  const plan = { ...state.plan }
+  let n = 0
+  for (const [k, v] of Object.entries(entries)) {
+    if (k < today) continue
+    const cur = plan[k]
+    if (cur && !cur.auto) continue
+    const servings = state.settings.defaultServings
+    if (v.startsWith('!')) plan[k] = { note: v.slice(1), servings }
+    else if (known.has(v)) plan[k] = { recipeId: v, servings }
+    else continue
+    n++
+  }
+  if (n) commit({ ...state, plan })
+  return n
+}

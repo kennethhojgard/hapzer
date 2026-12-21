@@ -4,6 +4,7 @@ import { useSync } from '../sync/sync'
 import { holidayOf, prefsOf, summarizeWeek } from '../lib/planner'
 import { formatKr } from '../lib/prices'
 import { inSeasonNow, monthNamesLong } from '../lib/season'
+import { CookidooWeek } from '../components/CookidooWeek'
 import { addDays, dayName, isSameDay, shortDate, startOfWeek, toKey, weekDays, weekNumber } from '../lib/dates'
 import { Icon } from '../components/Icon'
 import { Sheet } from '../components/Sheet'
@@ -151,6 +152,8 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
           )
         })}
       </ol>
+
+      <CookidooWeek recipes={recipes} plan={plan} dateKeys={keys} />
 
       {plannedCount > 0 && (
         <button className="text-btn danger center" onClick={() => confirm('Ryd hele ugens madplan?') && clearWeek(keys)}>

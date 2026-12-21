@@ -1,5 +1,6 @@
 import type { Protein, Recipe } from '../types'
 import { parseIngredientLine } from '../lib/ingredients'
+import { householdRecipes } from './household'
 
 /**
  * Hapzers egen kogebog. Opskrifterne ligger i koden (ikke i husstandens data),
@@ -315,7 +316,7 @@ const defs: Def[] = [
 let cached: Recipe[] | null = null
 
 export const catalog = (): Recipe[] =>
-  (cached ??= defs.map(([id, title, cuisine, timeMinutes, protein, health, tags, ingredients, steps, months], i) => ({
+  (cached ??= defs.map(([id, title, cuisine, timeMinutes, protein, health, tags, ingredients, steps, months], i): Recipe => ({
     id: `hz-${id}`,
     title,
     cuisine,
@@ -330,6 +331,6 @@ export const catalog = (): Recipe[] =>
     favorite: false,
     builtin: true,
     createdAt: i,
-  })))
+  })).concat(householdRecipes()))
 
 export const isCatalogId = (id: string) => id.startsWith('hz-')
