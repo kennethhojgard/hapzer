@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useSync } from '../sync/sync'
-import { disablePush, enablePush, refreshPushStatus, testPush, updatePushPrefs, usePush } from '../push/push'
+import { disablePush, enablePush, refreshPushStatus, updatePushPrefs, usePush } from '../push/push'
 
 export function NotificationsPanel() {
   const sync = useSync()
@@ -70,9 +70,6 @@ export function NotificationsPanel() {
 
       {p.status === 'on' && (
         <div className="action-row">
-          <button className="btn secondary" disabled={p.busy} onClick={() => void testPush()}>
-            Send en prøve
-          </button>
           <button className="btn ghost" disabled={p.busy} onClick={() => void disablePush()}>
             Slå fra
           </button>

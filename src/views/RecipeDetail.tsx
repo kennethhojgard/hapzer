@@ -10,6 +10,7 @@ import { seasonInfo } from '../lib/season'
 import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
 import { dishNutrition } from '../lib/nutrition'
 import { OthersRatings, RatingButtons } from '../components/RatingButtons'
+import { RecipeImage } from '../components/RecipeImage'
 
 const healthText = { 1: 'Hyggemad', 2: 'Almindelig', 3: 'Let og sund' } as const
 
@@ -43,6 +44,7 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
 
   return (
     <Sheet title={recipe.title} onClose={onClose}>
+      <RecipeImage recipe={recipe} size="hero" />
       <div className="detail-meta">
         {recipe.thermomix && <ThermomixBadge large />}
         <span className="chip">{recipe.cuisine}</span>
