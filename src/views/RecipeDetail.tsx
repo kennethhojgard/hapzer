@@ -1,3 +1,4 @@
+import { askConfirm } from '../components/Dialog'
 import { TimeChip } from '../components/TimeChip'
 import { PriceChip } from '../components/PriceChip'
 import { useState } from 'react'
@@ -246,10 +247,11 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
       <button
         className="btn ghost danger full"
         onClick={() => {
-          if (confirm(`Slet "${recipe.title}"? Den fjernes også fra madplanen.`)) {
+          void askConfirm(`Slet "${recipe.title}"? Den fjernes også fra madplanen.`).then((ok) => {
+            if (!ok) return
             deleteRecipe(recipe.id)
             onClose()
-          }
+          })
         }}
       >
         <Icon name="trash" size={18} /> Slet opskrift

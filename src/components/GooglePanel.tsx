@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { askConfirm } from './Dialog'
 import { BirthdayList } from './BirthdayList'
 import {
   connectGoogle,
@@ -144,7 +145,7 @@ export function GooglePanel() {
       {(msg || g.error) && <p className="status-msg error-msg">{msg || g.error}</p>}
       {s.lastSync && <p className="subtle">Sidst opdateret {new Date(s.lastSync).toLocaleString('da-DK', { dateStyle: 'short', timeStyle: 'short' })}.</p>}
       <p className="hint">Indstillingerne gælder kun dig. Den anden i husstanden kan forbinde sin egen kalender.</p>
-      <button className="btn ghost danger align-start" onClick={() => confirm('Afbryd forbindelsen til Google Kalender? Begivenheder, der allerede er lagt i kalenderen, bliver liggende.') && disconnectGoogle()}>
+      <button className="btn ghost danger align-start" onClick={() => void askConfirm('Afbryd forbindelsen til Google Kalender? Begivenheder, der allerede er lagt i kalenderen, bliver liggende.').then((ok): unknown => ok && disconnectGoogle())}>
         Afbryd forbindelse
       </button>
     </div>

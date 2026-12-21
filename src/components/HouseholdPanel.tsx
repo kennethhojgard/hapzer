@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { askConfirm, showAlert } from './Dialog'
 import { displayName, isAdmin, leaveHousehold, newInviteCode, removeMember, setLocalOnly, signOut, syncLabel, useSync } from '../sync/sync'
 import { Icon } from './Icon'
 
@@ -57,8 +58,7 @@ export function HouseholdPanel() {
         <button
           className="text-btn align-start"
           onClick={() =>
-            confirm('Lav en ny kode? Den gamle virker så ikke længere, men nuværende medlemmer bliver.') &&
-            newInviteCode().catch((e: Error) => alert(e.message))
+            void askConfirm('Lav en ny kode? Den gamle virker så ikke længere, men nuværende medlemmer bliver.').then((ok): unknown => ok && newInviteCode().catch((e: Error) => showAlert(e.message)))
           }
         >
           Lav ny kode
@@ -77,8 +77,7 @@ export function HouseholdPanel() {
                 className="icon-btn small subtle member-remove"
                 aria-label={`Fjern ${m.display_name ?? 'medlem'}`}
                 onClick={() =>
-                  confirm(`Fjern ${m.display_name ?? 'medlemmet'} fra husstanden?`) &&
-                  removeMember(m.user_id).catch((e: Error) => alert(e.message))
+                  void askConfirm(`Fjern ${m.display_name ?? 'medlemmet'} fra husstanden?`).then((ok): unknown => ok && removeMember(m.user_id).catch((e: Error) => showAlert(e.message)))
                 }
               >
                 <Icon name="close" size={18} />
@@ -98,8 +97,7 @@ export function HouseholdPanel() {
         <button
           className="btn ghost danger"
           onClick={() =>
-            confirm('Forlad husstanden? Du kan deltage igen med koden. Data bliver liggende hos de andre.') &&
-            leaveHousehold().catch((e: Error) => alert(e.message))
+            void askConfirm('Forlad husstanden? Du kan deltage igen med koden. Data bliver liggende hos de andre.').then((ok): unknown => ok && leaveHousehold().catch((e: Error) => showAlert(e.message)))
           }
         >
           Forlad husstand
