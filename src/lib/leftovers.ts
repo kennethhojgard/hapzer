@@ -36,17 +36,63 @@ const words = (s: string) =>
  * dækkes af "Hel kylling med kartofler" i går.
  */
 export function leftoverCovered(ing: Ingredient, dateKey: string, plan: MealPlan, byId: Map<string, Recipe>, days = 4): boolean {
-  if (!ing.leftover) return false
-  const want = words(ing.leftover)
+  return leftoverSource(ing, dateKey, plan, byId, days) != null
+}
+
+/** Kan retten give rester til ingrediensen? Fx "Hel kylling med rodfrugter" giver rester af kylling */
+export function coversLeftover(base: Recipe, ing: Ingredient): boolean {
+  if (!ing.leftover || isLeftoverDish(base)) return false
+  // Det før "og" er hovedsagen: "gullasch og kartoffelmos" kommer fra en gullasch.
+  // Alle ordene skal passe, så "pulled pork" ikke dækkes af "pulled chicken"
+  const want = words(ing.leftover.split(/\s+og\s+/i)[0])
   if (!want.length) return false
+  const have = words(base.title)
+  return want.every((w) => have.some((t) => t.startsWith(w) || (t.length >= 6 && w.startsWith(t.slice(0, -1)))))
+}
+
+/** Datoen for den nærmeste ret dagene før, som resterne kan komme fra */
+export function leftoverSource(ing: Ingredient, dateKey: string, plan: MealPlan, byId: Map<string, Recipe>, days = 4): string | undefined {
+  if (!ing.leftover) return undefined
   for (let i = 1; i <= days; i++) {
-    const m = plan[toKey(addDays(fromKey(dateKey), -i))]
+    const k = toKey(addDays(fromKey(dateKey), -i))
+    const m = plan[k]
     const r = m?.recipeId ? byId.get(m.recipeId) : undefined
-    if (!r || isLeftoverDish(r)) continue
-    const have = words(r.title)
-    if (want.some((w) => have.some((t) => t.startsWith(w) || (w.length >= 6 && t.length >= 6 && t.slice(0, 6) === w.slice(0, 6))))) return true
+    if (r && coversLeftover(r, ing)) return k
   }
-  return false
+  return undefined
+}
+
+export interface LeftoverTip {
+  /** Hvad der skal gemmes, fx "ca. 300 g kylling" */
+  what: string
+  /** Dagen resterne skal bruges */
+  key: string
+  recipe: Recipe
+}
+
+/**
+ * Hvad skal gemmes fra dagens ret til de kommende dage? Fx "Gem ca. 300 g
+ * kylling til torsdag (Albansk suppe)".
+ */
+export function leftoverTips(dateKey: string, plan: MealPlan, byId: Map<string, Recipe>, days = 4): LeftoverTip[] {
+  const out: LeftoverTip[] = []
+  for (let i = 1; i <= days; i++) {
+    const k = toKey(addDays(fromKey(dateKey), i))
+    const m = plan[k]
+    const r = m?.recipeId ? byId.get(m.recipeId) : undefined
+    if (!r) continue
+    for (const ing of r.ingredients) {
+      if (!ing.leftover || leftoverSource(ing, k, plan, byId, days) !== dateKey) continue
+      const factor = (m!.servings || r.servings) / (r.servings || 1)
+      const amt = ing.amount != null ? ing.amount * factor : undefined
+      const what =
+        ing.unit === 'g' && amt != null
+          ? `ca. ${Math.max(50, Math.round(amt / 50) * 50)} g ${ing.leftover}`
+          : ing.leftover
+      out.push({ what, key: k, recipe: r })
+    }
+  }
+  return out
 }
 
 /**
