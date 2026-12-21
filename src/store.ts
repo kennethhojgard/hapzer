@@ -4,8 +4,9 @@ import { catalog } from './data/catalog'
 import { planWeek, prefsOf } from './lib/planner'
 import { addDays, fromKey, startOfWeek, toKey, weekDays } from './lib/dates'
 import { uid } from './lib/id'
-import { buildPlanItems, DEFAULT_PANTRY, guessAisle, parseIngredientLine } from './lib/ingredients'
+import { buildPlanItems, DEFAULT_PANTRY, parseIngredientLine } from './lib/ingredients'
 import { setPricePantry } from './lib/prices'
+import { stapleAisle, stapleEdits, staplesFor } from './lib/staples'
 import { freezerUses } from './lib/fridge'
 import { applyCustomOffers } from './offers/offers'
 import { buildTaste } from './lib/taste'
@@ -340,7 +341,7 @@ export const generateShopping = (dateKeys: string[]): { added: number; skipped: 
     const ing = parseIngredientLine(st.line)
     if (have.has(ing.name.toLowerCase())) continue
     have.add(ing.name.toLowerCase())
-    fresh.push({ id: uid(), name: ing.name, amount: ing.amount, unit: ing.unit, aisle: guessAisle(ing.name), checked: false, source: 'plan' })
+    fresh.push({ id: uid(), name: ing.name, amount: ing.amount, unit: ing.unit, aisle: stapleAisle(st), checked: false, source: 'plan' })
   }
   const planItems = fresh.map((i) => ({ ...i, checked: checkedNames.has(i.name.toLowerCase()) }))
   commit({ ...state, shopping: [...planItems, ...manual] })
@@ -354,26 +355,12 @@ export const setPantry = (pantry: string[] | undefined) => updateSettings({ pant
 export const setFreezer = (freezer: FreezerItem[]) => updateSettings({ freezer })
 
 // ---------- Basisvarer ----------
-export const DEFAULT_STAPLES: Staple[] = [
-  { line: '2 l mælk' },
-  { line: '1 rugbrød' },
-  { line: '1 franskbrød' },
-  { line: '250 g smør' },
-  { line: '10 æg' },
-  { line: '1 pakke ost i skiver' },
-  { line: '2 pk pålæg' },
-  { line: '1 l yoghurt' },
-  { line: '1 kg havregryn' },
-  { line: '1 bundt bananer' },
-  { line: '1 kg æbler' },
-  { line: '1 pose kaffe' },
-  { line: '1 pakke salt' },
-  { line: '1 glas peber' },
-  { line: '1 pakke køkkenrulle' },
-  { line: '1 pakke toiletpapir' },
-]
-export const staplesOf = (s: Settings): Staple[] => s.staples ?? DEFAULT_STAPLES
-export const setStaples = (staples: Staple[] | undefined) => updateSettings({ staples })
+export const staplesOf = (s: Settings): Staple[] => staplesFor(s)
+export const setStapleEdits = (e: { staplesAdded?: Staple[]; staplesRemoved?: string[]; staplesAuto?: string[] }) => {
+  const cur = stapleEdits(state.settings)
+  updateSettings({ staples: undefined, staplesAdded: cur.added, staplesRemoved: cur.removed, staplesAuto: cur.auto, ...e })
+}
+export const resetStaples = () => updateSettings({ staples: undefined, staplesAdded: undefined, staplesRemoved: undefined, staplesAuto: undefined })
 
 export const addShoppingItem = (item: Omit<ShoppingItem, 'id' | 'checked' | 'source'>) =>
   commit({ ...state, shopping: [...state.shopping, { ...item, id: uid(), checked: false, source: 'manual' }] })

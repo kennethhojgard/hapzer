@@ -226,7 +226,7 @@ export const parseIngredientLine = (line: string): Ingredient => {
     const [a, b] = m[1].split('/').map((x) => parseFloat(x.replace(',', '.')))
     amount = a / b
   } else amount = parseFloat(m[1].replace(',', '.'))
-  const knownUnits = ['g', 'kg', 'ml', 'cl', 'dl', 'l', 'liter', 'gram', 'stk', 'stk.', 'tsk', 'tsk.', 'spsk', 'spsk.', 'fed', 'dåse', 'dåser', 'pakke', 'pk', 'bundt', 'knivspids', 'håndfuld', 'skiver', 'skive', 'glas', 'pose', 'bakke']
+  const knownUnits = ['g', 'kg', 'ml', 'cl', 'dl', 'l', 'liter', 'gram', 'stk', 'stk.', 'tsk', 'tsk.', 'spsk', 'spsk.', 'fed', 'dåse', 'dåser', 'pakke', 'pk', 'bundt', 'knivspids', 'håndfuld', 'skiver', 'skive', 'glas', 'pose', 'bakke', 'flaske', 'flasker', 'tube', 'rulle', 'ruller', 'net', 'bæger', 'æske', 'pakker']
   const maybeUnit = m[2]?.toLowerCase()
   if (maybeUnit && knownUnits.includes(maybeUnit)) return { amount, unit: maybeUnit.replace(/\.$/, ''), name: m[3] }
   return { amount, name: [m[2], m[3]].filter(Boolean).join(' ') }
