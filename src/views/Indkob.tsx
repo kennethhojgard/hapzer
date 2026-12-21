@@ -12,9 +12,13 @@ import { ShopOnlineSheet } from '../components/ShopOnlineSheet'
 import { offerFor } from '../lib/prices'
 import { useOffers } from '../offers/offers'
 import { TopBanner } from '../components/TopBanner'
-import { StaplesCard } from '../components/StaplesCard'
+import { PantryEditor, StaplesCard } from '../components/StaplesCard'
 
-const kr = (n: number) => n.toLocaleString('da-DK', { maximumFractionDigits: 2, minimumFractionDigits: 2 })
+const kr = (n: number) =>
+  n.toLocaleString('da-DK', {
+    maximumFractionDigits: 2,
+    minimumFractionDigits: 2,
+  })
 const per = { kg: 'kg', l: 'l', stk: 'stk', pak: 'pk' } as const
 
 /** Ugens bedste tilbud på varen, hvis der er et */
@@ -23,7 +27,8 @@ function OfferLine({ name }: { name: string }) {
   if (!o) return null
   return (
     <span className="shop-offer">
-      {o.store ? `Tilbud i ${o.store}` : 'På tilbud'}: {kr(o.price)} kr./{per[o.per]}
+      {o.store ? `Tilbud i ${o.store}` : 'På tilbud'}: {kr(o.price)} kr./
+      {per[o.per]}
       {o.normal ? ` (normalt ca. ${Math.round(o.normal)})` : ''}
     </span>
   )
@@ -34,6 +39,7 @@ export function Indkob() {
   const shopDays = useData((d) => d.settings.shopDays)
   const [receipt, setReceipt] = useState(false)
   const [settings, setSettings] = useState(false)
+  const [tab, setTab] = useState<'indkob' | 'basis'>('indkob')
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
   const [shopping, setShopping] = useState(false)
@@ -44,7 +50,12 @@ export function Indkob() {
   const add = () => {
     if (!text.trim()) return
     const ing = parseIngredientLine(text)
-    addShoppingItem({ name: ing.name, amount: ing.amount, unit: ing.unit, aisle: guessAisle(ing.name) })
+    addShoppingItem({
+      name: ing.name,
+      amount: ing.amount,
+      unit: ing.unit,
+      aisle: guessAisle(ing.name),
+    })
     setText('')
   }
 
@@ -84,103 +95,129 @@ export function Indkob() {
         }
       />
 
-      <form
-        className="add-row"
-        onSubmit={(e) => {
-          e.preventDefault()
-          add()
-        }}
-      >
-        <input className="input" placeholder="Tilføj vare, fx 2 l mælk" value={text} onChange={(e) => setText(e.target.value)} />
-        <button className="btn primary icon-only" aria-label="Tilføj">
-          <Icon name="plus" />
+      <div className="segmented">
+        <button className={tab === 'indkob' ? 'on' : ''} onClick={() => setTab('indkob')}>
+          Indkøb
         </button>
-      </form>
-
-      <div className="action-row">
-        <button className="btn secondary" onClick={fromPlan}>
-          <Icon name="refresh" size={18} /> Fra madplanen
-        </button>
-        <button className="btn secondary" onClick={copy} disabled={!items.length}>
-          <Icon name={copied ? 'check' : 'list'} size={18} /> {copied ? 'Kopieret' : 'Kopiér liste'}
+        <button className={tab === 'basis' ? 'on' : ''} onClick={() => setTab('basis')}>
+          Basisvarer
         </button>
       </div>
 
-      {skipped.length > 0 && (
-        <p className="hint pantry-hint">
-          Ikke med, fordi I altid har det hjemme: {skipped.join(', ')}. Ret listen under Basisvarer.
-        </p>
-      )}
+      {tab === 'basis' ? (
+        <>
+          <StaplesCard />
+          <PantryEditor />
+        </>
+      ) : (
+        <>
+          <form
+            className="add-row"
+            onSubmit={(e) => {
+              e.preventDefault()
+              add()
+            }}
+          >
+            <input className="input" placeholder="Tilføj vare, fx 2 l mælk" value={text} onChange={(e) => setText(e.target.value)} />
+            <button className="btn primary icon-only" aria-label="Tilføj">
+              <Icon name="plus" />
+            </button>
+          </form>
 
-      {items.length > done && (
-        <button className="btn primary full shop-online-btn" onClick={() => setShopping(true)}>
-          <Icon name="indkob" size={18} /> Læg i kurv hos Nemlig eller Bilka
-        </button>
-      )}
-
-      {items.length > 0 && (
-        <div className="list-toolbar">
-          <div className="progress" aria-hidden="true">
-            <span style={{ width: `${(done / items.length) * 100}%` }} />
+          <div className="action-row">
+            <button className="btn secondary" onClick={fromPlan}>
+              <Icon name="refresh" size={18} /> Fra madplanen
+            </button>
+            <button className="btn secondary" onClick={copy} disabled={!items.length}>
+              <Icon name={copied ? 'check' : 'list'} size={18} /> {copied ? 'Kopieret' : 'Kopiér liste'}
+            </button>
           </div>
-          <button className="text-btn danger" onClick={() => void askConfirm('Fjern alle varer fra indkøbslisten?', { ok: 'Fjern alt' }).then((ok): unknown => ok && clearShopping())}>
-            <Icon name="trash" size={16} /> Fjern alt
+
+          {skipped.length > 0 && <p className="hint pantry-hint">Ikke med, fordi I altid har det hjemme: {skipped.join(', ')}. Ret listen under Basisvarer.</p>}
+
+          {items.length > done && (
+            <button className="btn primary full shop-online-btn" onClick={() => setShopping(true)}>
+              <Icon name="indkob" size={18} /> Læg i kurv hos Nemlig eller Bilka
+            </button>
+          )}
+
+          {items.length > 0 && (
+            <div className="list-toolbar">
+              <div className="progress" aria-hidden="true">
+                <span style={{ width: `${(done / items.length) * 100}%` }} />
+              </div>
+              <button
+                className="text-btn danger"
+                onClick={() =>
+                  void askConfirm('Fjern alle varer fra indkøbslisten?', {
+                    ok: 'Fjern alt',
+                  }).then((ok): unknown => ok && clearShopping())
+                }
+              >
+                <Icon name="trash" size={16} /> Fjern alt
+              </button>
+            </div>
+          )}
+
+          {aisleOrder.map((a) => {
+            const group = items.filter((i) => i.aisle === a).sort((x, y) => Number(x.checked) - Number(y.checked))
+            if (!group.length) return null
+            return (
+              <div key={a} className="aisle">
+                <h3>{aisleLabels[a]}</h3>
+                <ul className="shop-list">
+                  {group.map((i) => (
+                    <li key={i.id} className={i.checked ? 'checked' : ''}>
+                      <button className="check" onClick={() => toggleShoppingItem(i.id)} aria-pressed={i.checked} aria-label={`Afkryds ${i.name}`}>
+                        {i.checked && <Icon name="check" size={16} />}
+                      </button>
+                      <span className="shop-name" onClick={() => toggleShoppingItem(i.id)}>
+                        <IngredientIcon name={i.name} size="small" />
+                        <span className="shop-label">
+                          {i.name}
+                          {!i.checked && <OfferLine name={i.name} />}
+                        </span>
+                        {i.amount != null || i.unit ? <span className="shop-amount">{formatBuyAmount(i.amount, i.unit)}</span> : null}
+                      </span>
+                      <button className="icon-btn small subtle" onClick={() => removeShoppingItem(i.id)} aria-label={`Fjern ${i.name}`}>
+                        <Icon name="close" size={16} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
+
+          {!items.length && (
+            <div className="empty-state">
+              <Icon name="indkob" size={40} />
+              <p>Tryk “Fra madplanen”, så samles og sorteres alle ingredienser fra madplanen efter butikkens afdelinger.</p>
+            </div>
+          )}
+
+          <button className="btn secondary full" onClick={() => setReceipt(true)}>
+            <Icon name="check" size={18} /> Færdig med at handle? Gem kvitteringen
           </button>
-        </div>
-      )}
 
-      {aisleOrder.map((a) => {
-        const group = items.filter((i) => i.aisle === a).sort((x, y) => Number(x.checked) - Number(y.checked))
-        if (!group.length) return null
-        return (
-          <div key={a} className="aisle">
-            <h3>{aisleLabels[a]}</h3>
-            <ul className="shop-list">
-              {group.map((i) => (
-                <li key={i.id} className={i.checked ? 'checked' : ''}>
-                  <button className="check" onClick={() => toggleShoppingItem(i.id)} aria-pressed={i.checked} aria-label={`Afkryds ${i.name}`}>
-                    {i.checked && <Icon name="check" size={16} />}
-                  </button>
-                  <span className="shop-name" onClick={() => toggleShoppingItem(i.id)}>
-                    <IngredientIcon name={i.name} size="small" />
-                    <span className="shop-label">
-                      {i.name}
-                      {!i.checked && <OfferLine name={i.name} />}
-                    </span>
-                    {i.amount != null || i.unit ? <span className="shop-amount">{formatBuyAmount(i.amount, i.unit)}</span> : null}
-                  </span>
-                  <button className="icon-btn small subtle" onClick={() => removeShoppingItem(i.id)} aria-label={`Fjern ${i.name}`}>
-                    <Icon name="close" size={16} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-      })}
-
-      {!items.length && (
-        <div className="empty-state">
-          <Icon name="indkob" size={40} />
-          <p>Lav en madplan i Kalender, og tryk “Indkøbsliste”. Så samles og sorteres alle ingredienser efter butikkens afdelinger.</p>
-        </div>
-      )}
-
-      <StaplesCard />
-
-      <button className="btn secondary full" onClick={() => setReceipt(true)}>
-        <Icon name="check" size={18} /> Færdig med at handle? Gem kvitteringen
-      </button>
-
-      {items.length > 0 && (
-        <div className="action-row">
-          <button className="btn ghost" onClick={clearChecked} disabled={!done}>
-            Fjern afkrydsede
-          </button>
-          <button className="btn ghost danger" onClick={() => void askConfirm('Fjern alle varer fra indkøbslisten?', { ok: 'Fjern alt' }).then((ok): unknown => ok && clearShopping())}>
-            Fjern alt
-          </button>
-        </div>
+          {items.length > 0 && (
+            <div className="action-row">
+              <button className="btn ghost" onClick={clearChecked} disabled={!done}>
+                Fjern afkrydsede
+              </button>
+              <button
+                className="btn ghost danger"
+                onClick={() =>
+                  void askConfirm('Fjern alle varer fra indkøbslisten?', {
+                    ok: 'Fjern alt',
+                  }).then((ok): unknown => ok && clearShopping())
+                }
+              >
+                Fjern alt
+              </button>
+            </div>
+          )}
+        </>
       )}
       {shopping && <ShopOnlineSheet onClose={() => setShopping(false)} />}
       {settings && (

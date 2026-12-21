@@ -99,13 +99,12 @@ function StaplesSheet({ staples, onClose }: { staples: Staple[]; onClose: () => 
       <button className="text-btn align-start" onClick={() => save(DEFAULT_STAPLES)}>
         Brug standardlisten igen
       </button>
-      <PantryEditor />
     </Sheet>
   )
 }
 
 /** Varer man altid har hjemme. De kommer ikke på listen fra madplanen */
-function PantryEditor() {
+export function PantryEditor() {
   const settings = useData((d) => d.settings)
   const pantry = pantryOf(settings)
   const [text, setText] = useState('')
@@ -115,7 +114,7 @@ function PantryEditor() {
     setText('')
   }
   return (
-    <div className="pantry-editor">
+    <div className="panel pantry-editor">
       <h3>Har vi altid hjemme</h3>
       <p className="hint">Kommer ikke på listen, når den hentes fra madplanen. Tryk på en vare for at fjerne den.</p>
       <div className="chip-row">
