@@ -713,3 +713,6 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .staple-line { flex: 1; min-width: 0; }
 .panel label.staple-auto, .staple-auto { display: flex; flex-direction: row; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; white-space: nowrap; }
 .staple-auto input { accent-color: var(--primary); }
+.chip .tm-badge { margin-left: 0; }
+.filter-clock { display: inline-flex; }
+.equip-btn .tm-badge { margin-left: 0; width: 24px; height: 24px; }
