@@ -10,6 +10,13 @@ import { seasonInfo } from '../lib/season'
 import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
 import { dishNutrition } from '../lib/nutrition'
 import { OthersRatings, RatingButtons } from '../components/RatingButtons'
+import { IngredientIcon } from '../components/IngredientIcon'
+import { IngredientInfoSheet } from '../components/IngredientInfoSheet'
+import { allergenLabel, ingredientAllergens, recipeAllergens, recipeConflicts } from '../lib/allergens'
+import { equipmentLabel, missingEquipment } from '../lib/equipment'
+import { recipeNutrients } from '../lib/foodNutrition'
+import { formatPortions } from '../lib/portions'
+import type { Ingredient } from '../types'
 import { RecipeImage } from '../components/RecipeImage'
 
 const healthText = { 1: 'Hyggemad', 2: 'Almindelig', 3: 'Let og sund' } as const
@@ -17,10 +24,19 @@ const healthText = { 1: 'Hyggemad', 2: 'Almindelig', 3: 'Let og sund' } as const
 export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () => void; onEdit: () => void }) {
   const recipe = useRecipe(id)
   const defaultServings = useData((d) => d.settings.defaultServings)
+  const people = useData((d) => d.settings.people)
+  const equipment = useData((d) => d.settings.equipment)
+  const hasPeople = !!people?.length
   const [servings, setServings] = useState<number | null>(null)
   const [planned, setPlanned] = useState<string | null>(null)
+  const [info, setInfo] = useState<Ingredient | null>(null)
   if (!recipe) return null
-  const s = servings ?? recipe.servings
+  const s = servings ?? (hasPeople ? defaultServings : recipe.servings)
+  const conflicts = recipeConflicts(recipe, people)
+  const missing = missingEquipment(recipe, equipment)
+  const allergens = recipeAllergens(recipe)
+  const myAllergens = new Set((people ?? []).flatMap((p) => p.allergens ?? []))
+  const nutrients = recipeNutrients(recipe)
   const factor = s / (recipe.servings || 1)
   const next7 = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i))
   const cost = recipeCost(recipe)
@@ -64,6 +80,17 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
         </a>
       )}
 
+      {(conflicts.length > 0 || missing.length > 0) && (
+        <div className="conflict-box">
+          {conflicts.map((c, i) => (
+            <span key={i}>
+              {c.person}: {c.reason}
+            </span>
+          ))}
+          {missing.length > 0 && <span>Kræver {missing.map(equipmentLabel).join(' og ').toLowerCase()}, som I ikke har valgt under Profil.</span>}
+        </div>
+      )}
+
       <div className="facts">
         <div>
           <span className="fact-label">Pris</span>
@@ -86,6 +113,33 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
       <p className="season-line">
         <strong>Sundhed:</strong> {nutBits.join(', ')}.
       </p>
+      {nutrients.coverage >= 0.6 && recipe.ingredients.length >= 4 && nutrients.perPortion.kcal >= 150 && nutrients.perPortion.kcal <= 2000 && (
+        <div className="nutri-grid" aria-label="Næringsindhold pr. voksenportion">
+          <div>
+            <span className="fact-label">Energi, ca.</span>
+            <strong>{Math.round(nutrients.perPortion.kcal / 10) * 10} kcal</strong>
+          </div>
+          <div>
+            <span className="fact-label">Protein</span>
+            <strong>{Math.round(nutrients.perPortion.protein)} g</strong>
+          </div>
+          <div>
+            <span className="fact-label">Kostfibre</span>
+            <strong>{Math.round(nutrients.perPortion.fiber)} g</strong>
+          </div>
+        </div>
+      )}
+      {allergens.length > 0 && (
+        <p className="allergen-line">
+          Indeholder sandsynligvis:{' '}
+          {allergens.map((a, i) => (
+            <span key={a} className={myAllergens.has(a) ? 'offer-text' : ''}>
+              {i > 0 && ', '}
+              {allergenLabel(a)}
+            </span>
+          ))}
+        </p>
+      )}
       {cost.onOffer.length > 0 && <p className="season-line offer-text">På tilbud: {cost.onOffer.join(', ')}</p>}
 
       <div className="detail-actions">
@@ -108,7 +162,7 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
           <button onClick={() => setServings(Math.max(1, s - 1))} aria-label="Færre personer">
             −
           </button>
-          <span>{s} pers.</span>
+          <span>{hasPeople ? `${formatPortions(s)} port.` : `${s} pers.`}</span>
           <button onClick={() => setServings(s + 1)} aria-label="Flere personer">
             +
           </button>
@@ -120,14 +174,19 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
       <ul className="ingredient-list">
         {recipe.ingredients.map((ing, i) => {
           const sc = scaleIngredient(ing, factor)
+          const bad = ingredientAllergens(ing.name).filter((a) => myAllergens.has(a))
           return (
-            <li key={i}>
+            <li key={i} className="with-icon" onClick={() => setInfo(sc)} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setInfo(sc)}>
+              <IngredientIcon name={ing.name} />
               <span className="amount">{formatAmount(sc.amount, sc.unit)}</span>
               <span>{ing.name}</span>
+              {bad.length ? <span className="warn">{bad.map(allergenLabel).join(', ')}</span> : <span className="info-dot">ⓘ</span>}
             </li>
           )
         })}
       </ul>
+      <p className="hint">Tryk på en ingrediens for at se kalorier, vitaminer og mineraler.</p>
+      {info && <IngredientInfoSheet ingredient={info} onClose={() => setInfo(null)} />}
       <button className="btn ghost full" onClick={addToList}>
         <Icon name="indkob" size={18} /> Læg på indkøbslisten
       </button>

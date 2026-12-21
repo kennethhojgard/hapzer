@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { AppData, CustomOffer, MealPlan, PlannedMeal, Rating, Receipt, Recipe, Settings, ShopDays, ShoppingItem } from './types'
+import type { AppData, CustomOffer, MealPlan, Person, PlannedMeal, Rating, Receipt, Recipe, Settings, ShopDays, ShoppingItem } from './types'
 import { catalog } from './data/catalog'
 import { planWeek, prefsOf } from './lib/planner'
 import { addDays, fromKey, startOfWeek, toKey, weekDays } from './lib/dates'
@@ -7,6 +7,9 @@ import { uid } from './lib/id'
 import { buildPlanItems } from './lib/ingredients'
 import { applyCustomOffers } from './offers/offers'
 import { buildTaste } from './lib/taste'
+import { householdPortions, portionsFor } from './lib/portions'
+import { canMake } from './lib/equipment'
+import { fitsHousehold } from './lib/allergens'
 import { applyReceiptPrices } from './receipts/learned'
 
 /**
@@ -167,21 +170,69 @@ export const setMeal = (dateKey: string, meal: PlannedMeal | null) => {
 /** firstKey: ugens første dag. Retter fra før den dag tæller som smagt */
 const planContext = (firstKey: string) => {
   const recipes = allRecipes(state)
+  const settings = state.settings
   return {
     recipes,
-    servings: state.settings.defaultServings,
-    prefs: prefsOf(state.settings.planPrefs),
-    taste: buildTaste(recipes, state.settings.ratings, state.plan, firstKey),
+    servings: defaultPortions(settings),
+    prefs: prefsOf(settings.planPrefs),
+    taste: buildTaste(recipes, settings.ratings, state.plan, firstKey),
+    // Retter husstanden ikke kan lave (udstyr) eller nogen ikke tåler eller har fravalgt
+    allowed: (r: Recipe) => isSuitable(r, settings),
   }
+}
+
+// ---------- Husstandens personer, udstyr og allergier ----------
+/** Portioner til en almindelig aftensmad: udregnet fra personerne, ellers det man har valgt */
+export const defaultPortions = (s: Settings) => householdPortions(s.people) ?? s.defaultServings
+
+/** Kan husstanden lave retten, og passer den til dem der spiser med */
+export const isSuitable = (r: Recipe, s: Settings, eaters?: string[]) => canMake(r, s.equipment) && fitsHousehold(r, s, eaters)
+
+/** Hook: funktion der siger om en ret passer til husstanden */
+export const useSuitable = () => {
+  const settings = useData((d) => d.settings)
+  return (r: Recipe, eaters?: string[]) => isSuitable(r, settings, eaters)
+}
+
+/**
+ * Gem husstandens personer. Standardportionerne regnes om, og kommende dage i madplanen
+ * der bare brugte standarden (ingen valgte spisende eller gæster), følger med.
+ */
+export const setPeople = (people: Person[]) => {
+  const oldDefault = defaultPortions(state.settings)
+  const settings: Settings = { ...state.settings, people }
+  const newDefault = defaultPortions(settings)
+  settings.defaultServings = newDefault
+  const today = todayKey()
+  const plan = { ...state.plan }
+  const ids = new Set(people.map((p) => p.id))
+  for (const [k, m] of Object.entries(plan)) {
+    if (k < today) continue
+    if (m.eaters) {
+      // Fjern personer der ikke findes mere, og regn portionerne om
+      const eaters = m.eaters.filter((id) => ids.has(id))
+      plan[k] = { ...m, eaters, servings: people.length ? portionsFor(people, eaters, m.guests ?? 0) : m.servings }
+    } else if (m.guests) {
+      plan[k] = { ...m, servings: people.length ? portionsFor(people, undefined, m.guests) : m.servings }
+    } else if (m.servings === oldDefault && newDefault !== oldDefault) {
+      plan[k] = { ...m, servings: newDefault }
+    }
+  }
+  commit({ ...state, settings, plan })
+}
+
+/** Alderen ændrer sig. Kaldes ved opstart, så portionerne følger med når børnene vokser */
+export const refreshPortions = () => {
+  const p = householdPortions(state.settings.people)
+  if (p != null && p !== state.settings.defaultServings) setPeople(state.settings.people!)
 }
 
 /** Dage hvor kalenderen viser travlhed. Sættes af Google Kalender-modulet */
 let busyDays = new Set<string>()
+const todayKey = () => toKey(new Date())
 export const setBusyDays = (keys: Iterable<string>) => {
   busyDays = new Set(keys)
 }
-
-const todayKey = () => toKey(new Date())
 
 /**
  * Fyld ugen med forslag: tomme dage, og hvis replaceAuto også dage der selv blev foreslået.
@@ -212,8 +263,11 @@ export const rerollDay = (dateKey: string) => {
   const recipes = ctx.recipes.filter((r) => r.id !== current)
   const without = { ...state.plan }
   delete without[dateKey]
-  const [pick] = planWeek({ ...ctx, recipes, plan: without, dateKeys, fillKeys: [dateKey], seed: `${dateKey}:${Date.now()}`, busyDays })
-  if (pick) setMeal(dateKey, { recipeId: pick.recipeId, servings: state.plan[dateKey]?.servings ?? ctx.servings, auto: true })
+  const eaters = state.plan[dateKey]?.eaters
+  const allowed = (r: Recipe) => isSuitable(r, state.settings, eaters)
+  const [pick] = planWeek({ ...ctx, allowed, recipes, plan: without, dateKeys, fillKeys: [dateKey], seed: `${dateKey}:${Date.now()}`, busyDays })
+  const cur = state.plan[dateKey]
+  if (pick) setMeal(dateKey, { recipeId: pick.recipeId, servings: cur?.servings ?? ctx.servings, eaters: cur?.eaters, guests: cur?.guests, auto: true })
 }
 
 /**
@@ -222,6 +276,7 @@ export const rerollDay = (dateKey: string) => {
  * husstanden der gør det samtidig, foreslår det samme.
  */
 export const autofillUpcoming = (weeks = 2) => {
+  refreshPortions()
   const filled = new Set(state.settings.filledWeeks ?? [])
   const mondays = Array.from({ length: weeks }, (_, i) => toKey(addDays(startOfWeek(new Date()), i * 7)))
   const todo = mondays.filter((m) => !filled.has(m))
@@ -333,7 +388,7 @@ export const importPlanEntries = (entries: Record<string, string>) => {
     if (k < today) continue
     const cur = plan[k]
     if (cur && !cur.auto) continue
-    const servings = state.settings.defaultServings
+    const servings = defaultPortions(state.settings)
     if (v.startsWith('!')) plan[k] = { note: v.slice(1), servings }
     else if (known.has(v)) plan[k] = { recipeId: v, servings }
     else continue

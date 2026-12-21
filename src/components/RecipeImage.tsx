@@ -1,5 +1,6 @@
 import type { Recipe, Protein } from '../types'
 import { proteinOf } from '../lib/planner'
+import { recipeIcon } from '../lib/ingredientIcons'
 
 const emoji: Record<Protein, string> = {
   vegetar: '🥦',
@@ -12,7 +13,8 @@ const emoji: Record<Protein, string> = {
 }
 
 /**
- * Billede af retten: husstandens eget foto, ellers en flade i madkategoriens farve (designsystemet afsnit 1.4).
+ * Billede af retten: husstandens eget foto, ellers hovedingrediensens ikon på en flade i madkategoriens farve
+ * (designsystemet afsnit 1.4). Uden ikon vises en emoji for kategorien.
  * size: 'xs'/'sm' (lister), 'hero' (16:10 øverst i opskriften og i "I dag").
  */
 export function RecipeImage({ recipe, size = 'sm', icon }: { recipe: Recipe; size?: 'xs' | 'sm' | 'hero'; icon?: string }) {
@@ -24,9 +26,10 @@ export function RecipeImage({ recipe, size = 'sm', icon }: { recipe: Recipe; siz
     )
   }
   const p = proteinOf(recipe)
+  const art = icon ?? recipeIcon(recipe)
   return (
     <span className={`recipe-img ${size} placeholder tone-${p}`} aria-hidden="true">
-      {icon ? <img className="recipe-img-icon" src={icon} alt="" loading="lazy" /> : <span className="recipe-img-emoji">{emoji[p]}</span>}
+      {art ? <img className="recipe-img-icon" src={art} alt="" loading="lazy" /> : <span className="recipe-img-emoji">{emoji[p]}</span>}
     </span>
   )
 }
