@@ -115,9 +115,6 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
             {quickLabels[k]}
           </button>
         ))}
-        <button className={`chip${filters.maxTime === 30 ? ' on' : ''}`} onClick={() => setFilters({ ...filters, maxTime: filters.maxTime === 30 ? null : 30 })}>
-          Under 30 min
-        </button>
         <button className={`chip${filters.season === 'nu' ? ' on' : ''}`} onClick={() => setFilters({ ...filters, season: filters.season === 'nu' ? null : 'nu' })}>
           I sæson
         </button>
