@@ -1,0 +1,125 @@
+import type { Recipe } from './types'
+import { parseIngredientLine } from './lib/ingredients'
+import { uid } from './lib/id'
+
+type SeedRecipe = Omit<Recipe, 'id' | 'createdAt' | 'ingredients' | 'favorite'> & { ingredients: string[] }
+
+const data: SeedRecipe[] = [
+  {
+    title: 'Frikadeller med kartofler og surt',
+    cuisine: 'Dansk',
+    servings: 4,
+    timeMinutes: 45,
+    tags: ['klassiker', 'børnevenlig'],
+    ingredients: ['500 g hakket svinekød', '1 løg', '1 æg', '1 dl mælk', '3 spsk mel', '1 kg kartofler', '1 glas rødbeder', '2 spsk smør', '1 tsk salt', 'peber'],
+    steps: ['Riv løget fint og rør det sammen med kød, æg, mælk, mel, salt og peber.', 'Lad farsen hvile 15 min i køleskabet.', 'Kog kartoflerne møre.', 'Form frikadeller og steg dem i smør ca. 5 min på hver side.', 'Server med kartofler og rødbeder.'],
+  },
+  {
+    title: 'Spaghetti bolognese',
+    cuisine: 'Italiensk',
+    servings: 4,
+    timeMinutes: 40,
+    tags: ['børnevenlig', 'hverdag'],
+    ingredients: ['500 g hakket oksekød', '400 g spaghetti', '1 løg', '2 fed hvidløg', '2 gulerødder', '1 dåse flåede tomater', '2 spsk tomatpuré', '1 tsk oregano', '50 g parmesan', '1 spsk olivenolie'],
+    steps: ['Hak løg, hvidløg og gulerødder fint og svits dem i olie.', 'Tilsæt kødet og brun det.', 'Kom tomater, tomatpuré og oregano i, og lad det simre 20 min.', 'Kog spaghetti og server med revet parmesan.'],
+  },
+  {
+    title: 'Kylling tikka masala',
+    cuisine: 'Indisk',
+    servings: 4,
+    timeMinutes: 40,
+    tags: ['krydret'],
+    ingredients: ['600 g kyllingebryst', '2 dl yoghurt naturel', '1 løg', '3 fed hvidløg', '1 stk ingefær', '2 spsk garam masala', '1 dåse flåede tomater', '2 dl fløde', '300 g ris', '1 bundt koriander'],
+    steps: ['Skær kyllingen i tern og mariner i yoghurt og 1 spsk garam masala.', 'Svits løg, hvidløg og ingefær.', 'Tilsæt resten af krydderierne, tomater og fløde, og lad det simre 10 min.', 'Steg kyllingen og kom den i saucen.', 'Server med ris og frisk koriander.'],
+  },
+  {
+    title: 'Tacos med oksekød',
+    cuisine: 'Mexicansk',
+    servings: 4,
+    timeMinutes: 25,
+    tags: ['fredag', 'børnevenlig'],
+    ingredients: ['500 g hakket oksekød', '1 pose tacokrydderi', '8 tortillas', '1 salathoved', '2 tomater', '1 agurk', '1 dåse majs', '150 g revet ost', '1 glas salsa', '1 creme fraiche'],
+    steps: ['Brun kødet og tilsæt tacokrydderi og lidt vand.', 'Snit grøntsagerne.', 'Varm tortillas og lad alle samle deres egne tacos.'],
+  },
+  {
+    title: 'Laks med ovnkartofler og broccoli',
+    cuisine: 'Nordisk',
+    servings: 4,
+    timeMinutes: 35,
+    tags: ['sund', 'fisk'],
+    ingredients: ['600 g laksefilet', '800 g kartofler', '1 broccoli', '1 citron', '2 spsk olivenolie', '1 bundt dild', '1 tsk salt'],
+    steps: ['Skær kartoflerne i både, vend dem i olie og salt, og bag dem 30 min ved 200 grader.', 'Læg laksen i et fad med citronskiver og bag den de sidste 15 min.', 'Damp broccolien og server med dild.'],
+  },
+  {
+    title: 'Thai rød karry med grøntsager',
+    cuisine: 'Thai',
+    servings: 4,
+    timeMinutes: 30,
+    tags: ['vegetar', 'sund'],
+    ingredients: ['2 spsk rød karrypasta', '1 dåse kokosmælk', '1 peberfrugt', '1 squash', '200 g champignon', '1 dåse kikærter', '300 g jasminris', '1 lime', '1 spsk fiskesauce', '1 bundt koriander'],
+    steps: ['Steg karrypastaen i en gryde et minut.', 'Tilsæt kokosmælk og grøntsager i tern, og lad det simre 10 min.', 'Tilsæt kikærter, fiskesauce og limesaft.', 'Server med ris og koriander.'],
+  },
+  {
+    title: 'Linsesuppe med brød',
+    cuisine: 'Mellemøstlig',
+    servings: 4,
+    timeMinutes: 35,
+    tags: ['vegetar', 'billig', 'sund'],
+    ingredients: ['250 g røde linser', '1 løg', '2 gulerødder', '2 fed hvidløg', '1 tsk spidskommen', '1 dåse flåede tomater', '1 l grøntsagsbouillon', '1 citron', '1 brød'],
+    steps: ['Svits løg, gulerødder og hvidløg med spidskommen.', 'Tilsæt linser, tomater og bouillon, og kog i 20 min.', 'Blend suppen og smag til med citron, salt og peber.', 'Server med godt brød.'],
+  },
+  {
+    title: 'Stegt flæsk med persillesovs',
+    cuisine: 'Dansk',
+    servings: 4,
+    timeMinutes: 50,
+    tags: ['klassiker'],
+    ingredients: ['800 g stegeflæsk', '1 kg kartofler', '30 g smør', '3 spsk mel', '5 dl mælk', '1 bundt persille', '1 tsk salt'],
+    steps: ['Steg flæsket sprødt i ovnen ved 225 grader i ca. 30 min eller på panden.', 'Kog kartoflerne.', 'Smelt smør, rør mel i og spæd op med mælk. Kog sovsen igennem.', 'Tilsæt hakket persille og salt.'],
+  },
+  {
+    title: 'Kyllingewok med nudler',
+    cuisine: 'Kinesisk',
+    servings: 4,
+    timeMinutes: 25,
+    tags: ['hurtig', 'hverdag'],
+    ingredients: ['500 g kyllingebryst', '250 g ægnudler', '1 peberfrugt', '2 gulerødder', '200 g bønnespirer', '3 forårsløg', '3 spsk soja', '1 stk ingefær', '2 fed hvidløg', '1 spsk olie'],
+    steps: ['Kog nudlerne.', 'Skær kylling og grøntsager i strimler.', 'Steg kyllingen ved høj varme, og tilsæt ingefær, hvidløg og grøntsager.', 'Vend nudler og soja i, og drys med forårsløg.'],
+  },
+  {
+    title: 'Ovnbagt pasta med spinat og ricotta',
+    cuisine: 'Italiensk',
+    servings: 4,
+    timeMinutes: 45,
+    tags: ['vegetar'],
+    ingredients: ['400 g pasta', '250 g ricotta', '200 g spinat', '1 dåse flåede tomater', '2 fed hvidløg', '125 g mozzarella', '50 g parmesan'],
+    steps: ['Kog pastaen næsten mør.', 'Lav en tomatsauce med hvidløg og flåede tomater.', 'Bland pasta, sauce, spinat og ricotta i et fad.', 'Top med mozzarella og parmesan, og bag 20 min ved 200 grader.'],
+  },
+  {
+    title: 'Græsk salat med kylling og pita',
+    cuisine: 'Græsk',
+    servings: 4,
+    timeMinutes: 25,
+    tags: ['sund', 'hurtig'],
+    ingredients: ['500 g kyllingebryst', '4 pitabrød', '1 agurk', '4 tomater', '1 rødløg', '200 g feta', '100 g oliven', '1 tsk oregano', '2 spsk olivenolie'],
+    steps: ['Steg kyllingen med oregano, salt og peber.', 'Skær agurk, tomater og rødløg i stykker og bland med feta og oliven.', 'Varm pitabrødene og server det hele sammen.'],
+  },
+  {
+    title: 'Chili sin carne',
+    cuisine: 'Mexicansk',
+    servings: 4,
+    timeMinutes: 40,
+    tags: ['vegetar', 'billig'],
+    ingredients: ['1 løg', '2 fed hvidløg', '1 peberfrugt', '2 dåser kidneybønner', '1 dåse sorte bønner', '2 dåser flåede tomater', '2 tsk spidskommen', '1 tsk chiliflager', '300 g ris', '1 creme fraiche'],
+    steps: ['Svits løg, hvidløg og peberfrugt.', 'Tilsæt krydderier, bønner og tomater, og lad det simre 25 min.', 'Server med ris og creme fraiche.'],
+  },
+]
+
+export const seedRecipes = (): Recipe[] =>
+  data.map((r, i) => ({
+    ...r,
+    id: uid(),
+    createdAt: Date.now() - i * 1000,
+    favorite: false,
+    ingredients: r.ingredients.map(parseIngredientLine),
+  }))

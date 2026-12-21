@@ -1,0 +1,29 @@
+import type { Recipe } from '../types'
+import { Icon } from './Icon'
+import { cuisineColor } from '../lib/cuisine'
+
+export function RecipeCard({ recipe, onClick, compact }: { recipe: Recipe; onClick: () => void; compact?: boolean }) {
+  return (
+    <button className={`recipe-card${compact ? ' compact' : ''}`} onClick={onClick}>
+      <span className="recipe-thumb" style={{ background: cuisineColor(recipe.cuisine) }}>
+        {recipe.title.charAt(0)}
+      </span>
+      <span className="recipe-info">
+        <span className="recipe-title">
+          {recipe.title}
+          {recipe.favorite && (
+            <span className="fav">
+              <Icon name="heart" size={14} filled />
+            </span>
+          )}
+        </span>
+        <span className="recipe-meta">
+          <span className="chip small">{recipe.cuisine}</span>
+          <span className="meta">
+            <Icon name="clock" size={14} /> {recipe.timeMinutes} min
+          </span>
+        </span>
+      </span>
+    </button>
+  )
+}

@@ -1,0 +1,38 @@
+const paths: Record<string, string> = {
+  kalender: 'M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',
+  opskrifter: 'M6 4h11a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2V4zm0 14a2 2 0 0 1 2-2h11M10 8h5M10 11h5',
+  indkob: 'M3 4h2l2.2 10.2a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 8H6.2M10 20a1 1 0 1 0 0-.01M17 20a1 1 0 1 0 0-.01',
+  sog: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm5 12 4 4',
+  profil: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5',
+  plus: 'M12 5v14M5 12h14',
+  chevronLeft: 'M15 5l-7 7 7 7',
+  chevronRight: 'M9 5l7 7-7 7',
+  close: 'M6 6l12 12M18 6 6 18',
+  heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+  clock: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 4v4l3 2',
+  users: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-6 9c.8-3 3.2-5 6-5s5.2 2 6 5M16 5a3 3 0 0 1 0 6m2 4c1.6.6 2.6 2.4 3 5',
+  sparkle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z',
+  trash: 'M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13',
+  edit: 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4',
+  check: 'M5 12l5 5 9-10',
+  list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+  refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6',
+}
+
+export function Icon({ name, size = 22, filled = false }: { name: keyof typeof paths | string; size?: number; filled?: boolean }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill={filled ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={paths[name]} />
+    </svg>
+  )
+}

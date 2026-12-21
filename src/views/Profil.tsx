@@ -1,0 +1,138 @@
+import { useRef, useState } from 'react'
+import { useData, updateSettings, exportData, importData, resetData } from '../store'
+import { Icon } from '../components/Icon'
+
+const roadmap = [
+  { title: 'Google Kalender', text: 'Madplanen lægges i jeres kalender, og travle dage får hurtige retter.' },
+  { title: 'Notifikationer', text: 'Påmindelser om at tø op, handle ind og hvad der er til aftensmad.' },
+  { title: 'Tilbudsaviser', text: 'Ugens tilbud fra Netto, Føtex, Bilka og flere bruges til at foreslå retter.' },
+  { title: 'Fælles husstand', text: 'Alle i husstanden ser den samme madplan og indkøbsliste.' },
+  { title: 'Sundhed og variation', text: 'Næringsdata, flere køkkener og en balanceret uge.' },
+]
+
+export function Profil() {
+  const settings = useData((d) => d.settings)
+  const recipeCount = useData((d) => d.recipes.length)
+  const plannedCount = useData((d) => Object.keys(d.plan).length)
+  const [member, setMember] = useState('')
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  const download = () => {
+    const blob = new Blob([exportData()], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `hapzer-backup-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
+
+  const upload = async (f: File) => {
+    try {
+      importData(await f.text())
+      alert('Data er indlæst.')
+    } catch {
+      alert('Filen kunne ikke læses.')
+    }
+  }
+
+  return (
+    <section className="view">
+      <header className="view-header">
+        <div>
+          <p className="eyebrow">Husstanden</p>
+          <h1>{settings.householdName}</h1>
+          <p className="subtle">
+            {recipeCount} opskrifter · {plannedCount} planlagte dage
+          </p>
+        </div>
+      </header>
+
+      <div className="panel">
+        <label>
+          Husstandens navn
+          <input className="input" value={settings.householdName} onChange={(e) => updateSettings({ householdName: e.target.value })} />
+        </label>
+        <div className="field-row">
+          <span>Antal personer som standard</span>
+          <div className="stepper">
+            <button onClick={() => updateSettings({ defaultServings: Math.max(1, settings.defaultServings - 1) })} aria-label="Færre">
+              −
+            </button>
+            <span>{settings.defaultServings}</span>
+            <button onClick={() => updateSettings({ defaultServings: settings.defaultServings + 1 })} aria-label="Flere">
+              +
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="panel">
+        <h3>Medlemmer</h3>
+        <div className="chip-row">
+          {settings.members.map((m) => (
+            <span key={m} className="chip">
+              {m}
+              <button className="chip-x" onClick={() => updateSettings({ members: settings.members.filter((x) => x !== m) })} aria-label={`Fjern ${m}`}>
+                ×
+              </button>
+            </span>
+          ))}
+          {!settings.members.length && <span className="subtle">Ingen medlemmer tilføjet endnu.</span>}
+        </div>
+        <form
+          className="add-row"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const m = member.trim()
+            if (m && !settings.members.includes(m)) updateSettings({ members: [...settings.members, m] })
+            setMember('')
+          }}
+        >
+          <input className="input" placeholder="Navn" value={member} onChange={(e) => setMember(e.target.value)} />
+          <button className="btn primary icon-only" aria-label="Tilføj medlem">
+            <Icon name="plus" />
+          </button>
+        </form>
+      </div>
+
+      <div className="panel">
+        <h3>Data</h3>
+        <p className="subtle">Data gemmes indtil videre kun på denne enhed. Tag en sikkerhedskopi, hvis du skifter telefon.</p>
+        <div className="action-row">
+          <button className="btn secondary" onClick={download}>
+            Gem sikkerhedskopi
+          </button>
+          <button className="btn secondary" onClick={() => fileRef.current?.click()}>
+            Indlæs kopi
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json"
+            hidden
+            onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
+          />
+        </div>
+        <button
+          className="text-btn danger"
+          onClick={() => confirm('Slet alle data og start forfra med eksempelopskrifterne?') && resetData()}
+        >
+          Nulstil appen
+        </button>
+      </div>
+
+      <div className="panel">
+        <h3>På vej</h3>
+        <ul className="roadmap">
+          {roadmap.map((r) => (
+            <li key={r.title}>
+              <strong>{r.title}</strong>
+              <span>{r.text}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="subtle center">Hapzer · version 0.1</p>
+    </section>
+  )
+}

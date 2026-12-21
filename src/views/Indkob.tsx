@@ -1,0 +1,124 @@
+import { useState } from 'react'
+import { useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping } from '../store'
+import { aisleLabels, aisleOrder, formatAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
+import { addDays, toKey } from '../lib/dates'
+import { Icon } from '../components/Icon'
+
+export function Indkob() {
+  const items = useData((d) => d.shopping)
+  const [text, setText] = useState('')
+  const [copied, setCopied] = useState(false)
+  const done = items.filter((i) => i.checked).length
+
+  const add = () => {
+    if (!text.trim()) return
+    const ing = parseIngredientLine(text)
+    addShoppingItem({ name: ing.name, amount: ing.amount, unit: ing.unit, aisle: guessAisle(ing.name) })
+    setText('')
+  }
+
+  const fromPlan = () => {
+    const keys = Array.from({ length: 7 }, (_, i) => toKey(addDays(new Date(), i)))
+    const n = generateShopping(keys)
+    if (!n) alert('Der er ingen retter i madplanen de næste 7 dage.')
+  }
+
+  const copy = async () => {
+    const lines = aisleOrder.flatMap((a) => {
+      const group = items.filter((i) => i.aisle === a && !i.checked)
+      if (!group.length) return []
+      return [`${aisleLabels[a]}:`, ...group.map((i) => `- ${[formatAmount(i.amount, i.unit), i.name].filter(Boolean).join(' ')}`), '']
+    })
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'))
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      alert('Kunne ikke kopiere listen.')
+    }
+  }
+
+  return (
+    <section className="view">
+      <header className="view-header">
+        <div>
+          <p className="eyebrow">Indkøbsliste</p>
+          <h1>Indkøb</h1>
+          <p className="subtle">{items.length ? `${done} af ${items.length} i kurven` : 'Listen er tom'}</p>
+        </div>
+      </header>
+
+      {items.length > 0 && (
+        <div className="progress" aria-hidden="true">
+          <span style={{ width: `${(done / items.length) * 100}%` }} />
+        </div>
+      )}
+
+      <form
+        className="add-row"
+        onSubmit={(e) => {
+          e.preventDefault()
+          add()
+        }}
+      >
+        <input className="input" placeholder="Tilføj vare, fx 2 l mælk" value={text} onChange={(e) => setText(e.target.value)} />
+        <button className="btn primary icon-only" aria-label="Tilføj">
+          <Icon name="plus" />
+        </button>
+      </form>
+
+      <div className="action-row">
+        <button className="btn secondary" onClick={fromPlan}>
+          <Icon name="refresh" size={18} /> Hent fra madplan
+        </button>
+        <button className="btn secondary" onClick={copy} disabled={!items.length}>
+          <Icon name={copied ? 'check' : 'list'} size={18} /> {copied ? 'Kopieret' : 'Kopiér liste'}
+        </button>
+      </div>
+
+      {aisleOrder.map((a) => {
+        const group = items.filter((i) => i.aisle === a).sort((x, y) => Number(x.checked) - Number(y.checked))
+        if (!group.length) return null
+        return (
+          <div key={a} className="aisle">
+            <h3>{aisleLabels[a]}</h3>
+            <ul className="shop-list">
+              {group.map((i) => (
+                <li key={i.id} className={i.checked ? 'checked' : ''}>
+                  <button className="check" onClick={() => toggleShoppingItem(i.id)} aria-pressed={i.checked} aria-label={`Afkryds ${i.name}`}>
+                    {i.checked && <Icon name="check" size={16} />}
+                  </button>
+                  <span className="shop-name" onClick={() => toggleShoppingItem(i.id)}>
+                    {i.name}
+                    {i.amount != null || i.unit ? <span className="shop-amount">{formatAmount(i.amount, i.unit)}</span> : null}
+                  </span>
+                  <button className="icon-btn small subtle" onClick={() => removeShoppingItem(i.id)} aria-label={`Fjern ${i.name}`}>
+                    <Icon name="close" size={16} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      })}
+
+      {!items.length && (
+        <div className="empty-state">
+          <Icon name="indkob" size={40} />
+          <p>Lav en madplan i Kalender, og tryk “Lav indkøbsliste”. Så samles og sorteres alle ingredienser efter butikkens afdelinger.</p>
+        </div>
+      )}
+
+      {items.length > 0 && (
+        <div className="action-row">
+          <button className="btn ghost" onClick={clearChecked} disabled={!done}>
+            Fjern afkrydsede
+          </button>
+          <button className="btn ghost danger" onClick={() => confirm('Tøm hele listen?') && clearShopping()}>
+            Tøm listen
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}

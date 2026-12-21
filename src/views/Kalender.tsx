@@ -1,0 +1,173 @@
+import { useMemo, useState } from 'react'
+import { useData, setMeal, suggestWeek, clearWeek, generateShopping } from '../store'
+import { addDays, dayName, isSameDay, shortDate, startOfWeek, toKey, weekDays, weekNumber } from '../lib/dates'
+import { Icon } from '../components/Icon'
+import { Sheet } from '../components/Sheet'
+import { RecipeCard } from '../components/RecipeCard'
+import type { PlannedMeal } from '../types'
+
+const quickNotes = ['Rester', 'Ude at spise', 'Takeaway', 'Hos familie']
+
+export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: string) => void; onGoShopping: () => void }) {
+  const [monday, setMonday] = useState(() => startOfWeek(new Date()))
+  const [picking, setPicking] = useState<string | null>(null)
+  const plan = useData((d) => d.plan)
+  const recipes = useData((d) => d.recipes)
+  const defaultServings = useData((d) => d.settings.defaultServings)
+  const days = useMemo(() => weekDays(monday), [monday])
+  const keys = days.map(toKey)
+  const today = new Date()
+  const plannedCount = keys.filter((k) => plan[k]?.recipeId).length
+
+  const makeList = () => {
+    const n = generateShopping(keys)
+    if (n > 0) onGoShopping()
+    else alert('Der er ingen retter i ugens madplan endnu.')
+  }
+
+  return (
+    <section className="view">
+      <header className="view-header">
+        <div>
+          <p className="eyebrow">Madplan</p>
+          <h1>Uge {weekNumber(monday)}</h1>
+          <p className="subtle">
+            {shortDate(days[0])} – {shortDate(days[6])}
+          </p>
+        </div>
+        <div className="week-nav">
+          <button className="icon-btn" aria-label="Forrige uge" onClick={() => setMonday(addDays(monday, -7))}>
+            <Icon name="chevronLeft" />
+          </button>
+          <button className="text-btn" onClick={() => setMonday(startOfWeek(new Date()))}>
+            I dag
+          </button>
+          <button className="icon-btn" aria-label="Næste uge" onClick={() => setMonday(addDays(monday, 7))}>
+            <Icon name="chevronRight" />
+          </button>
+        </div>
+      </header>
+
+      <div className="action-row">
+        <button className="btn secondary" onClick={() => suggestWeek(keys)}>
+          <Icon name="sparkle" size={18} /> Foreslå retter
+        </button>
+        <button className="btn primary" onClick={makeList} disabled={!plannedCount}>
+          <Icon name="indkob" size={18} /> Indkøbsliste
+        </button>
+      </div>
+
+      <ol className="day-list">
+        {days.map((d, i) => {
+          const key = keys[i]
+          const meal = plan[key]
+          const recipe = meal?.recipeId ? recipes.find((r) => r.id === meal.recipeId) : undefined
+          const isToday = isSameDay(d, today)
+          return (
+            <li key={key} className={`day-card${isToday ? ' today' : ''}`}>
+              <div className="day-label">
+                <span className="day-name">{dayName(d)}</span>
+                <span className="day-date">{shortDate(d)}</span>
+              </div>
+              {recipe ? (
+                <div className="day-meal">
+                  <RecipeCard recipe={recipe} compact onClick={() => onOpenRecipe(recipe.id)} />
+                  <button className="icon-btn small" aria-label="Skift ret" onClick={() => setPicking(key)}>
+                    <Icon name="edit" size={18} />
+                  </button>
+                </div>
+              ) : meal?.note ? (
+                <div className="day-meal">
+                  <span className="note-pill">{meal.note}</span>
+                  <button className="icon-btn small" aria-label="Skift" onClick={() => setPicking(key)}>
+                    <Icon name="edit" size={18} />
+                  </button>
+                </div>
+              ) : (
+                <button className="add-meal" onClick={() => setPicking(key)}>
+                  <Icon name="plus" size={18} /> Vælg ret
+                </button>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+
+      {plannedCount > 0 && (
+        <button className="text-btn danger center" onClick={() => confirm('Ryd hele ugens madplan?') && clearWeek(keys)}>
+          Ryd ugen
+        </button>
+      )}
+
+      {picking && (
+        <MealPicker
+          dateKey={picking}
+          current={plan[picking]}
+          defaultServings={defaultServings}
+          onClose={() => setPicking(null)}
+        />
+      )}
+    </section>
+  )
+}
+
+function MealPicker({
+  dateKey,
+  current,
+  defaultServings,
+  onClose,
+}: {
+  dateKey: string
+  current?: PlannedMeal
+  defaultServings: number
+  onClose: () => void
+}) {
+  const recipes = useData((d) => d.recipes)
+  const [q, setQ] = useState('')
+  const [servings, setServings] = useState(current?.servings ?? defaultServings)
+  const date = new Date(dateKey + 'T12:00')
+  const filtered = recipes
+    .filter((r) => (r.title + ' ' + r.cuisine + ' ' + r.tags.join(' ')).toLowerCase().includes(q.toLowerCase()))
+    .sort((a, b) => Number(b.favorite) - Number(a.favorite) || a.title.localeCompare(b.title, 'da'))
+
+  const choose = (meal: PlannedMeal | null) => {
+    setMeal(dateKey, meal)
+    onClose()
+  }
+
+  return (
+    <Sheet title={`${dayName(date)} ${shortDate(date)}`} onClose={onClose}>
+      <div className="field-row">
+        <label className="stepper-label">Personer</label>
+        <div className="stepper">
+          <button onClick={() => setServings(Math.max(1, servings - 1))} aria-label="Færre">
+            −
+          </button>
+          <span>{servings}</span>
+          <button onClick={() => setServings(servings + 1)} aria-label="Flere">
+            +
+          </button>
+        </div>
+      </div>
+      <div className="chip-row">
+        {quickNotes.map((n) => (
+          <button key={n} className="chip" onClick={() => choose({ note: n, servings })}>
+            {n}
+          </button>
+        ))}
+      </div>
+      <input className="input" placeholder="Søg i opskrifter…" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
+      <div className="picker-list">
+        {filtered.map((r) => (
+          <RecipeCard key={r.id} recipe={r} compact onClick={() => choose({ recipeId: r.id, servings })} />
+        ))}
+        {!filtered.length && <p className="empty">Ingen opskrifter matcher.</p>}
+      </div>
+      {current && (
+        <button className="btn ghost danger full" onClick={() => choose(null)}>
+          <Icon name="trash" size={18} /> Fjern fra dagen
+        </button>
+      )}
+    </Sheet>
+  )
+}

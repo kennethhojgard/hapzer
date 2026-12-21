@@ -1,0 +1,30 @@
+import { useEffect, type ReactNode } from 'react'
+import { Icon } from './Icon'
+
+/** Bundark (modal der glider op fra bunden) */
+export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [onClose])
+
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-handle" />
+        <header className="sheet-header">
+          <h2>{title}</h2>
+          <button className="icon-btn" onClick={onClose} aria-label="Luk">
+            <Icon name="close" />
+          </button>
+        </header>
+        <div className="sheet-body">{children}</div>
+      </div>
+    </div>
+  )
+}
