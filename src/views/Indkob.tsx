@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping } from '../store'
 import { aisleLabels, aisleOrder, formatAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
-import { addDays, toKey } from '../lib/dates'
+import { shopTripKeys } from '../lib/shopDays'
+import { ShopTripInfo } from '../components/ShopTripInfo'
+import { ReceiptSheet } from '../components/ReceiptSheet'
 import { Icon } from '../components/Icon'
 import { ShopOnlineSheet } from '../components/ShopOnlineSheet'
 import { offerFor } from '../lib/prices'
@@ -25,6 +27,8 @@ function OfferLine({ name }: { name: string }) {
 
 export function Indkob() {
   const items = useData((d) => d.shopping)
+  const shopDays = useData((d) => d.settings.shopDays)
+  const [receipt, setReceipt] = useState(false)
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
   const [shopping, setShopping] = useState(false)
@@ -39,9 +43,9 @@ export function Indkob() {
   }
 
   const fromPlan = () => {
-    const keys = Array.from({ length: 7 }, (_, i) => toKey(addDays(new Date(), i)))
-    const n = generateShopping(keys)
-    if (!n) alert('Der er ingen retter i madplanen de næste 7 dage.')
+    // Faste indkøbsdage: aftenerne frem til næste indkøb. Ellers de næste 7 dage
+    const n = generateShopping(shopTripKeys(shopDays))
+    if (!n) alert(shopDays?.days.length ? 'Der er ingen retter i madplanen frem til næste indkøb.' : 'Der er ingen retter i madplanen de næste 7 dage.')
   }
 
   const copy = async () => {
@@ -67,6 +71,8 @@ export function Indkob() {
         title="Indkøb"
         subtitle={items.length ? `${done} af ${items.length} i kurven` : 'Listen er tom'}
       />
+
+      <ShopTripInfo />
 
       <form
         className="add-row"
@@ -143,6 +149,10 @@ export function Indkob() {
         </div>
       )}
 
+      <button className="btn secondary full" onClick={() => setReceipt(true)}>
+        <Icon name="check" size={18} /> Færdig med at handle? Gem kvitteringen
+      </button>
+
       {items.length > 0 && (
         <div className="action-row">
           <button className="btn ghost" onClick={clearChecked} disabled={!done}>
@@ -154,6 +164,7 @@ export function Indkob() {
         </div>
       )}
       {shopping && <ShopOnlineSheet onClose={() => setShopping(false)} />}
+      {receipt && <ReceiptSheet onClose={() => setReceipt(false)} />}
     </section>
   )
 }

@@ -5,6 +5,8 @@ import { HouseholdPanel } from '../components/HouseholdPanel'
 import { PlanPrefsPanel } from '../components/PlanPrefsPanel'
 import { GooglePanel } from '../components/GooglePanel'
 import { NotificationsPanel } from '../components/NotificationsPanel'
+import { ShopDaysPanel } from '../components/ShopDaysPanel'
+import { ReceiptsPanel } from '../components/ReceiptsPanel'
 import { TopBanner } from '../components/TopBanner'
 import { useSync } from '../sync/sync'
 
@@ -64,6 +66,8 @@ export function Profil() {
       <HouseholdPanel />
       <GooglePanel />
       <NotificationsPanel />
+      <ShopDaysPanel />
+      <ReceiptsPanel />
 
       <PlanPrefsPanel />
 

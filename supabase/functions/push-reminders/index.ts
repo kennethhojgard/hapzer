@@ -1,7 +1,8 @@
 // Hapzer: push-notifikationer (Supabase Edge Function, Deno)
 //
 // Kaldes hvert 10. minut af pg_cron (se supabase/003_push.sql) og sender påmindelser,
-// der er "forfaldne": tag op af fryseren aftenen før og hvad der er til aftensmad.
+// der er "forfaldne": tag op af fryseren aftenen før, hvad der er til aftensmad, og
+// husstandens faste indkøbsdage.
 // Hver påmindelse sendes kun én gang (tabellen push_log).
 //
 // Andre kald fra appen:
@@ -33,7 +34,8 @@ const NOT_THAW = ['bouillon', 'fond', 'fiskesauce', 'tun (dåse)', 'tun i vand']
 
 interface Recipe { id: string; title: string; timeMinutes?: number; ingredients?: { name: string }[] }
 interface Meal { recipeId?: string; note?: string; servings?: number }
-interface Prefs { thaw?: boolean; thawTime?: string; dinner?: boolean; dinnerTime?: string }
+interface Prefs { thaw?: boolean; thawTime?: string; dinner?: boolean; dinnerTime?: string; shop?: boolean; shopTime?: string }
+interface ShopDays { days?: number[]; mode?: 'butik' | 'online'; sameEvening?: boolean; skip?: string[]; extra?: string[] }
 interface Sub { endpoint: string; household_id: string; p256dh: string; auth: string; prefs: Prefs }
 
 const cors = {
@@ -116,6 +118,23 @@ async function householdDay(hid: string, date: string) {
   return { meal, recipe }
 }
 
+/** Husstandens faste indkøbsdage og hvor mange varer der mangler på listen */
+async function householdShop(hid: string) {
+  const { data: st } = await db.from('entries').select('data').eq('household_id', hid).eq('kind', 'settings').eq('id', 'settings').eq('deleted', false).maybeSingle()
+  const shopDays = (st?.data as { shopDays?: ShopDays } | undefined)?.shopDays
+  if (!shopDays) return { shopDays: undefined, missing: 0 }
+  const { data: items } = await db.from('entries').select('data').eq('household_id', hid).eq('kind', 'shopping').eq('deleted', false)
+  const missing = (items ?? []).filter((r) => !(r.data as { checked?: boolean } | null)?.checked).length
+  return { shopDays, missing }
+}
+
+/** Samme regel som src/lib/shopDays.ts isShopDay */
+const isShopDay = (s: ShopDays, date: string) => {
+  if (s.extra?.includes(date)) return true
+  if (s.skip?.includes(date)) return false
+  return (s.days ?? []).includes(new Date(`${date}T12:00:00Z`).getUTCDay())
+}
+
 /** Sæt en påmindelse som sendt. Returnerer false hvis den allerede var sendt. */
 async function claim(key: string) {
   const { error } = await db.from('push_log').insert({ key })
@@ -134,9 +153,24 @@ async function run() {
     if (!cache.has(k)) cache.set(k, await householdDay(hid, date))
     return cache.get(k)!
   }
+  const shopCache = new Map<string, Awaited<ReturnType<typeof householdShop>>>()
+  const shop = async (hid: string) => {
+    if (!shopCache.has(hid)) shopCache.set(hid, await householdShop(hid))
+    return shopCache.get(hid)!
+  }
   let sent = 0
   for (const sub of (subs ?? []) as Sub[]) {
     const p = sub.prefs ?? {}
+    if (p.shop !== false && due(today.minutes, toMin(p.shopTime, '09:00'))) {
+      const { shopDays, missing } = await shop(sub.household_id)
+      if (shopDays && isShopDay(shopDays, today.date) && (await claim(`shop:${today.date}:${sub.endpoint}`))) {
+        const list = missing ? `${missing} ${missing === 1 ? 'vare' : 'varer'} på listen.` : 'Lav indkøbslisten i Hapzer.'
+        const payload = shopDays.mode === 'online'
+          ? { title: '🛒 Bestil varer i dag', body: list }
+          : { title: '🛒 Indkøbsdag i dag', body: list }
+        if (await send(sub, { ...payload, tag: `shop-${today.date}`, url: APP_URL.replace('#kalender', '#indkob') })) sent++
+      }
+    }
     if (p.thaw !== false && due(today.minutes, toMin(p.thawTime, '20:00'))) {
       const { recipe } = await day(sub.household_id, tomorrow)
       if (recipe && needsThawing(recipe) && (await claim(`thaw:${tomorrow}:${sub.endpoint}`))) {

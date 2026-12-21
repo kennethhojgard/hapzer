@@ -1,7 +1,7 @@
-import type { AppData, PlannedMeal, Recipe, Settings, ShoppingItem } from '../types'
+import type { AppData, PlannedMeal, Receipt, Recipe, Settings, ShoppingItem } from '../types'
 
 /** AppData deles op i små rækker, så to telefoner kan rette forskellige ting samtidig. */
-export type Kind = 'recipe' | 'plan' | 'shopping' | 'settings'
+export type Kind = 'recipe' | 'plan' | 'shopping' | 'settings' | 'receipt'
 
 export interface Entry {
   kind: Kind
@@ -18,6 +18,7 @@ export function toEntryMap(d: AppData): Map<string, Entry> {
   for (const [k, v] of Object.entries(d.plan)) m.set(entryKey('plan', k), { kind: 'plan', id: k, data: v })
   for (const s of d.shopping) m.set(entryKey('shopping', s.id), { kind: 'shopping', id: s.id, data: s })
   m.set(entryKey('settings', 'settings'), { kind: 'settings', id: 'settings', data: d.settings })
+  for (const r of d.receipts ?? []) m.set(entryKey('receipt', r.id), { kind: 'receipt', id: r.id, data: r })
   return m
 }
 
@@ -41,6 +42,7 @@ export function applyEntries(base: AppData, changes: Entry[]): AppData {
   let shopping = base.shopping
   let plan = base.plan
   let settings = base.settings
+  let receipts = base.receipts ?? []
   for (const c of changes) {
     if (c.kind === 'recipe') {
       const rest = recipes.filter((r) => r.id !== c.id)
@@ -62,9 +64,12 @@ export function applyEntries(base: AppData, changes: Entry[]): AppData {
       else plan[c.id] = c.data as PlannedMeal
     } else if (c.kind === 'settings' && !c.deleted) {
       settings = { ...settings, ...(c.data as Settings) }
+    } else if (c.kind === 'receipt') {
+      const rest = receipts.filter((r) => r.id !== c.id)
+      receipts = c.deleted ? rest : sortReceipts([...rest, c.data as Receipt])
     }
   }
-  return { ...base, recipes, shopping, plan, settings }
+  return { ...base, recipes, shopping, plan, settings, receipts }
 }
 
 /** Byg hele husstandens data ud fra rækkerne i databasen */
@@ -78,5 +83,10 @@ export function fromEntries(rows: Entry[], fallbackSettings: Settings): AppData 
   const plan: AppData['plan'] = {}
   for (const r of live) if (r.kind === 'plan') plan[r.id] = r.data as PlannedMeal
   const s = live.find((r) => r.kind === 'settings')
-  return { version: 1, recipes, plan, shopping, settings: { ...fallbackSettings, ...((s?.data as Settings) ?? {}) } }
+  const receipts = sortReceipts(live.filter((r) => r.kind === 'receipt').map((r) => r.data as Receipt))
+  return { version: 1, recipes, plan, shopping, settings: { ...fallbackSettings, ...((s?.data as Settings) ?? {}) }, receipts }
 }
+
+/** Nyeste kvittering først */
+export const sortReceipts = (list: Receipt[]) =>
+  [...list].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)

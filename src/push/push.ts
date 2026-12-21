@@ -11,6 +11,9 @@ export interface PushPrefs {
   thawTime: string
   dinner: boolean
   dinnerTime: string
+  /** Påmindelse på husstandens faste indkøbsdage */
+  shop: boolean
+  shopTime: string
 }
 
 type Status = 'unsupported' | 'needs-install' | 'off' | 'on' | 'denied'
@@ -25,7 +28,7 @@ interface State {
 const PREFS_KEY = 'hapzer:push:v1'
 const FUNCTION = 'push-reminders'
 
-const defaultPrefs: PushPrefs = { thaw: true, thawTime: '20:00', dinner: true, dinnerTime: '16:00' }
+const defaultPrefs: PushPrefs = { thaw: true, thawTime: '20:00', dinner: true, dinnerTime: '16:00', shop: true, shopTime: '09:00' }
 
 const loadPrefs = (): PushPrefs => {
   try {

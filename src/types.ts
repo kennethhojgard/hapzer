@@ -52,6 +52,8 @@ export interface PlannedMeal {
   servings: number
   /** Foreslået automatisk og ikke valgt af en person endnu */
   auto?: boolean
+  /** Hele husstanden spiser ude: ingen madlavning og ingen indkøb til dagen */
+  away?: { from: 'calendar' | 'manual'; title?: string; /** Telefonen hvis kalender fandt aftalen */ device?: string }
 }
 
 /** Nøgle: dato som YYYY-MM-DD */
@@ -82,6 +84,51 @@ export interface Settings {
   offerZip?: string
   /** Bedømmelser: opskrift-id → person → bedømmelse. Madplanen lærer husstandens smag heraf */
   ratings?: Record<string, Record<string, Rating>>
+  /** Faste indkøbsdage */
+  shopDays?: ShopDays
+  /** Dage hvor en automatisk "ude"-markering fra kalenderen er fortrudt */
+  awayDismissed?: string[]
+}
+
+export interface ShopDays {
+  /** Ugedage (0 = søndag … 6 = lørdag) */
+  days: number[]
+  /** I butik eller online (levering) */
+  mode: 'butik' | 'online'
+  /**
+   * Er varerne hjemme til aftensmaden samme dag? Butik: ja som standard. Online: nej som standard,
+   * så turen dækker fra dagen efter og til og med næste indkøbsdag.
+   */
+  sameEvening?: boolean
+  /** Faste dage der springes over (YYYY-MM-DD) */
+  skip?: string[]
+  /** Ekstra indkøbsdage (YYYY-MM-DD) */
+  extra?: string[]
+}
+
+/** En kvittering eller et manuelt indtastet indkøb */
+export interface Receipt {
+  id: string
+  /** YYYY-MM-DD */
+  date: string
+  store?: string
+  /** Hvad der blev betalt i alt */
+  total: number
+  items: ReceiptItem[]
+  source: 'scan' | 'manual'
+  createdAt: number
+}
+
+export interface ReceiptItem {
+  /** Teksten som den står på bonen, fx "HK. OKSEKØD 8-12%" */
+  text: string
+  /** Betalt for linjen (efter rabat) */
+  price: number
+  /** Antal eller kg */
+  qty?: number
+  unit?: 'stk' | 'kg' | 'g' | 'l'
+  /** Varen i Hapzers prisliste, fx "hakket oksekød" */
+  key?: string
 }
 
 /** 1 = nej tak, 2 = god, 3 = elsker den */
@@ -124,4 +171,6 @@ export interface AppData {
   plan: MealPlan
   shopping: ShoppingItem[]
   settings: Settings
+  /** Kvitteringer, nyeste først */
+  receipts?: Receipt[]
 }

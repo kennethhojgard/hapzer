@@ -22,7 +22,7 @@ create table if not exists public.household_members (
 -- Slettede ting markeres med deleted = true, så de andre telefoner også får sletningen.
 create table if not exists public.entries (
   household_id uuid not null references public.households (id) on delete cascade,
-  kind text not null check (kind in ('recipe', 'plan', 'shopping', 'settings')),
+  kind text not null check (kind ~ '^[a-z_]+$'),
   id text not null,
   data jsonb,
   deleted boolean not null default false,
