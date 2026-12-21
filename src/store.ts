@@ -5,6 +5,7 @@ import { planWeek, prefsOf } from './lib/planner'
 import { addDays, fromKey, startOfWeek, toKey, weekDays } from './lib/dates'
 import { uid } from './lib/id'
 import { buildPlanItems, DEFAULT_PANTRY, guessAisle, parseIngredientLine } from './lib/ingredients'
+import { setPricePantry } from './lib/prices'
 import { applyCustomOffers } from './offers/offers'
 import { buildTaste } from './lib/taste'
 import { householdPortions, portionsFor } from './lib/portions'
@@ -41,6 +42,7 @@ let state: AppData = load()
 // Husstandens egne tilbud bruges af madplanen og indkøbslisten
 applyCustomOffers(state.settings.customOffers)
 applyReceiptPrices(state.receipts, toKey(new Date()))
+setPricePantry(state.settings.pantry ?? DEFAULT_PANTRY)
 const listeners = new Set<() => void>()
 
 type CommitHook = (prev: AppData, next: AppData) => void
@@ -55,6 +57,7 @@ const commit = (next: AppData, origin: 'local' | 'remote' = 'local') => {
   state = next
   applyCustomOffers(state.settings.customOffers)
   applyReceiptPrices(state.receipts, toKey(new Date()))
+  setPricePantry(state.settings.pantry ?? DEFAULT_PANTRY)
   try {
     localStorage.setItem(KEY, JSON.stringify(state))
   } catch {
@@ -76,6 +79,7 @@ window.addEventListener('storage', (e) => {
     state = load()
     applyCustomOffers(state.settings.customOffers)
     applyReceiptPrices(state.receipts, toKey(new Date()))
+  setPricePantry(state.settings.pantry ?? DEFAULT_PANTRY)
     listeners.forEach((l) => l())
   }
 })

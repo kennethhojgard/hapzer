@@ -554,11 +554,45 @@ function measured(ing: Ingredient, b: { key: string; price: BasePrice }): number
   return undefined
 }
 
+/** Færdig ret pr. kg, når den ikke kan prissættes ud fra kødet, fx tikka masala */
+const LEFTOVER_KG = 100
+/** Tilbehør pr. kg, fx ris, couscous eller kartoffelmos */
+const SIDE_KG = 20
+const LEFTOVER_EXTRA: Record<string, BasePrice> = { and: { kg: 90 } }
+
+/** Find en pris, der passer på et helt ord ("teriyaki-kylling" → kylling), ikke midt i et ord ("saltimbocca" er ikke salt) */
+const wordBase = (part: string): BasePrice | undefined => {
+  const words = part.split(/[\s-]+/)
+  for (const w of words) if (LEFTOVER_EXTRA[w]) return LEFTOVER_EXTRA[w]
+  const k = keys.find((key) => words.some((w) => w.startsWith(key)) && base[key].pantry == null)
+  if (!k) return undefined
+  const l = learned[k]
+  return l ? { ...base[k], ...l } : base[k]
+}
+
+/**
+ * Rester skal koste det samme, som hvis man laver retten fra bunden. "and og ris" = 60 % and og 40 % ris,
+ * så prisen ikke kun bliver risens
+ */
+function leftoverPrice(ing: Ingredient): number | undefined {
+  const label = ing.leftover?.toLowerCase()
+  if (!label || ing.amount == null || (ing.unit !== 'g' && ing.unit !== 'kg')) return undefined
+  const grams = ing.unit === 'kg' ? ing.amount * 1000 : ing.amount
+  const parts = label.replace(/^(en |et )?(hel|helt|hele) /, '').split(/\s+og\s+|,\s*/).filter(Boolean)
+  return parts.reduce((sum, part, i) => {
+    const g = grams * (parts.length === 1 ? 1 : i === 0 ? 0.6 : 0.4 / (parts.length - 1))
+    const b = wordBase(part)
+    const p = b ? priceWith(b, { name: part, amount: g, unit: 'g' }) : undefined
+    return sum + (p ?? ((i === 0 ? LEFTOVER_KG : SIDE_KG) * g) / 1000)
+  }, 0)
+}
+
 export function priceIngredient(ing: Ingredient, today = new Date().toISOString().slice(0, 10)): IngredientPrice {
   const label = ing.name
   const b = findBase(label)
   const unknown = ing.leftover ? LEFTOVER_UNKNOWN : DEFAULT_UNKNOWN
-  const normal = b ? (measured(ing, b) ?? priceWith(b.price, ing) ?? unknown) : unknown
+  const fromLeftover = ing.leftover ? leftoverPrice(ing) : undefined
+  const normal = fromLeftover ?? (b ? (measured(ing, b) ?? priceWith(b.price, ing) ?? unknown) : unknown)
   const offer = findOffer(label, today)
   if (offer) {
     const p = priceWith(offerAsBase(offer, b?.price), ing)
@@ -579,17 +613,30 @@ export interface RecipeCost {
   leftovers: { ing: Ingredient; price: number }[]
 }
 
-const costCache = new WeakMap<Recipe, { offers: Offer[]; learned: LearnedPrices; cost: RecipeCost }>()
+const costCache = new WeakMap<Recipe, { offers: Offer[]; learned: LearnedPrices; pantry: string[]; cost: RecipeCost }>()
+
+/** Det husstanden altid har hjemme (salt, olie …) tæller ikke med i prisen, ligesom på indkøbslisten */
+let pantry: string[] = []
+export const setPricePantry = (p: string[]) => {
+  if (p === pantry) return
+  pantry = p
+  offerListeners.forEach((fn) => fn())
+}
+const atHome = (name: string) => {
+  const n = name.toLowerCase().split(',')[0].trim()
+  return pantry.some((q) => n === q || n.endsWith(' ' + q))
+}
 
 export function recipeCost(recipe: Recipe): RecipeCost {
   const hit = costCache.get(recipe)
-  if (hit && hit.offers === offers && hit.learned === learned) return hit.cost
+  if (hit && hit.offers === offers && hit.learned === learned && hit.pantry === pantry) return hit.cost
   let total = 0
   let saved = 0
   const onOffer: string[] = []
   const unknown: string[] = []
   const leftovers: { ing: Ingredient; price: number }[] = []
   for (const ing of recipe.ingredients) {
+    if (!ing.leftover && atHome(ing.name)) continue
     const p = priceIngredient(ing)
     total += p.price
     if (ing.leftover) leftovers.push({ ing, price: p.price })
@@ -598,7 +645,7 @@ export function recipeCost(recipe: Recipe): RecipeCost {
     if (!p.known && !ing.leftover) unknown.push(ing.name)
   }
   const cost = { total, perServing: total / (recipe.servings || 1), saved, onOffer, unknown, leftovers }
-  costCache.set(recipe, { offers, learned, cost })
+  costCache.set(recipe, { offers, learned, pantry, cost })
   return cost
 }
 
