@@ -6,7 +6,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
  * De kan også sættes med VITE_SUPABASE_URL og VITE_SUPABASE_KEY ved build.
  */
 const FALLBACK_URL = ''
-const FALLBACK_KEY = ''
+const FALLBACK_KEY = 'sb_publishable_4Zc4djhyGSDJQFHDrjDMQw_nBhxQgL5'
 
 const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || FALLBACK_URL
 const key = (import.meta.env.VITE_SUPABASE_KEY as string | undefined) || FALLBACK_KEY
