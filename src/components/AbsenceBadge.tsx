@@ -1,6 +1,7 @@
 import { clearAway, markAway, useData } from '../store'
 import { eventTime, useGoogle } from '../google/calendar'
 import { awayEvent } from '../lib/absence'
+import { toKey } from '../lib/dates'
 import './shopping-extras.css'
 
 /**
@@ -37,6 +38,19 @@ export function AbsenceBadge({ dateKey }: { dateKey: string }) {
         </span>
         <button className="text-btn" onClick={() => markAway(dateKey, event.title)}>
           Markér som ude
+        </button>
+      </div>
+    )
+  }
+  // Travl aften uden en kendt spise-aftale: ét tryk for at markere, at I spiser ude
+  const day = g.settings.connected ? g.busy[dateKey] : undefined
+  if (day?.busyEvening && dateKey >= toKey(new Date())) {
+    const first = day.events.find((e) => !e.allDay)
+    return (
+      <div className="away-badge">
+        <span>Spiser I ikke hjemme i aften?</span>
+        <button className="text-btn" onClick={() => markAway(dateKey, first?.title)}>
+          Vi spiser ude
         </button>
       </div>
     )
