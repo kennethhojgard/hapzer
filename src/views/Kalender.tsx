@@ -328,7 +328,7 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
                 <CuisineLabel cuisine={recipe.cuisine} />
               </span>
               <TimeChip minutes={recipe.timeMinutes} small />
-              <span className="meta">
+              <span className="chip small portion-chip">
                 <Icon name="users" size={14} /> {portionLabel(meal?.servings ?? 1)}
               </span>
               {cost && <PriceChip kr={cost.perServing * (meal?.servings ?? 1)} small />}
