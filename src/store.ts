@@ -1,11 +1,12 @@
 import { useSyncExternalStore } from 'react'
-import type { AppData, CustomOffer, MealPlan, PlannedMeal, Recipe, Settings, ShoppingItem } from './types'
+import type { AppData, CustomOffer, MealPlan, PlannedMeal, Rating, Recipe, Settings, ShoppingItem } from './types'
 import { catalog } from './data/catalog'
 import { planWeek, prefsOf } from './lib/planner'
 import { addDays, fromKey, startOfWeek, toKey, weekDays } from './lib/dates'
 import { uid } from './lib/id'
 import { buildPlanItems } from './lib/ingredients'
 import { applyCustomOffers } from './offers/offers'
+import { buildTaste } from './lib/taste'
 
 /**
  * Datalagring. Alt går gennem dette modul. Data gemmes altid i localStorage,
@@ -159,11 +160,16 @@ export const setMeal = (dateKey: string, meal: PlannedMeal | null) => {
   commit({ ...state, plan })
 }
 
-const planContext = () => ({
-  recipes: allRecipes(state),
-  servings: state.settings.defaultServings,
-  prefs: prefsOf(state.settings.planPrefs),
-})
+/** firstKey: ugens første dag. Retter fra før den dag tæller som smagt */
+const planContext = (firstKey: string) => {
+  const recipes = allRecipes(state)
+  return {
+    recipes,
+    servings: state.settings.defaultServings,
+    prefs: prefsOf(state.settings.planPrefs),
+    taste: buildTaste(recipes, state.settings.ratings, state.plan, firstKey),
+  }
+}
 
 /** Dage hvor kalenderen viser travlhed. Sættes af Google Kalender-modulet */
 let busyDays = new Set<string>()
@@ -185,7 +191,7 @@ export const suggestWeek = (dateKeys: string[], opts: { replaceAuto?: boolean; s
     return !m || (opts.replaceAuto && m.auto)
   })
   if (!fillKeys.length) return 0
-  const ctx = planContext()
+  const ctx = planContext(dateKeys[0])
   const picks = planWeek({ ...ctx, plan: state.plan, dateKeys, fillKeys, seed: opts.seed ?? `${dateKeys[0]}:${Date.now()}`, busyDays })
   const plan = { ...state.plan }
   for (const p of picks) plan[p.key] = { recipeId: p.recipeId, servings: ctx.servings, auto: true }
@@ -198,7 +204,7 @@ export const rerollDay = (dateKey: string) => {
   const monday = startOfWeek(fromKey(dateKey))
   const dateKeys = weekDays(monday).map(toKey)
   const current = state.plan[dateKey]?.recipeId
-  const ctx = planContext()
+  const ctx = planContext(dateKeys[0])
   const recipes = ctx.recipes.filter((r) => r.id !== current)
   const without = { ...state.plan }
   delete without[dateKey]
@@ -226,6 +232,32 @@ export const clearWeek = (dateKeys: string[]) => {
   dateKeys.forEach((k) => delete plan[k])
   commit({ ...state, plan })
 }
+
+// ---------- Bedømmelser ----------
+/** Én persons bedømmelse af en ret. null fjerner den */
+export const rateRecipe = (recipeId: string, person: string, rating: Rating | null) => {
+  const all = { ...(state.settings.ratings ?? {}) }
+  const mine = { ...(all[recipeId] ?? {}) }
+  if (rating) mine[person] = rating
+  else delete mine[person]
+  if (Object.keys(mine).length) all[recipeId] = mine
+  else delete all[recipeId]
+  updateSettings({ ratings: all })
+}
+
+let tasteCache: { recipes: Recipe[]; ratings: Settings['ratings']; plan: MealPlan; day: string; out: ReturnType<typeof buildTaste> } | null = null
+
+/** Husstandens smag lige nu: bedømmelser og retter der har været på madplanen før i dag */
+export const useTaste = () =>
+  useData((d) => {
+    const recipes = allRecipes(d)
+    const day = todayKey()
+    const c = tasteCache
+    if (c && c.recipes === recipes && c.ratings === d.settings.ratings && c.plan === d.plan && c.day === day) return c.out
+    const out = buildTaste(recipes, d.settings.ratings, d.plan, day)
+    tasteCache = { recipes, ratings: d.settings.ratings, plan: d.plan, day, out }
+    return out
+  })
 
 // ---------- Indkøb ----------
 /** Erstatter varer fra madplanen, men beholder manuelle varer og afkrydsninger */

@@ -74,7 +74,12 @@ export interface Settings {
   customOffers?: CustomOffer[]
   /** Postnummer til madspild-tilbud fra Netto, Føtex og Bilka */
   offerZip?: string
+  /** Bedømmelser: opskrift-id → person → bedømmelse. Madplanen lærer husstandens smag heraf */
+  ratings?: Record<string, Record<string, Rating>>
 }
+
+/** 1 = nej tak, 2 = god, 3 = elsker den */
+export type Rating = 1 | 2 | 3
 
 export interface CustomOffer {
   id: string
@@ -103,6 +108,8 @@ export interface PlanPrefs {
   healthFocus: 0 | 1 | 2
   /** Ord der ikke må indgå, fx "svampe" eller "koriander" */
   avoid: string[]
+  /** Antal retter pr. uge I ikke har smagt før */
+  newPerWeek: number
 }
 
 export interface AppData {

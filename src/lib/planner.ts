@@ -2,6 +2,7 @@ import type { MealPlan, PlanPrefs, Protein, Recipe } from '../types'
 import { seasonInfo } from './season'
 import { recipeCost } from './prices'
 import { fromKey } from './dates'
+import type { Taste } from './taste'
 
 export const defaultPrefs: PlanPrefs = {
   weeklyBudget: 600,
@@ -12,6 +13,7 @@ export const defaultPrefs: PlanPrefs = {
   weekdayMaxMinutes: 40,
   healthFocus: 1,
   avoid: [],
+  newPerWeek: 1,
 }
 
 export const prefsOf = (p?: Partial<PlanPrefs>): PlanPrefs => ({ ...defaultPrefs, ...p })
@@ -95,6 +97,8 @@ export interface PlanInput {
   seed: string
   /** Dage hvor kalenderen viser travlhed om aftenen: vælg hurtige retter */
   busyDays?: Set<string>
+  /** Husstandens bedømmelser og hvad de har smagt før */
+  taste?: Taste
 }
 
 interface WeekState {
@@ -106,6 +110,8 @@ interface WeekState {
   veg: number
   red: number
   meals: number
+  /** Retter i ugen husstanden ikke har smagt før */
+  fresh: number
 }
 
 const avoidHit = (r: Recipe, avoid: string[]) => {
@@ -132,7 +138,7 @@ export interface PlanPick {
 }
 
 export function planWeek(input: PlanInput): PlanPick[] {
-  const { recipes, plan, dateKeys, fillKeys, servings, prefs, seed, busyDays } = input
+  const { recipes, plan, dateKeys, fillKeys, servings, prefs, seed, busyDays, taste } = input
   const pool = recipes.filter((r) => !avoidHit(r, prefs.avoid))
   if (!pool.length) return []
   const rand = seededRandom(seed)
@@ -143,7 +149,7 @@ export function planWeek(input: PlanInput): PlanPick[] {
   const budget = prefs.weeklyBudget
 
   // Hvad ligger der allerede i ugen
-  const st: WeekState = { proteins: [], cuisines: [], ids: new Set(), cost: 0, fish: 0, veg: 0, red: 0, meals: 0 }
+  const st: WeekState = { proteins: [], cuisines: [], ids: new Set(), cost: 0, fish: 0, veg: 0, red: 0, meals: 0, fresh: 0 }
   const add = (r: Recipe, s: number) => {
     const p = proteinOf(r)
     st.ids.add(r.id)
@@ -154,6 +160,7 @@ export function planWeek(input: PlanInput): PlanPick[] {
     if (isSea(p)) st.fish++
     if (p === 'vegetar') st.veg++
     if (isRed(p)) st.red++
+    if (taste && !taste.tried.has(r.id)) st.fresh++
   }
   for (const k of dateKeys) {
     const m = plan[k]
@@ -187,6 +194,7 @@ export function planWeek(input: PlanInput): PlanPick[] {
     // Hvad mangler vi stadig for at nå ugens mål
     const needFish = Math.max(0, prefs.fishDays - st.fish)
     const needVeg = Math.max(0, prefs.veggieDays - st.veg)
+    const needNew = taste ? Math.max(0, prefs.newPerWeek - st.fresh) : 0
     const redLeft = prefs.maxRedMeatDays - st.red
     const budgetLeft = budget - st.cost
     const daysLeft = Math.max(1, mealDays - st.meals)
@@ -231,6 +239,15 @@ export function planWeek(input: PlanInput): PlanPick[] {
       const saved = recipeCost(r).saved
       if (saved > 0) s -= Math.min(4, saved / 10)
       if (r.favorite) s -= 1.5
+      // Smag: hvad husstanden har bedømt, og nye retter når ugen mangler dem
+      if (taste) {
+        s += taste.recipePenalty(r)
+        const isNew = !taste.tried.has(r.id)
+        if (isNew && needNew > 0) {
+          s -= urgency(needNew) * 0.8
+          if (!taste.triedCuisines.has(r.cuisine)) s -= 2
+        } else if (isNew) s += 2
+      }
       // Lidt tilfældighed, så ugerne ikke ligner hinanden
       s += rand() * 3
       return s

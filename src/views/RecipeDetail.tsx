@@ -7,6 +7,8 @@ import { addDays, dayName, shortDate, toKey } from '../lib/dates'
 import { formatKr, recipeCost } from '../lib/prices'
 import { seasonInfo } from '../lib/season'
 import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
+import { dishNutrition } from '../lib/nutrition'
+import { OthersRatings, RatingButtons } from '../components/RatingButtons'
 
 const healthText = { 1: 'Hyggemad', 2: 'Almindelig', 3: 'Let og sund' } as const
 
@@ -21,6 +23,14 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
   const next7 = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i))
   const cost = recipeCost(recipe)
   const season = seasonInfo(recipe, new Date().getMonth() + 1)
+  const nut = dishNutrition(recipe)
+  const nutBits = [
+    `ca. ${Math.round(nut.veg / 10) * 10} g grønt pr. person`,
+    nut.fish > 0 && `${Math.round(nut.fish / 10) * 10} g fisk`,
+    nut.redMeat > 0 && `${Math.round(nut.redMeat / 10) * 10} g rødt kød`,
+    nut.legumes && 'bælgfrugter',
+    nut.wholegrain && 'fuldkorn',
+  ].filter(Boolean)
 
   const addToList = () => {
     recipe.ingredients.forEach((ing) => {
@@ -63,6 +73,9 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
           {season.outOfSeason.length > 0 && <>Ikke dansk sæson nu: {season.outOfSeason.join(', ')}.</>}
         </p>
       )}
+      <p className="season-line">
+        <strong>Sundhed:</strong> {nutBits.join(', ')}.
+      </p>
       {cost.onOffer.length > 0 && <p className="season-line offer-text">På tilbud: {cost.onOffer.join(', ')}</p>}
 
       <div className="detail-actions">
@@ -73,6 +86,11 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
           <Icon name="edit" size={18} /> Rediger
         </button>
       </div>
+
+      <h3>Hvad synes du?</h3>
+      <RatingButtons recipeId={recipe.id} />
+      <OthersRatings recipeId={recipe.id} />
+      <p className="hint">Madplanen lærer af jeres bedømmelser: flere retter som dem I elsker, og ikke dem I siger nej tak til.</p>
 
       <div className="field-row">
         <h3>Ingredienser</h3>
