@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { askConfirm } from './Dialog'
 import { deleteReceipt, useData } from '../store'
 import { useSync } from '../sync/sync'
 import { inflation, monthlySpend, observations, weeklySpend } from '../receipts/learned'
@@ -103,7 +104,7 @@ export function ReceiptsPanel() {
                 </span>
                 <span className="field-row">
                   <strong>{formatKr(r.total)}</strong>
-                  <button className="text-btn danger" onClick={() => confirm('Slet kvitteringen?') && deleteReceipt(r.id)}>
+                  <button className="text-btn danger" onClick={() => void askConfirm('Slet kvitteringen?').then((ok): unknown => ok && deleteReceipt(r.id))}>
                     Slet
                   </button>
                 </span>

@@ -1,4 +1,5 @@
 import { TimeChip } from '../components/TimeChip'
+import { askConfirm, showAlert } from '../components/Dialog'
 import { PriceChip } from '../components/PriceChip'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CuisineLabel } from '../components/CuisineIcon'
@@ -76,7 +77,7 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
     // Med faste indkøbsdage dækker listen næste indkøbstur, ellers den viste uge
     const n = generateShopping(hasShopDays(shopDays) ? shopTripKeys(shopDays) : keys)
     if (n > 0) onGoShopping()
-    else alert('Der er ingen retter i ugens madplan endnu.')
+    else showAlert('Der er ingen retter i ugens madplan endnu.')
   }
 
   const shift = (dir: 1 | -1) => {
@@ -250,7 +251,7 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
         <CalendarWeekBar dateKeys={keys} />
         <CookidooWeek recipes={recipes} plan={plan} dateKeys={keys} />
         {plannedCount > 0 && (
-          <button className="text-btn danger center" onClick={() => confirm('Ryd hele ugens madplan?') && clearWeek(keys)}>
+          <button className="text-btn danger center" onClick={() => void askConfirm('Ryd hele ugens madplan?').then((ok): unknown => ok && clearWeek(keys))}>
             Ryd ugen
           </button>
         )}

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { askConfirm, showAlert } from '../components/Dialog'
 import { useData, useRecipes, updateSettings, exportData, importData, resetData } from '../store'
 import { Icon } from '../components/Icon'
 import { HouseholdPanel } from '../components/HouseholdPanel'
@@ -35,9 +36,9 @@ export function Profil() {
   const upload = async (f: File) => {
     try {
       importData(await f.text())
-      alert('Data er indlæst.')
+      showAlert('Data er indlæst.')
     } catch {
-      alert('Filen kunne ikke læses.')
+      showAlert('Filen kunne ikke læses.')
     }
   }
 
@@ -131,11 +132,13 @@ export function Profil() {
         </div>
         <button
           className="text-btn danger"
-          onClick={() => confirm(
+          onClick={() =>
+            void askConfirm(
               shared
                 ? 'Slet alle data for HELE husstanden og start forfra med eksempelopskrifterne?'
                 : 'Slet alle data og start forfra med eksempelopskrifterne?',
-            ) && resetData()}
+            ).then((ok): unknown => ok && resetData())
+          }
         >
           Nulstil appen
         </button>

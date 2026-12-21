@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { askConfirm, showAlert } from '../components/Dialog'
 import { useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping } from '../store'
 import { aisleLabels, aisleOrder, formatBuyAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
 import { shopTripKeys } from '../lib/shopDays'
@@ -47,7 +48,7 @@ export function Indkob() {
   const fromPlan = () => {
     // Faste indkøbsdage: aftenerne frem til næste indkøb. Ellers de næste 7 dage
     const n = generateShopping(shopTripKeys(shopDays))
-    if (!n) alert(shopDays?.days.length ? 'Der er ingen retter i madplanen frem til næste indkøb.' : 'Der er ingen retter i madplanen de næste 7 dage.')
+    if (!n) showAlert(shopDays?.days.length ? 'Der er ingen retter i madplanen frem til næste indkøb.' : 'Der er ingen retter i madplanen de næste 7 dage.')
   }
 
   const copy = async () => {
@@ -61,7 +62,7 @@ export function Indkob() {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      alert('Kunne ikke kopiere listen.')
+      showAlert('Kunne ikke kopiere listen.')
     }
   }
 
@@ -110,7 +111,7 @@ export function Indkob() {
           <div className="progress" aria-hidden="true">
             <span style={{ width: `${(done / items.length) * 100}%` }} />
           </div>
-          <button className="text-btn danger" onClick={() => confirm('Fjern alle varer fra indkøbslisten?') && clearShopping()}>
+          <button className="text-btn danger" onClick={() => void askConfirm('Fjern alle varer fra indkøbslisten?', { ok: 'Fjern alt' }).then((ok): unknown => ok && clearShopping())}>
             <Icon name="trash" size={16} /> Fjern alt
           </button>
         </div>
@@ -162,7 +163,7 @@ export function Indkob() {
           <button className="btn ghost" onClick={clearChecked} disabled={!done}>
             Fjern afkrydsede
           </button>
-          <button className="btn ghost danger" onClick={() => confirm('Fjern alle varer fra indkøbslisten?') && clearShopping()}>
+          <button className="btn ghost danger" onClick={() => void askConfirm('Fjern alle varer fra indkøbslisten?', { ok: 'Fjern alt' }).then((ok): unknown => ok && clearShopping())}>
             Fjern alt
           </button>
         </div>

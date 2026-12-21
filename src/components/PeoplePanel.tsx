@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { askConfirm } from './Dialog'
 import type { ActivityLevel, Allergen, Person } from '../types'
 import { setPeople, useData } from '../store'
 import { activityLabels, ageLabel, formatPortions, householdPortions, personFactor } from '../lib/portions'
@@ -174,7 +175,7 @@ function PersonSheet({
           Gem
         </button>
         {!isNew && (
-          <button className="btn ghost danger full" onClick={() => confirm(`Fjern ${p.name} fra husstanden?`) && onDelete()}>
+          <button className="btn ghost danger full" onClick={() => void askConfirm(`Fjern ${p.name} fra husstanden?`).then((ok): unknown => ok && onDelete())}>
             <Icon name="trash" size={18} /> Fjern person
           </button>
         )}

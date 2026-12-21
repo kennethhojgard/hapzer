@@ -1,3 +1,4 @@
+import { askConfirm } from '../components/Dialog'
 import { useState } from 'react'
 import { createHousehold, displayName, joinHousehold, signOut, useSync } from '../sync/sync'
 import { useData } from '../store'
@@ -60,7 +61,7 @@ export function HouseholdSetup() {
         className="auth-card"
         onSubmit={(e) => {
           e.preventDefault()
-          if (confirm('Når du deltager, erstattes madplan, opskrifter og indkøbsliste på denne telefon med husstandens. Fortsæt?')) void run('join')
+          void askConfirm('Når du deltager, erstattes madplan, opskrifter og indkøbsliste på denne telefon med husstandens. Fortsæt?', { danger: false }).then((ok): unknown => ok && run('join'))
         }}
       >
         <div className="auth-card-head">
