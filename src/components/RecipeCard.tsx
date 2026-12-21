@@ -1,6 +1,6 @@
 import type { Recipe } from '../types'
 import { Icon } from './Icon'
-import { cuisineColor } from '../lib/cuisine'
+import { RecipeImage } from './RecipeImage'
 import { recipeCost } from '../lib/prices'
 import { ThermomixBadge } from './ThermomixBadge'
 
@@ -9,9 +9,7 @@ export function RecipeCard({ recipe, onClick, compact, servings }: { recipe: Rec
   const price = servings ? cost.perServing * servings : cost.perServing
   return (
     <button className={`recipe-card${compact ? ' compact' : ''}`} onClick={onClick}>
-      <span className="recipe-thumb" style={{ background: cuisineColor(recipe.cuisine) }}>
-        {recipe.title.charAt(0)}
-      </span>
+      <RecipeImage recipe={recipe} size={compact ? 'xs' : 'sm'} />
       <span className="recipe-info">
         <span className="recipe-title">
           {recipe.title}
