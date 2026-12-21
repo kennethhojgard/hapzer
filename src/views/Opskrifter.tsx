@@ -5,10 +5,11 @@ import { Icon } from '../components/Icon'
 import { TopBanner } from '../components/TopBanner'
 import { RecipeBrowser } from '../components/RecipeBrowser'
 import { CuisineExplorer } from '../components/CuisineExplorer'
+import { FridgeFinder } from '../components/FridgeFinder'
 
 export function Opskrifter({ onOpenRecipe, onNewRecipe }: { onOpenRecipe: (id: string) => void; onNewRecipe: () => void }) {
   const count = useRecipes().filter((r) => !isLeftoverDish(r)).length
-  const [mode, setMode] = useState<'retter' | 'koekkener'>('retter')
+  const [mode, setMode] = useState<'retter' | 'koeleskab' | 'koekkener'>('retter')
   const [cuisine, setCuisine] = useState<string | null>(null)
   return (
     <section className="view">
@@ -27,11 +28,16 @@ export function Opskrifter({ onOpenRecipe, onNewRecipe }: { onOpenRecipe: (id: s
         <button className={mode === 'retter' ? 'on' : ''} onClick={() => setMode('retter')}>
           Alle retter
         </button>
+        <button className={mode === 'koeleskab' ? 'on' : ''} onClick={() => setMode('koeleskab')}>
+          Køleskab
+        </button>
         <button className={mode === 'koekkener' ? 'on' : ''} onClick={() => setMode('koekkener')}>
           Køkkener
         </button>
       </div>
-      {mode === 'koekkener' ? (
+      {mode === 'koeleskab' ? (
+        <FridgeFinder onOpenRecipe={onOpenRecipe} />
+      ) : mode === 'koekkener' ? (
         <CuisineExplorer
           onOpenRecipe={onOpenRecipe}
           onPickCuisine={(c) => {
