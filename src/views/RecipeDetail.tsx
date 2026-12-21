@@ -1,12 +1,17 @@
 import { useState } from 'react'
-import { useData, toggleFavorite, deleteRecipe, setMeal, addShoppingItem } from '../store'
+import { useData, useRecipe, toggleFavorite, deleteRecipe, setMeal, addShoppingItem } from '../store'
 import { Sheet } from '../components/Sheet'
 import { Icon } from '../components/Icon'
 import { formatAmount, guessAisle, scaleIngredient } from '../lib/ingredients'
 import { addDays, dayName, shortDate, toKey } from '../lib/dates'
+import { formatKr, recipeCost } from '../lib/prices'
+import { seasonInfo } from '../lib/season'
+import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
+
+const healthText = { 1: 'Hyggemad', 2: 'Almindelig', 3: 'Let og sund' } as const
 
 export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () => void; onEdit: () => void }) {
-  const recipe = useData((d) => d.recipes.find((r) => r.id === id))
+  const recipe = useRecipe(id)
   const defaultServings = useData((d) => d.settings.defaultServings)
   const [servings, setServings] = useState<number | null>(null)
   const [planned, setPlanned] = useState<string | null>(null)
@@ -14,6 +19,8 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
   const s = servings ?? recipe.servings
   const factor = s / (recipe.servings || 1)
   const next7 = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i))
+  const cost = recipeCost(recipe)
+  const season = seasonInfo(recipe, new Date().getMonth() + 1)
 
   const addToList = () => {
     recipe.ingredients.forEach((ing) => {
@@ -36,6 +43,27 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
           </span>
         ))}
       </div>
+
+      <div className="facts">
+        <div>
+          <span className="fact-label">Pris</span>
+          <strong>{formatKr(cost.perServing * s)}</strong>
+          <span className="hint">ca. {formatKr(cost.perServing)} pr. person</span>
+        </div>
+        <div>
+          <span className="fact-label">Hovedingrediens</span>
+          <strong>{proteinLabels[proteinOf(recipe)]}</strong>
+          <span className="hint">{healthText[healthOf(recipe)]}</span>
+        </div>
+      </div>
+      {(season.inSeason.length > 0 || season.outOfSeason.length > 0 || season.seasonalDish) && (
+        <p className="season-line">
+          {season.seasonalDish && <strong>Sæsonret lige nu. </strong>}
+          {season.inSeason.length > 0 && <>I sæson: {season.inSeason.join(', ')}. </>}
+          {season.outOfSeason.length > 0 && <>Ikke dansk sæson nu: {season.outOfSeason.join(', ')}.</>}
+        </p>
+      )}
+      {cost.onOffer.length > 0 && <p className="season-line offer-text">På tilbud: {cost.onOffer.join(', ')}</p>}
 
       <div className="detail-actions">
         <button className={`btn secondary${recipe.favorite ? ' fav-on' : ''}`} onClick={() => toggleFavorite(recipe.id)}>

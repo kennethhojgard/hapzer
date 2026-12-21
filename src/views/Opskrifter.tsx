@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { useData } from '../store'
+import { useRecipes } from '../store'
 import { RecipeCard } from '../components/RecipeCard'
 import { Icon } from '../components/Icon'
 
 export function Opskrifter({ onOpenRecipe, onNewRecipe }: { onOpenRecipe: (id: string) => void; onNewRecipe: () => void }) {
-  const recipes = useData((d) => d.recipes)
+  const recipes = useRecipes()
   const [filter, setFilter] = useState<'alle' | 'favoritter'>('alle')
   const list = recipes
     .filter((r) => filter === 'alle' || r.favorite)
