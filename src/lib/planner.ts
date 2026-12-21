@@ -99,6 +99,8 @@ export interface PlanInput {
   busyDays?: Set<string>
   /** Husstandens bedømmelser og hvad de har smagt før */
   taste?: Taste
+  /** Retter der må foreslås (udstyr, allergier og fravalg). Mangler = alle */
+  allowed?: (r: Recipe) => boolean
 }
 
 interface WeekState {
@@ -138,8 +140,8 @@ export interface PlanPick {
 }
 
 export function planWeek(input: PlanInput): PlanPick[] {
-  const { recipes, plan, dateKeys, fillKeys, servings, prefs, seed, busyDays, taste } = input
-  const pool = recipes.filter((r) => !avoidHit(r, prefs.avoid))
+  const { recipes, plan, dateKeys, fillKeys, servings, prefs, seed, busyDays, taste, allowed } = input
+  const pool = recipes.filter((r) => !avoidHit(r, prefs.avoid) && (!allowed || allowed(r)))
   if (!pool.length) return []
   const rand = seededRandom(seed)
   const fill = new Set(fillKeys)

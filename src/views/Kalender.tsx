@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useData, useRecipes, useRemoteLoaded, setMeal, suggestWeek, clearWeek, generateShopping, rerollDay, autofillUpcoming } from '../store'
+import { useData, useRecipes, useRemoteLoaded, useSuitable, setMeal, suggestWeek, clearWeek, generateShopping, rerollDay, autofillUpcoming } from '../store'
 import { useSync } from '../sync/sync'
 import { holidayOf, prefsOf, summarizeWeek } from '../lib/planner'
 import { formatKr } from '../lib/prices'
@@ -13,6 +13,7 @@ import { BusyLine, CalendarWeekBar } from '../components/CalendarWeek'
 import { WeekHealth } from '../components/WeekHealth'
 import { RatingButtons } from '../components/RatingButtons'
 import type { PlannedMeal } from '../types'
+import { EatersField, type Eating } from '../components/EatersField'
 
 const quickNotes = ['Rester', 'Ude at spise', 'Takeaway', 'Hos familie']
 
@@ -195,10 +196,16 @@ function MealPicker({
 }) {
   const recipes = useRecipes()
   const [q, setQ] = useState('')
-  const [servings, setServings] = useState(current?.servings ?? defaultServings)
+  const people = useData((d) => d.settings.people)
+  const suitable = useSuitable()
+  const [eating, setEating] = useState<Eating>({ servings: current?.servings ?? defaultServings, eaters: current?.eaters, guests: current?.guests })
+  const { servings } = eating
+  const [showAll, setShowAll] = useState(false)
   const date = new Date(dateKey + 'T12:00')
-  const filtered = recipes
-    .filter((r) => (r.title + ' ' + r.cuisine + ' ' + r.tags.join(' ')).toLowerCase().includes(q.toLowerCase()))
+  const matching = recipes.filter((r) => (r.title + ' ' + r.cuisine + ' ' + r.tags.join(' ')).toLowerCase().includes(q.toLowerCase()))
+  const unsuitable = matching.filter((r) => !suitable(r, eating.eaters)).length
+  const filtered = matching
+    .filter((r) => showAll || suitable(r, eating.eaters))
     .sort((a, b) => Number(b.favorite) - Number(a.favorite) || a.title.localeCompare(b.title, 'da'))
 
   const choose = (meal: PlannedMeal | null) => {
@@ -208,18 +215,7 @@ function MealPicker({
 
   return (
     <Sheet title={`${dayName(date)} ${shortDate(date)}`} onClose={onClose}>
-      <div className="field-row">
-        <label className="stepper-label">Personer</label>
-        <div className="stepper">
-          <button onClick={() => setServings(Math.max(1, servings - 1))} aria-label="Færre">
-            −
-          </button>
-          <span>{servings}</span>
-          <button onClick={() => setServings(servings + 1)} aria-label="Flere">
-            +
-          </button>
-        </div>
-      </div>
+      <EatersField people={people} value={eating} onChange={setEating} />
       <div className="chip-row">
         {quickNotes.map((n) => (
           <button key={n} className="chip" onClick={() => choose({ note: n, servings })}>
@@ -230,10 +226,15 @@ function MealPicker({
       <input className="input" placeholder="Søg i opskrifter…" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
       <div className="picker-list">
         {filtered.map((r) => (
-          <RecipeCard key={r.id} recipe={r} compact onClick={() => choose({ recipeId: r.id, servings })} />
+          <RecipeCard key={r.id} recipe={r} compact onClick={() => choose({ recipeId: r.id, ...eating })} />
         ))}
         {!filtered.length && <p className="empty">Ingen opskrifter matcher.</p>}
       </div>
+      {unsuitable > 0 && (
+        <button className="text-btn" onClick={() => setShowAll(!showAll)}>
+          {showAll ? 'Skjul retter der ikke passer' : `Vis ${unsuitable} retter der ikke passer (udstyr, allergier eller fravalg)`}
+        </button>
+      )}
       {current && (
         <button className="btn ghost danger full" onClick={() => choose(null)}>
           <Icon name="trash" size={18} /> Fjern fra dagen

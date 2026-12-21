@@ -1,0 +1,82 @@
+import type { Ingredient } from '../types'
+import { Sheet } from './Sheet'
+import { IngredientIcon } from './IngredientIcon'
+import { dailyReference, foodFor } from '../data/foods'
+import { ingredientNutrients } from '../lib/foodNutrition'
+import { allergenLabel, ingredientAllergens } from '../lib/allergens'
+import { formatAmount } from '../lib/ingredients'
+import './household.css'
+
+const fmt = (n: number, digits = 1) => n.toLocaleString('da-DK', { maximumFractionDigits: n >= 10 ? 0 : digits })
+
+const rows: { key: keyof typeof dailyReference | 'fat' | 'carbs'; label: string; unit: string }[] = [
+  { key: 'kcal', label: 'Energi', unit: 'kcal' },
+  { key: 'protein', label: 'Protein', unit: 'g' },
+  { key: 'fat', label: 'Fedt', unit: 'g' },
+  { key: 'carbs', label: 'Kulhydrat', unit: 'g' },
+  { key: 'fiber', label: 'Kostfibre', unit: 'g' },
+  { key: 'vitC', label: 'C-vitamin', unit: 'mg' },
+  { key: 'vitD', label: 'D-vitamin', unit: 'µg' },
+  { key: 'b12', label: 'B12-vitamin', unit: 'µg' },
+  { key: 'folate', label: 'Folat', unit: 'µg' },
+  { key: 'iron', label: 'Jern', unit: 'mg' },
+  { key: 'calcium', label: 'Calcium', unit: 'mg' },
+]
+
+/** Næringsindhold for én ingrediens, pr. 100 g og i den mængde retten bruger */
+export function IngredientInfoSheet({ ingredient, onClose }: { ingredient: Ingredient; onClose: () => void }) {
+  const food = foodFor(ingredient.name)
+  const inDish = ingredientNutrients(ingredient)
+  const allergens = ingredientAllergens(ingredient.name)
+  return (
+    <Sheet title={ingredient.name.charAt(0).toUpperCase() + ingredient.name.slice(1)} onClose={onClose}>
+      <div className="ing-head">
+        <IngredientIcon name={ingredient.name} size="large" />
+        <div>
+          {food ? <strong>{food.name}</strong> : <strong>{ingredient.name}</strong>}
+          {ingredient.amount != null && (
+            <p className="subtle">
+              I retten: {formatAmount(ingredient.amount, ingredient.unit)}
+              {inDish && ` · ca. ${fmt(inDish.grams, 0)} g · ${fmt(inDish.n.kcal, 0)} kcal`}
+            </p>
+          )}
+        </div>
+      </div>
+      {allergens.length > 0 && <p className="allergen-line">Kan indeholde: {allergens.map(allergenLabel).join(', ')}</p>}
+      {food ? (
+        <>
+          <table className="nutri-table">
+            <tbody>
+              <tr>
+                <td>
+                  <strong>Pr. 100 g</strong>
+                </td>
+                <td />
+                <td className="hint">af dagsbehov</td>
+              </tr>
+              {rows.map((r) => {
+                const v = food[r.key]
+                const ref = r.key in dailyReference ? dailyReference[r.key as keyof typeof dailyReference] : undefined
+                return (
+                  <tr key={r.key}>
+                    <td>{r.label}</td>
+                    <td>
+                      {fmt(v)} {r.unit}
+                    </td>
+                    <td>{ref ? `${Math.round((v / ref) * 100)} %` : ''}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+          <p className="hint">
+            Omtrentlige værdier for rå vare ud fra Fødevaredatabanken (DTU) og lignende tabeller. Dagsbehov er for en voksen efter de nordiske
+            anbefalinger.
+          </p>
+        </>
+      ) : (
+        <p className="subtle">Vi har ikke næringsdata for denne vare endnu.</p>
+      )}
+    </Sheet>
+  )
+}

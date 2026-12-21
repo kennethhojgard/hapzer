@@ -1,0 +1,45 @@
+/* Husstand, udstyr, allergier og ingrediens-ikoner. Egen fil, så den ikke blandes med index.css */
+.ing-icon { width: 32px; height: 32px; flex: none; display: inline-grid; place-items: center; border-radius: 10px; background: var(--surface-2); overflow: hidden; font-size: 18px; line-height: 1; }
+.ing-icon img { width: 100%; height: 100%; object-fit: contain; }
+.ing-icon.small { width: 24px; height: 24px; font-size: 14px; border-radius: 8px; }
+.ing-icon.large { width: 72px; height: 72px; font-size: 40px; border-radius: 18px; }
+
+.ingredient-list li.with-icon { grid-template-columns: 32px 80px 1fr auto; align-items: center; cursor: pointer; }
+.ingredient-list li.with-icon .info-dot { color: var(--muted); font-size: 12px; }
+.ingredient-list li.with-icon .warn { color: var(--danger); font-size: 12px; font-weight: 600; }
+
+.shop-label-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.person-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.person-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface-2); }
+.person-avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); font-weight: 700; flex: none; }
+.person-info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.person-info .hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.portion-badge { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--heading); white-space: nowrap; }
+.portion-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 4px; border-top: 1px solid var(--line); }
+
+.group-title { font-size: 13px; font-weight: 700; color: var(--muted); margin: 6px 0 0; text-transform: none; }
+.chip.warn { border-color: var(--danger); color: var(--danger); background: transparent; }
+.chip.small.warn { background: #FDECEC; color: var(--danger); }
+
+.equip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.equip-btn { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); font-weight: 600; font-size: 14px; text-align: left; }
+.equip-btn.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+.equip-btn .e { font-size: 18px; }
+
+.conflict-box { background: #FDECEC; color: #7A1E1E; border-radius: var(--radius-md); padding: 10px 12px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+.allergen-line { font-size: 14px; color: var(--muted); }
+
+.nutri-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.nutri-grid > div { background: var(--surface-2); border-radius: var(--radius-md); padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.nutri-grid strong { font-variant-numeric: tabular-nums; }
+.nutri-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.nutri-table td { padding: 7px 0; border-bottom: 1px solid var(--line); }
+.nutri-table td:nth-child(2), .nutri-table td:nth-child(3) { text-align: right; font-variant-numeric: tabular-nums; }
+.nutri-table td:nth-child(3) { color: var(--muted); width: 70px; }
+.ing-head { display: flex; align-items: center; gap: 14px; }
+
+.eaters { display: flex; flex-direction: column; gap: 8px; }
+.shop-name { align-items: center; }
+.shop-name > .ing-icon + .shop-label { flex: 1; }
+.checked .ing-icon { opacity: .5; }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useData, useRecipes, useTaste } from '../store'
+import { useData, useRecipes, useSuitable, useTaste } from '../store'
 import { averageRating } from '../lib/taste'
 import { RecipeCard } from '../components/RecipeCard'
 import { Icon } from '../components/Icon'
@@ -9,7 +9,12 @@ export function Opskrifter({ onOpenRecipe, onNewRecipe }: { onOpenRecipe: (id: s
   const taste = useTaste()
   const ratings = useData((d) => d.settings.ratings)
   const [filter, setFilter] = useState<'alle' | 'favoritter' | 'elsket' | 'nye'>('alle')
+  // Retter husstanden ikke kan lave (udstyr) eller som nogen ikke tåler, skjules som standard
+  const suitable = useSuitable()
+  const [showAll, setShowAll] = useState(false)
+  const unsuitable = recipes.filter((r) => !suitable(r)).length
   const list = recipes
+    .filter((r) => showAll || suitable(r))
     .filter((r) =>
       filter === 'favoritter' ? r.favorite : filter === 'elsket' ? (averageRating(ratings, r.id) ?? 0) >= 2.5 : filter === 'nye' ? !taste.tried.has(r.id) : true,
     )
@@ -57,6 +62,11 @@ export function Opskrifter({ onOpenRecipe, onNewRecipe }: { onOpenRecipe: (id: s
           </p>
         )}
       </div>
+      {unsuitable > 0 && (
+        <button className="text-btn" onClick={() => setShowAll(!showAll)}>
+          {showAll ? 'Skjul retter der ikke passer til jer' : `${unsuitable} retter er skjult (udstyr, allergier eller fravalg). Vis dem`}
+        </button>
+      )}
     </section>
   )
 }
