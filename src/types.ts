@@ -70,6 +70,8 @@ export interface Settings {
   hiddenRecipes?: string[]
   /** Uger (mandagens dato) der allerede er præudfyldt */
   filledWeeks?: string[]
+  /** Kæder hvis tilbudsaviser bruges, fx ["netto", "lidl"] */
+  offerChains?: string[]
 }
 
 export interface PlanPrefs {

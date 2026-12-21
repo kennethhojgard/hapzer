@@ -5,10 +5,10 @@ import { HouseholdPanel } from '../components/HouseholdPanel'
 import { PlanPrefsPanel } from '../components/PlanPrefsPanel'
 import { GooglePanel } from '../components/GooglePanel'
 import { NotificationsPanel } from '../components/NotificationsPanel'
+import { OffersPanel } from '../components/OffersPanel'
 import { useSync } from '../sync/sync'
 
 const roadmap = [
-  { title: 'Tilbudsaviser', text: 'Ugens tilbud fra Netto, Føtex, Bilka og flere bruges til at foreslå retter.' },
   { title: 'Sundhed og variation', text: 'Næringsdata, flere køkkener og en balanceret uge.' },
 ]
 
@@ -74,6 +74,7 @@ export function Profil() {
       <NotificationsPanel />
 
       <PlanPrefsPanel />
+      <OffersPanel />
 
       {!shared && (
       <div className="panel">
@@ -151,7 +152,7 @@ export function Profil() {
           ))}
         </ul>
       </div>
-      <p className="subtle center">Hapzer · version 0.3</p>
+      <p className="subtle center">Hapzer · version 0.4</p>
     </section>
   )
 }
