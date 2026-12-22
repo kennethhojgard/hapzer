@@ -12,6 +12,7 @@ import { buyable } from '../lib/buyable'
 import { addDays, dayName, shortDate, toKey } from '../lib/dates'
 import { formatKr, recipeCost } from '../lib/prices'
 import { buyableLeftover, cookMinutes } from '../lib/leftovers'
+import { prepAhead } from '../lib/prepAhead'
 import { LeftoverTip } from '../components/LeftoverTip'
 import { seasonInfo } from '../lib/season'
 import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
@@ -46,6 +47,7 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
   const loved = !!recipe.favorite || mine === 3
   // Tiden fra bunden. Med rester fra en tidligere ret går det hurtigere
   const fresh = cookMinutes(recipe, all)
+  const ahead = prepAhead(recipe)
   const restLabels = recipe.ingredients.filter((i) => i.leftover).map((i) => i.leftover!)
   const s = servings ?? (hasPeople ? defaultServings : recipe.servings)
   const conflicts = recipeConflicts(recipe, people)
@@ -97,10 +99,15 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
           <CuisineIcon cuisine={recipe.cuisine} />
           <span className="cuisine-name">{recipe.cuisine}</span>
         </span>
-        <TimeChip minutes={fresh} />
+        <TimeChip minutes={fresh} ahead={!!ahead} />
         <PriceChip kr={cost.perServing} perPerson offer={cost.onOffer.length > 0} />
       </div>
 
+      {ahead && (
+        <p className="hint time-hint">
+          <strong>+ Forarbejde dagen før:</strong> {ahead}
+        </p>
+      )}
       {fresh > recipe.timeMinutes && (
         <p className="hint time-hint">
           Tiden er fra bunden. Med rester af {restLabels.join(' og ')} tager den kun {recipe.timeMinutes} min.
