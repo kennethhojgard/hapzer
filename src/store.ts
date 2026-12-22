@@ -319,7 +319,13 @@ export const suggestWeek = (dateKeys: string[], opts: { replaceAuto?: boolean; s
   const fixed = birthdayFavorites(dateKeys, ctx.recipes)
   const picks = planWeek({ ...ctx, plan: state.plan, dateKeys, fillKeys, fixed, seed: opts.seed ?? `${dateKeys[0]}:${Date.now()}`, busyDays })
   const plan = { ...state.plan }
-  for (const p of picks) plan[p.key] = { recipeId: p.recipeId, servings: ctx.servings, auto: true }
+  for (const p of picks) {
+    // Behold hvem der spiser med, hvis det allerede er valgt for dagen
+    const cur = state.plan[p.key]
+    plan[p.key] = cur?.eaters || cur?.guests
+      ? { recipeId: p.recipeId, servings: cur.servings, eaters: cur.eaters, guests: cur.guests, auto: true }
+      : { recipeId: p.recipeId, servings: ctx.servings, auto: true }
+  }
   commit({ ...state, plan })
   return picks.length
 }

@@ -520,7 +520,9 @@ function MealPicker({
   const friends = useData((d) => d.settings.friends)
   const suitable = useSuitable()
   const [eating, setEating] = useState<Eating>({ servings: current?.servings ?? defaultServings, eaters: current?.eaters, guests: current?.guests })
-  const { servings } = eating
+  const hasMeal = !!(current?.recipeId || current?.note)
+  const sameIds = (a?: string[], b?: string[]) => (a ?? []).slice().sort().join() === (b ?? []).slice().sort().join() && !a === !b
+  const eatersChanged = !sameIds(eating.eaters, current?.eaters) || (eating.guests ?? 0) !== (current?.guests ?? 0) || eating.servings !== (current?.servings ?? defaultServings)
   const [showAll, setShowAll] = useState(false)
   const date = new Date(dateKey + 'T12:00')
   const matching = recipes.filter((r) => !isLeftoverDish(r) && (r.title + ' ' + r.cuisine + ' ' + r.tags.join(' ')).toLowerCase().includes(q.toLowerCase()))
@@ -537,9 +539,25 @@ function MealPicker({
   return (
     <Sheet title={`${dayName(date)} ${shortDate(date)}`} onClose={onClose}>
       <EatersField people={people} friends={friends} value={eating} onChange={setEating} />
+      {eatersChanged && (
+        <button
+          className="btn primary full"
+          onClick={() => {
+            if (hasMeal) choose({ ...current, ...eating })
+            else {
+              // Gem hvem der spiser med, og find en ret der passer til netop dem
+              setMeal(dateKey, { ...eating, auto: true })
+              rerollDay(dateKey)
+              onClose()
+            }
+          }}
+        >
+          <Icon name="check" size={18} /> {hasMeal ? 'Gem' : 'Gem og foreslå en ret'}
+        </button>
+      )}
       <div className="chip-row">
         {quickNotes.map((n) => (
-          <button key={n} className="chip" onClick={() => choose({ note: n, servings })}>
+          <button key={n} className="chip" onClick={() => choose({ note: n, ...eating })}>
             {n}
           </button>
         ))}
