@@ -22,6 +22,7 @@ const tabFromHash = (): Tab => {
   if ((h as string) === 'tilbud') return 'budget'
   if ((h as string) === 'sog') return 'opskrifter'
   if ((h as string) === 'naesteuge') return 'kalender'
+  if ((h as string) === 'indkob/handler') return 'indkob'
   return ['kalender', 'opskrifter', 'indkob', 'budget', 'profil'].includes(h) ? h : 'kalender'
 }
 

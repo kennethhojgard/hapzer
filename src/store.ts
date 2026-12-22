@@ -463,8 +463,8 @@ export const resetStaples = () => updateSettings({ staples: undefined, staplesAd
 export const addShoppingItem = (item: Omit<ShoppingItem, 'id' | 'checked' | 'source'>) =>
   commit({ ...state, shopping: [...state.shopping, { ...item, id: uid(), checked: false, source: 'manual' }] })
 
-export const toggleShoppingItem = (id: string) =>
-  commit({ ...state, shopping: state.shopping.map((i) => (i.id === id ? { ...i, checked: !i.checked } : i)) })
+export const toggleShoppingItem = (id: string, by?: string) =>
+  commit({ ...state, shopping: state.shopping.map((i) => (i.id === id ? { ...i, checked: !i.checked, checkedBy: i.checked ? undefined : by } : i)) })
 
 export const removeShoppingItem = (id: string) =>
   commit({ ...state, shopping: state.shopping.filter((i) => i.id !== id) })

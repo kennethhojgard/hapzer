@@ -137,6 +137,8 @@ export interface ShoppingItem {
   aisle: Aisle
   checked: boolean
   source: 'plan' | 'manual'
+  /** Hvem der lagde varen i kurven (vises i "Jeg handler nu") */
+  checkedBy?: string
 }
 
 export interface Settings {
