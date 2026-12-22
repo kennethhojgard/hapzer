@@ -34,6 +34,7 @@ import { EatersField, type Eating } from '../components/EatersField'
 import { NextWeekCard, NextWeekSheet } from '../components/NextWeek'
 
 const quickNotes = ['Rester', 'Ude at spise', 'Takeaway', 'Hos familie']
+const OUT_NOTES = ['Ude at spise', 'Takeaway', 'Hos familie']
 
 type Mode = 'dag' | 'uge' | 'maaned'
 const modeLabels: Record<Mode, string> = { dag: 'I dag', uge: 'Uge', maaned: 'Måned' }
@@ -356,6 +357,8 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
     const covered = (ing: Ingredient) => leftoverCovered(ing, key, plan, byId)
     return [perServingOn(recipe, covered), cookMinutes(recipe, recipes, covered)]
   }, [recipe, recipes, plan, key])
+  // Dage hvor I ikke spiser hjemme får et fælles billede i stedet for en ret
+  const outNote = meal?.away ? 'Ude at spise' : meal?.note && OUT_NOTES.includes(meal.note) ? meal.note : null
   // I ugevisningen står dagen øverst på hvert kort
   const dateLabel = inWeek ? (
     <span className="day-hero-date">
@@ -410,6 +413,24 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
                 <RatingButtons recipeId={recipe.id} compact />
               </div>
             )}
+          </div>
+        </>
+      ) : outNote ? (
+        <>
+          <div className="day-hero-img out-banner">
+            <img src={`${import.meta.env.BASE_URL}ude-at-spise.svg`} alt="" />
+            {dateLabel}
+            <span className="day-hero-tag">{holiday ? `${holiday.label} · ${outNote}` : outNote}</span>
+          </div>
+          <div className="day-hero-body">
+            <BirthdayLine dateKey={key} />
+            <BusyLine dateKey={key} />
+            <AbsenceBadge dateKey={key} />
+            <div className="action-row">
+              <button className="btn primary" onClick={() => onPick(key)}>
+                <Icon name="edit" size={18} /> Skift
+              </button>
+            </div>
           </div>
         </>
       ) : (
