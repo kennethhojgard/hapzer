@@ -1,3 +1,4 @@
+import { DateField } from './Pickers'
 import { useEffect, useMemo, useState } from 'react'
 import { addCustomOffer, addShoppingItem, pruneCustomOffers, removeCustomOffer, updateSettings, useData, useRecipes } from '../store'
 import { useOffers } from '../offers/offers'
@@ -161,7 +162,7 @@ function OfferForm({ onDone }: { onDone: () => void }) {
         </label>
         <label>
           Gælder til
-          <input className="input" type="date" value={validTo} onChange={(e) => setValidTo(e.target.value)} />
+          <DateField value={validTo} onChange={(v) => setValidTo(v)} />
         </label>
       </div>
       {amount.trim() && !parsed.amount && <p className="error">Skriv mængden som fx 500 g, 1 kg, 1 l eller 4 stk.</p>}

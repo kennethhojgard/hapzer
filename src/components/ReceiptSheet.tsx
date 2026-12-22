@@ -1,3 +1,4 @@
+import { DateField } from './Pickers'
 import { useMemo, useRef, useState } from 'react'
 import { Sheet } from './Sheet'
 import { Icon } from './Icon'
@@ -145,7 +146,7 @@ export function ReceiptSheet({ onClose, startManual = false }: { onClose: () => 
           <div className="field-row">
             <label className="grow">
               Dato
-              <input className="input" type="date" value={date} max={toKey(new Date())} onChange={(e) => setDate(e.target.value)} />
+              <DateField value={date} max={toKey(new Date())} onChange={(v) => setDate(v)} />
             </label>
             <label className="grow">
               Butik

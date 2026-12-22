@@ -1,3 +1,4 @@
+import { TimeField } from './Pickers'
 import { useState } from 'react'
 import { askConfirm } from './Dialog'
 import { BirthdayList } from './BirthdayList'
@@ -123,7 +124,7 @@ export function GooglePanel() {
 
       <div className="field-row">
         <span>Aftensmad kl.</span>
-        <input className="input time" type="time" value={s.dinnerTime} onChange={(e) => updateGoogleSettings({ dinnerTime: e.target.value || '17:30' })} />
+        <TimeField value={s.dinnerTime} onChange={(v) => updateGoogleSettings({ dinnerTime: v || '17:30' })} />
       </div>
       <label className="check-row">
         <input type="checkbox" checked={s.thawEvent} onChange={(e) => updateGoogleSettings({ thawEvent: e.target.checked })} />
@@ -132,7 +133,7 @@ export function GooglePanel() {
       {s.thawEvent && (
         <div className="field-row">
           <span>Påmindelse kl.</span>
-          <input className="input time" type="time" value={s.thawTime} onChange={(e) => updateGoogleSettings({ thawTime: e.target.value || '20:00' })} />
+          <TimeField value={s.thawTime} onChange={(v) => updateGoogleSettings({ thawTime: v || '20:00' })} />
         </div>
       )}
       <label className="check-row">
