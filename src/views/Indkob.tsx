@@ -82,6 +82,7 @@ export function Indkob() {
       },
       (msg) => setHeard(msg),
       () => setListening(false),
+      (partial) => setHeard(partial),
     )
   }
   // Genvejen "Tilføj med stemmen" (hold fingeren på app-ikonet) åbner #indkob/tale
@@ -166,7 +167,7 @@ export function Indkob() {
           </form>
           {(listening || heard) && (
             <p className="speech-hint" role="status">
-              {listening ? 'Lytter … sig fx "tandpasta, mælk og æg"' : heard}
+              {listening ? (heard ? `Hører: ${heard} …` : 'Lytter … sig fx "tandpasta, mælk og æg". Tryk igen for at stoppe.') : heard}
             </p>
           )}
 
