@@ -910,3 +910,13 @@ input[type='checkbox']:focus-visible { outline: 2px solid var(--primary); outlin
 .season-tag { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); box-shadow: 0 0 0 2px var(--surface); }
 .season-pick-head { display: flex; align-items: center; gap: 12px; }
 .season-pick-head p { margin: 0; line-height: 1.4; }
+.fridge-panel h3 { display: flex; align-items: center; gap: 6px; }
+.fridge-panel .hint { margin-top: -6px; }
+.fridge-sub { margin: 0 0 -4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.fridge-items { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fridge-item { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; max-width: 100%; padding: 3px 12px 3px 4px; border-radius: 999px; background: var(--primary-soft); color: var(--heading, var(--text)); font-weight: 600; font-size: 14px; border: 1px solid transparent; }
+.fridge-item > span:not(.ing-icon) { min-width: 0; overflow-wrap: anywhere; }
+.fridge-item .ing-icon.small { width: 30px; height: 30px; border-radius: 50%; background: var(--surface); }
+.fridge-item.add { background: var(--surface-2); border-color: var(--border); color: var(--text); font-weight: 500; }
+.fridge-item.add svg { color: var(--primary); }
+.freezer-panel > .hint { margin-top: -6px; }

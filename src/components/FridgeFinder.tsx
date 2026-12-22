@@ -2,13 +2,16 @@ import { useMemo, useState } from 'react'
 import type { Recipe } from '../types'
 import { useData, useRecipes, useSuitable, pantryOf } from '../store'
 import { FreezerCard } from './FreezerCard'
-import { inPantry, shopName } from '../lib/ingredients'
+import { cap, inPantry, shopName } from '../lib/ingredients'
+import { IngredientIcon } from './IngredientIcon'
 import { isLeftoverDish } from '../lib/leftovers'
 import { ingredientHas as has } from '../lib/fridge'
 import { Icon } from './Icon'
 import { RecipeCard } from './RecipeCard'
 
 const KEY = 'hapzer:fridge'
+// Det, de fleste har liggende og gerne vil bruge op
+const QUICK = ['kylling', 'hakket oksekød', 'æg', 'kartofler', 'ris', 'pasta', 'broccoli', 'gulerødder', 'fløde', 'ost', 'laks', 'bacon']
 const load = (): string[] => {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? '[]')
@@ -50,6 +53,8 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
     setText('')
   }
 
+  const suggestions = QUICK.filter((w) => !items.includes(w)).slice(0, items.length ? 6 : 12)
+
   const hits = useMemo<Hit[]>(() => {
     if (!items.length) return []
     const out: Hit[] = []
@@ -80,31 +85,52 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
   return (
     <>
       <FreezerCard onSearch={addWord} searching={items} />
-      <p className="hint">Skriv det, I har i køleskab, fryser eller skab, der skal bruges. Så finder appen retter, og viser hvad I mangler. Salt, olie og krydderier regnes som noget, I har.</p>
-      <form
-        className="add-row"
-        onSubmit={(e) => {
-          e.preventDefault()
-          add()
-        }}
-      >
-        <input className="input" placeholder="Fx kylling, broccoli, ris" value={text} onChange={(e) => setText(e.target.value)} aria-label="Tilføj noget I har" />
-        <button className="btn primary icon-only" aria-label="Tilføj">
-          <Icon name="plus" />
-        </button>
-      </form>
-      {items.length > 0 && (
-        <div className="chip-row">
-          {items.map((w) => (
-            <button key={w} className="chip small active-filter" onClick={() => save(items.filter((x) => x !== w))} aria-label={`Fjern ${w}`}>
-              {w} <Icon name="close" size={12} />
-            </button>
-          ))}
-          <button className="text-btn small" onClick={() => save([])}>
-            Ryd alt
+      <section className="panel fridge-panel">
+        <h3>
+          <span aria-hidden="true">🥕</span> I køleskabet{items.length ? ` (${items.length})` : ''}
+        </h3>
+        <p className="hint">Vælg det, I har og gerne vil bruge, så finder appen retter og viser, hvad I mangler. Salt, olie og krydderier har I altid.</p>
+        <form
+          className="add-row"
+          onSubmit={(e) => {
+            e.preventDefault()
+            add()
+          }}
+        >
+          <input className="input" placeholder="Fx kylling, broccoli, ris" value={text} onChange={(e) => setText(e.target.value)} aria-label="Tilføj noget I har" />
+          <button className="btn primary icon-only" aria-label="Tilføj">
+            <Icon name="plus" />
           </button>
-        </div>
-      )}
+        </form>
+        {items.length > 0 && (
+          <div className="fridge-items">
+            {items.map((w) => (
+              <button key={w} className="fridge-item" onClick={() => save(items.filter((x) => x !== w))} aria-label={`Fjern ${w}`}>
+                <IngredientIcon name={w} size="small" />
+                <span>{cap(w)}</span>
+                <Icon name="close" size={14} />
+              </button>
+            ))}
+            <button className="text-btn small" onClick={() => save([])}>
+              Ryd alt
+            </button>
+          </div>
+        )}
+        {suggestions.length > 0 && (
+          <>
+            <p className="fridge-sub">{items.length ? 'Har I også' : 'Hurtigt valg'}</p>
+            <div className="fridge-items">
+              {suggestions.map((w) => (
+                <button key={w} className="fridge-item add" onClick={() => addWord(w)} aria-label={`Tilføj ${w}`}>
+                  <IngredientIcon name={w} size="small" />
+                  <span>{cap(w)}</span>
+                  <Icon name="plus" size={14} />
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </section>
       {items.length > 0 && (
         <p className="result-count">{hits.length ? (hits.length >= 40 ? 'De 40 retter, der passer bedst' : `${hits.length} retter bruger noget af det`) : 'Ingen retter bruger det. Prøv et andet ord, fx "kylling" i stedet for "kyllingebryst".'}</p>
       )}
