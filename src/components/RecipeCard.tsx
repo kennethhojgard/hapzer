@@ -5,7 +5,7 @@ import { CuisineIcon } from './CuisineIcon'
 import { Icon } from './Icon'
 import { RecipeImage } from './RecipeImage'
 import { recipeCost } from '../lib/prices'
-import { ThermomixBadge } from './ThermomixBadge'
+import { ThermomixBadge, useHasThermomix } from './ThermomixBadge'
 import { useData, useRecipes } from '../store'
 import { cookMinutes } from '../lib/leftovers'
 import { prepAhead } from '../lib/prepAhead'
@@ -14,6 +14,7 @@ import { isFavorite } from '../lib/taste'
 export function RecipeCard({ recipe, onClick, compact, servings }: { recipe: Recipe; onClick: () => void; compact?: boolean; servings?: number }) {
   const cost = recipeCost(recipe)
   const all = useRecipes()
+  const tm = useHasThermomix()
   const fav = useData((d) => isFavorite(recipe, d.settings.ratings))
   const price = servings ? cost.perServing * servings : cost.perServing
   return (
@@ -22,7 +23,7 @@ export function RecipeCard({ recipe, onClick, compact, servings }: { recipe: Rec
       <span className="recipe-info">
         <span className="recipe-title">
           {recipe.title}
-          {recipe.thermomix && <ThermomixBadge />}
+          {recipe.thermomix && tm && <ThermomixBadge />}
           {fav && (
             <span className="fav">
               <Icon name="heart" size={14} filled />

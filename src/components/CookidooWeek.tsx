@@ -1,17 +1,18 @@
 import type { MealPlan, Recipe } from '../types'
 import { dayName } from '../lib/dates'
-import { ThermomixBadge, recipeLinkLabel } from './ThermomixBadge'
+import { ThermomixBadge, recipeLinkLabel, useHasThermomix } from './ThermomixBadge'
 
 /**
  * Ugens retter der har en Cookidoo-opskrift. Cookidoo har ingen åben forbindelse, så I
  * åbner hver ret og trykker "Tilføj til Min uge" i Cookidoo. Så ligger den klar på Thermomixen.
  */
 export function CookidooWeek({ recipes, plan, dateKeys }: { recipes: Recipe[]; plan: MealPlan; dateKeys: string[] }) {
+  const tm = useHasThermomix()
   const byId = new Map(recipes.map((r) => [r.id, r]))
   const rows = dateKeys
     .map((k) => ({ k, r: plan[k]?.recipeId ? byId.get(plan[k].recipeId!) : undefined }))
     .filter((x): x is { k: string; r: Recipe } => !!x.r?.url && !!x.r.thermomix)
-  if (!rows.length) return null
+  if (!tm || !rows.length) return null
   return (
     <div className="panel cookidoo-week">
       <div className="field-row">

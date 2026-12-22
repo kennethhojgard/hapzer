@@ -6,7 +6,7 @@ import { CuisineIcon } from '../components/CuisineIcon'
 import { useData, useRecipe, useRecipes, setLoved, deleteRecipe, setMeal, addShoppingItem } from '../store'
 import { Sheet } from '../components/Sheet'
 import { Icon } from '../components/Icon'
-import { ThermomixBadge, recipeLinkLabel } from '../components/ThermomixBadge'
+import { ThermomixBadge, recipeLinkLabel, useHasThermomix, visibleUrl } from '../components/ThermomixBadge'
 import { formatAmount, guessAisle, scaleIngredient } from '../lib/ingredients'
 import { buyable } from '../lib/buyable'
 import { addDays, dayName, shortDate, toKey } from '../lib/dates'
@@ -52,6 +52,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: strin
   const [sharing, setSharing] = useState(false)
   const [timeInfo, setTimeInfo] = useState(false)
   const me = useRater()
+  const tm = useHasThermomix()
   const all = useRecipes()
   const mine = useData((d) => d.settings.ratings?.[id]?.[me])
   if (!recipe) return null
@@ -70,7 +71,8 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: strin
   const next7 = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i))
   const cost = recipeCost(recipe)
   const season = seasonInfo(recipe, new Date().getMonth() + 1)
-  const story = shortStory(recipe, all)
+  const story = shortStory(recipe, all, tm)
+  const link = visibleUrl(recipe.url, tm)
   const portionText = hasPeople ? `${formatPortions(s)} portioner` : `${s} personer`
 
   const addToList = () => {
@@ -109,7 +111,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: strin
         <PhotoCredit recipe={recipe} />
       </div>
       <div className="detail-meta detail-chips">
-        {recipe.thermomix && <ThermomixBadge large />}
+        {recipe.thermomix && tm && <ThermomixBadge large />}
         <span className="chip cuisine-chip">
           <CuisineIcon cuisine={recipe.cuisine} />
           <span className="cuisine-name">{recipe.cuisine}</span>
@@ -156,9 +158,9 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: strin
           <Icon name="list" size={20} /> Tilbered
         </button>
       )}
-      {recipe.url && (
-        <a className={`btn ${recipe.steps.length ? 'secondary' : 'primary'} full recipe-link`} href={recipe.url} target="_blank" rel="noopener noreferrer">
-          {recipeLinkLabel(recipe.url)}
+      {link && (
+        <a className={`btn ${recipe.steps.length ? 'secondary' : 'primary'} full recipe-link`} href={link} target="_blank" rel="noopener noreferrer">
+          {recipeLinkLabel(link)}
         </a>
       )}
 
@@ -208,8 +210,8 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: strin
         <>
           <h3>Fremgangsmåde</h3>
           <p className="subtle">
-            {recipe.url
-              ? `Fremgangsmåden står i opskriften. Tryk "${recipeLinkLabel(recipe.url)}" øverst.`
+            {link
+              ? `Fremgangsmåden står i opskriften. Tryk "${recipeLinkLabel(link)}" øverst.`
               : 'Der er ingen fremgangsmåde endnu. Tryk Rediger for at skrive den eller tilføje et link.'}
           </p>
         </>
