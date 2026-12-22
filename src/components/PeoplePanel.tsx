@@ -103,6 +103,7 @@ function PersonRow({ p, onClick, badge }: { p: Person; onClick: () => void; badg
 export function FriendsPanel() {
   const friends = useData((d) => d.settings.friends) ?? []
   const [editing, setEditing] = useState<Person | null>(null)
+  const [open, setOpen] = useState(false)
 
   const save = (p: Person) => {
     const exists = friends.some((x) => x.id === p.id)
@@ -113,16 +114,36 @@ export function FriendsPanel() {
   return (
     <div className="panel">
       <h3>Venner og familie</h3>
-      <p className="subtle">
-        Tilføj dem, der tit kommer til middag. Vælg dem under "Hvem spiser med" på dagen, så kommer deres allergier og fravalg med, og portionerne passer. Del
-        et link, så de selv kan rette deres præferencer.
-      </p>
-      {friends.length > 0 && (
+      {friends.length === 0 || open ? (
+        <p className="subtle">
+          Tilføj dem, der tit kommer til middag. Vælg dem under "Hvem spiser med" på dagen, så kommer deres allergier og fravalg med, og portionerne passer. Del
+          et link, så de selv kan rette deres præferencer.
+        </p>
+      ) : (
+        <p className="subtle">Tryk på en for at rette alder, allergier og fravalg.</p>
+      )}
+      {friends.length > 0 && !open && (
+        <div className="friend-chips">
+          {friends.map((p) => (
+            <button key={p.id} className="friend-chip" onClick={() => setEditing(p)}>
+              <span className="person-avatar small">{p.name.charAt(0).toUpperCase() || '?'}</span>
+              <span className="friend-chip-name">{p.name || 'Uden navn'}</span>
+              {(p.allergens?.length ?? 0) > 0 && <span className="friend-chip-dot" aria-label="Har allergier" />}
+            </button>
+          ))}
+        </div>
+      )}
+      {friends.length > 0 && open && (
         <ul className="person-list">
           {friends.map((p) => (
             <PersonRow key={p.id} p={p} onClick={() => setEditing(p)} badge={p.shareToken ? '🔗' : formatPortions(personFactor(p))} />
           ))}
         </ul>
+      )}
+      {friends.length > 0 && (
+        <button className="text-btn friend-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
+          {open ? 'Vis kompakt' : 'Vis detaljer'} <Icon name={open ? 'chevronUp' : 'chevronDown'} size={16} />
+        </button>
       )}
       <button className="btn secondary" onClick={() => setEditing({ id: uid(), name: '', activity: 'normal', friend: true })}>
         <Icon name="plus" size={18} /> Tilføj ven eller familie

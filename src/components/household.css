@@ -94,3 +94,11 @@
 .guest-name-row .btn {
   flex: none;
 }
+
+/* Venner og familie: kompakt visning */
+.friend-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.friend-chip { position: relative; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 44px; padding: 4px 14px 4px 4px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-weight: 600; }
+.person-avatar.small { width: 34px; height: 34px; font-size: 15px; }
+.friend-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.friend-chip-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+.friend-toggle { display: inline-flex; align-items: center; gap: 4px; margin: 6px 0 10px; font-weight: 600; color: var(--primary); }
