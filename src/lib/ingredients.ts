@@ -2,6 +2,7 @@ import type { Aisle, Ingredient, MealPlan, Recipe, ShoppingItem } from '../types
 import { uid } from './id'
 import { buyable } from './buyable'
 import { needsBuying } from './leftovers'
+import { pieceWeightOf } from './nutrition'
 
 /** Stort begyndelsesbogstav til visning (data gemmes uændret) */
 export const cap = (s: string) => (s ? s.charAt(0).toLocaleUpperCase('da-DK') + s.slice(1) : s)
@@ -188,7 +189,7 @@ export const buildPlanItems = (
       // En kvist, en skefuld eller "3 cm" køber man ikke: vis kun varen
       const plain = clean.measured || SPOON.has((scaled.unit ?? '').toLowerCase())
       const n = plain ? { amount: undefined, unit: '' } : normalize(scaled.amount, scaled.unit)
-      const k = `${name}|${n.unit}`
+      const k = `${name}|${n.unit}`.replace(/(dåse|pose|pakke|bakke|bundt|glas)(r|er)?$/, '$1').replace(/\|stk\.?$/, '|')
       const prev = acc.get(k)
       if (prev) {
         if (n.amount != null) {
@@ -196,8 +197,49 @@ export const buildPlanItems = (
           prev.hasAmount = true
         }
       } else {
-        acc.set(k, { name, amount: n.amount, unit: n.unit, hasAmount: n.amount != null })
+        acc.set(k, { name, amount: n.amount, unit: k.slice(k.indexOf('|') + 1), hasAmount: n.amount != null })
       }
+    }
+  }
+  // Samme vare i forskellige enheder (fx "2 løg" og "75 g løg"): læg dem sammen til én linje
+  const toG: Record<string, number> = { g: 1, kg: 1000 }
+  const toMl: Record<string, number> = { ml: 1, dl: 100, l: 1000 }
+  const PIECE = new Set(['', 'stk', 'fed', 'bundt', 'dåse'])
+  // Mejerivarer o.l. vejer ca. 1 g pr. ml
+  const LIQUID = /mælk|yoghurt|fløde|creme fraiche|skyr|kefir|kærnemælk|bouillon|vand|juice|saft|vin\b/
+  // Typisk vægt pr. stk for varer, som næringsberegningen ikke har
+  const EXTRA_PW: [string, number][] = [['kartof', 100], ['lime', 70], ['citron', 100], ['ingefær', 50]]
+  const byName = new Map<string, string[]>()
+  for (const [k, v] of acc) if (v.hasAmount) byName.set(v.name, [...(byName.get(v.name) ?? []), k])
+  for (const [name, keys] of byName) {
+    if (keys.length < 2) continue
+    const entries = keys.map((k) => ({ k, v: acc.get(k)! }))
+    const piece = entries.find((e) => PIECE.has(e.v.unit))
+    const pw = pieceWeightOf(name) ?? EXTRA_PW.find(([w]) => name.includes(w))?.[1]
+    const liquid = LIQUID.test(name)
+    if (piece) {
+      const per = piece.v.unit === 'bundt' ? 50 : piece.v.unit === 'fed' ? 5 : piece.v.unit === 'dåse' ? 400 : pw
+      for (const e of entries) {
+        if (e === piece || !acc.has(e.k)) continue
+        // Et bæger creme fraiche o.l. er ca. 2 dl
+        const g = toG[e.v.unit] != null ? (e.v.amount ?? 0) * toG[e.v.unit] : liquid && toMl[e.v.unit] != null ? (e.v.amount ?? 0) * toMl[e.v.unit] : undefined
+        const perHere = liquid && toMl[e.v.unit] != null && !piece.v.unit ? 200 : per
+        if (perHere && g != null) {
+          // Gram om til stk/fed/bundt ud fra en typisk vægt
+          piece.v.amount = (piece.v.amount ?? 0) + g / perHere
+          acc.delete(e.k)
+        }
+      }
+    }
+    // Gram og kilo, ml/dl/l: saml i den mindste enhed. Væsker i gram regnes om til ml
+    for (const [table, unit] of [[toG, 'g'], [toMl, 'ml']] as const) {
+      const fits = (u: string) => table[u] != null || (unit === 'ml' && liquid && toG[u] != null)
+      const same = entries.filter((e) => acc.has(e.k) && fits(e.v.unit))
+      if (same.length < 2) continue
+      const total = same.reduce((sum, e) => sum + (e.v.amount ?? 0) * (table[e.v.unit] ?? toG[e.v.unit]), 0)
+      same.forEach((e) => acc.delete(e.k))
+      const n = normalize(total, unit)
+      acc.set(`${name}|${n.unit}`, { name, amount: n.amount, unit: n.unit, hasAmount: true })
     }
   }
   // Samme vare med og uden mængde: behold kun den med mængde
