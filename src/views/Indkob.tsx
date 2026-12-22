@@ -8,7 +8,6 @@ import { Sheet } from '../components/Sheet'
 import { ReceiptSheet } from '../components/ReceiptSheet'
 import { Icon } from '../components/Icon'
 import { IngredientIcon } from '../components/IngredientIcon'
-import { ShopOnlineSheet } from '../components/ShopOnlineSheet'
 import { offerFor } from '../lib/prices'
 import { useOffers } from '../offers/offers'
 import { TopBanner } from '../components/TopBanner'
@@ -42,7 +41,6 @@ export function Indkob() {
   const [tab, setTab] = useState<'indkob' | 'basis'>('indkob')
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
-  const [shopping, setShopping] = useState(false)
   const [skipped, setSkipped] = useState<string[]>([])
   const done = items.filter((i) => i.checked).length
   useOffers() // tegn listen igen, når tilbuddene ændres
@@ -130,13 +128,8 @@ export function Indkob() {
             </button>
           </div>
 
-          {skipped.length > 0 && <p className="hint pantry-hint">Ikke med, fordi I altid har det hjemme: {skipped.join(', ')}. Ret listen under Basisvarer.</p>}
+          {skipped.length > 0 && <p className="hint pantry-hint">Ikke med, fordi I altid har det hjemme: {skipped.join(', ')}.</p>}
 
-          {items.length > done && (
-            <button className="btn primary full shop-online-btn" onClick={() => setShopping(true)}>
-              <Icon name="indkob" size={18} /> Læg i kurv hos Nemlig eller Bilka
-            </button>
-          )}
 
           {items.length > 0 && (
             <div className="list-toolbar">
@@ -216,7 +209,6 @@ export function Indkob() {
           )}
         </>
       )}
-      {shopping && <ShopOnlineSheet onClose={() => setShopping(false)} />}
       {settings && (
         <Sheet title="Indstillinger for indkøb" onClose={() => setSettings(false)}>
           <ShopDaysPanel />
