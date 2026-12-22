@@ -109,7 +109,7 @@ const rows: Row[] = [
   ['Pølser', ['pølse', 'medister', 'chorizo', 'salami'], 100, 219, 12.2, 17.4, 3.2, 0.2, 0, 0.41, 0.75, 3.7, 1.6, 41, 982],  // Medisterpølse, rå
   ['Svinekød (magert)', ['mørbrad', 'svinekam', 'kotelet', 'schnitzel', 'strimler af svin'], 500, 115, 21, 3.3, 0.08, 0, 0, 0.29, 0.6, 2.3, 1, 8, 771],  // Grisekød, mørbrad, afpudset, rå
   ['Hakket svinekød (8-12 %)', ['hakket svin', 'svinekød', 'svinenakke', 'nakkefilet'], 500, 169, 18.9, 10.4, 0, 0, -1, 0.59, 0.72, 4.3, 0.88, 7.7, 1612],  // Grisekød, hakket, 10-15% fedt, råt
-  ['Oksekød (magert)', ['oksebov', 'strimler', 'bøf', 'entrecote', 'roastbeef', 'culotte', 'tykkam', 'flanksteak', 'mørbrad af okse', 'højreb', 'inderlår'], 500, 125, 22, 4.3, 0, 0, 0, 0.4, 1.4, 7, 2.1, 5, 818],  // Oksekød, uspec., helt magert, råt
+  ['Oksekød (magert)', ['oksebov', 'strimler', 'bøf', 'entrecote', 'roastbeef', 'culotte', 'tykkam', 'flanksteak', 'mørbrad af okse', 'højreb', 'inderlår', 'tyndsteg', 'oksesteg', 'oksemørbrad'], 500, 125, 22, 4.3, 0, 0, 0, 0.4, 1.4, 7, 2.1, 5, 818],  // Oksekød, uspec., helt magert, råt
   ['Hakket oksekød (8-12 %)', ['hakket okse', 'hakket kalv', 'oksekød', 'okse', 'kalv', 'hakket'], 500, 173, 20, 10.3, 0, 0, 0, 0.73, 1.9, 7.1, 2.1, 6.2, 1739],  // Oksekød, hakket, 8-12% fedt, rå
   ['Kalkun', ['kalkun'], 500, 105, 21, 2.2, 0, 0, 0, 0, 2, 15, 0.77, 10, 732],  // Kalkun, kød, rå
   ['Lam', ['lam'], 500, 330, 13.9, 30, 0, 0, 1, 0.4, 1.2, 2, 1.5, 20, 1234],  // Lammekød, uspec., råt
