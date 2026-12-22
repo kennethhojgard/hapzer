@@ -28,11 +28,13 @@ const stepMinutes = (step: string): number | null => {
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
+const RING = 2 * Math.PI * 44
+
 /** Fremgangsmåden ét trin ad gangen på hele skærmen. Skærmen holdes tændt imens */
 export function CookMode({ recipe, factor, portions, onClose }: { recipe: Recipe; factor: number; portions: string; onClose: () => void }) {
   const total = recipe.steps.length + 1
   const [i, setI] = useState(0)
-  const [timer, setTimer] = useState<{ step: number; end: number } | null>(null)
+  const [timer, setTimer] = useState<{ step: number; end: number; total: number } | null>(null)
   const [now, setNow] = useState(Date.now())
   const touch = useRef<number | null>(null)
 
@@ -145,18 +147,42 @@ export function CookMode({ recipe, factor, portions, onClose }: { recipe: Recipe
                 className="btn secondary cook-timer-btn"
                 onClick={() => {
                   unlockAlarm()
-                  setTimer({ step: i, end: Date.now() + mins * 60000 })
+                  setTimer({ step: i, end: Date.now() + mins * 60000, total: mins * 60 })
                 }}
               >
                 ⏱ Start {mins} min
               </button>
             )}
             {timer?.step === i && (
-              <div className={`cook-timer${left === 0 ? ' done' : ''}`}>
-                <strong>{left === 0 ? 'Tiden er gået' : clock(left)}</strong>
-                <button className="text-btn" onClick={() => setTimer(null)}>
-                  Stop
-                </button>
+              <div className={`cook-timer${left === 0 ? ' done' : ''}`} role="timer" aria-live="polite">
+                <svg className="cook-ring" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle cx="50" cy="50" r="44" className="track" />
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="44"
+                    className="bar"
+                    strokeDasharray={RING}
+                    strokeDashoffset={left === 0 ? 0 : RING * (1 - left / timer.total)}
+                  />
+                </svg>
+                <div className="cook-timer-text">
+                  <span className="cook-timer-label">{left === 0 ? 'Færdig' : 'Timer'}</span>
+                  <strong>{left === 0 ? '0:00' : clock(left)}</strong>
+                </div>
+                <div className="cook-timer-actions">
+                  {left > 0 && (
+                    <button
+                      className="cook-timer-add"
+                      onClick={() => setTimer({ ...timer, end: timer.end + 60000, total: timer.total + 60 })}
+                    >
+                      +1 min
+                    </button>
+                  )}
+                  <button className="cook-timer-stop" onClick={() => setTimer(null)}>
+                    {left === 0 ? 'Stop alarm' : 'Stop'}
+                  </button>
+                </div>
               </div>
             )}
           </>

@@ -14,7 +14,7 @@
   margin-left: auto; border: 0; border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 700;
   background: var(--primary-soft); color: var(--primary); cursor: pointer; white-space: nowrap;
 }
-.cook-timer-pill.done, .cook-timer.done strong { color: var(--danger); }
+.cook-timer-pill.done { color: var(--danger); }
 .cook-progress { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; flex: none; }
 .cook-progress span { display: block; height: 100%; background: var(--primary); border-radius: inherit; transition: width 0.25s ease; }
 .cook-card {
@@ -33,8 +33,31 @@
 .cook-used { padding-top: 12px; border-top: 1px solid var(--line); }
 .cook-used li { color: var(--primary); font-weight: 600; }
 .cook-timer-btn { align-self: flex-start; }
-.cook-timer { display: flex; align-items: center; gap: 16px; }
-.cook-timer strong { font-family: var(--font-heading); font-size: 36px; color: var(--primary); font-variant-numeric: tabular-nums; }
+.cook-timer {
+  display: grid; grid-template-columns: 64px 1fr; grid-template-areas: 'ring text' 'act act'; align-items: center; gap: 12px 14px;
+  padding: 14px; border-radius: 22px; background: var(--primary-soft); color: var(--primary);
+}
+.cook-ring { grid-area: ring; width: 64px; height: 64px; transform: rotate(-90deg); }
+.cook-ring circle { fill: none; stroke-width: 9; }
+.cook-ring .track { stroke: color-mix(in srgb, currentColor 18%, transparent); }
+.cook-ring .bar { stroke: currentColor; stroke-linecap: round; transition: stroke-dashoffset 0.5s linear; }
+.cook-timer-text { grid-area: text; display: flex; flex-direction: column; min-width: 0; }
+.cook-timer-label { white-space: nowrap; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8; }
+.cook-timer-text strong { font-family: var(--font-heading); font-size: 34px; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cook-timer-actions { grid-area: act; display: flex; gap: 10px; }
+.cook-timer-actions button {
+  flex: 1; min-height: 44px; border-radius: 999px; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; white-space: nowrap;
+}
+.cook-timer-add { border: 1.5px solid currentColor; background: transparent; color: inherit; }
+.cook-timer-stop { border: 0; background: var(--primary); color: #fff; }
+.cook-timer.done { background: var(--danger-bg); color: var(--danger); animation: cook-pulse 1.2s ease-in-out infinite; }
+.cook-timer.done .cook-timer-stop { background: var(--danger); }
+@keyframes cook-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--danger) 25%, transparent); } }
+@media (min-width: 380px) {
+  .cook-timer { grid-template-columns: 64px 1fr auto; grid-template-areas: 'ring text act'; }
+  .cook-timer-actions { flex-direction: column; gap: 8px; }
+  .cook-timer-actions button { min-height: 40px; padding: 0 16px; font-size: 15px; }
+}
 .cook-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; flex: none; }
 .cook-actions .btn { min-height: 56px; font-size: 18px; }
 .cook-card:has(.cook-ingredients) { justify-content: flex-start; }
