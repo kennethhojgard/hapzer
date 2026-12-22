@@ -167,6 +167,15 @@ export const toggleFavorite = (id: string) => {
   if (r) commit({ ...state, recipes: [{ ...r, favorite: true }, ...state.recipes] })
 }
 
+/** Hjertet på opskriften: favorit + "elsker", så madplanen lærer af det */
+export const setLoved = (id: string, person: string, on: boolean) => {
+  const r = allRecipes(state).find((x) => x.id === id)
+  if (r && !!r.favorite !== on) toggleFavorite(id)
+  const mine = state.settings.ratings?.[id]?.[person]
+  if (on) rateRecipe(id, person, 3)
+  else if (mine === 3) rateRecipe(id, person, null)
+}
+
 // ---------- Madplan ----------
 export const setMeal = (dateKey: string, meal: PlannedMeal | null) => {
   const plan = { ...state.plan }

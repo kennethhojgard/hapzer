@@ -3,7 +3,7 @@ import { TimeChip } from '../components/TimeChip'
 import { PriceChip } from '../components/PriceChip'
 import { useState } from 'react'
 import { CuisineIcon } from '../components/CuisineIcon'
-import { useData, useRecipe, toggleFavorite, deleteRecipe, setMeal, addShoppingItem } from '../store'
+import { useData, useRecipe, setLoved, deleteRecipe, setMeal, addShoppingItem } from '../store'
 import { Sheet } from '../components/Sheet'
 import { Icon } from '../components/Icon'
 import { ThermomixBadge, recipeLinkLabel } from '../components/ThermomixBadge'
@@ -16,7 +16,7 @@ import { LeftoverTip } from '../components/LeftoverTip'
 import { seasonInfo } from '../lib/season'
 import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
 import { dishNutrition } from '../lib/nutrition'
-import { OthersRatings, RatingButtons } from '../components/RatingButtons'
+import { useRater } from '../components/RatingButtons'
 import { IngredientIcon } from '../components/IngredientIcon'
 import { IngredientInfoSheet } from '../components/IngredientInfoSheet'
 import { allergenLabel, ingredientAllergens, recipeAllergens, recipeConflicts } from '../lib/allergens'
@@ -39,7 +39,10 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
   const [planned, setPlanned] = useState<string | null>(null)
   const [info, setInfo] = useState<Ingredient | null>(null)
   const [cooking, setCooking] = useState(false)
+  const me = useRater()
+  const mine = useData((d) => d.settings.ratings?.[id]?.[me])
   if (!recipe) return null
+  const loved = !!recipe.favorite || mine === 3
   const s = servings ?? (hasPeople ? defaultServings : recipe.servings)
   const conflicts = recipeConflicts(recipe, people)
   const missing = missingEquipment(recipe, equipment)
@@ -71,7 +74,17 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
   return (
     <Sheet title={recipe.title} onClose={onClose}>
       <div className="detail-hero">
-        <RecipeImage recipe={recipe} size="hero" />
+        <div className="hero-wrap">
+          <RecipeImage recipe={recipe} size="hero" />
+          <button
+            className={`hero-heart${loved ? ' on' : ''}`}
+            aria-pressed={loved}
+            aria-label={loved ? 'Fjern fra favoritter' : 'Gør til favorit'}
+            onClick={() => setLoved(recipe.id, me, !loved)}
+          >
+            <Icon name="heart" size={24} filled={loved} />
+          </button>
+        </div>
         <PhotoCredit recipe={recipe} />
       </div>
       <div className="detail-meta detail-chips">
@@ -175,18 +188,10 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
       {planned && <p className="toast-inline">{planned}</p>}
 
       <div className="detail-actions">
-        <button className={`btn secondary${recipe.favorite ? ' fav-on' : ''}`} onClick={() => toggleFavorite(recipe.id)}>
-          <Icon name="heart" size={18} filled={recipe.favorite} /> {recipe.favorite ? 'Favorit' : 'Gør til favorit'}
-        </button>
         <button className="btn secondary" onClick={onEdit}>
           <Icon name="edit" size={18} /> Rediger
         </button>
       </div>
-
-      <h3>Hvad synes du?</h3>
-      <RatingButtons recipeId={recipe.id} />
-      <OthersRatings recipeId={recipe.id} />
-      <p className="hint">Madplanen lærer af jeres bedømmelser: flere retter som dem I elsker, og ikke dem I siger nej tak til.</p>
 
       <h3>Pris og sundhed</h3>
       <div className="facts">
