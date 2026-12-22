@@ -310,7 +310,7 @@ const defs: Def[] = [
   ['kartoffelporresuppe', 'Kartoffel-porresuppe med sprødt bacon', 'Fransk', 35, 'svin', 2, ['billig', 'vinter'],
     ['1 kg kartofler', '3 porrer', '1 løg', '1,5 l bouillon', '1 dl madlavningsfløde', '150 g bacon i tern', '500 g brød'],
     ['Svits løg og porre, tilsæt kartofler og bouillon og kog 20 min.', 'Blend suppen og rør fløde i.', 'Top med sprødt bacon og server med brød.'], [9, 10, 11, 12, 1, 2, 3, 4]],
-  ['gazpacho', 'Gazpacho med brød og serranoskinke', 'Spansk', 20, 'svin', 3, ['sommer', 'hurtig'],
+  ['gazpacho', 'Gazpacho med brød og serranoskinke', 'Spansk', 80, 'svin', 3, ['sommer'],
     ['1 kg tomater', '1 agurk', '1 peberfrugt', '1 rødløg', '2 fed hvidløg', '1 dl olivenolie', '2 spsk eddike', '100 g serranoskinke', '500 g brød'],
     ['Blend tomater, agurk, peberfrugt, løg, hvidløg, olie og eddike.', 'Smag til og stil suppen koldt i mindst 1 time.', 'Server med brød og skinke.'], [7, 8]],
   // ---------- Flere køkkener at udforske ----------
