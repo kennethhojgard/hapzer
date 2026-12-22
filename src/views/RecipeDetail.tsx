@@ -28,6 +28,7 @@ import { PhotoCredit, RecipeImage } from '../components/RecipeImage'
 import { CookMode } from '../components/CookMode'
 import { PortionInfoSheet } from '../components/PortionInfoSheet'
 import { TimeInfoSheet } from '../components/TimeInfoSheet'
+import { PriceInfoSheet } from '../components/PriceInfoSheet'
 import { ShareRecipeSheet, recipeText } from '../components/ShareRecipeSheet'
 import { shortStory } from '../lib/summary'
 
@@ -51,6 +52,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: strin
   const [portionInfo, setPortionInfo] = useState(false)
   const [sharing, setSharing] = useState(false)
   const [timeInfo, setTimeInfo] = useState(false)
+  const [priceInfo, setPriceInfo] = useState(false)
   const me = useRater()
   const tm = useHasThermomix()
   const all = useRecipes()
@@ -119,7 +121,9 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: strin
         <button className="chip-btn" onClick={() => setTimeInfo(true)} aria-label="Se hvordan tiden er regnet ud">
           <TimeChip minutes={fresh} ahead={!!ahead} />
         </button>
-        <PriceChip kr={cost.perServing} perPerson offer={cost.onOffer.length > 0} />
+        <button className="chip-btn" onClick={() => setPriceInfo(true)} aria-label="Se hvordan prisen er regnet ud">
+          <PriceChip kr={cost.perServing} perPerson offer={cost.onOffer.length > 0} />
+        </button>
       </div>
 
       {shared && (
@@ -196,6 +200,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: strin
       </ul>
       <p className="hint">Tryk på en ingrediens for at se kalorier, vitaminer og mineraler.</p>
       {cooking && <CookMode recipe={recipe} factor={factor} portions={portionText} onClose={() => setCooking(false)} />}
+      {priceInfo && <PriceInfoSheet recipe={recipe} onClose={() => setPriceInfo(false)} />}
       {timeInfo && <TimeInfoSheet recipe={recipe} all={all} onClose={() => setTimeInfo(false)} />}
       {sharing && <ShareRecipeSheet recipe={recipe} text={recipeText(recipe, factor, portionText, story)} onClose={() => setSharing(false)} />}
       {portionInfo && <PortionInfoSheet recipe={recipe} onClose={() => setPortionInfo(false)} />}
