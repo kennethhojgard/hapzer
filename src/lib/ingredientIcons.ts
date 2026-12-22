@@ -4,7 +4,7 @@ import { proteinOf } from './planner'
 /**
  * Ikoner til ingredienser. Husstandens egne tegnede ikoner ligger i public/ingredients/<slug>.webp
  * (160 px). Har en ingrediens ikke sit eget ikon endnu, bruges en emoji, der ligner varen,
- * ellers en neutral kurv (fx porre, pastinak, knoldselleri, rødbede), hellere end en forkert grøntsag.
+ * ellers en neutral kurv, hellere end en forkert grøntsag.
  * Nyt ikon: læg filen i public/ingredients og tilføj en linje i drawn herunder.
  */
 
@@ -19,9 +19,33 @@ const drawn: [string, string[]][] = [
   ['frisk-koriander', ['koriander']],
   ['hoensefond', ['hønsefond', 'kyllingefond', 'hønsebouillon', 'kyllingebouillon', 'fond', 'bouillon']],
   ['hel-kylling', ['kylling', 'høne']],
+  ['hvid-fisk', ['torsk', ' sej', 'kuller', 'rødspætte', 'kulmule', 'hornfisk', 'fiskefars', 'hvid fisk', 'pangasius', 'fiskefilet', ' fisk']],
+  ['rejer', ['reje', 'scampi']],
+  ['hakket-oksekoed', ['hakket okse', 'hakket kalv', 'hakket svin', 'hakket gris', 'hakket lam', 'hakket kød', 'oksefars', 'svinefars']],
+  ['lammekoed', ['lamme', ' lam ', ' lam,']],
+  ['oksekoed', ['okse', 'tyndsteg', 'inderlår', 'entrecote', 'roastbeef', 'flanksteak', 'bøf', 'kalveskank', 'kalvekød', 'kalvefilet']],
+  ['svinekoed', ['svine', 'mørbrad', 'kotelet', 'nakkekotelet', 'nakkesteg', 'hamburgerryg', 'flæskesteg', 'stegeflæsk', 'pulled pork', 'ribbensteg']],
+  ['poelser', ['pølse', 'medister', 'chorizo']],
   ['hel-and', [' and ', 'andebryst', 'andelår', 'hel and', 'andesteg']],
   ['sorte-boenner', ['sorte bønner']],
   ['rosenkaal', ['rosenkål']],
+  ['porre', ['porre']],
+  ['hvidkaal', ['hvidkål', 'spidskål', 'savojkål', 'kinakål', 'coleslaw']],
+  ['broccoli', ['broccoli', 'brocoli']],
+  ['aubergine', ['aubergine']],
+  ['hvidloeg', ['hvidløg']],
+  ['loeg', ['løg']],
+  ['nudler', ['nudl', 'ramen', 'udon', 'soba']],
+  ['kikaerter', ['kikært']],
+  ['boenner', ['bønne']],
+  ['linser', ['linse']],
+  ['svampe', ['svamp', 'champignon', 'kantarel', 'portobello', 'shiitake', 'karl johan']],
+  ['asparges', ['asparges']],
+  ['spinat', ['spinat']],
+  ['roedbeder', ['rødbede']],
+  ['rodfrugter', ['pastinak', 'knoldselleri', 'persillerod', 'rodfrugt', 'jordskok']],
+  ['citron', ['citron']],
+  ['ost', [' ost', 'ost ', 'ost,', 'oste', 'cheddar', 'gouda', 'emmentaler', 'gruy']],
   ['roedkaal', ['rødkål']],
   ['rugbroed', ['rugbrød']],
   ['guleroedder', ['gulerod', 'gulerødder']],
@@ -53,6 +77,13 @@ const notIcon: Record<string, string[]> = {
   tomat: ['tomatpure', 'tørrede tomater', 'makrel i tomat', 'tomatpuré', 'flåede', 'hakkede tomater', 'passata', 'ketchup', 'soltørrede', 'tomatsauce'],
   salat: ['salatost', 'tunsalat', 'kyllingesalat'],
   'daasetun': ['tunge'],
+  loeg: ['hvidløg', 'purløg', 'ramsløg', 'forårsløg'],
+  ost: ['frost', 'tostada', 'most', 'parmesan'],
+  poelser: ['pølsebrød'],
+  citron: ['citrongræs'],
+  boenner: ['bønnespirer'],
+  oksekoed: ['oksebouillon', 'oksefond'],
+  'hvid-fisk': ['fiskesauce', 'fiskefond'],
   'frisk-koriander': ['korianderfrø', 'stødt koriander', 'koriander, stødt'],
   aeble: ['granatæble'],
   pasta: ['karrypasta', 'misopasta', 'bønnepasta', 'chilipasta', 'sesampasta'],
@@ -165,13 +196,16 @@ export const recipeIcon = (r: Recipe): string | undefined => {
   const p = proteinOf(r)
   const proteinWords: Record<string, string[]> = {
     kylling: ['kylling', 'and', 'høne'],
-    fisk: ['laks', 'tun', 'fisk'],
+    fisk: ['laks', 'tun', 'fisk', 'torsk', ' sej', 'rødspætte', 'kulmule', 'kuller'],
     skaldyr: ['rejer'],
+    okse: ['okse', 'hakket', 'tyndsteg', 'inderlår', 'bøf', 'kalv', 'entrecote', 'roastbeef', 'flanksteak'],
+    svin: ['svine', 'mørbrad', 'kotelet', 'nakke', 'flæsk', 'hakket', 'bacon', 'pølse', 'medister', 'chorizo'],
+    lam: ['lam'],
   }
   const preferred = proteinWords[p] ?? []
   const withIcon = r.ingredients.map((i, idx) => ({ idx, name: i.name, slug: ingredientIconSlug(i.name) })).filter((x) => x.slug)
   // Fond, sukker, fløde og pynt er sjældent det, retten handler om
-  const minor = ['hoensefond', 'sukker', 'floede', 'frisk-koriander', 'lime', 'parmesan', 'revet-mozzarella']
+  const minor = ['hoensefond', 'sukker', 'floede', 'frisk-koriander', 'lime', 'parmesan', 'revet-mozzarella', 'loeg', 'hvidloeg', 'citron']
   const main =
     withIcon.find((x) => preferred.some((w) => x.name.toLowerCase().includes(w))) ??
     withIcon.find((x) => x.idx < 2 && !minor.includes(x.slug!)) ??
