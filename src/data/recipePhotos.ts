@@ -23,8 +23,55 @@ export interface CommonsPhoto {
  * De går forud for Wikimedia-fotoene.
  */
 export const LOCAL_PHOTOS: readonly string[] = [
+  'hz-andesteg',
+  'hz-bibimbap',
+  'hz-biksemad',
+  'hz-blomkaalskarry',
+  'hz-brasiliansk-moqueca',
+  'hz-brændende-kaerlighed',
+  'hz-burritos',
+  'hz-butter-chicken',
+  'hz-sej-groentsager',
+  'hz-soed-kartoffel-tacos',
   'hz-v-albansk-kyllinge-og-spinatsuppe-med-broed-og-cit',
+  'hz-v-and-med-brunede-kartofler-roedkaal-sauce',
+  'hz-v-and-og-braiseret-spidskaal-med-kartofler',
+  'hz-v-ande-og-ris-suppe-med-foraarsloeg-urter-og-citru',
+  'hz-v-andesandwich-med-roedkaal-agurkesalat-og-brun-so',
+  'hz-v-arayes-med-kibbeh-fyld-babaganoush-og-sproed-kaa',
+  'hz-v-arayes-med-kofte-rester-yoghurt-roedkaal-og-sylt',
+  'hz-v-arroz-de-pato-med-salat-og-appelsin',
+  'hz-v-bahn-bao-med-hoisin-kylling-agurk-og-foraarsloeg',
+  'hz-v-bahn-mi-med-hoisin-kylling-syltet-groent-og-kori',
+  'hz-v-bao-eller-wraps-med-hoisin-kyllingefyld-agurk-og',
+  'hz-v-baskisk-kyllingesuppe-med-ris-tomat-peberfrugt-o',
+  'hz-v-biksemad-med-flaeskesteg-nye-kartofler-og-spejla',
+  'hz-v-biryani-samosa-pie-eller-krydret-risfad-med-yogh',
+  'hz-v-blomkaals-tikka-masala',
+  'hz-v-blomkaalscouscous-med-mynte-tartarsauce-og-kylli',
+  'hz-v-blomkaalspizza',
+  'hz-v-bobotie-med-ris-aeble-karry-og-kaalsalat',
+  'hz-v-boef-stroganoff-med-ris',
+  'hz-v-boeffer-med-persillerod-og-gulerodspure',
+  'hz-v-boeuf-bourguignon-med-kartoffelmos',
+  'hz-v-boller-i-karry-med-blomkaalsris',
+  'hz-v-braiserede-svinekaeber-med-hasselback-kartofler',
+  'hz-v-braiseret-oksebov-med-pommes-duchesse-og-groent',
+  'hz-v-bulgogi-bao-eller-wraps-med-kaalslaw-og-hoisin',
+  'hz-v-butter-chicken-med-ris-og-agurke-yoghurt',
+  'hz-v-butter-chicken-nachos-med-boenner-ost-og-groent',
+  'hz-v-ceviche-med-avocado-nachos-majs-og-sproed-salat',
+  'hz-v-char-siu-paa-svinekoed-med-ris-kaal-og-lynsyltet',
+  'hz-v-japansk-ramen-med-and-spidskaal-nudler-og-aeg',
+  'hz-v-kofte-med-bulgur-yoghurt-og-kaalsalat',
+  'hz-v-marry-me-chicken-pasta',
 ]
+
+/** Retter, der låner et andet billede, fordi de ligner hinanden: opskrift → opskrift med billede */
+export const SHARED_PHOTOS: Readonly<Record<string, string>> = {
+  'hz-v-arayes-med-kofte-rester-yoghurt-kaal-og-syltede': 'hz-v-arayes-med-kofte-rester-yoghurt-roedkaal-og-sylt',
+  'hz-v-arayes-med-kofte-rester-babaganoush-og-salat': 'hz-v-arayes-med-kofte-rester-yoghurt-roedkaal-og-sylt',
+}
 const local = new Set(LOCAL_PHOTOS)
 
 export type RecipePhoto = ({ kind: 'local'; src: string } | ({ kind: 'commons' } & CommonsPhoto))
@@ -41,7 +88,8 @@ const BASE = 'https://upload.wikimedia.org/wikipedia/commons/'
 const WIDTHS = [120, 250, 330, 500, 960]
 
 export function photoFor(recipe: Pick<Recipe, 'id'>): RecipePhoto | undefined {
-  if (local.has(recipe.id)) return { kind: 'local', src: `${import.meta.env.BASE_URL}recipe-photos/${recipe.id}.webp` }
+  const own = local.has(recipe.id) ? recipe.id : SHARED_PHOTOS[recipe.id]
+  if (own && local.has(own)) return { kind: 'local', src: `${import.meta.env.BASE_URL}recipe-photos/${own}.webp` }
   const key = byRecipe[recipe.id]
   return key ? { kind: 'commons', ...photos[key] } : undefined
 }
