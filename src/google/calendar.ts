@@ -435,7 +435,7 @@ export async function refreshBusy(dateKeys: string[], interactive = false) {
       if (isBirthdayEvent(e.summary ?? '', e.eventType, allDay)) {
         const day = days[toKey(startDay)]
         const name = birthdayName(e.summary ?? '', getData().settings.people?.map((p) => p.name))
-        if (day && !day.birthdays?.includes(name)) day.birthdays = [...(day.birthdays ?? []), name]
+        if (day && name && !day.birthdays?.includes(name)) day.birthdays = [...(day.birthdays ?? []), name]
         continue
       }
       for (let d = new Date(startDay.getFullYear(), startDay.getMonth(), startDay.getDate()); d <= endDay; d = addDays(d, 1)) {
@@ -488,7 +488,7 @@ export async function scanBirthdays(force = false) {
         if (e.status === 'cancelled' || !isBirthdayEvent(e.summary ?? '', e.eventType, allDay)) continue
         const k = allDay ? e.start.date! : toKey(new Date(e.start.dateTime!))
         const name = birthdayName(e.summary ?? '', known)
-        if (!found[k]?.includes(name)) found[k] = [...(found[k] ?? []), name]
+        if (name && !found[k]?.includes(name)) found[k] = [...(found[k] ?? []), name]
       }
       pageToken = r.nextPageToken
       if (!pageToken) break

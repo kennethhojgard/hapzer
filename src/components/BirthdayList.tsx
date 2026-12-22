@@ -1,5 +1,6 @@
 import { removeCalendarBirthday, useData } from '../store'
 import { FlagIcon } from './BirthdayFlag'
+import { notAName } from '../lib/birthdays'
 
 const months = ['jan.', 'feb.', 'mar.', 'apr.', 'maj', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.']
 
@@ -7,7 +8,7 @@ const months = ['jan.', 'feb.', 'mar.', 'apr.', 'maj', 'jun.', 'jul.', 'aug.', '
 export function BirthdayList() {
   const all = useData((d) => d.settings.birthdays)
   const rows = Object.entries(all ?? {})
-    .flatMap(([md, names]) => names.map((name) => ({ md, name })))
+    .flatMap(([md, names]) => names.filter((n) => !notAName(n)).map((name) => ({ md, name })))
     .sort((a, b) => a.md.localeCompare(b.md))
   if (!rows.length) return null
   return (

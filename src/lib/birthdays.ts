@@ -38,8 +38,15 @@ function stripGenitive(name: string, known: string[]) {
   return n.length > 3 && /s$/i.test(n) ? without : n
 }
 
-/** Find navnet i titlen, fx "Annas fødselsdag" → "Anna" */
+/**
+ * Lykønskninger og andet, der ikke er et navn. Google lægger fx "Tillykke med fødselsdagen!"
+ * i kalenderen på ens egen fødselsdag
+ */
+export const notAName = (name: string) => !name.trim() || /tillykke|hurra|happy|congrat|!|^f[øo]dselsdag(en)?$|^en$/i.test(name.trim())
+
+/** Find navnet i titlen, fx "Annas fødselsdag" → "Anna". Tom tekst, hvis titlen ikke nævner et navn */
 export function birthdayName(title: string, known: string[] = []): string {
+  if (/^\W*(tillykke|hurra|happy birthday!?\W*$)/i.test(title.trim())) return ''
   let t = title
     .replace(/🇩🇰|[🎂🎉🎈🥳]/gu, ' ')
     .replace(/\s+/g, ' ')
@@ -54,7 +61,7 @@ export function birthdayName(title: string, known: string[] = []): string {
   m = t.match(/^(.+?)\s*(?:f[øo]dselsdag|birthday|b-?day|geburtstag)\b/i)
   if (m && m[1]) return stripGenitive(m[1], known)
   t = t.replace(WORD, '').trim()
-  return t || 'Fødselsdag'
+  return notAName(t) ? '' : t
 }
 
 const mmdd = (key: string) => key.slice(5)
@@ -72,6 +79,7 @@ export function birthdaysOn(key: string, people: Person[] | undefined, fromCalen
   const isLeap = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0
   const extra = mmdd(key) === '02-28' && !isLeap(year) ? (fromCalendar?.['02-29'] ?? []) : []
   for (const name of [...(fromCalendar?.[mmdd(key)] ?? []), ...extra]) {
+    if (notAName(name)) continue
     if (!out.some((b) => sameName(b.name, name))) out.push({ name })
   }
   return out
