@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { splitItems } from '../lib/itemList'
 import { askConfirm, showAlert } from '../components/Dialog'
 import { useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping } from '../store'
-import { aisleLabels, aisleOrder, formatBuyAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
+import { aisleLabels, aisleOrder, cap, formatBuyAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
 import { shopTripKeys } from '../lib/shopDays'
 import { ShopDaysPanel } from '../components/ShopDaysPanel'
 import { Sheet } from '../components/Sheet'
@@ -184,10 +184,10 @@ export function Indkob() {
                         <span className="shop-label">
                           {wantsOrganic(i.name, organic) ? (
                             <span className="shop-title">
-                              {i.name} <span className="organic-tag">Øko</span>
+                              {cap(i.name)} <span className="organic-tag">Øko</span>
                             </span>
                           ) : (
-                            i.name
+                            cap(i.name)
                           )}
                           {!i.checked && <OfferLine name={i.name} />}
                         </span>

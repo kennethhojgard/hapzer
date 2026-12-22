@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { clearChecked, toggleShoppingItem, useData } from '../store'
-import { aisleLabels, aisleOrder, formatBuyAmount } from '../lib/ingredients'
+import { aisleLabels, aisleOrder, cap, formatBuyAmount } from '../lib/ingredients'
 import { wantsOrganic } from '../lib/organic'
 import { displayName, useSync } from '../sync/sync'
 import { IngredientIcon } from './IngredientIcon'
@@ -136,7 +136,7 @@ export function ShopMode({ onClose, onReceipt }: { onClose: () => void; onReceip
                     <span className="shopmode-box" aria-hidden="true" />
                     <IngredientIcon name={i.name} />
                     <span className="shopmode-name">
-                      {i.name}
+                      {cap(i.name)}
                       {wantsOrganic(i.name, organic) && <span className="organic-tag">Øko</span>}
                     </span>
                     {(i.amount != null || i.unit) && <span className="shopmode-amount">{formatBuyAmount(i.amount, i.unit)}</span>}
@@ -158,7 +158,7 @@ export function ShopMode({ onClose, onReceipt }: { onClose: () => void; onReceip
                       <Icon name="check" size={18} />
                     </span>
                     <span className="shopmode-name">
-                      {i.name}
+                      {cap(i.name)}
                       {i.checkedBy && i.checkedBy !== me && <span className="shopmode-by">af {i.checkedBy}</span>}
                     </span>
                   </button>
@@ -171,7 +171,7 @@ export function ShopMode({ onClose, onReceipt }: { onClose: () => void; onReceip
 
       {undo && (
         <div className="shopmode-undo" role="status">
-          <span>{undo.name} er i kurven</span>
+          <span>{cap(undo.name)} er i kurven</span>
           <button
             className="text-btn"
             onClick={() => {

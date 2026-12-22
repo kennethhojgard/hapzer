@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Sheet } from './Sheet'
 import { Icon } from './Icon'
 import { useData, toggleShoppingItem } from '../store'
-import { aisleOrder, formatBuyAmount } from '../lib/ingredients'
+import { aisleOrder, cap, formatBuyAmount } from '../lib/ingredients'
 import { getShopId, searchTerm, setShopId, shopById, shops, type ShopId } from '../lib/shops'
 
 /**
@@ -62,7 +62,7 @@ export function ShopOnlineSheet({ onClose }: { onClose: () => void }) {
           <p className="eyebrow">
             Vare {inCart + 1} af {total}
           </p>
-          <h3 className="shop-step-name">{current.name}</h3>
+          <h3 className="shop-step-name">{cap(current.name)}</h3>
           {current.amount != null || current.unit ? <p className="subtle">Mængde: {formatBuyAmount(current.amount, current.unit)}</p> : null}
 
           <button className="btn primary full" onClick={() => open(current.name)}>
@@ -99,7 +99,7 @@ export function ShopOnlineSheet({ onClose }: { onClose: () => void }) {
           <ul className="shop-next">
             {queue.slice(1).map((i) => (
               <li key={i.id}>
-                <span>{i.name}</span>
+                <span>{cap(i.name)}</span>
                 <button className="text-btn" onClick={() => open(i.name)}>
                   Find
                 </button>

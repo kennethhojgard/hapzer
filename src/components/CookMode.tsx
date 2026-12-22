@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { formatAmount, scaleIngredient } from '../lib/ingredients'
+import { cap, formatAmount, scaleIngredient } from '../lib/ingredients'
 import { IngredientIcon } from './IngredientIcon'
 import { startAlarm, unlockAlarm } from '../lib/alarm'
 import type { Ingredient, Recipe } from '../types'
@@ -171,7 +171,7 @@ export function CookMode({ recipe, factor, portions, onClose }: { recipe: Recipe
                   <li key={k}>
                     <IngredientIcon name={ing.name} />
                     <span className="amount">{formatAmount(sc.amount, sc.unit)}</span>
-                    <span>{label(ing)}</span>
+                    <span>{cap(label(ing))}</span>
                   </li>
                 )
               })}
