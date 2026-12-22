@@ -154,6 +154,8 @@ const base: Record<string, BasePrice> = {
   rosenkål: { kg: 35 },
   rødkål: { kg: 12, stk: 15, w: 1200 },
   spidskål: { stk: 15, w: 800 },
+  savojkål: { stk: 20, kg: 20, w: 1000 },
+  gedeost: { kg: 150 },
   hvidkål: { kg: 10, stk: 15, w: 1500 },
   kål: { kg: 12, stk: 15, w: 1200 },
   broccoli: { stk: 12, w: 400 },
