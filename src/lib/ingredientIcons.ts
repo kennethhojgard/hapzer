@@ -11,20 +11,32 @@ import { proteinOf } from './planner'
 /** [slug, ord i ingrediensnavnet]. De mest specifikke først */
 const drawn: [string, string[]][] = [
   ['revet-mozzarella', ['revet mozzarella', 'pizzaost', 'revet ost']],
-  ['mozzarella', ['mozzarella', 'burrata']],
+  ['mozzarella', ['mozzarella']],
+  ['ricotta', ['ricotta', 'hytteost', 'cottage cheese', 'burrata']],
+  ['toerrede-tomater', ['tørrede tomater', 'soltørrede']],
+  ['pommes-frites', ['pommes frites', 'pommes', 'fritter']],
+  ['hummus-falafel', ['hummus', 'falafel', 'falafler']],
   ['cherrytomater', ['cherrytomat', 'snacktomat', 'cocktailtomat']],
   ['soede-kartofler', ['sød kartoffel', 'søde kartofler', 'sødkartof', 'batat']],
   ['bacon-i-tern', ['bacon', 'pancetta', 'flæsketern']],
   ['daasetun', ['tun']],
   ['frisk-koriander', ['koriander']],
   ['hoensefond', ['hønsefond', 'kyllingefond', 'hønsebouillon', 'kyllingebouillon', 'fond', 'bouillon']],
+  ['kyllingebryst', ['kyllingebryst', 'kyllingefilet', 'kyllingeinderfilet', 'kyllingeinderfileter']],
+  ['kyllingelaar', ['kyllingelår', 'kyllingeoverlår', 'kyllingeunderlår', 'kyllingevinge', 'kyllingeklub']],
   ['hel-kylling', ['kylling', 'høne']],
   ['hvid-fisk', ['torsk', ' sej', 'kuller', 'rødspætte', 'kulmule', 'hornfisk', 'fiskefars', 'hvid fisk', 'pangasius', 'fiskefilet', ' fisk']],
+  ['muslinger', ['musling']],
   ['rejer', ['reje', 'scampi']],
+  ['frikadeller', ['frikadelle', 'kødbolle']],
   ['hakket-oksekoed', ['hakket okse', 'hakket kalv', 'hakket svin', 'hakket gris', 'hakket lam', 'hakket kød', 'oksefars', 'svinefars']],
   ['lammekoed', ['lamme', ' lam ', ' lam,']],
+  ['steak', ['steak', 'entrecote', 'roastbeef', 'flankesteg', 'oksemørbrad', 'oksekødsfilet', 'oksefilet', 'ribeye', 'tournedos', 'culotte']],
   ['oksekoed', ['okse', 'tyndsteg', 'inderlår', 'entrecote', 'roastbeef', 'flanksteak', 'bøf', 'kalveskank', 'kalvekød', 'kalvefilet']],
+  ['flaeskesteg', ['flæskesteg', 'svinekam', 'nakkesteg', 'ribbensteg', 'porchetta', 'svinesteg', 'kamsteg']],
+  ['svinemoerbrad', ['mørbrad']],
   ['svinekoed', ['svine', 'mørbrad', 'kotelet', 'nakkekotelet', 'nakkesteg', 'hamburgerryg', 'flæskesteg', 'stegeflæsk', 'pulled pork', 'ribbensteg']],
+  ['salami', ['salami', 'pepperoni', 'spegepølse']],
   ['poelser', ['pølse', 'medister', 'chorizo']],
   ['hel-and', [' and ', 'andebryst', 'andelår', 'hel and', 'andesteg']],
   ['sorte-boenner', ['sorte bønner']],
@@ -45,6 +57,7 @@ const drawn: [string, string[]][] = [
   ['roedbeder', ['rødbede']],
   ['rodfrugter', ['pastinak', 'knoldselleri', 'persillerod', 'persillerødder', 'rodfrugt', 'jordskok']],
   ['appelsin', ['appelsin', 'mandarin', 'klementin']],
+  ['citrongraes', ['citrongræs']],
   ['citron', ['citron']],
   ['ost', [' ost', 'ost ', 'ost,', 'oste', 'cheddar', 'gouda', 'emmentaler', 'gruy']],
   ['roedkaal', ['rødkål']],
@@ -84,6 +97,10 @@ const drawn: [string, string[]][] = [
   ['korn', ['bulgur', 'couscous', 'perlebyg', 'quinoa', 'byggryn', 'freekeh', 'hirse', 'perlespelt', 'havregryn']],
   ['dej', ['butterdej', 'filodej', 'pizzadej', 'tærtedej', 'dej ', 'dej,']],
   ['nori', ['nori', 'wakame', 'kombu', 'tangplade', ' tang ', ' tang,']],
+  ['granataeble', ['granatæble']],
+  ['mango', ['mango']],
+  ['baer', ['jordbær', 'tyttebær', 'blåbær', 'hindbær', 'brombær', 'solbær', 'ribs', ' bær']],
+  ['rosiner', ['rosin', 'abrikos', 'dadler', 'tørret frugt', 'tranebær, tørrede']],
   ['aeble', ['æble']],
   ['aeg', ['æg']],
   // Smagsgivere, krydderier og basisvarer. Står efter hovedvarerne, så "tun i olie" stadig er tun
@@ -91,6 +108,7 @@ const drawn: [string, string[]][] = [
   ['pesto', ['pesto']],
   ['ketchup', ['ketchup', 'salsa', 'bbq', 'barbecue']],
   ['kapers', ['kapers', 'kaperbær']],
+  ['misopasta', ['miso', 'bønnepasta', 'chilipasta', 'gochujang', 'doubanjiang', 'karrypasta', 'currypasta', 'curry paste']],
   ['soja', ['soja', 'soya', 'shoyu', 'tamari', 'ketjap']],
   ['eddike', ['eddike', 'balsamico']],
   ['mayonnaise', ['mayonnaise', 'mayo', 'remoulade', 'bearnaise', 'aioli']],
@@ -102,6 +120,12 @@ const drawn: [string, string[]][] = [
   ['chili', ['chili', 'jalapeño', 'jalapeno', 'sambal', 'habanero', 'peperoncino', 'gochugaru']],
   ['ingefaer', ['ingefær']],
   ['salt-peber', ['salt', 'peber ', 'peber,', 'peberkorn', 'peber)']],
+  ['bagepulver-gaer', ['bagepulver', 'gær', 'natron', 'hjortetaksalt']],
+  ['spidskommen', ['spidskommen', 'korianderfrø', 'stødt koriander', 'koriander, stødt', 'kommen']],
+  ['gurkemeje', ['gurkemeje']],
+  ['kanel', ['kanel']],
+  ['karry', ['karry', 'curry', 'garam masala', 'tandoori']],
+  ['paprikapulver', ['røget paprika', 'sød paprika', 'paprikapulver', 'paprika, sød', 'paprika, røget', 'edelsüß', 'stødt paprika', 'paprika, stødt', 'cayenne']],
   ['krydderier', ['krydderi', 'spidskommen', 'gurkemeje', 'karry', 'garam masala', 'kanel', 'muskat', 'paprika', 'stødt', 'frø', 'sumak', 'ras el hanout', 'allehånde', 'nellike', 'kardemomme', 'safran', 'stjerneanis', 'berbere', 'cayenne', 'bukkehorn', 'pulver', "za'atar", 'tandoori', 'vanilje']],
   ['honning', ['honning', 'sirup']],
   ['vin', ['hvidvin', 'rødvin', 'portvin', 'sherry', 'madeira', 'marsala', 'cognac', 'brandy', 'calvados', ' vin ', ' vin,', 'risvin', 'shaoxing']],
@@ -112,10 +136,12 @@ const drawn: [string, string[]][] = [
   ['mel', [' mel ', ' mel,', 'hvedemel', 'rugmel', 'speltmel', 'majsmel', 'kartoffelmel', 'rismel', 'fuldkornsmel', 'grahamsmel', 'durummel', 'boghvedemel', 'havremel', 'tipo 00', 'majsstivelse', 'majsena']],
   ['purloeg', ['purløg']],
   ['foraarsloeg', ['forårsløg']],
+  ['ramsloeg', ['ramsløg']],
   ['dild', ['dild']],
   ['persille', ['persille']],
   ['basilikum-mynte', ['basilikum', 'mynte']],
   ['laurbaer-timian', ['laurbær', 'timian', 'rosmarin', 'oregano', 'salvie', 'estragon', 'merian', 'krydderurt', 'herbes', 'bouquet garni']],
+  ['fladbroed', ['pita', 'naan', 'fladbrød', 'lavash', 'chapati', 'durumbrød', 'durum wrap']],
   ['broed', ['brød', 'boller', 'baguette', 'pita', 'naan', 'flute', 'rasp', 'ciabatta', 'toast', 'focaccia']],
 ]
 
@@ -142,6 +168,10 @@ const notIcon: Record<string, string[]> = {
   paprika: ['stødt', 'røget', 'paprikapulver', 'sød paprika', 'paprika, sød', 'edelsüß', 'paprika, røget'],
   persille: ['persillerod', 'persillerødder'],
   krydderier: ['bagepulver'],
+  baer: ['laurbær', 'enebær', 'kaperbær'],
+  fladbroed: ['spanakopita'],
+  steak: ['steakhouse'],
+  karry: ['karryblade'],
   graeskar: ['græskarkerne'],
   skinke: ['chili'],
   majs: ['majsmel', 'majsstivelse', 'majsena'],
@@ -215,7 +245,7 @@ const match = (n: string, words: string[]) => words.some((w) => n.includes(w))
 
 const CONDIMENT = /eddike|sauce|karrypasta|misopasta|bønnepasta|mirin|pulver/
 
-const CONDIMENT_ICONS = ['asiatiske-saucer', 'soja', 'eddike', 'mayonnaise', 'sennep', 'daasetomater', 'krydderier', 'ketchup', 'pesto']
+const CONDIMENT_ICONS = ['asiatiske-saucer', 'soja', 'eddike', 'mayonnaise', 'sennep', 'daasetomater', 'krydderier', 'ketchup', 'pesto', 'misopasta', 'bagepulver-gaer', 'spidskommen', 'gurkemeje', 'kanel', 'karry', 'paprikapulver']
 
 const iconCache = new Map<string, string | null>()
 
@@ -266,8 +296,8 @@ export const recipeIcon = (r: Recipe): string | undefined => {
   const proteinWords: Record<string, string[]> = {
     kylling: ['kylling', 'and', 'høne'],
     fisk: ['laks', 'tun', 'fisk', 'torsk', ' sej', 'rødspætte', 'kulmule', 'kuller'],
-    skaldyr: ['rejer'],
-    okse: ['okse', 'hakket', 'tyndsteg', 'inderlår', 'bøf', 'kalv', 'entrecote', 'roastbeef', 'flanksteak'],
+    skaldyr: ['rejer', 'musling'],
+    okse: ['okse', 'hakket', 'tyndsteg', 'inderlår', 'bøf', 'kalv', 'entrecote', 'roastbeef', 'flanksteak', 'steak', 'frikadelle', 'kødbolle'],
     svin: ['svine', 'mørbrad', 'kotelet', 'nakke', 'flæsk', 'hakket', 'bacon', 'pølse', 'medister', 'chorizo'],
     lam: ['lam'],
   }
