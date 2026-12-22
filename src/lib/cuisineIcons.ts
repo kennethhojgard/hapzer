@@ -54,7 +54,10 @@ const flags: Record<string, string> = {
   "chilensk": "cl",
   "colombiansk": "co",
   "cubansk": "cu",
-  "venezuelansk": "ve"
+  "venezuelansk": "ve",
+  "albansk": "al",
+  "sydafrikansk": "za",
+  "srilankansk": "lk"
 }
 
 /** Køkken (små bogstaver) → område */
