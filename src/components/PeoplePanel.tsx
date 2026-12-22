@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { askConfirm, showAlert } from './Dialog'
 import type { ActivityLevel, Allergen, Person } from '../types'
-import { setFriends, setPeople, useData } from '../store'
+import { setFriends, setPeople, useData, useRecipes } from '../store'
+import { isLeftoverDish } from '../lib/leftovers'
+import { canonicalId } from '../data/duplicates'
 import { activityLabels, ageLabel, formatPortions, householdPortions, personFactor } from '../lib/portions'
 import { ALLERGENS, allergenLabel } from '../lib/allergens'
 import { DISLIKE_GROUPS, dislikeById } from '../lib/dislikes'
@@ -227,6 +229,60 @@ export function PersonFields({ p, set, isNew, relation }: { p: Person; set: (pat
   )
 }
 
+/** Livretter: vælges automatisk i madplanen på personens fødselsdag */
+function FavoriteRecipes({ p, set }: { p: Person; set: (patch: Partial<Person>) => void }) {
+  const recipes = useRecipes()
+  const [q, setQ] = useState('')
+  const byId = new Map(recipes.map((r) => [r.id, r]))
+  const chosen = (p.favoriteRecipes ?? []).map((id) => byId.get(id) ?? byId.get(canonicalId(id))).filter((r) => !!r)
+  const term = q.trim().toLowerCase()
+  const hits = term
+    ? recipes.filter((r) => !isLeftoverDish(r) && !chosen.some((c) => c.id === r.id) && r.title.toLowerCase().includes(term)).slice(0, 6)
+    : []
+  return (
+    <>
+      <h3>Livretter</h3>
+      <p className="hint">
+        {p.birthDate
+          ? `På ${p.name ? (/[sxz]$/i.test(p.name) ? `${p.name}'` : `${p.name}s`) : 'personens'} fødselsdag kommer en af livretterne automatisk på madplanen. Med flere livretter skiftes der fra år til år.`
+          : 'Skriv fødselsdatoen ovenfor, så kommer en livret automatisk på madplanen på fødselsdagen.'}
+      </p>
+      {chosen.length > 0 && (
+        <div className="chip-row">
+          {chosen.map((r) => (
+            <button
+              key={r.id}
+              className="chip active-filter fav-chip"
+              onClick={() => set({ favoriteRecipes: (p.favoriteRecipes ?? []).filter((id) => id !== r.id && canonicalId(id) !== r.id) })}
+              aria-label={`Fjern ${r.title}`}
+            >
+              <span className="fav-title">{r.title}</span> <Icon name="close" size={12} />
+            </button>
+          ))}
+        </div>
+      )}
+      <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Søg efter en ret" />
+      {hits.length > 0 && (
+        <ul className="fav-hits">
+          {hits.map((r) => (
+            <li key={r.id}>
+              <button
+                onClick={() => {
+                  set({ favoriteRecipes: [...(p.favoriteRecipes ?? []), r.id] })
+                  setQ('')
+                }}
+              >
+                <Icon name="plus" size={16} /> {r.title}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {term && !hits.length && <p className="hint">Ingen retter passer. Livretter skal være opskrifter i appen.</p>}
+    </>
+  )
+}
+
 /** Del et link, så vennen selv kan rette sine præferencer */
 function ShareFriend({ friend, onShared }: { friend: Person; onShared: (p: Person) => void }) {
   const phase = useSync().phase
@@ -291,6 +347,7 @@ function PersonSheet({
     <Sheet title={isNew ? (friend ? 'Ny ven eller familie' : 'Ny person') : p.name || 'Person'} onClose={onClose}>
       <div className="form">
         <PersonFields p={p} set={set} isNew={isNew} relation={friend} />
+        {!friend && <FavoriteRecipes p={p} set={set} />}
 
         <button className="btn primary full" disabled={!p.name.trim()} onClick={() => onSave({ ...p, name: p.name.trim() })}>
           Gem
