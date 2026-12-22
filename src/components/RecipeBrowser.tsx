@@ -102,7 +102,7 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
       <div className="search-row">
         <div className="search-box">
           <Icon name="sog" size={20} />
-          <input placeholder="Søg ret eller ingrediens, fx kylling ris" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Søg i opskrifter" />
+          <input placeholder="Søg ret eller ingrediens" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Søg i opskrifter" />
           {q && (
             <button className="icon-btn small subtle" onClick={() => setQ('')} aria-label="Ryd søgning">
               <Icon name="close" size={16} />
