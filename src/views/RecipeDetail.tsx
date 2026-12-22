@@ -262,15 +262,6 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
       )}
       {cost.onOffer.length > 0 && <p className="season-line offer-text">På tilbud: {cost.onOffer.join(', ')}</p>}
 
-      {recipe.tags.length > 0 && (
-        <div className="detail-meta">
-          {recipe.tags.map((t) => (
-            <span key={t} className="chip outline">
-              {t}
-            </span>
-          ))}
-        </div>
-      )}
 
       <button
         className="btn ghost danger full"
