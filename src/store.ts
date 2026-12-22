@@ -340,6 +340,17 @@ export const rerollDay = (dateKey: string) => {
   if (pick) setMeal(dateKey, { recipeId: pick.recipeId, servings: cur?.servings ?? ctx.servings, eaters: cur?.eaters, guests: cur?.guests, auto: true })
 }
 
+/**
+ * Søndagsoverblikket: godkend næste uge. Forslagene bliver til valgte retter, så de ikke byttes
+ * ud af sig selv, og ugen huskes som godkendt (kortet i Kalender forsvinder)
+ */
+export const approveWeek = (dateKeys: string[]) => {
+  const plan = { ...state.plan }
+  for (const k of dateKeys) if (plan[k]?.auto) plan[k] = { ...plan[k], auto: false }
+  const approved = [...new Set([...(state.settings.approvedWeeks ?? []), dateKeys[0]])].sort().slice(-12)
+  commit({ ...state, plan, settings: { ...state.settings, approvedWeeks: approved } })
+}
+
 /** Flyt madplan og vurderinger fra opskrifter der er slået sammen (data/duplicates.ts) */
 export const mergeDuplicates = () => {
   const ownIds = new Set(state.recipes.map((r) => r.id))

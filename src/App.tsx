@@ -21,6 +21,7 @@ const tabFromHash = (): Tab => {
   const h = location.hash.replace('#', '') as Tab
   if ((h as string) === 'tilbud') return 'budget'
   if ((h as string) === 'sog') return 'opskrifter'
+  if ((h as string) === 'naesteuge') return 'kalender'
   return ['kalender', 'opskrifter', 'indkob', 'budget', 'profil'].includes(h) ? h : 'kalender'
 }
 
