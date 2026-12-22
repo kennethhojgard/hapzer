@@ -67,3 +67,8 @@
 .cook-card:has(.cook-timer, .cook-timer-btn) > :first-child { margin-top: auto; }
 .cook-card > .cook-timer, .cook-card > .cook-timer-btn { margin-top: auto; }
 .cook-card > .cook-timer-btn { align-self: stretch; min-height: 52px; }
+
+/* Rester eller fra bunden */
+.cook-rest { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; padding: 12px; border-radius: var(--radius-md); background: var(--surface-2); }
+.cook-rest > span { font-weight: 600; }
+.cook-rest .hint { margin: 0; }

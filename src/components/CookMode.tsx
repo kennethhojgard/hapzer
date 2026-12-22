@@ -3,7 +3,11 @@ import { createPortal } from 'react-dom'
 import { formatAmount, scaleIngredient } from '../lib/ingredients'
 import { IngredientIcon } from './IngredientIcon'
 import { startAlarm, unlockAlarm } from '../lib/alarm'
-import type { Recipe } from '../types'
+import type { Ingredient, Recipe } from '../types'
+import { useData, useRecipes } from '../store'
+import { leftoverCovered } from '../lib/leftovers'
+import { freshStep, needsPrep } from '../lib/freshPrep'
+import { toKey } from '../lib/dates'
 import './cookmode.css'
 
 const esc = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -52,7 +56,22 @@ const RING = 2 * Math.PI * 44
 
 /** Fremgangsmåden ét trin ad gangen på hele skærmen. Skærmen holdes tændt imens */
 export function CookMode({ recipe, factor, portions, onClose }: { recipe: Recipe; factor: number; portions: string; onClose: () => void }) {
-  const total = recipe.steps.length + 1
+  const all = useRecipes()
+  const plan = useData((d) => d.plan)
+  // Rester der skal laves fra bunden, hvis I ikke har dem. Står retten på madplanen i dag,
+  // og er grundretten lavet dagene før, går vi ud fra, at I har resterne
+  const prep = needsPrep(recipe, all)
+  const [haveRest, setHaveRest] = useState(() => {
+    const today = toKey(new Date())
+    if (!prep.length || plan[today]?.recipeId !== recipe.id) return false
+    const byId = new Map(all.map((r) => [r.id, r]))
+    return prep.every((ing) => leftoverCovered(ing, today, plan, byId))
+  })
+  const extra = haveRest ? [] : prep.map((ing) => freshStep(ing, all, factor)).filter((x): x is string => !!x)
+  const steps = [...extra, ...recipe.steps]
+  /** "rester af kylling", når I har resterne. Ellers den friske vare */
+  const label = (ing: Ingredient) => (ing.leftover && haveRest ? `rester af ${ing.leftover}` : ing.name)
+  const total = steps.length + 1
   const [i, setI] = useState(0)
   const [timer, setTimer] = useState<{ step: number; end: number; total: number } | null>(null)
   const [now, setNow] = useState(Date.now())
@@ -91,7 +110,7 @@ export function CookMode({ recipe, factor, portions, onClose }: { recipe: Recipe
     return startAlarm()
   }, [timer, left])
 
-  const step = i > 0 ? recipe.steps[i - 1] : null
+  const step = i > 0 ? steps[i - 1] : null
   const used = step ? mentioned(step, recipe) : []
   const mins = step ? stepMinutes(step) : null
   const last = i === total - 1
@@ -131,6 +150,20 @@ export function CookMode({ recipe, factor, portions, onClose }: { recipe: Recipe
           <>
             <p className="cook-label">Det skal du bruge · {portions}</p>
             <h2>{recipe.title}</h2>
+            {prep.length > 0 && (
+              <div className="cook-rest">
+                <span>Har I rester af {[...new Set(prep.map((p) => p.leftover!))].join(' og ')}?</span>
+                <div className="segmented">
+                  <button className={haveRest ? 'on' : ''} onClick={() => setHaveRest(true)}>
+                    Ja, rester
+                  </button>
+                  <button className={haveRest ? '' : 'on'} onClick={() => setHaveRest(false)}>
+                    Nej, fra bunden
+                  </button>
+                </div>
+                {!haveRest && <p className="hint">Der er lagt {extra.length === 1 ? 'et trin' : `${extra.length} trin`} ind først, hvor det tilberedes fra bunden.</p>}
+              </div>
+            )}
             <ul className="cook-ingredients">
               {recipe.ingredients.map((ing, k) => {
                 const sc = scaleIngredient(ing, factor)
@@ -138,7 +171,7 @@ export function CookMode({ recipe, factor, portions, onClose }: { recipe: Recipe
                   <li key={k}>
                     <IngredientIcon name={ing.name} />
                     <span className="amount">{formatAmount(sc.amount, sc.unit)}</span>
-                    <span>{ing.name}</span>
+                    <span>{label(ing)}</span>
                   </li>
                 )
               })}
@@ -156,7 +189,7 @@ export function CookMode({ recipe, factor, portions, onClose }: { recipe: Recipe
                   return (
                     <li key={k}>
                       <IngredientIcon name={ing.name} />
-                      <span>{amt ? `${amt} ${ing.name}` : ing.name}</span>
+                      <span>{amt ? `${amt} ${label(ing)}` : label(ing)}</span>
                     </li>
                   )
                 })}

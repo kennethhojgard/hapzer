@@ -1,140 +1,104 @@
-import { askConfirm } from "../components/Dialog";
-import { TimeChip } from "../components/TimeChip";
-import { PriceChip } from "../components/PriceChip";
-import { useState } from "react";
-import { CuisineIcon } from "../components/CuisineIcon";
-import {
-  useData,
-  useRecipe,
-  useRecipes,
-  setLoved,
-  deleteRecipe,
-  setMeal,
-  addShoppingItem,
-} from "../store";
-import { Sheet } from "../components/Sheet";
-import { Icon } from "../components/Icon";
-import { ThermomixBadge, recipeLinkLabel } from "../components/ThermomixBadge";
-import { formatAmount, guessAisle, scaleIngredient } from "../lib/ingredients";
-import { buyable } from "../lib/buyable";
-import { addDays, dayName, shortDate, toKey } from "../lib/dates";
-import { formatKr, recipeCost } from "../lib/prices";
-import { buyableLeftover, cookMinutes } from "../lib/leftovers";
-import { prepAhead } from "../lib/prepAhead";
-import { LeftoverTip } from "../components/LeftoverTip";
-import { seasonInfo } from "../lib/season";
-import { healthOf, proteinLabels, proteinOf } from "../lib/planner";
-import { useRater } from "../components/RatingButtons";
-import { IngredientIcon } from "../components/IngredientIcon";
-import { IngredientInfoSheet } from "../components/IngredientInfoSheet";
-import {
-  allergenLabel,
-  ingredientAllergens,
-  recipeAllergens,
-  recipeConflicts,
-} from "../lib/allergens";
-import { equipmentLabel, missingEquipment } from "../lib/equipment";
-import { recipeNutrients } from "../lib/foodNutrition";
-import { formatPortions } from "../lib/portions";
-import type { Ingredient } from "../types";
-import { PhotoCredit, RecipeImage } from "../components/RecipeImage";
-import { CookMode } from "../components/CookMode";
-import { PortionInfoSheet } from "../components/PortionInfoSheet";
-import { ShareRecipeSheet, recipeText } from "../components/ShareRecipeSheet";
-import { shortStory } from "../lib/summary";
+import { askConfirm } from '../components/Dialog'
+import { TimeChip } from '../components/TimeChip'
+import { PriceChip } from '../components/PriceChip'
+import { useState } from 'react'
+import { CuisineIcon } from '../components/CuisineIcon'
+import { useData, useRecipe, useRecipes, setLoved, deleteRecipe, setMeal, addShoppingItem } from '../store'
+import { Sheet } from '../components/Sheet'
+import { Icon } from '../components/Icon'
+import { ThermomixBadge, recipeLinkLabel } from '../components/ThermomixBadge'
+import { formatAmount, guessAisle, scaleIngredient } from '../lib/ingredients'
+import { buyable } from '../lib/buyable'
+import { addDays, dayName, shortDate, toKey } from '../lib/dates'
+import { formatKr, recipeCost } from '../lib/prices'
+import { buyableLeftover, cookMinutes } from '../lib/leftovers'
+import { prepAhead } from '../lib/prepAhead'
+import { LeftoverTip } from '../components/LeftoverTip'
+import { seasonInfo } from '../lib/season'
+import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
+import { useRater } from '../components/RatingButtons'
+import { IngredientIcon } from '../components/IngredientIcon'
+import { IngredientInfoSheet } from '../components/IngredientInfoSheet'
+import { allergenLabel, ingredientAllergens, recipeAllergens, recipeConflicts } from '../lib/allergens'
+import { equipmentLabel, missingEquipment } from '../lib/equipment'
+import { recipeNutrients } from '../lib/foodNutrition'
+import { formatPortions } from '../lib/portions'
+import type { Ingredient } from '../types'
+import { PhotoCredit, RecipeImage } from '../components/RecipeImage'
+import { CookMode } from '../components/CookMode'
+import { PortionInfoSheet } from '../components/PortionInfoSheet'
+import { ShareRecipeSheet, recipeText } from '../components/ShareRecipeSheet'
+import { shortStory } from '../lib/summary'
 
 const healthText = {
-  1: "Hyggemad",
-  2: "Almindelig",
-  3: "Let og sund",
-} as const;
+  1: 'Hyggemad',
+  2: 'Almindelig',
+  3: 'Let og sund',
+} as const
 
 /** shared: opskriften er åbnet fra et delt link af en, der ikke er logget ind. Kun visning */
-export function RecipeDetail({
-  id,
-  onClose,
-  onEdit,
-  shared,
-  onTry,
-}: {
-  id: string;
-  onClose: () => void;
-  onEdit: () => void;
-  shared?: boolean;
-  onTry?: () => void;
-}) {
-  const recipe = useRecipe(id);
-  const defaultServings = useData((d) => d.settings.defaultServings);
-  const people = useData((d) => d.settings.people);
-  const equipment = useData((d) => d.settings.equipment);
-  const hasPeople = !!people?.length;
-  const [servings, setServings] = useState<number | null>(null);
-  const [planned, setPlanned] = useState<string | null>(null);
-  const [info, setInfo] = useState<Ingredient | null>(null);
-  const [cooking, setCooking] = useState(false);
-  const [portionInfo, setPortionInfo] = useState(false);
-  const [sharing, setSharing] = useState(false);
-  const me = useRater();
-  const all = useRecipes();
-  const mine = useData((d) => d.settings.ratings?.[id]?.[me]);
-  if (!recipe) return null;
-  const loved = !!recipe.favorite || mine === 3;
+export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: string; onClose: () => void; onEdit: () => void; shared?: boolean; onTry?: () => void }) {
+  const recipe = useRecipe(id)
+  const defaultServings = useData((d) => d.settings.defaultServings)
+  const people = useData((d) => d.settings.people)
+  const equipment = useData((d) => d.settings.equipment)
+  const hasPeople = !!people?.length
+  const [servings, setServings] = useState<number | null>(null)
+  const [planned, setPlanned] = useState<string | null>(null)
+  const [info, setInfo] = useState<Ingredient | null>(null)
+  const [cooking, setCooking] = useState(false)
+  const [portionInfo, setPortionInfo] = useState(false)
+  const [sharing, setSharing] = useState(false)
+  const me = useRater()
+  const all = useRecipes()
+  const mine = useData((d) => d.settings.ratings?.[id]?.[me])
+  if (!recipe) return null
+  const loved = !!recipe.favorite || mine === 3
   // Tiden fra bunden. Med rester fra en tidligere ret går det hurtigere
-  const fresh = cookMinutes(recipe, all);
-  const ahead = prepAhead(recipe);
-  const restLabels = recipe.ingredients
-    .filter((i) => i.leftover)
-    .map((i) => i.leftover!);
-  const s = servings ?? (hasPeople ? defaultServings : recipe.servings);
-  const conflicts = recipeConflicts(recipe, people);
-  const missing = missingEquipment(recipe, equipment);
-  const allergens = recipeAllergens(recipe);
-  const myAllergens = new Set((people ?? []).flatMap((p) => p.allergens ?? []));
-  const nutrients = recipeNutrients(recipe);
-  const showKcal =
-    nutrients.coverage >= 0.6 &&
-    nutrients.perPortion.kcal >= 150 &&
-    nutrients.perPortion.kcal <= 2000;
-  const factor = s / (recipe.servings || 1);
-  const next7 = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i));
-  const cost = recipeCost(recipe);
-  const season = seasonInfo(recipe, new Date().getMonth() + 1);
-  const story = shortStory(recipe, all);
-  const portionText = hasPeople
-    ? `${formatPortions(s)} portioner`
-    : `${s} personer`;
+  const fresh = cookMinutes(recipe, all)
+  const ahead = prepAhead(recipe)
+  const restLabels = recipe.ingredients.filter((i) => i.leftover).map((i) => i.leftover!)
+  const s = servings ?? (hasPeople ? defaultServings : recipe.servings)
+  const conflicts = recipeConflicts(recipe, people)
+  const missing = missingEquipment(recipe, equipment)
+  const allergens = recipeAllergens(recipe)
+  const myAllergens = new Set((people ?? []).flatMap((p) => p.allergens ?? []))
+  const nutrients = recipeNutrients(recipe)
+  const showKcal = nutrients.coverage >= 0.6 && nutrients.perPortion.kcal >= 150 && nutrients.perPortion.kcal <= 2000
+  const factor = s / (recipe.servings || 1)
+  const next7 = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i))
+  const cost = recipeCost(recipe)
+  const season = seasonInfo(recipe, new Date().getMonth() + 1)
+  const story = shortStory(recipe, all)
+  const portionText = hasPeople ? `${formatPortions(s)} portioner` : `${s} personer`
 
   const addToList = () => {
     recipe.ingredients.filter(buyableLeftover).forEach((ing) => {
-      const sc = scaleIngredient(ing, factor);
-      const b = buyable(sc.amount, sc.unit);
+      const sc = scaleIngredient(ing, factor)
+      const b = buyable(sc.amount, sc.unit)
       addShoppingItem({
         name: sc.name,
         amount: b.amount,
         unit: b.unit,
         aisle: guessAisle(sc.name),
-      });
-    });
-    setPlanned("Ingredienserne er lagt på indkøbslisten.");
-  };
+      })
+    })
+    setPlanned('Ingredienserne er lagt på indkøbslisten.')
+  }
 
   return (
     <Sheet title={recipe.title} onClose={onClose}>
       <div className="detail-hero">
         <div className="hero-wrap">
           <RecipeImage recipe={recipe} size="hero" />
-          <button
-            className="hero-share"
-            aria-label="Del opskriften"
-            onClick={() => setSharing(true)}
-          >
+          <button className="hero-share" aria-label="Del opskriften" onClick={() => setSharing(true)}>
             <Icon name="share" size={22} />
           </button>
           {!shared && (
             <button
-              className={`hero-heart${loved ? " on" : ""}`}
+              className={`hero-heart${loved ? ' on' : ''}`}
               aria-pressed={loved}
-              aria-label={loved ? "Fjern fra favoritter" : "Gør til favorit"}
+              aria-label={loved ? 'Fjern fra favoritter' : 'Gør til favorit'}
               onClick={() => setLoved(recipe.id, me, !loved)}
             >
               <Icon name="heart" size={24} filled={loved} />
@@ -150,18 +114,12 @@ export function RecipeDetail({
           <span className="cuisine-name">{recipe.cuisine}</span>
         </span>
         <TimeChip minutes={fresh} ahead={!!ahead} />
-        <PriceChip
-          kr={cost.perServing}
-          perPerson
-          offer={cost.onOffer.length > 0}
-        />
+        <PriceChip kr={cost.perServing} perPerson offer={cost.onOffer.length > 0} />
       </div>
 
       {shared && (
         <div className="shared-intro">
-          <span>
-            Delt med dig fra Hapzer, en gratis madplan til hele familien.
-          </span>
+          <span>Delt med dig fra Hapzer, en gratis madplan til hele familien.</span>
           <button className="btn small primary" onClick={onTry}>
             Prøv Hapzer
           </button>
@@ -180,8 +138,7 @@ export function RecipeDetail({
       )}
       {fresh > recipe.timeMinutes && (
         <p className="hint time-hint">
-          Tiden er fra bunden. Med rester af {restLabels.join(" og ")} tager den
-          kun {recipe.timeMinutes} min.
+          Tiden er fra bunden. Med rester af {restLabels.join(' og ')} tager den kun {recipe.timeMinutes} min.
         </p>
       )}
 
@@ -192,30 +149,17 @@ export function RecipeDetail({
               {c.person}: {c.reason}
             </span>
           ))}
-          {missing.length > 0 && (
-            <span>
-              Kræver {missing.map(equipmentLabel).join(" og ").toLowerCase()},
-              som I ikke har valgt under Profil.
-            </span>
-          )}
+          {missing.length > 0 && <span>Kræver {missing.map(equipmentLabel).join(' og ').toLowerCase()}, som I ikke har valgt under Profil.</span>}
         </div>
       )}
 
       {recipe.steps.length > 0 && (
-        <button
-          className="btn primary full cook-btn"
-          onClick={() => setCooking(true)}
-        >
+        <button className="btn primary full cook-btn" onClick={() => setCooking(true)}>
           <Icon name="list" size={20} /> Tilbered
         </button>
       )}
       {recipe.url && (
-        <a
-          className={`btn ${recipe.steps.length ? "secondary" : "primary"} full recipe-link`}
-          href={recipe.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <a className={`btn ${recipe.steps.length ? 'secondary' : 'primary'} full recipe-link`} href={recipe.url} target="_blank" rel="noopener noreferrer">
           {recipeLinkLabel(recipe.url)}
         </a>
       )}
@@ -223,90 +167,38 @@ export function RecipeDetail({
       <div className="field-row">
         <h3>Ingredienser</h3>
         <div className="stepper">
-          <button
-            onClick={() => setServings(Math.max(1, s - 1))}
-            aria-label="Færre personer"
-          >
+          <button onClick={() => setServings(Math.max(1, s - 1))} aria-label="Færre personer">
             −
           </button>
           <span>{hasPeople ? `${formatPortions(s)} port.` : `${s} pers.`}</span>
-          <button
-            onClick={() => setServings(s + 1)}
-            aria-label="Flere personer"
-          >
+          <button onClick={() => setServings(s + 1)} aria-label="Flere personer">
             +
           </button>
         </div>
       </div>
-      {recipe.url?.includes("cookidoo") && (
-        <p className="hint">
-          Ingredienserne er hentet fra Cookidoo og regnet om til 4 voksne
-          portioner aftensmad.
-        </p>
-      )}
+      {recipe.url?.includes('cookidoo') && <p className="hint">Ingredienserne er hentet fra Cookidoo og regnet om til 4 voksne portioner aftensmad.</p>}
       <ul className="ingredient-list">
         {recipe.ingredients.map((ing, i) => {
-          const sc = scaleIngredient(ing, factor);
-          const bad = ingredientAllergens(ing.name).filter((a) =>
-            myAllergens.has(a),
-          );
+          const sc = scaleIngredient(ing, factor)
+          const bad = ingredientAllergens(ing.name).filter((a) => myAllergens.has(a))
           return (
-            <li
-              key={i}
-              className="with-icon"
-              onClick={() => setInfo(sc)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => e.key === "Enter" && setInfo(sc)}
-            >
+            <li key={i} className="with-icon" onClick={() => setInfo(sc)} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setInfo(sc)}>
               <IngredientIcon name={ing.name} />
               <span className="amount">{formatAmount(sc.amount, sc.unit)}</span>
               <span>
                 {ing.name}
-                {ing.leftover && (
-                  <span className="leftover-note">
-                    eller rester af {ing.leftover}
-                  </span>
-                )}
+                {ing.leftover && <span className="leftover-note">eller rester af {ing.leftover}</span>}
               </span>
-              {bad.length ? (
-                <span className="warn">
-                  {bad.map(allergenLabel).join(", ")}
-                </span>
-              ) : (
-                <span className="info-dot">ⓘ</span>
-              )}
+              {bad.length ? <span className="warn">{bad.map(allergenLabel).join(', ')}</span> : <span className="info-dot">ⓘ</span>}
             </li>
-          );
+          )
         })}
       </ul>
-      <p className="hint">
-        Tryk på en ingrediens for at se kalorier, vitaminer og mineraler.
-      </p>
-      {cooking && (
-        <CookMode
-          recipe={recipe}
-          factor={factor}
-          portions={portionText}
-          onClose={() => setCooking(false)}
-        />
-      )}
-      {sharing && (
-        <ShareRecipeSheet
-          recipe={recipe}
-          text={recipeText(recipe, factor, portionText, story)}
-          onClose={() => setSharing(false)}
-        />
-      )}
-      {portionInfo && (
-        <PortionInfoSheet
-          recipe={recipe}
-          onClose={() => setPortionInfo(false)}
-        />
-      )}
-      {info && (
-        <IngredientInfoSheet ingredient={info} onClose={() => setInfo(null)} />
-      )}
+      <p className="hint">Tryk på en ingrediens for at se kalorier, vitaminer og mineraler.</p>
+      {cooking && <CookMode recipe={recipe} factor={factor} portions={portionText} onClose={() => setCooking(false)} />}
+      {sharing && <ShareRecipeSheet recipe={recipe} text={recipeText(recipe, factor, portionText, story)} onClose={() => setSharing(false)} />}
+      {portionInfo && <PortionInfoSheet recipe={recipe} onClose={() => setPortionInfo(false)} />}
+      {info && <IngredientInfoSheet ingredient={info} onClose={() => setInfo(null)} />}
       {!shared && (
         <button className="btn ghost full" onClick={addToList}>
           <Icon name="indkob" size={18} /> Læg på indkøbslisten
@@ -319,7 +211,7 @@ export function RecipeDetail({
           <p className="subtle">
             {recipe.url
               ? `Fremgangsmåden står i opskriften. Tryk "${recipeLinkLabel(recipe.url)}" øverst.`
-              : "Der er ingen fremgangsmåde endnu. Tryk Rediger for at skrive den eller tilføje et link."}
+              : 'Der er ingen fremgangsmåde endnu. Tryk Rediger for at skrive den eller tilføje et link.'}
           </p>
         </>
       )}
@@ -337,8 +229,8 @@ export function RecipeDetail({
                   setMeal(toKey(d), {
                     recipeId: recipe.id,
                     servings: servings ?? defaultServings,
-                  });
-                  setPlanned(`Lagt i madplanen ${dayName(d)} ${shortDate(d)}.`);
+                  })
+                  setPlanned(`Lagt i madplanen ${dayName(d)} ${shortDate(d)}.`)
                 }}
               >
                 {dayName(d).slice(0, 3)} {d.getDate()}.
@@ -357,11 +249,7 @@ export function RecipeDetail({
 
       <div className="section-head">
         <h3>Pris og sundhed</h3>
-        <button
-          className="info-btn"
-          onClick={() => setPortionInfo(true)}
-          aria-label="Se hvor sund en portion er"
-        >
+        <button className="info-btn" onClick={() => setPortionInfo(true)} aria-label="Se hvor sund en portion er">
           i
         </button>
       </div>
@@ -369,66 +257,51 @@ export function RecipeDetail({
         <div>
           <span className="fact-label">Pris</span>
           <strong>{formatKr(cost.perServing * s)}</strong>
-          <span className="hint">
-            ca. {formatKr(cost.perServing)} pr. person
-          </span>
+          <span className="hint">ca. {formatKr(cost.perServing)} pr. person</span>
         </div>
         <button className="fact-btn" onClick={() => setPortionInfo(true)}>
           <span className="fact-label">Sundhed</span>
           <strong>{healthText[healthOf(recipe)]}</strong>
           <span className="hint">
             {proteinLabels[proteinOf(recipe)]}
-            {showKcal &&
-              ` · ca. ${Math.round(nutrients.perPortion.kcal / 10) * 10} kcal`}
+            {showKcal && ` · ca. ${Math.round(nutrients.perPortion.kcal / 10) * 10} kcal`}
           </span>
         </button>
       </div>
-      {(season.inSeason.length > 0 ||
-        season.outOfSeason.length > 0 ||
-        season.seasonalDish) && (
+      {(season.inSeason.length > 0 || season.outOfSeason.length > 0 || season.seasonalDish) && (
         <p className="season-line">
           {season.seasonalDish && <strong>Sæsonret lige nu. </strong>}
-          {season.inSeason.length > 0 && (
-            <>I sæson: {season.inSeason.join(", ")}. </>
-          )}
-          {season.outOfSeason.length > 0 && (
-            <>Ikke dansk sæson nu: {season.outOfSeason.join(", ")}.</>
-          )}
+          {season.inSeason.length > 0 && <>I sæson: {season.inSeason.join(', ')}. </>}
+          {season.outOfSeason.length > 0 && <>Ikke dansk sæson nu: {season.outOfSeason.join(', ')}.</>}
         </p>
       )}
       {allergens.length > 0 && (
         <p className="allergen-line">
-          Indeholder sandsynligvis:{" "}
+          Indeholder sandsynligvis:{' '}
           {allergens.map((a, i) => (
-            <span key={a} className={myAllergens.has(a) ? "offer-text" : ""}>
-              {i > 0 && ", "}
+            <span key={a} className={myAllergens.has(a) ? 'offer-text' : ''}>
+              {i > 0 && ', '}
               {allergenLabel(a)}
             </span>
           ))}
         </p>
       )}
-      {cost.onOffer.length > 0 && (
-        <p className="season-line offer-text">
-          På tilbud: {cost.onOffer.join(", ")}
-        </p>
-      )}
+      {cost.onOffer.length > 0 && <p className="season-line offer-text">På tilbud: {cost.onOffer.join(', ')}</p>}
 
       {!shared && (
         <button
           className="btn ghost danger full"
           onClick={() => {
-            void askConfirm(
-              `Slet "${recipe.title}"? Den fjernes også fra madplanen.`,
-            ).then((ok) => {
-              if (!ok) return;
-              deleteRecipe(recipe.id);
-              onClose();
-            });
+            void askConfirm(`Slet "${recipe.title}"? Den fjernes også fra madplanen.`).then((ok) => {
+              if (!ok) return
+              deleteRecipe(recipe.id)
+              onClose()
+            })
           }}
         >
           <Icon name="trash" size={18} /> Slet opskrift
         </button>
       )}
     </Sheet>
-  );
+  )
 }
