@@ -7,19 +7,19 @@ import { PlanPrefsPanel } from '../components/PlanPrefsPanel'
 import { GooglePanel } from '../components/GooglePanel'
 import { NotificationsPanel } from '../components/NotificationsPanel'
 import { TopBanner } from '../components/TopBanner'
+import { Sheet } from '../components/Sheet'
 import { useSync } from '../sync/sync'
 import { PeoplePanel } from '../components/PeoplePanel'
 import { EquipmentPanel } from '../components/EquipmentPanel'
 
-const roadmap = [
-  { title: 'Flere tilbud automatisk', text: 'Ugeaviserne hentes automatisk, hvis kæderne åbner for det.' },
-]
+const roadmap = [{ title: 'Flere tilbud automatisk', text: 'Ugeaviserne hentes automatisk, hvis kæderne åbner for det.' }]
 
 export function Profil() {
   const settings = useData((d) => d.settings)
   const recipeCount = useRecipes().length
   const plannedCount = useData((d) => Object.keys(d.plan).length)
   const [member, setMember] = useState('')
+  const [open, setOpen] = useState(false)
   const shared = useSync().phase === 'ready'
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -43,104 +43,22 @@ export function Profil() {
 
   return (
     <section className="view">
-      <TopBanner image="profil" eyebrow="Husstanden" title={settings.householdName} subtitle={`${recipeCount} opskrifter · ${plannedCount} planlagte dage`} />
-
-      <div className="panel">
-        <label>
-          Husstandens navn
-          <input className="input" value={settings.householdName} onChange={(e) => updateSettings({ householdName: e.target.value })} />
-        </label>
-        {settings.people?.length ? null : (
-        <div className="field-row">
-          <span>Antal personer som standard</span>
-          <div className="stepper">
-            <button onClick={() => updateSettings({ defaultServings: Math.max(1, settings.defaultServings - 1) })} aria-label="Færre">
-              −
-            </button>
-            <span>{settings.defaultServings}</span>
-            <button onClick={() => updateSettings({ defaultServings: settings.defaultServings + 1 })} aria-label="Flere">
-              +
-            </button>
-          </div>
-        </div>
-        )}
-      </div>
+      <TopBanner
+        image="profil"
+        eyebrow="Husstanden"
+        title={settings.householdName}
+        subtitle={`${recipeCount} opskrifter · ${plannedCount} planlagte dage`}
+        actions={
+          <button className="banner-btn primary" onClick={() => setOpen(true)} aria-label="Indstillinger">
+            <Icon name="settings" />
+          </button>
+        }
+      />
 
       <PeoplePanel />
       <EquipmentPanel />
 
-      <HouseholdPanel />
-      <GooglePanel />
-      <NotificationsPanel />
-
       <PlanPrefsPanel />
-
-      {!shared && (
-      <div className="panel">
-        <h3>Medlemmer</h3>
-        <div className="chip-row">
-          {settings.members.map((m) => (
-            <span key={m} className="chip">
-              {m}
-              <button className="chip-x" onClick={() => updateSettings({ members: settings.members.filter((x) => x !== m) })} aria-label={`Fjern ${m}`}>
-                ×
-              </button>
-            </span>
-          ))}
-          {!settings.members.length && <span className="subtle">Ingen medlemmer tilføjet endnu.</span>}
-        </div>
-        <form
-          className="add-row"
-          onSubmit={(e) => {
-            e.preventDefault()
-            const m = member.trim()
-            if (m && !settings.members.includes(m)) updateSettings({ members: [...settings.members, m] })
-            setMember('')
-          }}
-        >
-          <input className="input" placeholder="Navn" value={member} onChange={(e) => setMember(e.target.value)} />
-          <button className="btn primary icon-only" aria-label="Tilføj medlem">
-            <Icon name="plus" />
-          </button>
-        </form>
-      </div>
-      )}
-
-      <div className="panel">
-        <h3>Data</h3>
-        <p className="subtle">
-          {shared
-            ? 'Data gemmes i skyen og deles med husstanden. Du kan stadig tage en kopi som fil.'
-            : 'Data gemmes kun på denne enhed. Tag en sikkerhedskopi, hvis du skifter telefon.'}
-        </p>
-        <div className="action-row">
-          <button className="btn secondary" onClick={download}>
-            Gem sikkerhedskopi
-          </button>
-          <button className="btn secondary" onClick={() => fileRef.current?.click()}>
-            Indlæs kopi
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json"
-            hidden
-            onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
-          />
-        </div>
-        <button
-          className="text-btn danger"
-          onClick={() =>
-            void askConfirm(
-              shared
-                ? 'Slet alle data for HELE husstanden og start forfra med eksempelopskrifterne?'
-                : 'Slet alle data og start forfra med eksempelopskrifterne?',
-            ).then((ok): unknown => ok && resetData())
-          }
-        >
-          Nulstil appen
-        </button>
-      </div>
 
       <div className="panel">
         <h3>På vej</h3>
@@ -154,6 +72,94 @@ export function Profil() {
         </ul>
       </div>
       <p className="subtle center">Hapzer · version 0.4</p>
+      {open && (
+        <Sheet title="Indstillinger" onClose={() => setOpen(false)}>
+          <div className="panel">
+            <label>
+              Husstandens navn
+              <input className="input" value={settings.householdName} onChange={(e) => updateSettings({ householdName: e.target.value })} />
+            </label>
+            {settings.people?.length ? null : (
+              <div className="field-row">
+                <span>Antal personer som standard</span>
+                <div className="stepper">
+                  <button onClick={() => updateSettings({ defaultServings: Math.max(1, settings.defaultServings - 1) })} aria-label="Færre">
+                    −
+                  </button>
+                  <span>{settings.defaultServings}</span>
+                  <button onClick={() => updateSettings({ defaultServings: settings.defaultServings + 1 })} aria-label="Flere">
+                    +
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <HouseholdPanel />
+          {!shared && (
+            <div className="panel">
+              <h3>Medlemmer</h3>
+              <div className="chip-row">
+                {settings.members.map((m) => (
+                  <span key={m} className="chip">
+                    {m}
+                    <button className="chip-x" onClick={() => updateSettings({ members: settings.members.filter((x) => x !== m) })} aria-label={`Fjern ${m}`}>
+                      ×
+                    </button>
+                  </span>
+                ))}
+                {!settings.members.length && <span className="subtle">Ingen medlemmer tilføjet endnu.</span>}
+              </div>
+              <form
+                className="add-row"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  const m = member.trim()
+                  if (m && !settings.members.includes(m)) updateSettings({ members: [...settings.members, m] })
+                  setMember('')
+                }}
+              >
+                <input className="input" placeholder="Navn" value={member} onChange={(e) => setMember(e.target.value)} />
+                <button className="btn primary icon-only" aria-label="Tilføj medlem">
+                  <Icon name="plus" />
+                </button>
+              </form>
+            </div>
+          )}
+
+          <GooglePanel />
+          <NotificationsPanel />
+          <div className="panel">
+            <h3>Data</h3>
+            <p className="subtle">
+              {shared
+                ? 'Data gemmes i skyen og deles med husstanden. Du kan stadig tage en kopi som fil.'
+                : 'Data gemmes kun på denne enhed. Tag en sikkerhedskopi, hvis du skifter telefon.'}
+            </p>
+            <div className="action-row">
+              <button className="btn secondary" onClick={download}>
+                Gem sikkerhedskopi
+              </button>
+              <button className="btn secondary" onClick={() => fileRef.current?.click()}>
+                Indlæs kopi
+              </button>
+              <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+            </div>
+            <button
+              className="text-btn danger"
+              onClick={() =>
+                void askConfirm(
+                  shared
+                    ? 'Slet alle data for HELE husstanden og start forfra med eksempelopskrifterne?'
+                    : 'Slet alle data og start forfra med eksempelopskrifterne?',
+                ).then((ok): unknown => ok && resetData())
+              }
+            >
+              Nulstil appen
+            </button>
+          </div>
+        </Sheet>
+      )}
     </section>
   )
 }
