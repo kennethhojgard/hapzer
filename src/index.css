@@ -542,6 +542,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .day-hero-img .recipe-img.hero img.recipe-img-icon { width: auto; height: 80%; }
 .day-hero-tag { position: absolute; left: 12px; top: 12px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--surface); color: var(--heading); box-shadow: var(--elev-1); }
 .day-hero-body { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
+/* Kortets dele står med samme afstand (gap), uden egne marginer oveni */
+.day-hero .day-hero-body > * { margin-top: 0; margin-bottom: 0; }
 .day-hero-title { font-size: clamp(18px, 5.4vw, 21px); line-height: 1.25; font-weight: 700; color: var(--heading); }
 .day-hero .busy-line { order: 0; }
 .day-card .away-badge { order: 3; grid-column: 1 / -1; }
@@ -811,7 +813,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .hero-share:active { transform: scale(.92); }
 .hero-wrap:not(:has(.hero-heart)) .hero-share { right: 10px; }
 /* Kort fortalt */
-.short-story { background: var(--surface); border-radius: var(--radius-md); padding: 12px 14px; margin: 4px 0 12px; display: flex; flex-direction: column; gap: 4px; }
+.short-story { background: var(--surface); border-radius: var(--radius-md); padding: 12px 14px; margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .short-story p { margin: 0; line-height: 1.45; }
 /* Delt opskrift for en, der ikke bruger Hapzer */
 .shared-intro { display: flex; align-items: center; gap: 12px; background: var(--success-bg); color: var(--success-ink); border-radius: var(--radius-md); padding: 10px 12px; margin: 4px 0 12px; font-size: 14px; line-height: 1.35; }
