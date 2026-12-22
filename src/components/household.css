@@ -67,3 +67,7 @@
 .fav-hits { list-style: none; margin: 4px 0 0; padding: 0; background: var(--surface); border-radius: var(--radius-md); }
 .fav-hits li + li { border-top: 1px solid var(--line); }
 .fav-hits button { width: 100%; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+
+/* Relation som chips i stedet for en rulleliste */
+.relation-chips { gap: 6px; }
+.relation-chips .ghost-chip { background: none; border-style: dashed; color: var(--muted); }
