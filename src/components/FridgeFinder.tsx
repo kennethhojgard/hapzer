@@ -5,22 +5,14 @@ import { FreezerCard } from './FreezerCard'
 import { cap, inPantry, shopName } from '../lib/ingredients'
 import { IngredientIcon } from './IngredientIcon'
 import { isLeftoverDish } from '../lib/leftovers'
-import { ingredientHas as has } from '../lib/fridge'
+import { FRIDGE_KEY, ingredientHas as has, loadFridge } from '../lib/fridge'
 import { Icon } from './Icon'
 import { RecipeCard } from './RecipeCard'
 
-const KEY = 'hapzer:fridge'
+const KEY = FRIDGE_KEY
+const load = loadFridge
 // Det, de fleste har liggende og gerne vil bruge op
 const QUICK = ['kylling', 'hakket oksekød', 'æg', 'kartofler', 'ris', 'pasta', 'broccoli', 'gulerødder', 'fløde', 'ost', 'laks', 'bacon']
-const load = (): string[] => {
-  try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? '[]')
-    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []
-  } catch {
-    return []
-  }
-}
-
 interface Hit {
   recipe: Recipe
   got: string[]
