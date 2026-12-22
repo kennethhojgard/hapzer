@@ -10,7 +10,7 @@ import { stapleAisle, stapleEdits, staplesFor } from './lib/staples'
 import { freezerUses } from './lib/fridge'
 import { applyCustomOffers } from './offers/offers'
 import { buildTaste } from './lib/taste'
-import { householdPortions, portionsFor } from './lib/portions'
+import { everyone, householdPortions, portionsFor } from './lib/portions'
 import { canMake } from './lib/equipment'
 import { fitsHousehold } from './lib/allergens'
 import { applyReceiptPrices } from './receipts/learned'
@@ -205,28 +205,32 @@ export const useSuitable = () => {
  * Gem husstandens personer. Standardportionerne regnes om, og kommende dage i madplanen
  * der bare brugte standarden (ingen valgte spisende eller gæster), følger med.
  */
-export const setPeople = (people: Person[]) => {
+export const setPeople = (people: Person[], friends = state.settings.friends) => {
   const oldDefault = defaultPortions(state.settings)
-  const settings: Settings = { ...state.settings, people }
+  const settings: Settings = { ...state.settings, people, friends }
+  const all = everyone(settings)
   const newDefault = defaultPortions(settings)
   settings.defaultServings = newDefault
   const today = todayKey()
   const plan = { ...state.plan }
-  const ids = new Set(people.map((p) => p.id))
+  const ids = new Set(all.map((p) => p.id))
   for (const [k, m] of Object.entries(plan)) {
     if (k < today) continue
     if (m.eaters) {
       // Fjern personer der ikke findes mere, og regn portionerne om
       const eaters = m.eaters.filter((id) => ids.has(id))
-      plan[k] = { ...m, eaters, servings: people.length ? portionsFor(people, eaters, m.guests ?? 0) : m.servings }
+      plan[k] = { ...m, eaters, servings: people.length ? portionsFor(all, eaters, m.guests ?? 0) : m.servings }
     } else if (m.guests) {
-      plan[k] = { ...m, servings: people.length ? portionsFor(people, undefined, m.guests) : m.servings }
+      plan[k] = { ...m, servings: people.length ? portionsFor(all, undefined, m.guests) : m.servings }
     } else if (m.servings === oldDefault && newDefault !== oldDefault) {
       plan[k] = { ...m, servings: newDefault }
     }
   }
   commit({ ...state, settings, plan })
 }
+
+/** Gem venner og familie. Dage hvor en ven er fjernet, regnes om */
+export const setFriends = (friends: Person[]) => setPeople(state.settings.people ?? [], friends.map((f) => ({ ...f, friend: true })))
 
 /** Alderen ændrer sig. Kaldes ved opstart, så portionerne følger med når børnene vokser */
 export const refreshPortions = () => {

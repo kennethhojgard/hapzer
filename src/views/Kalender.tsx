@@ -461,6 +461,7 @@ function MealPicker({
   const recipes = useRecipes()
   const [q, setQ] = useState('')
   const people = useData((d) => d.settings.people)
+  const friends = useData((d) => d.settings.friends)
   const suitable = useSuitable()
   const [eating, setEating] = useState<Eating>({ servings: current?.servings ?? defaultServings, eaters: current?.eaters, guests: current?.guests })
   const { servings } = eating
@@ -479,7 +480,7 @@ function MealPicker({
 
   return (
     <Sheet title={`${dayName(date)} ${shortDate(date)}`} onClose={onClose}>
-      <EatersField people={people} value={eating} onChange={setEating} />
+      <EatersField people={people} friends={friends} value={eating} onChange={setEating} />
       <div className="chip-row">
         {quickNotes.map((n) => (
           <button key={n} className="chip" onClick={() => choose({ note: n, servings })}>

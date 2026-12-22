@@ -13,6 +13,8 @@ import { Login, NewPassword } from './views/Login'
 import { HouseholdSetup } from './views/HouseholdSetup'
 import { useCalendarAutoSync } from './google/autoSync'
 import { useAwayDetection } from './google/away'
+import { FriendPage } from './views/FriendPage'
+import { useFriendPull } from './sync/friends'
 
 const tabFromHash = (): Tab => {
   const h = location.hash.replace('#', '') as Tab
@@ -22,6 +24,12 @@ const tabFromHash = (): Tab => {
 }
 
 export default function App() {
+  const friendToken = /^#ven\/([0-9a-f-]{36})$/i.exec(location.hash)?.[1]
+  if (friendToken) return <FriendPage token={friendToken} />
+  return <HouseholdApp />
+}
+
+function HouseholdApp() {
   const { phase, localOnly } = useSync()
   if (phase === 'recovery') return <NewPassword />
   if (!localOnly) {
@@ -39,6 +47,7 @@ function MainApp() {
   const remaining = useData((d) => d.shopping.filter((i) => !i.checked).length)
   useCalendarAutoSync()
   useAwayDetection()
+  useFriendPull()
 
   useEffect(() => {
     const onHash = () => setTab(tabFromHash())
