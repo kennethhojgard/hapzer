@@ -23,6 +23,11 @@ const ctor = (): RecognitionCtor | undefined => {
 
 export const speechSupported = () => typeof window !== 'undefined' && !!ctor()
 
+/** iPhone/iPad. På iPhone er talegenkendelse i web-apps ustabil, især når appen ligger på hjemmeskærmen */
+export const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+
+export const IOS_HINT = 'Det virkede ikke her. Tryk i feltet og brug mikrofonen på tastaturet i stedet. Sig fx "tandpasta, mælk og æg".'
+
 /**
  * Lyt efter én sætning. onText får det, der blev sagt; onError en dansk forklaring.
  * Returnerer en funktion, der stopper lytningen
@@ -47,6 +52,7 @@ export function listen(onText: (text: string) => void, onError: (msg: string) =>
   }
   r.onerror = (e) => {
     if (e.error === 'no-speech' || e.error === 'aborted') onError('Jeg hørte ikke noget. Prøv igen.')
+    else if (isIOS()) onError(IOS_HINT)
     else if (e.error === 'not-allowed' || e.error === 'service-not-allowed') onError('Giv Hapzer lov til at bruge mikrofonen, og prøv igen.')
     else onError('Tale-genkendelsen virkede ikke. Prøv igen.')
   }
