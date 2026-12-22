@@ -161,6 +161,17 @@ export const inPantry = (name: string, pantry: string[]) => {
   })
 }
 
+/** Væsker købes i ml/dl/l: "100 g hvidvin" bliver til "1 dl hvidvin" (olie vejer ca. 0,92 g pr. ml) */
+const LIQUID_WORDS = /(^|\s)(\S*vin|\S*mælk|\S*fløde|bouillon|vand|juice|\S*saft|sherry|øl|\S*eddike|\S*olie|\S*sauce|\S*yoghurt|creme fraiche|skyr|kefir)(\s|$)/i
+export const liquidToMl = (ing: Ingredient): Ingredient => {
+  if ((ing.unit !== 'g' && ing.unit !== 'kg') || ing.amount == null || !LIQUID_WORDS.test(ing.name)) return ing
+  // Ost, smør og kød er ikke væsker, selvom navnet indeholder fx "mælk"
+  if (/ost|smør|chokolade|pulver|kød|bønner|nudler|kokosolie/i.test(ing.name)) return ing
+  const g = ing.amount * (ing.unit === 'kg' ? 1000 : 1)
+  const ml = g / (/olie/i.test(ing.name) ? 0.92 : 1)
+  return { ...ing, amount: Math.max(5, Math.round(ml / 5) * 5), unit: 'ml' }
+}
+
 /** Saml ingredienser fra madplanen i et datointerval til indkøbslinjer */
 export const buildPlanItems = (
   plan: MealPlan,
@@ -185,7 +196,7 @@ export const buildPlanItems = (
         skipped?.add(name)
         continue
       }
-      const scaled = scaleIngredient(ing, factor)
+      const scaled = scaleIngredient(liquidToMl(ing), factor)
       // En kvist, en skefuld eller "3 cm" køber man ikke: vis kun varen
       const plain = clean.measured || SPOON.has((scaled.unit ?? '').toLowerCase())
       const n = plain ? { amount: undefined, unit: '' } : normalize(scaled.amount, scaled.unit)
