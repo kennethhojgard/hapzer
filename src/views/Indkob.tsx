@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { IOS_HINT, isIOS, listen, speechSupported, spokenItems } from '../lib/speech'
+import { IOS_HINT, MIC_BLOCKED, askMicrophone, isIOS, listen, speechSupported, spokenItems } from '../lib/speech'
 import { askConfirm, showAlert } from '../components/Dialog'
 import { useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping } from '../store'
 import { aisleLabels, aisleOrder, formatBuyAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
@@ -70,10 +70,14 @@ export function Indkob() {
   const [listening, setListening] = useState(false)
   const [heard, setHeard] = useState('')
   const stopRef = useRef<() => void>(() => {})
-  const speak = () => {
+  const speak = async () => {
     if (listening) return stopRef.current()
     setHeard('')
     setListening(true)
+    if ((await askMicrophone()) === 'blocked') {
+      setListening(false)
+      return setHeard(MIC_BLOCKED)
+    }
     stopRef.current = listen(
       (said) => {
         const lines = spokenItems(said)
@@ -89,7 +93,7 @@ export function Indkob() {
   useEffect(() => {
     if (location.hash !== '#indkob/tale') return
     history.replaceState(null, '', '#indkob')
-    if (speechSupported() && !isIOS()) speak()
+    if (speechSupported() && !isIOS()) void speak()
     else if (isIOS()) setHeard(IOS_HINT)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -156,7 +160,7 @@ export function Indkob() {
                 type="button"
                 className={`btn secondary icon-only mic-btn${listening ? ' listening' : ''}`}
                 aria-label={listening ? 'Stop' : 'Sig hvad der skal på listen'}
-                onClick={speak}
+                onClick={() => void speak()}
               >
                 <Icon name="mic" />
               </button>
