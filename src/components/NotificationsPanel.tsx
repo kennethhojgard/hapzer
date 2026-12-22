@@ -1,3 +1,4 @@
+import { TimeField } from './Pickers'
 import { useEffect } from 'react'
 import { useSync } from '../sync/sync'
 import { disablePush, enablePush, refreshPushStatus, updatePushPrefs, usePush } from '../push/push'
@@ -50,7 +51,7 @@ export function NotificationsPanel() {
           {p.prefs.thaw && (
             <div className="field-row">
               <span>Kl.</span>
-              <input className="input time" type="time" value={p.prefs.thawTime} onChange={(e) => void updatePushPrefs({ thawTime: e.target.value || '20:00' })} />
+              <TimeField value={p.prefs.thawTime} onChange={(v) => void updatePushPrefs({ thawTime: v || '20:00' })} />
             </div>
           )}
           <label className="check-row">
@@ -60,7 +61,7 @@ export function NotificationsPanel() {
           {p.prefs.week && (
             <div className="field-row">
               <span>Søndag kl.</span>
-              <input className="input time" type="time" value={p.prefs.weekTime} onChange={(e) => void updatePushPrefs({ weekTime: e.target.value || '17:00' })} />
+              <TimeField value={p.prefs.weekTime} onChange={(v) => void updatePushPrefs({ weekTime: v || '17:00' })} />
             </div>
           )}
           <label className="check-row">
@@ -70,7 +71,7 @@ export function NotificationsPanel() {
           {p.prefs.dinner && (
             <div className="field-row">
               <span>Kl.</span>
-              <input className="input time" type="time" value={p.prefs.dinnerTime} onChange={(e) => void updatePushPrefs({ dinnerTime: e.target.value || '16:00' })} />
+              <TimeField value={p.prefs.dinnerTime} onChange={(v) => void updatePushPrefs({ dinnerTime: v || '16:00' })} />
             </div>
           )}
         </>

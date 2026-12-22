@@ -1,3 +1,4 @@
+import { TimeField, DateField } from './Pickers'
 import { useEffect, useState } from 'react'
 import { updateShopDays, useData } from '../store'
 import { coverLabel, dayLabel, nextTrip, sameEveningOf, tripTitle, upcomingRegularDays, weekdayLabels, weekdayOrder } from '../lib/shopDays'
@@ -108,7 +109,7 @@ export function ShopDaysPanel() {
           setExtra('')
         }}
       >
-        <input className="input" type="date" min={today} value={extra} onChange={(e) => setExtra(e.target.value)} aria-label="Ekstra indkøbsdag" />
+        <DateField min={today} value={extra} onChange={(v) => setExtra(v)} label="Ekstra indkøbsdag" />
         <button className="btn secondary" disabled={!extra}>
           Tilføj
         </button>
@@ -123,7 +124,7 @@ export function ShopDaysPanel() {
           {push.prefs.shop && (
             <div className="field-row">
               <span>Kl.</span>
-              <input className="input time" type="time" value={push.prefs.shopTime} onChange={(e) => void updatePushPrefs({ shopTime: e.target.value || '09:00' })} />
+              <TimeField value={push.prefs.shopTime} onChange={(v) => void updatePushPrefs({ shopTime: v || '09:00' })} />
             </div>
           )}
         </>

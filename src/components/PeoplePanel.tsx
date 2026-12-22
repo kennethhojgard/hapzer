@@ -1,3 +1,4 @@
+import { DateField } from './Pickers'
 import { useState } from 'react'
 import { askConfirm, showAlert } from './Dialog'
 import type { ActivityLevel, Allergen, Person } from '../types'
@@ -161,7 +162,7 @@ export function PersonFields({ p, set, isNew, relation }: { p: Person; set: (pat
       {relation && <RelationField p={p} set={set} />}
       <label>
         Fødselsdato <span className="hint">alderen regnes ud, så portionen vokser med barnet</span>
-        <input className="input" type="date" max={today} value={p.birthDate ?? ''} onChange={(e) => set({ birthDate: e.target.value || undefined })} />
+        <DateField max={today} clearable value={p.birthDate ?? ''} onChange={(v) => set({ birthDate: v || undefined })} />
       </label>
       <div className="field-row">
         <span>
