@@ -61,3 +61,9 @@
 .cook-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; flex: none; }
 .cook-actions .btn { min-height: 56px; font-size: 18px; }
 .cook-card:has(.cook-ingredients) { justify-content: flex-start; }
+
+/* Timeren ligger nederst i kortet med samme afstand til bunden som til siderne */
+.cook-card:has(.cook-timer, .cook-timer-btn) { padding-bottom: 24px; }
+.cook-card:has(.cook-timer, .cook-timer-btn) > :first-child { margin-top: auto; }
+.cook-card > .cook-timer, .cook-card > .cook-timer-btn { margin-top: auto; }
+.cook-card > .cook-timer-btn { align-self: stretch; min-height: 52px; }
