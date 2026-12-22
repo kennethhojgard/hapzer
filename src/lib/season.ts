@@ -170,11 +170,11 @@ export function monthSpan(months: number[]): string {
 }
 
 /** Sæsonvarer i en måned (1-12), med "Ny" hvis sæsonen lige er startet og "Sidste chance" hvis den slutter */
-export function seasonItems(month: number): { label: string; tag?: 'Ny' | 'Sidste chance' }[] {
+export function seasonItems(month: number): { label: string; months: number[]; tag?: 'Ny' | 'Sidste chance' }[] {
   const prev = ((month + 10) % 12) + 1
   const next = (month % 12) + 1
   return seasonTable
     .filter(([k, m]) => k !== 'and' && m.includes(month))
-    .map(([k, m]) => ({ label: k, tag: m.length >= 12 ? undefined : !m.includes(prev) ? ('Ny' as const) : !m.includes(next) ? ('Sidste chance' as const) : undefined }))
+    .map(([k, m]) => ({ label: k, months: m, tag: m.length >= 12 ? undefined : !m.includes(prev) ? ('Ny' as const) : !m.includes(next) ? ('Sidste chance' as const) : undefined }))
     .sort((a, b) => (a.tag === 'Ny' ? -1 : 0) - (b.tag === 'Ny' ? -1 : 0) || a.label.localeCompare(b.label, 'da'))
 }
