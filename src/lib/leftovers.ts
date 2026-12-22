@@ -109,3 +109,60 @@ export function buyableLeftover(ing: Ingredient): boolean {
 /** Skal ingrediensen købes til retten på denne dag? */
 export const needsBuying = (ing: Ingredient, dateKey: string, plan: MealPlan, byId: Map<string, Recipe>) =>
   !ing.leftover || (!leftoverCovered(ing, dateKey, plan, byId) && buyableLeftover(ing))
+
+/**
+ * Ekstra minutter, hvis resterne skal laves fra bunden i stedet for at blive
+ * varmet op. Almindelige råvarer (kylling, laks, hakket oksekød) tager den tid
+ * det tager at stege dem. En hel ret (fx tikka masala) tager den tid grundretten
+ * tager, hvis vi har den, ellers 45 min.
+ */
+const QUICK: [RegExp, number][] = [
+  [/^(roastbeef|pålæg|grøntsager|hvidkål|berbere|færdige)/, 0],
+  [/^(hakket|fars)/, 15],
+  [/^(kylling|teriyaki-kylling|laks|fisk|steak|flanksteak|oksekød|svinekam|svinemørbrad|rejer)\b/, 20],
+  [/^(en hel and|and|andebryst)\b/, 25],
+  [/^frikadeller\b/, 30],
+  [/^pastasauce\b/, 15],
+]
+
+const baseTimeCache = new WeakMap<Recipe[], Map<string, number | null>>()
+
+function baseTime(ing: Ingredient, all: Recipe[]): number | null {
+  let cache = baseTimeCache.get(all)
+  if (!cache) baseTimeCache.set(all, (cache = new Map()))
+  const k = ing.leftover!.toLowerCase()
+  if (cache.has(k)) return cache.get(k)!
+  const times = all
+    .filter((b) => !b.ingredients.some((i) => i.leftover) && coversLeftover(b, ing))
+    .map((b) => b.timeMinutes)
+    .filter((t) => t > 0)
+  const t = times.length ? Math.min(...times) : null
+  cache.set(k, t)
+  return t
+}
+
+export function freshExtra(ing: Ingredient, all: Recipe[]): number {
+  if (!ing.leftover) return 0
+  const label = ing.leftover.toLowerCase().trim()
+  const name = ing.name.toLowerCase().trim()
+  for (const [re, min] of QUICK) if (re.test(name) || re.test(label)) return min
+  return baseTime(ing, all) ?? 45
+}
+
+/**
+ * Tilberedningstiden for retten. Med rester (fx kylling fra i går) er det tiden
+ * i opskriften. Uden rester lægges tiden til, det tager at lave dem fra bunden.
+ * covered siger, hvilke rester der er dækket. Uden covered regnes alt fra bunden.
+ */
+export function cookMinutes(r: Recipe, all: Recipe[], covered?: (ing: Ingredient) => boolean): number {
+  let extra = 0
+  for (const ing of r.ingredients) {
+    if (!ing.leftover || covered?.(ing)) continue
+    extra = Math.max(extra, freshExtra(ing, all))
+  }
+  return r.timeMinutes + extra
+}
+
+/** Tiden på en bestemt dag i madplanen: med rester, hvis grundretten er lavet dagene før */
+export const cookMinutesOn = (r: Recipe, dateKey: string, plan: MealPlan, byId: Map<string, Recipe>) =>
+  cookMinutes(r, [...byId.values()], (ing) => leftoverCovered(ing, dateKey, plan, byId))

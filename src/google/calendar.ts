@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react'
 import type { AppData } from '../types'
 import { addDays, fromKey, toKey } from '../lib/dates'
 import { needsThawing } from '../lib/thaw'
-import { getData, setBusyDays } from '../store'
+import { allRecipes, getData, setBusyDays } from '../store'
+import { cookMinutesOn } from '../lib/leftovers'
 import { servingsLabel } from '../lib/portions'
 import { birthdayName, isBirthdayEvent } from '../lib/birthdays'
 
@@ -293,12 +294,15 @@ function buildEvents(data: AppData, dateKey: string, s: GoogleSettings) {
   const meal = data.plan[dateKey]
   const out: { id: string; body: EventBody }[] = []
   if (!meal) return out
-  const recipe = meal.recipeId ? data.recipes.find((r) => r.id === meal.recipeId) : undefined
+  const all = allRecipes(data)
+  const byId = new Map(all.map((r) => [r.id, r]))
+  const recipe = meal.recipeId ? byId.get(meal.recipeId) : undefined
+  const minutes = recipe ? cookMinutesOn(recipe, dateKey, data.plan, byId) : 0
   const title = recipe?.title ?? meal.note
   if (!title) return out
   const lines = recipe
     ? [
-        `${servingsLabel(meal.servings, !!meal.eaters || !Number.isInteger(meal.servings))} · ${recipe.timeMinutes} min · ${recipe.cuisine}`,
+        `${servingsLabel(meal.servings, !!meal.eaters || !Number.isInteger(meal.servings))} · ${minutes} min · ${recipe.cuisine}`,
         '',
         'Ingredienser:',
         ...recipe.ingredients.map((i) => `• ${[i.amount, i.unit, i.name].filter(Boolean).join(' ')}`),
@@ -313,7 +317,7 @@ function buildEvents(data: AppData, dateKey: string, s: GoogleSettings) {
       description: lines.join('\n'),
       start: { dateTime: localDateTime(dateKey, s.dinnerTime), timeZone: TZ },
       end: { dateTime: localDateTime(dateKey, s.dinnerTime, s.dinnerMinutes), timeZone: TZ },
-      reminders: { useDefault: false, overrides: recipe ? [{ method: 'popup', minutes: Math.max(recipe.timeMinutes, 15) }] : [] },
+      reminders: { useDefault: false, overrides: recipe ? [{ method: 'popup', minutes: Math.max(minutes, 15) }] : [] },
       transparency: 'transparent',
       colorId: '10',
       status: 'confirmed',
