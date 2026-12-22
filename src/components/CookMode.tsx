@@ -6,16 +6,36 @@ import { startAlarm, unlockAlarm } from '../lib/alarm'
 import type { Recipe } from '../types'
 import './cookmode.css'
 
-/** Ingredienser der nævnes i et trin: et af navnets ord (min. 3 bogstaver) står i teksten */
-const mentioned = (step: string, recipe: Recipe) => {
+const esc = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const words = (s: string) => s.toLowerCase().split(/[^a-zæøåäöüé]+/).filter((w) => w.length >= 3 || w === 'æg')
+/** "kålen", "løgene", "tomaterne", "æbler" → "kål", "løg", "tomat", "æbl" */
+const stem = (w: string) => IRREGULAR[w] ?? w.replace(/(erne|ene|en|et|ne|er|e)$/, '')
+const IRREGULAR: Record<string, string> = { gulerødder: 'gulerod', gulerødderne: 'gulerod', gulerod: 'gulerod', guleroden: 'gulerod', æggene: 'æg', ægget: 'æg', æg: 'æg' }
+/** Sammensatte ord, hvor sidste del ikke er den samme ting: "hvidløg" er ikke "løg" */
+const notSame = new Set(['hvidløg'])
+/** Ord der kan stå efter selve varen: "salathoved", "persilleblade" */
+const tails = ['hoved', 'hoveder', 'blade', 'blad', 'buketter', 'stykker', 'ost']
+
+/**
+ * Ingredienser der nævnes i et trin. Et af navnets ord står i teksten ("citron"),
+ * i en anden bøjning ("æble" → "æbler", "gulerødderne" → "gulerod"), eller som
+ * sidste del af et sammensat navn ("kål" → "hvidkål", "salat" → "salathoved").
+ */
+export const mentioned = (step: string, recipe: Recipe) => {
   const text = step.toLowerCase()
-  return recipe.ingredients.filter((i) =>
-    i.name
-      .toLowerCase()
-      .split(/[\s,/-]+/)
-      .filter((w) => w.length >= 3)
-      .some((w) => new RegExp(`(^|[^a-zæøå])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(text)),
-  )
+  const stepWords = words(step)
+  const stems = new Set(stepWords.map(stem).filter((w) => w.length >= 3 || w === 'æg'))
+  return recipe.ingredients.filter((i) => {
+    const name = words(i.name)
+    if (name.some((w) => new RegExp(`(^|[^a-zæøå])${esc(w)}`).test(text))) return true
+    return name.some((n) => {
+      if (stems.has(stem(n))) return true
+      if (notSame.has(n)) return false
+      return [...stems].some(
+        (w) => (n.length > w.length && n.endsWith(w)) || (n.startsWith(w) && tails.includes(n.slice(w.length))),
+      )
+    })
+  })
 }
 
 /** Første tid i trinnet, fx "Bag 40 min" eller "simr i 1 time" → minutter */
