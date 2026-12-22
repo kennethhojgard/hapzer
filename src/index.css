@@ -540,6 +540,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .day-hero-img .recipe-img.hero { border-radius: 0; aspect-ratio: auto; height: clamp(96px, 20vh, 220px); }
 .day-hero-img .recipe-img.hero .recipe-img-emoji { font-size: clamp(40px, 9vh, 72px); }
 .day-hero-img .recipe-img.hero img.recipe-img-icon { width: auto; height: 80%; }
+.out-banner img { display: block; width: 100%; height: clamp(96px, 20vh, 220px); object-fit: cover; }
 .day-hero-tag { position: absolute; left: 12px; top: 12px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--surface); color: var(--heading); box-shadow: var(--elev-1); }
 .day-hero-body { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
 /* Kortets dele står med samme afstand (gap), uden egne marginer oveni */

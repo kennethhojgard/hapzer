@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4d33"/><stop offset="1" stop-color="#2c6a46"/></linearGradient>
+    <linearGradient id="table" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ead6"/><stop offset="1" stop-color="#e6d8b9"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="300" fill="url(#wall)"/>
+  <!-- lyskæde -->
+  <path d="M0 40 Q200 90 400 45 T800 50" fill="none" stroke="#173a27" stroke-width="2"/>
+  <g fill="#ffd98a">
+    <circle cx="60" cy="55" r="5"/><circle cx="160" cy="70" r="5"/><circle cx="260" cy="68" r="5"/><circle cx="360" cy="52" r="5"/>
+    <circle cx="460" cy="44" r="5"/><circle cx="560" cy="58" r="5"/><circle cx="660" cy="56" r="5"/><circle cx="760" cy="49" r="5"/>
+  </g>
+  <g fill="url(#glow)">
+    <circle cx="60" cy="55" r="26"/><circle cx="160" cy="70" r="26"/><circle cx="260" cy="68" r="26"/><circle cx="360" cy="52" r="26"/>
+    <circle cx="460" cy="44" r="26"/><circle cx="560" cy="58" r="26"/><circle cx="660" cy="56" r="26"/><circle cx="760" cy="49" r="26"/>
+  </g>
+  <!-- bord -->
+  <rect y="190" width="800" height="110" fill="url(#table)"/>
+  <rect y="186" width="800" height="8" fill="#d8c59c"/>
+  <!-- lys -->
+  <circle cx="400" cy="150" r="70" fill="url(#glow)"/>
+  <rect x="388" y="140" width="24" height="56" rx="4" fill="#fbf6ea"/>
+  <path d="M400 112 C410 124 408 134 400 140 C392 134 390 124 400 112Z" fill="#ffb648"/>
+  <path d="M400 122 C404 128 403 134 400 137 C397 134 396 128 400 122Z" fill="#fff1c4"/>
+  <!-- tallerken venstre -->
+  <ellipse cx="230" cy="238" rx="86" ry="30" fill="#ffffff"/>
+  <ellipse cx="230" cy="236" rx="58" ry="19" fill="#f4efe4"/>
+  <rect x="122" y="222" width="8" height="46" rx="4" fill="#b9b4a8" transform="rotate(-8 126 245)"/>
+  <rect x="330" y="222" width="8" height="46" rx="4" fill="#b9b4a8" transform="rotate(8 334 245)"/>
+  <!-- tallerken højre -->
+  <ellipse cx="570" cy="238" rx="86" ry="30" fill="#ffffff"/>
+  <ellipse cx="570" cy="236" rx="58" ry="19" fill="#f4efe4"/>
+  <rect x="462" y="222" width="8" height="46" rx="4" fill="#b9b4a8" transform="rotate(-8 466 245)"/>
+  <rect x="670" y="222" width="8" height="46" rx="4" fill="#b9b4a8" transform="rotate(8 674 245)"/>
+  <!-- glas -->
+  <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".9">
+    <path d="M300 150 Q300 182 318 186 Q336 182 336 150Z"/><path d="M318 186 V214 M304 216 H332"/>
+    <path d="M464 150 Q464 182 482 186 Q500 182 500 150Z"/><path d="M482 186 V214 M468 216 H496"/>
+  </g>
+  <path d="M302 166 Q318 172 334 166 Q333 182 318 185 Q303 182 302 166Z" fill="#9b2c3c"/>
+  <path d="M466 166 Q482 172 498 166 Q497 182 482 185 Q467 182 466 166Z" fill="#9b2c3c"/>
+  <!-- serviet -->
+  <path d="M60 205 L110 200 L118 236 L66 242Z" fill="#cfe3d2"/>
+  <path d="M690 205 L740 200 L748 236 L696 242Z" fill="#cfe3d2"/>
+</svg>
