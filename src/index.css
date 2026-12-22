@@ -818,3 +818,17 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .shared-intro span { flex: 1; min-width: 0; }
 .shared-intro .btn { flex: none; white-space: nowrap; }
 .share-actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+
+/* Tiden kan trykkes på og forklares */
+.chip-btn { border: 0; padding: 0; background: none; font: inherit; color: inherit; cursor: pointer; display: inline-flex; flex: none; border-radius: 999px; }
+.chip-btn:active { transform: scale(.96); }
+.time-info h3 { margin: 18px 0 6px; }
+.time-total { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.time-total strong { font-family: var(--font-heading); font-size: 32px; color: var(--heading); line-height: 1.1; }
+.time-total span { color: var(--muted); }
+.time-rows { list-style: none; margin: 0 0 8px; padding: 0; background: var(--surface); border-radius: var(--radius-md); }
+.time-rows li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.time-rows li:first-child { border-top: 0; }
+.time-rows li span { min-width: 0; overflow-wrap: anywhere; }
+.time-rows li strong { flex: none; white-space: nowrap; }
+.time-rows li.muted { color: var(--muted); }
