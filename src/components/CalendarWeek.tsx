@@ -34,7 +34,7 @@ export function CalendarWeekBar({ dateKeys }: { dateKeys: string[] }) {
 
   return (
     <div className="calendar-bar">
-      <button className="btn ghost" onClick={sync} disabled={g.syncing}>
+      <button className="btn secondary full" onClick={sync} disabled={g.syncing}>
         <Icon name={synced ? 'check' : 'kalender'} size={18} />
         {g.syncing ? 'Opdaterer kalender…' : synced ? 'Lagt i kalenderen' : 'Læg ugen i Google Kalender'}
       </button>
