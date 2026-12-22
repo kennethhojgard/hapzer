@@ -379,27 +379,32 @@ function PersonSheet({
 }
 
 /** Vælg relation og hvem i husstanden den gælder, så der står "Kenneths mor" og ikke bare "mor" */
+/** De mest brugte relationer. Resten vises under "Flere…" */
+const COMMON_RELATIONS = ['mor', 'far', 'søster', 'bror', 'mormor', 'morfar', 'farmor', 'farfar', 'kæreste', 'ven', 'veninde', 'nabo', 'kollega', 'anden']
+
 function RelationField({ p, set }: { p: Person; set: (patch: Partial<Person>) => void }) {
   const household = useData((d) => d.settings.people)
   const r = p.relation
   const label = relationLabel(p, household)
+  const [allRelations, setAllRelations] = useState(false)
   return (
     <>
-      <label>
-        Relation
-        <select className="input" value={r?.type ?? ''} onChange={(e) => set({ relation: e.target.value ? { type: e.target.value, of: r?.of } : undefined })}>
-          <option value="">Vælg relation</option>
-          {RELATIONS.map((g) => (
-            <optgroup key={g.group} label={g.group}>
-              {g.items.map((t) => (
-                <option key={t} value={t}>
-                  {t.charAt(0).toUpperCase() + t.slice(1)}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-      </label>
+      <div>
+        <span className="fact-label">Relation</span>
+        <div className="chip-row relation-chips">
+          {(allRelations ? RELATIONS.flatMap((g) => g.items) : COMMON_RELATIONS.concat(r?.type && !COMMON_RELATIONS.includes(r.type) ? [r.type] : [])).map((t) => {
+            const on = r?.type === t
+            return (
+              <button key={t} className={`chip small${on ? ' on' : ''}`} aria-pressed={on} onClick={() => set({ relation: on ? undefined : { type: t, of: r?.of } })}>
+                {t.charAt(0).toUpperCase() + t.slice(1)}
+              </button>
+            )
+          })}
+          <button className="chip small ghost-chip" onClick={() => setAllRelations((x) => !x)}>
+            {allRelations ? 'Færre' : 'Flere…'}
+          </button>
+        </div>
+      </div>
       {r?.type && r.type !== 'anden' && !!household?.length && (
         <div>
           <span className="fact-label">Til hvem i husstanden</span>
@@ -409,7 +414,7 @@ function RelationField({ p, set }: { p: Person; set: (patch: Partial<Person>) =>
               return (
                 <button
                   key={h.id}
-                  className={`chip${on ? ' on' : ''}`}
+                  className={`chip small${on ? ' on' : ''}`}
                   aria-pressed={on}
                   onClick={() => set({ relation: { type: r.type, of: on ? r.of!.filter((x) => x !== h.id) : [...(r.of ?? []), h.id] } })}
                 >
