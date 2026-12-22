@@ -202,6 +202,25 @@ const planContext = (firstKey: string) => {
   }
 }
 
+/**
+ * Livretter på fødselsdage: dato → opskrift. Har personen flere livretter, skiftes der fra år til år.
+ * Har to fødselsdag samme dag, vælges den første persons livret
+ */
+export const birthdayFavorites = (dateKeys: string[], recipes: Recipe[], people = state.settings.people): Record<string, string> => {
+  const ids = new Set(recipes.map((r) => r.id))
+  const out: Record<string, string> = {}
+  for (const p of people ?? []) {
+    if (p.friend || !p.birthDate) continue
+    const favs = (p.favoriteRecipes ?? []).map(canonicalId).filter((id) => ids.has(id))
+    if (!favs.length) continue
+    for (const k of dateKeys) {
+      if (k.slice(5) !== p.birthDate.slice(5) || out[k]) continue
+      out[k] = favs[Number(k.slice(0, 4)) % favs.length]
+    }
+  }
+  return out
+}
+
 // ---------- Husstandens personer, udstyr og allergier ----------
 /** Portioner til en almindelig aftensmad: udregnet fra personerne, ellers det man har valgt */
 export const defaultPortions = (s: Settings) => householdPortions(s.people) ?? s.defaultServings
@@ -240,6 +259,13 @@ export const setPeople = (people: Person[], friends = state.settings.friends) =>
       plan[k] = { ...m, servings: newDefault }
     }
   }
+  // Livretter på fødselsdage de næste 2 uger, hvis dagen er tom eller kun har et automatisk forslag
+  const soon = Array.from({ length: 14 }, (_, i) => toKey(addDays(fromKey(today), i)))
+  for (const [k, id] of Object.entries(birthdayFavorites(soon, allRecipes(state), people))) {
+    const m = plan[k]
+    if (m && (!m.auto || m.away || m.note)) continue
+    plan[k] = { ...m, recipeId: id, servings: m?.servings ?? newDefault, auto: true }
+  }
   commit({ ...state, settings, plan })
 }
 
@@ -272,7 +298,8 @@ export const suggestWeek = (dateKeys: string[], opts: { replaceAuto?: boolean; s
   })
   if (!fillKeys.length) return 0
   const ctx = planContext(dateKeys[0])
-  const picks = planWeek({ ...ctx, plan: state.plan, dateKeys, fillKeys, seed: opts.seed ?? `${dateKeys[0]}:${Date.now()}`, busyDays })
+  const fixed = birthdayFavorites(dateKeys, ctx.recipes)
+  const picks = planWeek({ ...ctx, plan: state.plan, dateKeys, fillKeys, fixed, seed: opts.seed ?? `${dateKeys[0]}:${Date.now()}`, busyDays })
   const plan = { ...state.plan }
   for (const p of picks) plan[p.key] = { recipeId: p.recipeId, servings: ctx.servings, auto: true }
   commit({ ...state, plan })

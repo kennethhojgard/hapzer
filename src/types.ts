@@ -102,6 +102,8 @@ export interface Person {
   allergens?: Allergen[]
   /** Fravalg fra lib/dislikes.ts, fx 'friske-tomater' eller 'lever' */
   dislikes?: string[]
+  /** Livretter (opskrift-id'er). Vælges automatisk på personens fødselsdag */
+  favoriteRecipes?: string[]
   /** Ven eller familie uden for husstanden. Spiser kun med, når de er valgt på dagen */
   friend?: boolean
   /** Fx mormor eller nabo. Kun for venner og familie, deles ikke med vennen */

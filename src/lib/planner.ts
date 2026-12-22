@@ -105,6 +105,8 @@ export interface PlanInput {
   allowed?: (r: Recipe) => boolean
   /** Det der ligger i fryseren. Retter der bruger det, foreslås gerne, det ældste først */
   freezer?: FreezerUse[]
+  /** Faste retter på bestemte dage, fx en livret på en fødselsdag */
+  fixed?: Record<string, string>
 }
 
 interface WeekState {
@@ -144,7 +146,7 @@ export interface PlanPick {
 }
 
 export function planWeek(input: PlanInput): PlanPick[] {
-  const { recipes, plan, dateKeys, fillKeys, servings, prefs, seed, busyDays, taste, allowed, freezer = [] } = input
+  const { recipes, plan, dateKeys, fillKeys, servings, prefs, seed, busyDays, taste, allowed, freezer = [], fixed = {} } = input
   // Rester-retter foreslås kun, når grundretten er valgt dagene før
   const pool = recipes.filter((r) => !avoidHit(r, prefs.avoid) && (!allowed || allowed(r)))
   if (!pool.some((r) => !isLeftoverDish(r))) return []
@@ -292,9 +294,11 @@ export function planWeek(input: PlanInput): PlanPick[] {
       return s
     }
 
-    let best = pool[0]
-    let bestScore = Infinity
-    for (const r of pool) {
+    // En livret på en fødselsdag vinder over alt andet
+    const forced = fixed[key] ? byId.get(fixed[key]) : undefined
+    let best = forced ?? pool[0]
+    let bestScore = forced ? -Infinity : Infinity
+    for (const r of forced ? [] : pool) {
       const sc = score(r)
       if (sc < bestScore) {
         bestScore = sc
