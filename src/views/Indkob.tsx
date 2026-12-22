@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { listen, speechSupported, spokenItems } from '../lib/speech'
 import { askConfirm, showAlert } from '../components/Dialog'
 import { useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping } from '../store'
 import { aisleLabels, aisleOrder, formatBuyAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
@@ -47,17 +48,47 @@ export function Indkob() {
   const done = items.filter((i) => i.checked).length
   useOffers() // tegn listen igen, når tilbuddene ændres
 
-  const add = () => {
-    if (!text.trim()) return
-    const ing = parseIngredientLine(text)
+  const addLine = (line: string) => {
+    const ing = parseIngredientLine(line)
     addShoppingItem({
       name: ing.name,
       amount: ing.amount,
       unit: ing.unit,
       aisle: guessAisle(ing.name),
     })
+  }
+
+  const add = () => {
+    if (!text.trim()) return
+    addLine(text)
     setText('')
   }
+
+  // Tale: "tandpasta, mælk og æg" bliver til tre varer
+  const [listening, setListening] = useState(false)
+  const [heard, setHeard] = useState('')
+  const stopRef = useRef<() => void>(() => {})
+  const speak = () => {
+    if (listening) return stopRef.current()
+    setHeard('')
+    setListening(true)
+    stopRef.current = listen(
+      (said) => {
+        const lines = spokenItems(said)
+        lines.forEach(addLine)
+        setHeard(lines.length ? `Tilføjet: ${lines.join(', ')}` : `Jeg forstod ikke "${said}". Prøv igen.`)
+      },
+      (msg) => setHeard(msg),
+      () => setListening(false),
+    )
+  }
+  // Genvejen "Tilføj med stemmen" (hold fingeren på app-ikonet) åbner #indkob/tale
+  useEffect(() => {
+    if (location.hash !== '#indkob/tale') return
+    history.replaceState(null, '', '#indkob')
+    if (speechSupported()) speak()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const fromPlan = () => {
     // Faste indkøbsdage: aftenerne frem til næste indkøb. Ellers de næste 7 dage
@@ -116,10 +147,25 @@ export function Indkob() {
             }}
           >
             <input className="input" placeholder="Tilføj vare, fx 2 l mælk" value={text} onChange={(e) => setText(e.target.value)} />
+            {speechSupported() && (
+              <button
+                type="button"
+                className={`btn secondary icon-only mic-btn${listening ? ' listening' : ''}`}
+                aria-label={listening ? 'Stop' : 'Sig hvad der skal på listen'}
+                onClick={speak}
+              >
+                <Icon name="mic" />
+              </button>
+            )}
             <button className="btn primary icon-only" aria-label="Tilføj">
               <Icon name="plus" />
             </button>
           </form>
+          {(listening || heard) && (
+            <p className="speech-hint" role="status">
+              {listening ? 'Lytter … sig fx "tandpasta, mælk og æg"' : heard}
+            </p>
+          )}
 
           <div className="action-row">
             <button className="btn secondary" onClick={fromPlan}>

@@ -18,7 +18,7 @@ import { FriendPage } from './views/FriendPage'
 import { useFriendPull } from './sync/friends'
 
 const tabFromHash = (): Tab => {
-  const h = location.hash.replace('#', '') as Tab
+  const h = location.hash.replace('#', '').replace(/\/tale$/, '') as Tab
   if ((h as string) === 'tilbud') return 'budget'
   if ((h as string) === 'sog') return 'opskrifter'
   return ['kalender', 'opskrifter', 'indkob', 'budget', 'profil'].includes(h) ? h : 'kalender'
