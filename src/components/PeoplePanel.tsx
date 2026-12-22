@@ -6,6 +6,7 @@ import { activityLabels, ageLabel, formatPortions, householdPortions, personFact
 import { ALLERGENS, allergenLabel } from '../lib/allergens'
 import { DISLIKE_GROUPS, dislikeById } from '../lib/dislikes'
 import { uid } from '../lib/id'
+import { RELATIONS, relationLabel } from '../lib/relations'
 import { Sheet } from './Sheet'
 import { Icon } from './Icon'
 import { canShareFriends, pushFriend, shareFriend, unshareFriend } from '../sync/friends'
@@ -70,8 +71,9 @@ export function PeoplePanel() {
   )
 }
 
-const personNotes = (p: Person) =>
+const personNotes = (p: Person, household?: Person[]) =>
   [
+    p.friend ? relationLabel(p, household) : '',
     ageLabel(p.birthDate),
     p.activity && p.activity !== 'normal' ? activityLabels[p.activity].toLowerCase() : '',
     ...(p.allergens ?? []).map(allergenLabel),
@@ -79,13 +81,14 @@ const personNotes = (p: Person) =>
   ].filter(Boolean)
 
 function PersonRow({ p, onClick, badge }: { p: Person; onClick: () => void; badge?: string }) {
+  const household = useData((d) => d.settings.people)
   return (
     <li>
       <button className="person-row" onClick={onClick}>
         <span className="person-avatar">{p.name.charAt(0).toUpperCase() || '?'}</span>
         <span className="person-info">
           <strong>{p.name || 'Uden navn'}</strong>
-          <span className="hint">{personNotes(p).join(' · ') || 'Tryk for at tilføje alder'}</span>
+          <span className="hint">{personNotes(p, household).join(' · ') || 'Tryk for at tilføje alder'}</span>
         </span>
         <span className="portion-badge">{badge ?? formatPortions(personFactor(p))}</span>
       </button>
@@ -144,15 +147,16 @@ export function FriendsPanel() {
 }
 
 /** Navn, alder, aktivitet, allergier og fravalg. Bruges også på vennens egen side */
-export function PersonFields({ p, set, isNew }: { p: Person; set: (patch: Partial<Person>) => void; isNew: boolean }) {
+export function PersonFields({ p, set, isNew, relation }: { p: Person; set: (patch: Partial<Person>) => void; isNew: boolean; relation?: boolean }) {
   const factor = personFactor(p)
   const today = new Date().toISOString().slice(0, 10)
   return (
     <>
       <label>
         Navn
-        <input className="input" value={p.name} onChange={(e) => set({ name: e.target.value })} placeholder="Fx Mormor" autoFocus={isNew} />
+        <input className="input" value={p.name} onChange={(e) => set({ name: e.target.value })} placeholder="Skriv navn" autoFocus={isNew} />
       </label>
+      {relation && <RelationField p={p} set={set} />}
       <label>
         Fødselsdato <span className="hint">alderen regnes ud, så portionen vokser med barnet</span>
         <input className="input" type="date" max={today} value={p.birthDate ?? ''} onChange={(e) => set({ birthDate: e.target.value || undefined })} />
@@ -186,7 +190,7 @@ export function PersonFields({ p, set, isNew }: { p: Person; set: (patch: Partia
         </div>
       </div>
       <p className="toast-inline">
-        {p.name || 'Personen'} spiser ca. {formatPortions(factor)} {factor === 1 ? 'voksenportion' : 'voksenportioner'}
+        {p.name || 'Personen'} spiser ca. {formatPortions(factor)} {formatPortions(factor) === '1' ? 'voksenportion' : 'voksenportioner'}
         {p.birthDate ? ` (${ageLabel(p.birthDate)})` : ''}.
       </p>
 
@@ -286,7 +290,7 @@ function PersonSheet({
   return (
     <Sheet title={isNew ? (friend ? 'Ny ven eller familie' : 'Ny person') : p.name || 'Person'} onClose={onClose}>
       <div className="form">
-        <PersonFields p={p} set={set} isNew={isNew} />
+        <PersonFields p={p} set={set} isNew={isNew} relation={friend} />
 
         <button className="btn primary full" disabled={!p.name.trim()} onClick={() => onSave({ ...p, name: p.name.trim() })}>
           Gem
@@ -314,5 +318,52 @@ function PersonSheet({
         )}
       </div>
     </Sheet>
+  )
+}
+
+/** Vælg relation og hvem i husstanden den gælder, så der står "Kenneths mor" og ikke bare "mor" */
+function RelationField({ p, set }: { p: Person; set: (patch: Partial<Person>) => void }) {
+  const household = useData((d) => d.settings.people)
+  const r = p.relation
+  const label = relationLabel(p, household)
+  return (
+    <>
+      <label>
+        Relation
+        <select className="input" value={r?.type ?? ''} onChange={(e) => set({ relation: e.target.value ? { type: e.target.value, of: r?.of } : undefined })}>
+          <option value="">Vælg relation</option>
+          {RELATIONS.map((g) => (
+            <optgroup key={g.group} label={g.group}>
+              {g.items.map((t) => (
+                <option key={t} value={t}>
+                  {t.charAt(0).toUpperCase() + t.slice(1)}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      {r?.type && r.type !== 'anden' && !!household?.length && (
+        <div>
+          <span className="fact-label">Til hvem i husstanden</span>
+          <div className="chip-row">
+            {household.map((h) => {
+              const on = !!r.of?.includes(h.id)
+              return (
+                <button
+                  key={h.id}
+                  className={`chip${on ? ' on' : ''}`}
+                  aria-pressed={on}
+                  onClick={() => set({ relation: { type: r.type, of: on ? r.of!.filter((x) => x !== h.id) : [...(r.of ?? []), h.id] } })}
+                >
+                  {h.name}
+                </button>
+              )
+            })}
+          </div>
+          {label && <p className="hint">Vises som "{label}", så det giver mening for alle i husstanden.</p>}
+        </div>
+      )}
+    </>
   )
 }

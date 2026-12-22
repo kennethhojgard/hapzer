@@ -104,6 +104,8 @@ export interface Person {
   dislikes?: string[]
   /** Ven eller familie uden for husstanden. Spiser kun med, når de er valgt på dagen */
   friend?: boolean
+  /** Fx mormor eller nabo. Kun for venner og familie, deles ikke med vennen */
+  relation?: { type: string; /** Person-id'er i husstanden, relationen gælder */ of?: string[] }
   /** Hemmelig nøgle til linket, hvor vennen selv retter sine præferencer (tabellen friend_profiles) */
   shareToken?: string
 }
