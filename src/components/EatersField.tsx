@@ -1,5 +1,8 @@
+import { useState } from 'react'
 import type { Person } from '../types'
 import { formatPortions, portionsFor } from '../lib/portions'
+import { setFriends } from '../store'
+import { uid } from '../lib/id'
 import './household.css'
 
 export interface Eating {
@@ -40,14 +43,28 @@ export function EatersField({
     )
   }
 
+  return <HouseholdEaters people={people} friends={friends ?? []} value={value} onChange={onChange} />
+}
+
+function HouseholdEaters({ people, friends: pals, value, onChange }: { people: Person[]; friends: Person[]; value: Eating; onChange: (v: Eating) => void }) {
+  const [name, setName] = useState('')
   const eaters = value.eaters ?? people.map((p) => p.id)
   const guests = value.guests ?? 0
-  const pals = friends ?? []
-  const everybody = [...people, ...pals]
-  const update = (nextEaters: string[], nextGuests: number) => {
-    const all = people.every((p) => nextEaters.includes(p.id)) && !pals.some((f) => nextEaters.includes(f.id))
+  const update = (nextEaters: string[], nextGuests: number, everybody = [...people, ...pals]) => {
+    const all = people.every((p) => nextEaters.includes(p.id)) && !everybody.some((f) => f.friend && nextEaters.includes(f.id))
     const e = all ? undefined : nextEaters
     onChange({ eaters: e, guests: nextGuests || undefined, servings: Math.max(0.5, portionsFor(everybody, e, nextGuests)) })
+  }
+  // En gæst med navn bliver gemt under Venner og familie og vælges på dagen i stedet for en anonym gæst
+  const saveGuest = () => {
+    const n = name.trim()
+    if (!n) return
+    const known = pals.find((f) => f.name.toLowerCase() === n.toLowerCase())
+    const friend: Person = known ?? { id: uid(), name: n, activity: 'normal', friend: true }
+    if (!known) setFriends([...pals, friend])
+    setName('')
+    if (eaters.includes(friend.id)) return
+    update([...eaters, friend.id], Math.max(0, guests - 1), [...people, ...pals, ...(known ? [] : [friend])])
   }
   const chip = (p: Person) => {
     const on = eaters.includes(p.id)
@@ -85,6 +102,24 @@ export function EatersField({
           </button>
         </div>
       </div>
+      {guests > 0 && (
+        <div className="guest-names">
+          <span className="fact-label">Er det nogen fra Venner og familie?</span>
+          <p className="hint">Skriv navnet, så husker appen dem næste gang og regner med deres allergier og fravalg.</p>
+          <form
+            className="guest-name-row"
+            onSubmit={(e) => {
+              e.preventDefault()
+              saveGuest()
+            }}
+          >
+            <input className="input" placeholder="Fx Mormor" value={name} onChange={(e) => setName(e.target.value)} enterKeyHint="done" />
+            <button className="btn secondary" type="submit" disabled={!name.trim()}>
+              Gem
+            </button>
+          </form>
+        </div>
+      )}
       <p className="hint">Laves til {formatPortions(value.servings)} voksenportioner.</p>
     </div>
   )
