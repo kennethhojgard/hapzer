@@ -1,3 +1,4 @@
+import { FridgeFinder } from '../components/FridgeFinder'
 import { useState } from 'react'
 import { splitItems } from '../lib/itemList'
 import { askConfirm, showAlert } from '../components/Dialog'
@@ -36,14 +37,14 @@ function OfferLine({ name }: { name: string }) {
   )
 }
 
-export function Indkob() {
+export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
   const items = useData((d) => d.shopping)
   const shopDays = useData((d) => d.settings.shopDays)
   const organic = useData((d) => d.settings.planPrefs?.organic)
   const [receipt, setReceipt] = useState(false)
   const [shopping, setShopping] = useState(() => location.hash === '#indkob/handler')
   const [settings, setSettings] = useState(false)
-  const [tab, setTab] = useState<'indkob' | 'basis'>('indkob')
+  const [tab, setTab] = useState<'indkob' | 'basis' | 'koel'>(location.hash === '#indkob/koel' ? 'koel' : 'indkob')
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
   const [skipped, setSkipped] = useState<string[]>([])
@@ -112,10 +113,15 @@ export function Indkob() {
         <button className={tab === 'basis' ? 'on' : ''} onClick={() => setTab('basis')}>
           Basisvarer
         </button>
+        <button className={tab === 'koel' ? 'on' : ''} onClick={() => setTab('koel')}>
+          På køl
+        </button>
       </div>
 
       {tab === 'basis' ? (
         <StaplesCard />
+      ) : tab === 'koel' ? (
+        <FridgeFinder onOpenRecipe={onOpenRecipe} />
       ) : (
         <>
           <form

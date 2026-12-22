@@ -23,6 +23,7 @@ const tabFromHash = (): Tab => {
   if ((h as string) === 'sog') return 'opskrifter'
   if ((h as string) === 'naesteuge') return 'kalender'
   if ((h as string) === 'indkob/handler') return 'indkob'
+  if ((h as string) === 'indkob/koel') return 'indkob'
   if ((h as string) === 'opskrifter/saeson') return 'opskrifter'
   return ['kalender', 'opskrifter', 'indkob', 'budget', 'profil'].includes(h) ? h : 'kalender'
 }
@@ -114,7 +115,7 @@ function MainApp() {
       <main>
         {tab === 'kalender' && <Kalender onOpenRecipe={setOpenId} onGoShopping={() => go('indkob')} />}
         {tab === 'opskrifter' && <Opskrifter onOpenRecipe={setOpenId} onNewRecipe={() => setEditing({})} />}
-        {tab === 'indkob' && <Indkob />}
+        {tab === 'indkob' && <Indkob onOpenRecipe={setOpenId} />}
         {tab === 'budget' && <Budget onOpenRecipe={setOpenId} />}
         {tab === 'profil' && <Profil />}
       </main>

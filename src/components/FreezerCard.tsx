@@ -11,7 +11,7 @@ const age = (days: number) =>
   days === 0 ? 'i dag' : days < 14 ? `${days} ${days === 1 ? 'dag' : 'dage'}` : days < 60 ? `${Math.round(days / 7)} uger` : `${Math.round(days / 30)} mdr.`
 
 /**
- * Fryseren er et venteværelse: det der ligger der, står altid øverst i "På køl", ældst først,
+ * Fryseren er et venteværelse: det der ligger der, står altid øverst i "På køl" (under Indkøb), ældst først,
  * så det bliver brugt, før det bliver glemt. Deles med hele husstanden.
  */
 export function FreezerCard({ onSearch, searching }: { onSearch: (term: string) => void; searching: string[] }) {
