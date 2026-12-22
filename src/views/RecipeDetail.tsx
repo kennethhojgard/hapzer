@@ -25,6 +25,7 @@ import { recipeNutrients } from '../lib/foodNutrition'
 import { formatPortions } from '../lib/portions'
 import type { Ingredient } from '../types'
 import { PhotoCredit, RecipeImage } from '../components/RecipeImage'
+import { CookMode } from '../components/CookMode'
 
 const healthText = { 1: 'Hyggemad', 2: 'Almindelig', 3: 'Let og sund' } as const
 
@@ -37,6 +38,7 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
   const [servings, setServings] = useState<number | null>(null)
   const [planned, setPlanned] = useState<string | null>(null)
   const [info, setInfo] = useState<Ingredient | null>(null)
+  const [cooking, setCooking] = useState(false)
   if (!recipe) return null
   const s = servings ?? (hasPeople ? defaultServings : recipe.servings)
   const conflicts = recipeConflicts(recipe, people)
@@ -93,8 +95,13 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
         </div>
       )}
 
+      {recipe.steps.length > 0 && (
+        <button className="btn primary full cook-btn" onClick={() => setCooking(true)}>
+          <Icon name="list" size={20} /> Tilbered
+        </button>
+      )}
       {recipe.url && (
-        <a className="btn primary full recipe-link" href={recipe.url} target="_blank" rel="noopener noreferrer">
+        <a className={`btn ${recipe.steps.length ? 'secondary' : 'primary'} full recipe-link`} href={recipe.url} target="_blank" rel="noopener noreferrer">
           {recipeLinkLabel(recipe.url)}
         </a>
       )}
@@ -111,9 +118,7 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
           </button>
         </div>
       </div>
-      {recipe.url?.includes('cookidoo') && (
-        <p className="hint">Ingredienserne er hentet fra Cookidoo og regnet om til 4 voksne portioner aftensmad.</p>
-      )}
+      {recipe.url?.includes('cookidoo') && <p className="hint">Ingredienserne er hentet fra Cookidoo og regnet om til 4 voksne portioner aftensmad.</p>}
       <ul className="ingredient-list">
         {recipe.ingredients.map((ing, i) => {
           const sc = scaleIngredient(ing, factor)
@@ -132,24 +137,23 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
         })}
       </ul>
       <p className="hint">Tryk på en ingrediens for at se kalorier, vitaminer og mineraler.</p>
+      {cooking && (
+        <CookMode recipe={recipe} factor={factor} portions={hasPeople ? `${formatPortions(s)} portioner` : `${s} personer`} onClose={() => setCooking(false)} />
+      )}
       {info && <IngredientInfoSheet ingredient={info} onClose={() => setInfo(null)} />}
       <button className="btn ghost full" onClick={addToList}>
         <Icon name="indkob" size={18} /> Læg på indkøbslisten
       </button>
 
-      <h3>Fremgangsmåde</h3>
-      {recipe.steps.length ? (
-        <ol className="step-list">
-          {recipe.steps.map((st, i) => (
-            <li key={i}>{st}</li>
-          ))}
-        </ol>
-      ) : (
-        <p className="subtle">
-          {recipe.url
-            ? `Fremgangsmåden står i opskriften. Tryk "${recipeLinkLabel(recipe.url)}" øverst.`
-            : 'Der er ingen fremgangsmåde endnu. Tryk Rediger for at skrive den eller tilføje et link.'}
-        </p>
+      {!recipe.steps.length && (
+        <>
+          <h3>Fremgangsmåde</h3>
+          <p className="subtle">
+            {recipe.url
+              ? `Fremgangsmåden står i opskriften. Tryk "${recipeLinkLabel(recipe.url)}" øverst.`
+              : 'Der er ingen fremgangsmåde endnu. Tryk Rediger for at skrive den eller tilføje et link.'}
+          </p>
+        </>
       )}
       <LeftoverTip recipeId={recipe.id} prefix />
 
@@ -238,11 +242,11 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
 
       {recipe.tags.length > 0 && (
         <div className="detail-meta">
-        {recipe.tags.map((t) => (
-          <span key={t} className="chip outline">
-            {t}
-          </span>
-        ))}
+          {recipe.tags.map((t) => (
+            <span key={t} className="chip outline">
+              {t}
+            </span>
+          ))}
         </div>
       )}
 

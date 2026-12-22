@@ -84,7 +84,7 @@ const emoji: [string, string[]][] = [
   ['🥩', ['oksekød', 'okse', 'bøf', 'entrecote', 'kalv', 'hakket', 'lam', 'svinekød', 'svinekam', 'mørbrad', 'kotelet', 'svinenakke', 'flæsk', 'steg', 'hamburgerryg', 'roastbeef']],
   ['🌭', ['pølse', 'medister', 'chorizo', 'salami']],
   ['🍖', ['skinke', 'spareribs', 'ribben']],
-  ['🐟', ['fisk', 'torsk', 'sej', 'rødspætte', 'makrel', 'sild', 'kuller', 'ørred', 'pangasius']],
+  ['🐟', ['fisk', 'torsk', 'sej', 'rødspætte', 'makrel', 'sild', 'kuller', ' ørred', 'regnbueørred', 'pangasius']],
   ['🦐', ['rejer', 'reje', 'scampi', 'hummer', 'krabbe']],
   ['🦪', ['musling', 'østers']],
   ['🦑', ['blæksprutte', 'calamari']],
