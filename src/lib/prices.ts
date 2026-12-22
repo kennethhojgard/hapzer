@@ -160,7 +160,7 @@ const base: Record<string, BasePrice> = {
   cherrytomater: { pak: 15, kg: 50 },
   tomat: { kg: 25, stk: 3, w: 110 },
   agurk: { stk: 8, w: 350 },
-  peberfrugt: { stk: 6, w: 180 },
+  peberfrugt: { stk: 8, w: 180 },
   squash: { stk: 8, w: 350 },
   aubergine: { stk: 10, w: 350 },
   champignon: { kg: 50, pak: 15, w: 250 },
@@ -300,6 +300,43 @@ const base: Record<string, BasePrice> = {
   mandler: { kg: 120 },
   rosiner: { kg: 40 },
   vin: { l: 60 },
+  vinseddike: { pantry: 0.5 },
+  hvidvin: { l: 60 },
+  rødvin: { l: 60 },
+  // Sammensatte ord, der ellers ikke blev fundet eller blev læst som noget andet
+  'soltørrede tomater': { kg: 100, pak: 25 },
+  'tørrede tomater': { kg: 100, pak: 25 },
+  babyspinat: { kg: 100, pak: 15, w: 150 },
+  pinjekerner: { kg: 350 },
+  valnødder: { kg: 120 },
+  'karl johan': { kg: 800, pak: 30 },
+  shiitake: { kg: 160, pak: 25 },
+  citrongræs: { stk: 4, w: 25 },
+  kaffirlimeblade: { pak: 15, pantry: 2 },
+  peberrod: { kg: 60, pak: 15 },
+  misopasta: { pak: 30, pantry: 3 },
+  tamarindpasta: { pak: 25, pantry: 2 },
+  krydderpasta: { pak: 20, pantry: 3 },
+  laksapasta: { pak: 25, pantry: 3 },
+  'karry pasta': { pak: 15, pantry: 4 },
+  palmesukker: { kg: 40, pantry: 1 },
+  basmatiris: { kg: 25 },
+  grødris: { kg: 20 },
+  kikærtemel: { kg: 40 },
+  kokosmel: { kg: 60 },
+  rugmel: { kg: 12 },
+  marmelade: { kg: 40 },
+  manchego: { kg: 250 },
+  'pommes frites': { kg: 25 },
+  savoykål: { kg: 15, stk: 15, w: 1000 },
+  kalveschnitzler: { kg: 150 },
+  fuldkornstortilla: { stk: 3, pak: 22 },
+  tunbøf: { kg: 250, w: 125 },
+  svinebov: { kg: 55 },
+  svinebryst: { kg: 70 },
+  svinekæber: { kg: 90 },
+  bouillonterning: { pantry: 2, stk: 2 },
+  peanut: { kg: 50 },
   brandy: { l: 200, pantry: 5 },
   isterning: { pantry: 0 },
   vermouth: { l: 120, pantry: 4 },
@@ -419,9 +456,24 @@ const DEFAULT_UNKNOWN = 8
 /** Rester af en hel ret (fx tikka masala), hvis de skal laves fra bunden */
 const LEFTOVER_UNKNOWN = 40
 
-const findBase = (name: string) => {
+const isLetter = (c: string | undefined) => !!c && /\p{L}/u.test(c)
+
+/**
+ * Står nøglen i navnet som et ord, i starten af et ord ("kyllingebryst" → kylling) eller som
+ * sidste led i et sammensat ord ("grøntsagsbouillon" → bouillon)? Midt i et ord tæller ikke,
+ * ellers bliver "svinebryst" til vin og "pommes frites (frost)" til ost
+ */
+function matchesKey(name: string, key: string) {
+  for (let i = name.indexOf(key); i >= 0; i = name.indexOf(key, i + 1)) {
+    if (!isLetter(name[i - 1])) return true
+    if (key.length >= 4 && !isLetter(name[i + key.length])) return true
+  }
+  return false
+}
+
+export const findBase = (name: string) => {
   const n = name.toLowerCase()
-  const k = keys.find((key) => n.includes(key))
+  const k = keys.find((key) => matchesKey(n, key))
   if (!k) return undefined
   const l = learned[k]
   return { key: k, price: l ? { ...base[k], ...l } : base[k] }
