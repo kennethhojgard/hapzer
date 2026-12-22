@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useData, addShoppingItem, removeShoppingItem, setStapleEdits, resetStaples, staplesOf } from '../store'
-import { parseIngredientLine } from '../lib/ingredients'
+import { cap, parseIngredientLine } from '../lib/ingredients'
 import { STAPLE_GROUPS, householdWho, removedStaples, stapleAisle, stapleEdits, stapleName, type StapleGroup } from '../lib/staples'
 import { Icon } from './Icon'
 import { askConfirm } from './Dialog'
@@ -52,7 +52,7 @@ export function StaplesCard() {
     return (
       <li key={st.line} className="staple-row">
         <span className="staple-name">
-          {name}
+          {cap(name)}
           {st.auto && <span className="staple-auto-tag" title="Kommer med hver gang">↻</span>}
         </span>
         {edit ? (
@@ -115,7 +115,7 @@ export function StaplesCard() {
                     <div className="chip-row staple-removed">
                       {gone.map((x) => (
                         <button key={x.line} className="chip small" onClick={() => restore(x)}>
-                          <Icon name="plus" size={12} /> {parseIngredientLine(x.line).name}
+                          <Icon name="plus" size={12} /> {cap(parseIngredientLine(x.line).name)}
                         </button>
                       ))}
                     </div>

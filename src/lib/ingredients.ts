@@ -3,6 +3,9 @@ import { uid } from './id'
 import { buyable } from './buyable'
 import { needsBuying } from './leftovers'
 
+/** Stort begyndelsesbogstav til visning (data gemmes uændret) */
+export const cap = (s: string) => (s ? s.charAt(0).toLocaleUpperCase('da-DK') + s.slice(1) : s)
+
 export const aisleLabels: Record<Aisle, string> = {
   'frugt-groent': 'Frugt og grønt',
   'koed-fisk': 'Kød og fisk',

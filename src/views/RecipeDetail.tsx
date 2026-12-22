@@ -7,7 +7,7 @@ import { useData, useRecipe, useRecipes, setLoved, deleteRecipe, setMeal, addSho
 import { Sheet } from '../components/Sheet'
 import { Icon } from '../components/Icon'
 import { ThermomixBadge, recipeLinkLabel, useHasThermomix, visibleUrl } from '../components/ThermomixBadge'
-import { formatAmount, guessAisle, scaleIngredient } from '../lib/ingredients'
+import { cap, formatAmount, guessAisle, scaleIngredient } from '../lib/ingredients'
 import { buyable } from '../lib/buyable'
 import { addDays, dayName, shortDate, toKey } from '../lib/dates'
 import { formatKr, recipeCost } from '../lib/prices'
@@ -190,7 +190,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: strin
               <IngredientIcon name={ing.name} />
               <span className="amount">{formatAmount(sc.amount, sc.unit)}</span>
               <span>
-                {ing.name}
+                {cap(ing.name)}
                 {ing.leftover && <span className="leftover-note">eller rester af {ing.leftover}</span>}
               </span>
               {bad.length ? <span className="warn">{bad.map(allergenLabel).join(', ')}</span> : <span className="info-dot">ⓘ</span>}
