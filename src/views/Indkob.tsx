@@ -12,7 +12,7 @@ import { ShopOnlineSheet } from '../components/ShopOnlineSheet'
 import { offerFor } from '../lib/prices'
 import { useOffers } from '../offers/offers'
 import { TopBanner } from '../components/TopBanner'
-import { PantryEditor, StaplesCard } from '../components/StaplesCard'
+import { StaplesCard } from '../components/StaplesCard'
 
 const kr = (n: number) =>
   n.toLocaleString('da-DK', {
@@ -105,10 +105,7 @@ export function Indkob() {
       </div>
 
       {tab === 'basis' ? (
-        <>
-          <StaplesCard />
-          <PantryEditor />
-        </>
+        <StaplesCard />
       ) : (
         <>
           <form
