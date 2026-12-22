@@ -31,6 +31,7 @@ import { weekChallenge } from '../lib/challenge'
 import { cookMinutes, isLeftoverDish, leftoverCovered } from '../lib/leftovers'
 import { hasShopDays, shopTripKeys } from '../lib/shopDays'
 import { EatersField, type Eating } from '../components/EatersField'
+import { NextWeekCard, NextWeekSheet } from '../components/NextWeek'
 
 const quickNotes = ['Rester', 'Ude at spise', 'Takeaway', 'Hos familie']
 
@@ -45,6 +46,18 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
   const [anchor, setAnchor] = useState(() => new Date())
   const [picking, setPicking] = useState<string | null>(null)
   const [sharing, setSharing] = useState(false)
+  // Søndagsoverblikket åbnes fra kortet eller fra påmindelsen (#naesteuge)
+  const [nextWeek, setNextWeek] = useState(() => location.hash === '#naesteuge')
+  useEffect(() => {
+    const check = () => {
+      if (location.hash !== '#naesteuge') return
+      history.replaceState(null, '', '#kalender')
+      setNextWeek(true)
+    }
+    check()
+    window.addEventListener('hashchange', check)
+    return () => window.removeEventListener('hashchange', check)
+  }, [])
   const [slide, setSlide] = useState<'' | 'next' | 'prev'>('')
   const plan = useData((d) => d.plan)
   const recipes = useRecipes()
@@ -136,6 +149,17 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
           </>
         }
       />
+
+      <NextWeekCard onOpen={() => setNextWeek(true)} />
+      {nextWeek && (
+        <NextWeekSheet
+          onClose={() => setNextWeek(false)}
+          onOpenRecipe={(id) => {
+            setNextWeek(false)
+            onOpenRecipe(id)
+          }}
+        />
+      )}
 
       <div className="segmented" role="tablist" aria-label="Visning">
         {(Object.keys(modeLabels) as Mode[]).map((m) => (

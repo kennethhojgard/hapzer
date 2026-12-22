@@ -54,6 +54,16 @@ export function NotificationsPanel() {
             </div>
           )}
           <label className="check-row">
+            <input type="checkbox" checked={p.prefs.week} onChange={(e) => void updatePushPrefs({ week: e.target.checked })} />
+            Søndagsoverblik over næste uge
+          </label>
+          {p.prefs.week && (
+            <div className="field-row">
+              <span>Søndag kl.</span>
+              <input className="input time" type="time" value={p.prefs.weekTime} onChange={(e) => void updatePushPrefs({ weekTime: e.target.value || '17:00' })} />
+            </div>
+          )}
+          <label className="check-row">
             <input type="checkbox" checked={p.prefs.dinner} onChange={(e) => void updatePushPrefs({ dinner: e.target.checked })} />
             Dagens aftensmad
           </label>

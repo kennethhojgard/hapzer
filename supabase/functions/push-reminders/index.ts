@@ -34,7 +34,7 @@ const NOT_THAW = ['bouillon', 'fond', 'fiskesauce', 'tun (dåse)', 'tun i vand']
 
 interface Recipe { id: string; title: string; timeMinutes?: number; ingredients?: { name: string }[] }
 interface Meal { recipeId?: string; note?: string; servings?: number }
-interface Prefs { thaw?: boolean; thawTime?: string; dinner?: boolean; dinnerTime?: string; shop?: boolean; shopTime?: string }
+interface Prefs { thaw?: boolean; thawTime?: string; dinner?: boolean; dinnerTime?: string; shop?: boolean; shopTime?: string; week?: boolean; weekTime?: string }
 interface ShopDays { days?: number[]; mode?: 'butik' | 'online'; sameEvening?: boolean; skip?: string[]; extra?: string[] }
 interface Sub { endpoint: string; household_id: string; p256dh: string; auth: string; prefs: Prefs }
 
@@ -118,6 +118,17 @@ async function householdDay(hid: string, date: string) {
   return { meal, recipe }
 }
 
+/** Søndagsoverblik: hvor mange dage i næste uge der har en ret, og om ugen allerede er godkendt */
+async function householdNextWeek(hid: string, today: string) {
+  const d = new Date(today + 'T12:00:00Z')
+  const keys = Array.from({ length: 7 }, (_, i) => new Date(d.getTime() + (i + 1) * 24 * 3600 * 1000).toISOString().slice(0, 10))
+  const { data: st } = await db.from('entries').select('data').eq('household_id', hid).eq('kind', 'settings').eq('id', 'settings').eq('deleted', false).maybeSingle()
+  const approved = ((st?.data as { approvedWeeks?: string[] } | undefined)?.approvedWeeks ?? []).includes(keys[0])
+  const { data: plan } = await db.from('entries').select('id, data').eq('household_id', hid).eq('kind', 'plan').eq('deleted', false).in('id', keys)
+  const dishes = (plan ?? []).filter((r) => (r.data as Meal | undefined)?.recipeId).length
+  return { approved, dishes }
+}
+
 /** Husstandens faste indkøbsdage og hvor mange varer der mangler på listen */
 async function householdShop(hid: string) {
   const { data: st } = await db.from('entries').select('data').eq('household_id', hid).eq('kind', 'settings').eq('id', 'settings').eq('deleted', false).maybeSingle()
@@ -169,6 +180,17 @@ async function run() {
           ? { title: '🛒 Bestil varer i dag', body: list }
           : { title: '🛒 Indkøbsdag i dag', body: list }
         if (await send(sub, { ...payload, tag: `shop-${today.date}`, url: APP_URL.replace('#kalender', '#indkob') })) sent++
+      }
+    }
+    // Søndag: overblik over næste uge, så den kan godkendes eller rettes til
+    const isSunday = new Date(today.date + 'T12:00:00Z').getUTCDay() === 0
+    if (isSunday && p.week !== false && due(today.minutes, toMin(p.weekTime, '17:00'))) {
+      const { approved, dishes } = await householdNextWeek(sub.household_id, today.date)
+      if (!approved && (await claim(`week:${today.date}:${sub.endpoint}`))) {
+        const body = dishes
+          ? `${dishes} ${dishes === 1 ? 'ret er' : 'retter er'} klar. Se ugen, byt det I ikke har lyst til, og godkend.`
+          : 'Der er ingen retter på næste uge endnu. Åbn Hapzer og få forslag.'
+        if (await send(sub, { title: '📅 Næste uge', body, tag: `week-${today.date}`, url: APP_URL.replace('#kalender', '#naesteuge') })) sent++
       }
     }
     if (p.thaw !== false && due(today.minutes, toMin(p.thawTime, '20:00'))) {

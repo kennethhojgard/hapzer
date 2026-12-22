@@ -148,6 +148,8 @@ export interface Settings {
   hiddenRecipes?: string[]
   /** Uger (mandagens dato) der allerede er præudfyldt */
   filledWeeks?: string[]
+  /** Mandage for uger, som husstanden har godkendt i søndagsoverblikket */
+  approvedWeeks?: string[]
   /** Tilbud husstanden selv har tastet ind fra ugens aviser */
   customOffers?: CustomOffer[]
   /** Postnummer til madspild-tilbud fra Netto, Føtex og Bilka */
