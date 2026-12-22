@@ -1,3 +1,4 @@
+import { MERGED } from './duplicates'
 import type { Protein, Recipe } from '../types'
 import { parseIngredientLine } from '../lib/ingredients'
 import { householdRecipes } from './household'
@@ -384,6 +385,8 @@ export const catalog = (): Recipe[] =>
     favorite: false,
     builtin: true,
     createdAt: i,
-  })).concat(householdRecipes()))
+  }))
+    .concat(householdRecipes())
+    .filter((r) => !MERGED[r.id]))
 
 export const isCatalogId = (id: string) => id.startsWith('hz-')

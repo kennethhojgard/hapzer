@@ -10,6 +10,7 @@ import { stapleAisle, stapleEdits, staplesFor } from './lib/staples'
 import { freezerUses } from './lib/fridge'
 import { applyCustomOffers } from './offers/offers'
 import { buildTaste } from './lib/taste'
+import { canonicalId } from './data/duplicates'
 import { everyone, householdPortions, portionsFor } from './lib/portions'
 import { canMake } from './lib/equipment'
 import { fitsHousehold } from './lib/allergens'
@@ -129,7 +130,8 @@ export const allRecipes = (d: AppData): Recipe[] => {
 }
 
 export const useRecipes = () => useData(allRecipes)
-export const useRecipe = (id: string | undefined) => useData((d) => (id ? allRecipes(d).find((r) => r.id === id) : undefined))
+export const useRecipe = (id: string | undefined) =>
+  useData((d) => (id ? allRecipes(d).find((r) => r.id === id) ?? allRecipes(d).find((r) => r.id === canonicalId(id)) : undefined))
 
 // ---------- Opskrifter ----------
 export const saveRecipe = (r: Omit<Recipe, 'id' | 'createdAt'> & { id?: string; createdAt?: number }) => {
@@ -281,12 +283,35 @@ export const rerollDay = (dateKey: string) => {
   if (pick) setMeal(dateKey, { recipeId: pick.recipeId, servings: cur?.servings ?? ctx.servings, eaters: cur?.eaters, guests: cur?.guests, auto: true })
 }
 
+/** Flyt madplan og vurderinger fra opskrifter der er slået sammen (data/duplicates.ts) */
+export const mergeDuplicates = () => {
+  const ownIds = new Set(state.recipes.map((r) => r.id))
+  const moved = (id?: string) => !!id && !ownIds.has(id) && canonicalId(id) !== id
+  const planKeys = Object.keys(state.plan).filter((k) => moved(state.plan[k].recipeId))
+  const ratingKeys = Object.keys(state.settings.ratings ?? {}).filter((id) => moved(id))
+  if (!planKeys.length && !ratingKeys.length) return
+  const plan = { ...state.plan }
+  for (const k of planKeys) plan[k] = { ...plan[k], recipeId: canonicalId(plan[k].recipeId!) }
+  let settings = state.settings
+  if (ratingKeys.length) {
+    const ratings = { ...settings.ratings }
+    for (const id of ratingKeys) {
+      const to = canonicalId(id)
+      ratings[to] = { ...ratings[id], ...ratings[to] }
+      delete ratings[id]
+    }
+    settings = { ...settings, ratings }
+  }
+  commit({ ...state, plan, settings })
+}
+
 /**
  * Præudfyld denne og næste uge, én gang pr. uge. Ugen huskes i indstillingerne, så en
  * uge man selv har ryddet ikke fyldes igen. Seed er ugens dato, så to telefoner i
  * husstanden der gør det samtidig, foreslår det samme.
  */
 export const autofillUpcoming = (weeks = 2) => {
+  mergeDuplicates()
   refreshPortions()
   const filled = new Set(state.settings.filledWeeks ?? [])
   const mondays = Array.from({ length: weeks }, (_, i) => toKey(addDays(startOfWeek(new Date()), i * 7)))
@@ -426,7 +451,7 @@ export const importPlanEntries = (entries: Record<string, string>) => {
     if (cur && !cur.auto) continue
     const servings = defaultPortions(state.settings)
     if (v.startsWith('!')) plan[k] = { note: v.slice(1), servings }
-    else if (known.has(v)) plan[k] = { recipeId: v, servings }
+    else if (known.has(canonicalId(v))) plan[k] = { recipeId: canonicalId(v), servings }
     else continue
     n++
   }
