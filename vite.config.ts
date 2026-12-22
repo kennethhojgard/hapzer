@@ -38,8 +38,6 @@ export default defineConfig({
         display: 'standalone',
         start_url: base,
         scope: base,
-        // Hold fingeren på app-ikonet → "Tilføj med stemmen"
-        shortcuts: [{ name: 'Tilføj til indkøbslisten', short_name: 'Tilføj vare', url: `${base}#indkob/tale`, icons: [{ src: 'icon-192.png', sizes: '192x192' }] }],
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
