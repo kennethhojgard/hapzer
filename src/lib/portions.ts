@@ -71,17 +71,19 @@ export const householdPortions = (people: Person[] | undefined, on = new Date())
   return round(people.reduce((s, p) => s + personFactor(p, on), 0))
 }
 
+/** Husstanden plus venner og familie. Venner tæller kun med, når de står i eaters */
+export const everyone = (s: Pick<Settings, 'people' | 'friends'>): Person[] => [...(s.people ?? []), ...(s.friends ?? [])]
+
 /** Portioner til et måltid med bestemte spisende og gæster */
 export const portionsFor = (people: Person[], eaters: string[] | undefined, guests = 0, on = new Date()) => {
-  const who = eaters ? people.filter((p) => eaters.includes(p.id)) : people
+  const who = eaters ? people.filter((p) => eaters.includes(p.id)) : people.filter((p) => !p.friend)
   return round(who.reduce((s, p) => s + personFactor(p, on), 0) + guests)
 }
 
 /** Portionerne et måltid skal laves til. Falder tilbage til meal.servings uden personer */
 export const mealPortions = (meal: PlannedMeal, settings: Settings, on = new Date()): number => {
-  const people = settings.people
-  if (!people?.length || (!meal.eaters && !meal.guests)) return meal.servings
-  return portionsFor(people, meal.eaters, meal.guests ?? 0, on)
+  if (!settings.people?.length || (!meal.eaters && !meal.guests)) return meal.servings
+  return portionsFor(everyone(settings), meal.eaters, meal.guests ?? 0, on)
 }
 
 /** "3,2" eller "4" */

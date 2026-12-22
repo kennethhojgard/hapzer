@@ -9,7 +9,7 @@ import { NotificationsPanel } from '../components/NotificationsPanel'
 import { TopBanner } from '../components/TopBanner'
 import { Sheet } from '../components/Sheet'
 import { useSync } from '../sync/sync'
-import { PeoplePanel } from '../components/PeoplePanel'
+import { FriendsPanel, PeoplePanel } from '../components/PeoplePanel'
 import { EquipmentPanel } from '../components/EquipmentPanel'
 
 const roadmap = [{ title: 'Flere tilbud automatisk', text: 'Ugeaviserne hentes automatisk, hvis kæderne åbner for det.' }]
@@ -56,6 +56,7 @@ export function Profil() {
       />
 
       <PeoplePanel />
+      <FriendsPanel />
       <EquipmentPanel />
 
       <PlanPrefsPanel />

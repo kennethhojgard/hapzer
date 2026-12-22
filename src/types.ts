@@ -102,6 +102,10 @@ export interface Person {
   allergens?: Allergen[]
   /** Fravalg fra lib/dislikes.ts, fx 'friske-tomater' eller 'lever' */
   dislikes?: string[]
+  /** Ven eller familie uden for husstanden. Spiser kun med, når de er valgt på dagen */
+  friend?: boolean
+  /** Hemmelig nøgle til linket, hvor vennen selv retter sine præferencer (tabellen friend_profiles) */
+  shareToken?: string
 }
 
 export interface PlannedMeal {
@@ -148,6 +152,8 @@ export interface Settings {
   ratings?: Record<string, Record<string, Rating>>
   /** Personerne i husstanden. Når der er personer, regnes portionerne ud fra deres alder og aktivitet */
   people?: Person[]
+  /** Venner og familie med deres præferencer. Vælges som spisende på en dag */
+  friends?: Person[]
   /** Husstandens køkkenudstyr. Mangler = alle opskrifter vises */
   equipment?: EquipmentId[]
   /** Faste indkøbsdage */

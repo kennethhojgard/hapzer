@@ -92,7 +92,7 @@ export interface Conflict {
 
 export const recipeConflicts = (r: Recipe, people: Person[] | undefined, eaters?: string[]): Conflict[] => {
   if (!people?.length) return []
-  const who = eaters ? people.filter((p) => eaters.includes(p.id)) : people
+  const who = eaters ? people.filter((p) => eaters.includes(p.id)) : people.filter((p) => !p.friend)
   const allergens = recipeAllergens(r)
   const out: Conflict[] = []
   for (const p of who) {
@@ -103,8 +103,8 @@ export const recipeConflicts = (r: Recipe, people: Person[] | undefined, eaters?
 }
 
 /** Passer retten til alle der spiser med (allergier og fravalg) */
-export const fitsHousehold = (r: Recipe, settings: Pick<Settings, 'people'>, eaters?: string[]) =>
-  recipeConflicts(r, settings.people, eaters).length === 0
+export const fitsHousehold = (r: Recipe, settings: Pick<Settings, 'people' | 'friends'>, eaters?: string[]) =>
+  recipeConflicts(r, [...(settings.people ?? []), ...(settings.friends ?? [])], eaters).length === 0
 
 /** Kun til test */
 export const resetAllergenCache = () => {

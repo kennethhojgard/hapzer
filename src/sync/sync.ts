@@ -420,3 +420,6 @@ export function setLocalOnly(on: boolean) {
 
 export const syncLabel = (s: SyncState) =>
   ({ synced: 'Synkroniseret', pending: 'Gemmer …', offline: 'Offline', error: 'Fejl i sync' })[s]
+
+/** Status uden for React */
+export const getSyncStatus = () => status
