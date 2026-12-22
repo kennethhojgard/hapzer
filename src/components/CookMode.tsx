@@ -1,0 +1,169 @@
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { formatAmount, scaleIngredient } from '../lib/ingredients'
+import { IngredientIcon } from './IngredientIcon'
+import type { Recipe } from '../types'
+import './cookmode.css'
+
+/** Ingredienser der nævnes i et trin: et af navnets ord (min. 3 bogstaver) står i teksten */
+const mentioned = (step: string, recipe: Recipe) => {
+  const text = step.toLowerCase()
+  return recipe.ingredients.filter((i) =>
+    i.name
+      .toLowerCase()
+      .split(/[\s,/-]+/)
+      .filter((w) => w.length >= 3)
+      .some((w) => new RegExp(`(^|[^a-zæøå])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(text)),
+  )
+}
+
+/** Første tid i trinnet, fx "Bag 40 min" eller "simr i 1 time" → minutter */
+const stepMinutes = (step: string): number | null => {
+  const m = /(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*(\d+))?\s*(min|minutter|time|timer|t\b)/i.exec(step)
+  if (!m) return null
+  const n = parseFloat((m[2] ?? m[1]).replace(',', '.'))
+  return /^t/i.test(m[3]) ? Math.round(n * 60) : Math.round(n)
+}
+
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+
+/** Fremgangsmåden ét trin ad gangen på hele skærmen. Skærmen holdes tændt imens */
+export function CookMode({ recipe, factor, portions, onClose }: { recipe: Recipe; factor: number; portions: string; onClose: () => void }) {
+  const total = recipe.steps.length + 1
+  const [i, setI] = useState(0)
+  const [timer, setTimer] = useState<{ step: number; end: number } | null>(null)
+  const [now, setNow] = useState(Date.now())
+  const touch = useRef<number | null>(null)
+
+  useEffect(() => {
+    document.body.style.overflow = 'hidden'
+    let lock: { release: () => Promise<void> } | null = null
+    const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } }
+    nav.wakeLock
+      ?.request('screen')
+      .then((l) => (lock = l))
+      .catch(() => undefined)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+      if (e.key === 'ArrowRight') setI((x) => Math.min(total - 1, x + 1))
+      if (e.key === 'ArrowLeft') setI((x) => Math.max(0, x - 1))
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = ''
+      document.removeEventListener('keydown', onKey)
+      void lock?.release().catch(() => undefined)
+    }
+  }, [onClose, total])
+
+  useEffect(() => {
+    if (!timer) return
+    const t = setInterval(() => setNow(Date.now()), 500)
+    return () => clearInterval(t)
+  }, [timer])
+
+  const left = timer ? Math.max(0, Math.round((timer.end - now) / 1000)) : 0
+  useEffect(() => {
+    if (timer && left === 0) navigator.vibrate?.([300, 150, 300, 150, 300])
+  }, [timer, left])
+
+  const step = i > 0 ? recipe.steps[i - 1] : null
+  const used = step ? mentioned(step, recipe) : []
+  const mins = step ? stepMinutes(step) : null
+  const last = i === total - 1
+
+  return createPortal(
+    <div
+      className="cook"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Tilbered ${recipe.title}`}
+      onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+      onTouchEnd={(e) => {
+        if (touch.current == null) return
+        const dx = e.changedTouches[0].clientX - touch.current
+        touch.current = null
+        if (dx < -60) setI((x) => Math.min(total - 1, x + 1))
+        if (dx > 60) setI((x) => Math.max(0, x - 1))
+      }}
+    >
+      <header className="cook-top">
+        <button className="cook-close" onClick={onClose} aria-label="Luk">
+          ×
+        </button>
+        <span className="cook-count">{i === 0 ? 'Klar' : `${i} af ${total - 1}`}</span>
+        {timer && (
+          <button className={`cook-timer-pill${left === 0 ? ' done' : ''}`} onClick={() => setI(timer.step)}>
+            ⏱ {left === 0 ? 'Tiden er gået' : clock(left)}
+          </button>
+        )}
+      </header>
+      <div className="cook-progress">
+        <span style={{ width: `${(i / (total - 1)) * 100}%` }} />
+      </div>
+
+      <article className="cook-card" key={i}>
+        {i === 0 ? (
+          <>
+            <p className="cook-label">Det skal du bruge · {portions}</p>
+            <h2>{recipe.title}</h2>
+            <ul className="cook-ingredients">
+              {recipe.ingredients.map((ing, k) => {
+                const sc = scaleIngredient(ing, factor)
+                return (
+                  <li key={k}>
+                    <IngredientIcon name={ing.name} />
+                    <span className="amount">{formatAmount(sc.amount, sc.unit)}</span>
+                    <span>{ing.name}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          </>
+        ) : (
+          <>
+            <p className="cook-label">Trin {i}</p>
+            <p className="cook-step">{step}</p>
+            {used.length > 0 && (
+              <ul className="cook-used">
+                {used.map((ing, k) => {
+                  const sc = scaleIngredient(ing, factor)
+                  const amt = formatAmount(sc.amount, sc.unit)
+                  return (
+                    <li key={k}>
+                      <IngredientIcon name={ing.name} />
+                      <span>{amt ? `${amt} ${ing.name}` : ing.name}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+            {mins != null && mins > 0 && (!timer || timer.step !== i) && (
+              <button className="btn secondary cook-timer-btn" onClick={() => setTimer({ step: i, end: Date.now() + mins * 60000 })}>
+                ⏱ Start {mins} min
+              </button>
+            )}
+            {timer?.step === i && (
+              <div className={`cook-timer${left === 0 ? ' done' : ''}`}>
+                <strong>{left === 0 ? 'Tiden er gået' : clock(left)}</strong>
+                <button className="text-btn" onClick={() => setTimer(null)}>
+                  Stop
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </article>
+
+      <footer className="cook-actions">
+        <button className="btn secondary" onClick={() => setI((x) => Math.max(0, x - 1))} disabled={i === 0}>
+          Tilbage
+        </button>
+        <button className="btn primary" onClick={() => (last ? onClose() : setI((x) => x + 1))}>
+          {i === 0 ? 'Start' : last ? 'Velbekomme ✓' : 'Næste'}
+        </button>
+      </footer>
+    </div>,
+    document.body,
+  )
+}
