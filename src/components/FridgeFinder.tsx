@@ -84,7 +84,6 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
 
   return (
     <>
-      <FreezerCard onSearch={addWord} searching={items} />
       <section className="panel fridge-panel">
         <h3>
           <span aria-hidden="true">🥕</span> I køleskabet{items.length ? ` (${items.length})` : ''}
@@ -134,6 +133,7 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
       {items.length > 0 && (
         <p className="result-count">{hits.length ? (hits.length >= 40 ? 'De 40 retter, der passer bedst' : `${hits.length} retter bruger noget af det`) : 'Ingen retter bruger det. Prøv et andet ord, fx "kylling" i stedet for "kyllingebryst".'}</p>
       )}
+      {hits.length > 0 && (
       <div className="card-list">
         {hits.map((h) => (
           <div key={h.recipe.id} className="fridge-hit">
@@ -153,6 +153,8 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
           </div>
         ))}
       </div>
+      )}
+      <FreezerCard onSearch={addWord} searching={items} />
     </>
   )
 }
