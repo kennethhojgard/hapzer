@@ -168,21 +168,14 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
 
         {mode === 'uge' && (
           <>
-            <div className="action-row">
-              <button className="btn secondary" onClick={() => suggestWeek(keys, { replaceAuto: true })} disabled={!autoCount}>
-                <Icon name="sparkle" size={18} /> Nye forslag
-              </button>
-              <button className="btn primary" onClick={makeList} disabled={!plannedCount}>
-                <Icon name="indkob" size={18} /> Indkøbsliste
-              </button>
-            </div>
+            <WeekJump days={days} keys={keys} todayKey={todayKey} />
             <ol className="day-list">
               {days.map((d, i) => {
                 const key = keys[i]
                 const meal = plan[key]
                 const recipe = meal?.recipeId ? byId.get(meal.recipeId) : undefined
                 return (
-                  <li key={key}>
+                  <li key={key} id={`dag-${key}`} className="week-day">
                     <DayView
                       date={d}
                       meal={meal}
@@ -197,6 +190,14 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
                 )
               })}
             </ol>
+            <div className="action-row week-actions">
+              <button className="btn secondary" onClick={() => suggestWeek(keys, { replaceAuto: true })} disabled={!autoCount}>
+                <Icon name="sparkle" size={18} /> Nye forslag
+              </button>
+              <button className="btn primary" onClick={makeList} disabled={!plannedCount}>
+                <Icon name="indkob" size={18} /> Indkøbsliste
+              </button>
+            </div>
           </>
         )}
 
@@ -505,5 +506,39 @@ function MealPicker({
         </button>
       )}
     </Sheet>
+  )
+}
+
+/** Ugens dage som en lille menu øverst. Et tryk hopper ned til dagen */
+function WeekJump({ days, keys, todayKey }: { days: Date[]; keys: string[]; todayKey: string }) {
+  const [active, setActive] = useState(() => (keys.includes(todayKey) ? todayKey : keys[0]))
+  useEffect(() => {
+    const onScroll = () => {
+      let cur = keys[0]
+      for (const k of keys) {
+        const el = document.getElementById(`dag-${k}`)
+        if (el && el.getBoundingClientRect().top < 140) cur = k
+      }
+      setActive(cur)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [keys])
+  const jump = (k: string) => {
+    setActive(k)
+    document.getElementById(`dag-${k}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  return (
+    <nav className="week-jump" aria-label="Hop til dag">
+      {days.map((d, i) => {
+        const k = keys[i]
+        return (
+          <button key={k} className={`${active === k ? 'on' : ''}${k === todayKey ? ' today' : ''}`} aria-current={active === k ? 'true' : undefined} onClick={() => jump(k)}>
+            <span>{dayName(d).slice(0, 2)}</span>
+            <strong>{d.getDate()}</strong>
+          </button>
+        )
+      })}
+    </nav>
   )
 }
