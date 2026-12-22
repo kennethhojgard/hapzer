@@ -123,3 +123,48 @@ export function seasonInfo(recipe: Recipe, month: number): SeasonInfo {
 /** Hvad der er i sæson i en given måned, til visning */
 export const inSeasonNow = (month: number) =>
   seasonTable.filter(([, m]) => m.includes(month)).map(([k]) => k).filter((k) => k !== 'and')
+
+export interface SeasonYear {
+  /** Andel af rettens sæsonvarer der er i sæson, pr. måned (index 0 = januar) */
+  share: number[]
+  /** Måneder (1-12) hvor retten er bedst. Tom hvis retten kan laves hele året */
+  best: number[]
+  /** Sæsonvarer i retten med deres måneder */
+  items: { label: string; months: number[] }[]
+}
+
+/** Hvornår på året retten er bedst, ud fra sæsonvarer og rettens egne måneder */
+export function seasonYear(recipe: Recipe): SeasonYear {
+  const items: SeasonYear['items'] = []
+  for (const ing of recipe.ingredients) {
+    const hit = seasonOf(`${ing.unit ?? ''} ${ing.name}`)
+    if (hit && !items.some((i) => i.label === hit[0])) items.push({ label: hit[0], months: hit[1] })
+  }
+  const dish = recipe.months ?? []
+  const parts = items.length + (dish.length ? 1 : 0)
+  const share = Array.from({ length: 12 }, (_, i) => {
+    if (!parts) return 0
+    const m = i + 1
+    return (items.filter((x) => x.months.includes(m)).length + (dish.includes(m) ? 1 : 0)) / parts
+  })
+  const top = Math.max(...share)
+  const best = top > 0 && share.some((s) => s < top) ? share.map((s, i) => (s === top ? i + 1 : 0)).filter(Boolean) : []
+  return { share, best, items }
+}
+
+/** "oktober-marts", "november og december" eller "juni" for en liste af måneder (1-12) */
+export function monthSpan(months: number[]): string {
+  if (!months.length) return ''
+  const set = new Set(months)
+  // Find løb af sammenhængende måneder, også hen over nytår
+  const starts = months.filter((m) => !set.has(((m + 10) % 12) + 1))
+  if (!starts.length) return 'hele året'
+  const runs = starts
+    .sort((a, b) => a - b)
+    .map((s) => {
+      let e = s
+      while (set.has((e % 12) + 1)) e = (e % 12) + 1
+      return s === e ? monthNamesLong[s - 1] : `${monthNamesLong[s - 1]}–${monthNamesLong[e - 1]}`
+    })
+  return runs.length > 1 ? `${runs.slice(0, -1).join(', ')} og ${runs[runs.length - 1]}` : runs[0]
+}

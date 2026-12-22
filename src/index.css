@@ -877,3 +877,17 @@ input[type='checkbox']:checked { background: var(--primary); }
 input[type='checkbox']:checked::after { transform: translateX(18px); }
 input[type='checkbox']:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .check-row input[type='checkbox'] { order: 2; margin-left: auto; }
+
+/* I sæson (opskrift) */
+.season-card { background: var(--surface, #fff); border-radius: 20px; padding: 16px; margin: 16px 0; }
+.season-card h3 { margin: 0 0 6px; }
+.season-best { margin: 0 0 12px; line-height: 1.4; }
+.season-best strong { font-weight: 700; }
+.season-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; align-items: end; }
+.season-month { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.season-bar { display: block; width: 100%; height: 44px; border-radius: 8px; background: color-mix(in srgb, var(--primary, #2f8f4e) calc(var(--s) * 85% + 8%), #ece8d8); }
+.season-bar[data-best] { background: var(--primary, #2f8f4e); }
+.season-letter { font-size: 12px; color: var(--muted); font-weight: 600; }
+.season-month.now .season-letter { color: var(--text); background: #fff3c4; border-radius: 6px; padding: 0 5px; }
+.season-month.now .season-bar { outline: 2px solid var(--text); outline-offset: 1px; }
+.season-now { margin: 10px 0 0; font-size: 13px; color: var(--muted); line-height: 1.4; }

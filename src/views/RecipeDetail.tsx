@@ -14,7 +14,7 @@ import { formatKr, recipeCost } from '../lib/prices'
 import { buyableLeftover, cookMinutes } from '../lib/leftovers'
 import { prepAhead } from '../lib/prepAhead'
 import { LeftoverTip } from '../components/LeftoverTip'
-import { seasonInfo } from '../lib/season'
+import { SeasonCard } from '../components/SeasonCard'
 import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
 import { useRater } from '../components/RatingButtons'
 import { IngredientIcon } from '../components/IngredientIcon'
@@ -72,7 +72,6 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: strin
   const factor = s / (recipe.servings || 1)
   const next7 = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i))
   const cost = recipeCost(recipe)
-  const season = seasonInfo(recipe, new Date().getMonth() + 1)
   const story = shortStory(recipe, all, tm)
   const link = visibleUrl(recipe.url, tm)
   const portionText = hasPeople ? `${formatPortions(s)} portioner` : `${s} personer`
@@ -222,6 +221,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: strin
         </>
       )}
       <LeftoverTip recipeId={recipe.id} prefix />
+      <SeasonCard recipe={recipe} />
 
       {!shared && (
         <>
@@ -274,13 +274,6 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: strin
           </span>
         </button>
       </div>
-      {(season.inSeason.length > 0 || season.outOfSeason.length > 0 || season.seasonalDish) && (
-        <p className="season-line">
-          {season.seasonalDish && <strong>Sæsonret lige nu. </strong>}
-          {season.inSeason.length > 0 && <>I sæson: {season.inSeason.join(', ')}. </>}
-          {season.outOfSeason.length > 0 && <>Ikke dansk sæson nu: {season.outOfSeason.join(', ')}.</>}
-        </p>
-      )}
       {allergens.length > 0 && (
         <p className="allergen-line">
           Indeholder sandsynligvis:{' '}
