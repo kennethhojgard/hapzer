@@ -9,6 +9,7 @@ import { ReceiptSheet } from '../components/ReceiptSheet'
 import { Icon } from '../components/Icon'
 import { IngredientIcon } from '../components/IngredientIcon'
 import { offerFor } from '../lib/prices'
+import { wantsOrganic } from '../lib/organic'
 import { useOffers } from '../offers/offers'
 import { TopBanner } from '../components/TopBanner'
 import { StaplesCard } from '../components/StaplesCard'
@@ -36,6 +37,7 @@ function OfferLine({ name }: { name: string }) {
 export function Indkob() {
   const items = useData((d) => d.shopping)
   const shopDays = useData((d) => d.settings.shopDays)
+  const organic = useData((d) => d.settings.planPrefs?.organic)
   const [receipt, setReceipt] = useState(false)
   const [settings, setSettings] = useState(false)
   const [tab, setTab] = useState<'indkob' | 'basis'>('indkob')
@@ -68,7 +70,7 @@ export function Indkob() {
     const lines = aisleOrder.flatMap((a) => {
       const group = items.filter((i) => i.aisle === a && !i.checked)
       if (!group.length) return []
-      return [`${aisleLabels[a]}:`, ...group.map((i) => `- ${[formatBuyAmount(i.amount, i.unit), i.name].filter(Boolean).join(' ')}`), '']
+      return [`${aisleLabels[a]}:`, ...group.map((i) => `- ${[formatBuyAmount(i.amount, i.unit), wantsOrganic(i.name, organic) ? `øko ${i.name}` : i.name].filter(Boolean).join(' ')}`), '']
     })
     try {
       await navigator.clipboard.writeText(lines.join('\n'))
@@ -164,7 +166,13 @@ export function Indkob() {
                       <span className="shop-name" onClick={() => toggleShoppingItem(i.id)}>
                         <IngredientIcon name={i.name} size="small" />
                         <span className="shop-label">
-                          {i.name}
+                          {wantsOrganic(i.name, organic) ? (
+                            <span className="shop-title">
+                              {i.name} <span className="organic-tag">Øko</span>
+                            </span>
+                          ) : (
+                            i.name
+                          )}
                           {!i.checked && <OfferLine name={i.name} />}
                         </span>
                         {i.amount != null || i.unit ? <span className="shop-amount">{formatBuyAmount(i.amount, i.unit)}</span> : null}
