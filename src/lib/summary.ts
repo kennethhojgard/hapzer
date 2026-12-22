@@ -4,6 +4,7 @@ import { ingredientGrams } from './nutrition'
 import { healthOf, proteinOf } from './planner'
 import { cookMinutes } from './leftovers'
 import { prepAhead } from './prepAhead'
+import { STORIES } from '../data/stories'
 
 const ADJ: Record<string, string> = { Thai: 'Thailandsk' }
 /** Det smager ikke af noget særligt, så det nævnes ikke som hovedingrediens */
@@ -33,16 +34,20 @@ export function shortStory(r: Recipe, all: Recipe[], thermomix = true): string {
   const kind = p === 'vegetar' ? 'vegetarret' : p === 'fisk' || p === 'skaldyr' ? 'fiskeret' : 'ret'
   const adj = ADJ[r.cuisine] ?? r.cuisine
   const main = mainIngredients(r)
-  const first = `${adj ? `${adj} ${kind}` : kind[0].toUpperCase() + kind.slice(1)}${main.length ? ` med ${list(main)}` : ''}.`
+  const hook = STORIES[r.id.replace(/^hz-/, '')]
+  const first = hook ?? `${adj ? `${adj} ${kind}` : kind[0].toUpperCase() + kind.slice(1)}${main.length ? ` med ${list(main)}` : ''}.`
   const minutes = cookMinutes(r, all)
   const h = healthOf(r)
-  const pace = minutes <= 30 ? 'Hurtig at lave, så den passer til en travl hverdag.' : minutes > 60 ? 'Tager lidt tid, så den passer bedst til en weekend.' : ''
-  const health = h === 3 ? 'Meget grønt og ikke for fed.' : h === 1 ? 'Mere hyggemad end hverdagsmad.' : ''
+  // Siger indledningen allerede noget om tid eller grønt, gentages det ikke
+  const saysTime = /minut|hurtig|weekend|søndag|klar på|lang/i.test(first)
+  const saysGreen = /grøn|let\b|lettere|sund/i.test(first)
+  const rest = r.ingredients.filter((i) => i.leftover).map((i) => i.leftover!)
+  const pace = saysTime || rest.length ? '' : minutes <= 30 ? `Klar på ${minutes} minutter.` : minutes > 60 ? 'Sæt god tid af, den er bedst en dag uden travlhed.' : ''
+  const health = saysGreen ? '' : h === 3 ? 'Masser af grønt og ikke for fed.' : h === 1 ? 'Mere hygge end hverdag.' : ''
   const second = [pace, health].filter(Boolean).join(' ')
   const extra: string[] = []
-  if (r.thermomix && thermomix) extra.push('Laves i Thermomix.')
-  if (prepAhead(r)) extra.push('Kræver lidt forarbejde dagen før.')
-  const rest = r.ingredients.filter((i) => i.leftover).map((i) => i.leftover!)
-  if (rest.length) extra.push(`Er nem at lave, hvis I har rester af ${list(rest)}.`)
+  if (r.thermomix && thermomix) extra.push('Kan laves i Thermomix.')
+  if (prepAhead(r)) extra.push('Husk at starte dagen før.')
+  if (rest.length) extra.push(`Allerbedst, når I har rester af ${list(rest)}.`)
   return [first, second, ...extra].filter(Boolean).join(' ')
 }
