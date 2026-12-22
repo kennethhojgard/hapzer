@@ -48,16 +48,16 @@ export function SeasonOverview({ onOpenRecipe }: { onOpenRecipe: (id: string) =>
   return (
     <>
       <div className="season-head">
-        <button className="icon-btn" onClick={() => step(-1)} aria-label="Forrige måned">
+        <button className="icon-btn small" onClick={() => step(-1)} aria-label="Forrige måned">
           <Icon name="chevronLeft" />
         </button>
         <h2>{cap(monthNamesLong[month - 1])}</h2>
-        <button className="icon-btn" onClick={() => step(1)} aria-label="Næste måned">
+        <button className="icon-btn small" onClick={() => step(1)} aria-label="Næste måned">
           <Icon name="chevronRight" />
         </button>
       </div>
 
-      <section className="season-now-card">
+      <section className="panel season-now-card">
         <h3>I dansk sæson</h3>
         <p className="hint">Bedst og billigst nu. Tryk på en vare for at se retter med den.</p>
         <div className="season-items">

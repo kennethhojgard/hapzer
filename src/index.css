@@ -893,17 +893,18 @@ input[type='checkbox']:focus-visible { outline: 2px solid var(--primary); outlin
 .season-now { margin: 10px 0 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
 
 /* Sæsonoversigt (Opskrifter → Sæson) */
-.season-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 0 8px; }
-.season-head h2 { flex: 1; text-align: center; min-width: 0; }
-.season-now-card { background: var(--surface); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; }
-.season-now-card .hint { margin: 4px 0 12px; }
-.season-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
-.season-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 8px; border-radius: var(--radius-md); background: var(--surface-2); border: 2px solid transparent; min-width: 0; }
+.season-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.season-head h2 { flex: 1; text-align: center; min-width: 0; font-size: 22px; letter-spacing: -0.01em; }
+.season-now-card .hint { margin: -6px 0 0; }
+.season-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.season-item { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 10px 4px; border-radius: var(--radius-md); background: var(--surface-2); border: 2px solid transparent; min-width: 0; }
 .season-item.on { border-color: var(--primary); background: var(--primary-soft); }
-.season-item .ing-icon { width: 44px; height: 44px; }
+.season-item .ing-icon { width: 40px; height: 40px; background: none; }
 .season-item-name { font-size: 13px; font-weight: 600; text-align: center; line-height: 1.2; overflow-wrap: anywhere; max-width: 100%; }
 .season-tag { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; line-height: 1.4; }
 .season-tag.new { background: var(--hapzer-success-bg); color: var(--hapzer-basil-700); }
 .season-tag.last { background: #fff3c4; color: #7a5a00; }
 .segmented.four button { font-size: 13px; padding: 6px 2px; overflow-wrap: normal; word-break: normal; }
 .season-tag { white-space: nowrap; }
+.season-items { row-gap: 14px; padding-top: 4px; }
+.season-tag { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); box-shadow: 0 0 0 2px var(--surface); }
