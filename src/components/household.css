@@ -71,3 +71,26 @@
 /* Relation som chips i stedet for en rulleliste */
 .relation-chips { gap: 6px; }
 .relation-chips .ghost-chip { background: none; border-style: dashed; color: var(--muted); }
+
+.guest-names {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface-2, rgba(0, 0, 0, 0.04));
+}
+.guest-names .hint {
+  margin: 0;
+}
+.guest-name-row {
+  display: flex;
+  gap: 8px;
+}
+.guest-name-row .input {
+  flex: 1;
+  min-width: 0;
+}
+.guest-name-row .btn {
+  flex: none;
+}
