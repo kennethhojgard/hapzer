@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { formatAmount, scaleIngredient } from '../lib/ingredients'
 import { IngredientIcon } from './IngredientIcon'
+import { startAlarm, unlockAlarm } from '../lib/alarm'
 import type { Recipe } from '../types'
 import './cookmode.css'
 
@@ -64,7 +65,8 @@ export function CookMode({ recipe, factor, portions, onClose }: { recipe: Recipe
 
   const left = timer ? Math.max(0, Math.round((timer.end - now) / 1000)) : 0
   useEffect(() => {
-    if (timer && left === 0) navigator.vibrate?.([300, 150, 300, 150, 300])
+    if (!timer || left > 0) return
+    return startAlarm()
   }, [timer, left])
 
   const step = i > 0 ? recipe.steps[i - 1] : null
@@ -93,8 +95,8 @@ export function CookMode({ recipe, factor, portions, onClose }: { recipe: Recipe
         </button>
         <span className="cook-count">{i === 0 ? 'Klar' : `${i} af ${total - 1}`}</span>
         {timer && (
-          <button className={`cook-timer-pill${left === 0 ? ' done' : ''}`} onClick={() => setI(timer.step)}>
-            ⏱ {left === 0 ? 'Tiden er gået' : clock(left)}
+          <button className={`cook-timer-pill${left === 0 ? ' done' : ''}`} onClick={() => (left === 0 ? setTimer(null) : setI(timer.step))}>
+            ⏱ {left === 0 ? 'Stop alarm' : clock(left)}
           </button>
         )}
       </header>
@@ -139,7 +141,13 @@ export function CookMode({ recipe, factor, portions, onClose }: { recipe: Recipe
               </ul>
             )}
             {mins != null && mins > 0 && (!timer || timer.step !== i) && (
-              <button className="btn secondary cook-timer-btn" onClick={() => setTimer({ step: i, end: Date.now() + mins * 60000 })}>
+              <button
+                className="btn secondary cook-timer-btn"
+                onClick={() => {
+                  unlockAlarm()
+                  setTimer({ step: i, end: Date.now() + mins * 60000 })
+                }}
+              >
                 ⏱ Start {mins} min
               </button>
             )}
