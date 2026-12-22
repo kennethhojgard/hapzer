@@ -8,6 +8,7 @@ import { recipeCost } from '../lib/prices'
 import { ThermomixBadge } from './ThermomixBadge'
 import { useData, useRecipes } from '../store'
 import { cookMinutes } from '../lib/leftovers'
+import { prepAhead } from '../lib/prepAhead'
 import { isFavorite } from '../lib/taste'
 
 export function RecipeCard({ recipe, onClick, compact, servings }: { recipe: Recipe; onClick: () => void; compact?: boolean; servings?: number }) {
@@ -32,7 +33,7 @@ export function RecipeCard({ recipe, onClick, compact, servings }: { recipe: Rec
           <span className="chip small cuisine-chip" title={recipe.cuisine} aria-label={recipe.cuisine}>
             <CuisineIcon cuisine={recipe.cuisine} />
           </span>
-          <TimeChip minutes={cookMinutes(recipe, all)} small />
+          <TimeChip minutes={cookMinutes(recipe, all)} small ahead={!!prepAhead(recipe)} />
           <PriceChip kr={price} perPerson={!servings} small offer={cost.onOffer.length > 0} />
         </span>
       </span>

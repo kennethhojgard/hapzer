@@ -24,6 +24,8 @@ import { RecipeImage } from '../components/RecipeImage'
 import { AbsenceBadge } from '../components/AbsenceBadge'
 import { LeftoverTip } from '../components/LeftoverTip'
 import { FreezerTip } from '../components/FreezerTip'
+import { PrepAheadTip } from '../components/PrepAheadTip'
+import { prepAhead } from '../lib/prepAhead'
 import { BirthdayLine, BirthdayMini } from '../components/BirthdayFlag'
 import { weekChallenge } from '../lib/challenge'
 import { cookMinutes, isLeftoverDish, leftoverCovered } from '../lib/leftovers'
@@ -346,7 +348,7 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
               <span className="chip small cuisine-chip" title={recipe.cuisine} aria-label={recipe.cuisine}>
                 <CuisineIcon cuisine={recipe.cuisine} />
               </span>
-              <TimeChip minutes={minutes} small />
+              <TimeChip minutes={minutes} small ahead={!!prepAhead(recipe)} />
               <span className="chip small portion-chip">
                 <Icon name="users" size={14} /> {portionLabel(meal?.servings ?? 1)}
               </span>
@@ -354,6 +356,7 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
             </div>
             <LeftoverTip dateKey={key} />
             <FreezerTip dateKey={key} />
+            <PrepAheadTip dateKey={key} />
             <BirthdayLine dateKey={key} />
             <BusyLine dateKey={key} />
             <AbsenceBadge dateKey={key} />
