@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { listen, speechSupported, spokenItems } from '../lib/speech'
+import { IOS_HINT, isIOS, listen, speechSupported, spokenItems } from '../lib/speech'
 import { askConfirm, showAlert } from '../components/Dialog'
 import { useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping } from '../store'
 import { aisleLabels, aisleOrder, formatBuyAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
@@ -60,7 +60,9 @@ export function Indkob() {
 
   const add = () => {
     if (!text.trim()) return
-    addLine(text)
+    // Flere varer på én gang, fx dikteret med tastaturets mikrofon: "tandpasta, mælk og æg"
+    const lines = /,|\s og\s/.test(text) ? spokenItems(text) : [text]
+    ;(lines.length ? lines : [text]).forEach(addLine)
     setText('')
   }
 
@@ -86,7 +88,8 @@ export function Indkob() {
   useEffect(() => {
     if (location.hash !== '#indkob/tale') return
     history.replaceState(null, '', '#indkob')
-    if (speechSupported()) speak()
+    if (speechSupported() && !isIOS()) speak()
+    else if (isIOS()) setHeard(IOS_HINT)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
