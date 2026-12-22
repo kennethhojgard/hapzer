@@ -72,6 +72,7 @@ export function PeoplePanel() {
 
 const personNotes = (p: Person) =>
   [
+    p.relation ? p.relation.charAt(0).toUpperCase() + p.relation.slice(1) : '',
     ageLabel(p.birthDate),
     p.activity && p.activity !== 'normal' ? activityLabels[p.activity].toLowerCase() : '',
     ...(p.allergens ?? []).map(allergenLabel),
@@ -144,15 +145,21 @@ export function FriendsPanel() {
 }
 
 /** Navn, alder, aktivitet, allergier og fravalg. Bruges også på vennens egen side */
-export function PersonFields({ p, set, isNew }: { p: Person; set: (patch: Partial<Person>) => void; isNew: boolean }) {
+export function PersonFields({ p, set, isNew, relation }: { p: Person; set: (patch: Partial<Person>) => void; isNew: boolean; relation?: boolean }) {
   const factor = personFactor(p)
   const today = new Date().toISOString().slice(0, 10)
   return (
     <>
       <label>
         Navn
-        <input className="input" value={p.name} onChange={(e) => set({ name: e.target.value })} placeholder="Fx Mormor" autoFocus={isNew} />
+        <input className="input" value={p.name} onChange={(e) => set({ name: e.target.value })} placeholder="Skriv navn" autoFocus={isNew} />
       </label>
+      {relation && (
+        <label>
+          Relation
+          <input className="input" value={p.relation ?? ''} onChange={(e) => set({ relation: e.target.value || undefined })} placeholder="Fx mormor, nabo eller kollega" maxLength={40} />
+        </label>
+      )}
       <label>
         Fødselsdato <span className="hint">alderen regnes ud, så portionen vokser med barnet</span>
         <input className="input" type="date" max={today} value={p.birthDate ?? ''} onChange={(e) => set({ birthDate: e.target.value || undefined })} />
@@ -186,7 +193,7 @@ export function PersonFields({ p, set, isNew }: { p: Person; set: (patch: Partia
         </div>
       </div>
       <p className="toast-inline">
-        {p.name || 'Personen'} spiser ca. {formatPortions(factor)} {factor === 1 ? 'voksenportion' : 'voksenportioner'}
+        {p.name || 'Personen'} spiser ca. {formatPortions(factor)} {formatPortions(factor) === '1' ? 'voksenportion' : 'voksenportioner'}
         {p.birthDate ? ` (${ageLabel(p.birthDate)})` : ''}.
       </p>
 
@@ -286,7 +293,7 @@ function PersonSheet({
   return (
     <Sheet title={isNew ? (friend ? 'Ny ven eller familie' : 'Ny person') : p.name || 'Person'} onClose={onClose}>
       <div className="form">
-        <PersonFields p={p} set={set} isNew={isNew} />
+        <PersonFields p={p} set={set} isNew={isNew} relation={friend} />
 
         <button className="btn primary full" disabled={!p.name.trim()} onClick={() => onSave({ ...p, name: p.name.trim() })}>
           Gem
