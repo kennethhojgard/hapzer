@@ -2,6 +2,7 @@ import { useData, updateSettings, restoreHiddenRecipes } from '../store'
 import { prefsOf } from '../lib/planner'
 import type { PlanPrefs } from '../types'
 import { Icon } from './Icon'
+import { organicLabels } from '../lib/organic'
 
 const healthLabels = ['Ligeglad', 'Lidt', 'Meget']
 
@@ -59,6 +60,23 @@ export function PlanPrefsPanel() {
             </button>
           ))}
         </div>
+      </div>
+      <div className="field-stack">
+        <span>Økologi</span>
+        <div className="segmented">
+          {organicLabels.map((l, i) => (
+            <button key={l} className={(prefs.organic ?? 0) === i ? 'on' : ''} onClick={() => set({ organic: i as 0 | 1 | 2 })}>
+              {l}
+            </button>
+          ))}
+        </div>
+        <p className="hint">
+          {prefs.organic === 2
+            ? 'Frugt, grønt, mejeri, kød og kolonial købes økologisk, hvor det findes. Priserne i appen regnes med økologisk merpris.'
+            : prefs.organic === 1
+              ? 'Mælk, æg, kød, kartofler, gulerødder, frugt og salat købes økologisk. Priserne i appen regnes med økologisk merpris.'
+              : 'Varerne regnes med almindelige priser.'}
+        </p>
       </div>
       {prefs.avoid.length > 0 && (
         <div className="field-stack">

@@ -1,4 +1,5 @@
 import type { Ingredient, Recipe } from '../types'
+import { organicFactor, type OrganicLevel } from './organic'
 
 /**
  * Prisoverslag for retter. Hver ingrediens slås op i en tabel med normalpriser
@@ -592,8 +593,13 @@ export function priceIngredient(ing: Ingredient, today = new Date().toISOString(
   const b = findBase(label)
   const unknown = ing.leftover ? LEFTOVER_UNKNOWN : DEFAULT_UNKNOWN
   const fromLeftover = ing.leftover ? leftoverPrice(ing) : undefined
-  const normal = fromLeftover ?? (b ? (measured(ing, b) ?? priceWith(b.price, ing) ?? unknown) : unknown)
-  const offer = findOffer(label, today)
+  const conventional = fromLeftover ?? (b ? (measured(ing, b) ?? priceWith(b.price, ing) ?? unknown) : unknown)
+  // Rester er allerede købt. Ellers lægges økologi-merprisen oven i
+  const factor = ing.leftover ? 1 : organicFactor(label, organic)
+  const normal = conventional * factor
+  const found = findOffer(label, today)
+  // Et almindeligt tilbud hjælper ikke, hvis I vil have varen økologisk
+  const offer = found && (factor === 1 || /øko/i.test(`${found.title ?? ''} ${found.match}`)) ? found : undefined
   if (offer) {
     const p = priceWith(offerAsBase(offer, b?.price), ing)
     if (p != null && p < normal) return { price: p, known: true, onOffer: offer, normal }
@@ -613,10 +619,17 @@ export interface RecipeCost {
   leftovers: { ing: Ingredient; price: number }[]
 }
 
-const costCache = new WeakMap<Recipe, { offers: Offer[]; learned: LearnedPrices; pantry: string[]; cost: RecipeCost }>()
+const costCache = new WeakMap<Recipe, { offers: Offer[]; learned: LearnedPrices; pantry: string[]; organic: OrganicLevel; cost: RecipeCost }>()
 
 /** Det husstanden altid har hjemme (salt, olie …) tæller ikke med i prisen, ligesom på indkøbslisten */
 let pantry: string[] = []
+let organic: OrganicLevel = 0
+/** Husstandens økologi-valg. Gør priserne højere for de varer, der skal være økologiske */
+export const setPriceOrganic = (l: OrganicLevel | undefined) => {
+  if ((l ?? 0) === organic) return
+  organic = l ?? 0
+  offerListeners.forEach((fn) => fn())
+}
 export const setPricePantry = (p: string[]) => {
   if (p === pantry) return
   pantry = p
@@ -629,7 +642,7 @@ const atHome = (name: string) => {
 
 export function recipeCost(recipe: Recipe): RecipeCost {
   const hit = costCache.get(recipe)
-  if (hit && hit.offers === offers && hit.learned === learned && hit.pantry === pantry) return hit.cost
+  if (hit && hit.offers === offers && hit.learned === learned && hit.pantry === pantry && hit.organic === organic) return hit.cost
   let total = 0
   let saved = 0
   const onOffer: string[] = []
@@ -645,7 +658,7 @@ export function recipeCost(recipe: Recipe): RecipeCost {
     if (!p.known && !ing.leftover) unknown.push(ing.name)
   }
   const cost = { total, perServing: total / (recipe.servings || 1), saved, onOffer, unknown, leftovers }
-  costCache.set(recipe, { offers, learned, pantry, cost })
+  costCache.set(recipe, { offers, learned, pantry, organic, cost })
   return cost
 }
 

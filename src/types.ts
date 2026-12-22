@@ -266,6 +266,8 @@ export interface PlanPrefs {
   avoid: string[]
   /** Antal retter pr. uge I ikke har smagt før */
   newPerWeek: number
+  /** Økologi: 0 = ligeglad, 1 = det vigtigste, 2 = mest muligt */
+  organic?: 0 | 1 | 2
 }
 
 export interface AppData {
