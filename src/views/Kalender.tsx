@@ -68,6 +68,12 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
   const keys = useMemo(() => days.map(toKey), [days])
   const today = new Date()
   const todayKey = toKey(today)
+  // I indeværende uge står i dag øverst, så de kommende dage og til sidst de dage, der er gået
+  const weekOrder = useMemo(() => {
+    const idx = days.map((_, i) => i)
+    const t = days.findIndex((d) => toKey(d) === todayKey)
+    return t > 0 ? [...idx.slice(t), ...idx.slice(0, t)] : idx
+  }, [days, todayKey])
   const plannedCount = keys.filter((k) => plan[k]?.recipeId).length
   const autoCount = keys.filter((k) => k >= todayKey && (!plan[k] || plan[k].auto)).length
   const budget = prefsOf(planPrefs).weeklyBudget
@@ -196,7 +202,8 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
           <>
             <WeekJump days={days} keys={keys} todayKey={todayKey} />
             <ol className="day-list">
-              {days.map((d, i) => {
+              {weekOrder.map((i) => {
+                const d = days[i]
                 const key = keys[i]
                 const meal = plan[key]
                 const recipe = meal?.recipeId ? byId.get(meal.recipeId) : undefined
@@ -542,12 +549,21 @@ function WeekJump({ days, keys, todayKey }: { days: Date[]; keys: string[]; toda
   const [active, setActive] = useState(() => (keys.includes(todayKey) ? todayKey : keys[0]))
   useEffect(() => {
     const onScroll = () => {
-      let cur = keys[0]
+      // Dagene står ikke altid i datoorden, så find den dag, der ligger længst nede men stadig over kanten
+      let cur = ''
+      let best = -Infinity
       for (const k of keys) {
-        const el = document.getElementById(`dag-${k}`)
-        if (el && el.getBoundingClientRect().top < 140) cur = k
+        const top = document.getElementById(`dag-${k}`)?.getBoundingClientRect().top
+        if (top !== undefined && top < 140 && top > best) { best = top; cur = k }
       }
-      setActive(cur)
+      if (!cur) {
+        best = Infinity
+        for (const k of keys) {
+          const top = document.getElementById(`dag-${k}`)?.getBoundingClientRect().top
+          if (top !== undefined && top < best) { best = top; cur = k }
+        }
+      }
+      if (cur) setActive(cur)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
