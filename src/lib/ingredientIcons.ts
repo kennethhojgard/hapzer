@@ -43,7 +43,7 @@ const drawn: [string, string[]][] = [
   ['asparges', ['asparges']],
   ['spinat', ['spinat']],
   ['roedbeder', ['rødbede']],
-  ['rodfrugter', ['pastinak', 'knoldselleri', 'persillerod', 'rodfrugt', 'jordskok']],
+  ['rodfrugter', ['pastinak', 'knoldselleri', 'persillerod', 'persillerødder', 'rodfrugt', 'jordskok']],
   ['citron', ['citron']],
   ['ost', [' ost', 'ost ', 'ost,', 'oste', 'cheddar', 'gouda', 'emmentaler', 'gruy']],
   ['roedkaal', ['rødkål']],
@@ -68,13 +68,39 @@ const drawn: [string, string[]][] = [
   ['tortillas', ['tortilla', 'wraps', 'tacoskal']],
   ['aeble', ['æble']],
   ['aeg', ['æg']],
+  // Smagsgivere, krydderier og basisvarer. Står efter hovedvarerne, så "tun i olie" stadig er tun
+  ['asiatiske-saucer', ['fiskesauce', 'hoisin', 'østerssauce', 'chilisauce', 'sweet chili', 'sriracha', 'worcestershire']],
+  ['soja', ['soja', 'soya', 'shoyu', 'tamari', 'ketjap']],
+  ['eddike', ['eddike', 'balsamico']],
+  ['mayonnaise', ['mayonnaise', 'mayo', 'remoulade', 'bearnaise', 'aioli']],
+  ['sennep', ['sennep', 'dijon']],
+  ['daasetomater', ['hakkede tomater', 'flåede', 'passata', 'tomatpuré', 'tomatpure', 'tomatsauce', 'dåsetomat', 'tomater, dåse']],
+  ['sesam', ['sesam', 'tahin']],
+  ['kokosmaelk', ['kokos']],
+  ['noedder', ['nødder', 'nødde', 'mandel', 'mandler', 'hasselnød', 'valnød', 'cashew', 'pistacie', 'jordnød', 'peanut', 'pekan', 'pinjekerne']],
+  ['chili', ['chili', 'jalapeño', 'jalapeno', 'sambal', 'habanero', 'peperoncino', 'gochugaru']],
+  ['ingefaer', ['ingefær']],
+  ['salt-peber', ['salt', 'peber ', 'peber,', 'peberkorn', 'peber)']],
+  ['krydderier', ['krydderi', 'spidskommen', 'gurkemeje', 'karry', 'garam masala', 'kanel', 'muskat', 'paprika', 'stødt', 'frø', 'sumak', 'ras el hanout', 'allehånde', 'nellike', 'kardemomme', 'safran', 'stjerneanis', 'berbere', 'cayenne', 'bukkehorn', 'pulver', "za'atar", 'tandoori', 'vanilje']],
+  ['honning', ['honning', 'sirup']],
+  ['vin', ['hvidvin', 'rødvin', 'portvin', 'sherry', 'madeira', 'marsala', 'cognac', 'brandy', 'calvados', ' vin ', ' vin,', 'risvin', 'shaoxing']],
+  ['yoghurt', ['yoghurt', 'skyr', 'creme fraiche', 'crème fraîche', 'cremefraiche', 'ymer', 'tykmælk', 'kvark']],
+  ['maelk', ['mælk']],
+  ['smoer', ['smør', 'margarine', 'ghee']],
+  ['olivenolie', ['olie', 'oliven']],
+  ['mel', [' mel ', ' mel,', 'hvedemel', 'rugmel', 'speltmel', 'majsmel', 'kartoffelmel', 'rismel', 'fuldkornsmel', 'grahamsmel', 'durummel', 'boghvedemel', 'havremel', 'tipo 00']],
+  ['purloeg', ['purløg']],
+  ['foraarsloeg', ['forårsløg']],
+  ['dild', ['dild']],
+  ['persille', ['persille']],
+  ['laurbaer-timian', ['laurbær', 'timian', 'rosmarin', 'oregano', 'salvie', 'estragon', 'merian', 'krydderurt', 'herbes', 'bouquet garni']],
+  ['broed', ['brød', 'boller', 'baguette', 'pita', 'naan', 'flute', 'rasp', 'ciabatta', 'toast', 'focaccia']],
 ]
 
 // Ord der ligner, men ikke er ingrediensen (fx "ris" i "rismel" er fint, men ikke i "gris")
 const notIcon: Record<string, string[]> = {
-  ris: ['gris', 'pris', 'rispapir', 'risnudler', 'rismel', 'paris', 'ristede', 'ristet'],
   aeg: ['ægnudler'],
-  tomat: ['tomatpure', 'tørrede tomater', 'makrel i tomat', 'tomatpuré', 'flåede', 'hakkede tomater', 'passata', 'ketchup', 'soltørrede', 'tomatsauce'],
+  tomat: ['tomatpure', 'tørrede tomater', 'makrel i tomat', 'tomatpuré', 'flåede', 'hakkede tomater', 'passata', 'ketchup', 'soltørrede', 'tomatsauce', 'dåse'],
   salat: ['salatost', 'tunsalat', 'kyllingesalat'],
   'daasetun': ['tunge'],
   loeg: ['hvidløg', 'purløg', 'ramsløg', 'forårsløg'],
@@ -88,6 +114,15 @@ const notIcon: Record<string, string[]> = {
   aeble: ['granatæble'],
   pasta: ['karrypasta', 'misopasta', 'bønnepasta', 'chilipasta', 'sesampasta'],
   'hel-kylling': ['kyllingefond', 'kyllingebouillon'],
+  ris: ['gris', 'pris', 'rispapir', 'risnudler', 'rismel', 'paris', 'ristede', 'ristet', 'risvin'],
+  kartofler: ['kartoffelmel'],
+  kikaerter: ['kikærtemel'],
+  paprika: ['stødt', 'røget', 'paprikapulver', 'sød paprika', 'paprika, sød', 'edelsüß', 'paprika, røget'],
+  persille: ['persillerod', 'persillerødder'],
+  krydderier: ['bagepulver'],
+  sennep: ['sennepsfrø', 'sennepskorn'],
+  'salt-peber': ['cayenne', 'citronpeber', 'saltede', 'saltet', 'saltstænger', 'salted', 'spansk peber', 'saltimbocca'],
+  broed: ['kødbolle', 'frikadelle', 'fiskebolle', 'risbolle', 'raspet', 'spanakopita'],
 }
 
 /** Emoji til almindelige ingredienser uden eget ikon endnu */
@@ -150,20 +185,21 @@ const match = (n: string, words: string[]) => words.some((w) => n.includes(w))
 
 const CONDIMENT = /eddike|sauce|karrypasta|misopasta|bønnepasta|mirin|pulver/
 
+const CONDIMENT_ICONS = ['asiatiske-saucer', 'soja', 'eddike', 'mayonnaise', 'sennep', 'daasetomater', 'krydderier']
+
 const iconCache = new Map<string, string | null>()
 
 /** Slug for husstandens eget tegnede ikon, hvis der er et */
 export const ingredientIconSlug = (name: string): string | undefined => {
   const key = name.toLowerCase()
   if (iconCache.has(key)) return iconCache.get(key) ?? undefined
-  // Eddike, saucer og pastaer er ikke selve varen (riseddike er ikke ris, østerssauce ikke østers)
-  if (CONDIMENT.test(key)) {
-    iconCache.set(key, null)
-    return undefined
-  }
+  // Eddike, saucer og pastaer er ikke selve varen (riseddike er ikke ris, østerssauce ikke østers),
+  // så de får kun et af smagsgiver-ikonerne
+  const condiment = CONDIMENT.test(key)
   const n = ` ${key} `
   let out: string | null = null
   for (const [slug, words] of drawn) {
+    if (condiment && !CONDIMENT_ICONS.includes(slug)) continue
     if ((notIcon[slug] ?? []).some((w) => n.includes(w))) continue
     const cleaned = n
     // "ris" og "æg" skal stå som eget ord, ellers rammer de alt for meget
@@ -191,6 +227,9 @@ export const ingredientEmoji = (name: string): string => {
   return '🧺'
 }
 
+/** Smagsgivere og basisvarer er aldrig rettens hovedingrediens */
+const FLAVOR = drawn.slice(drawn.findIndex(([s]) => s === 'asiatiske-saucer')).map(([s]) => s).filter((s) => s !== 'kokosmaelk')
+
 /** Ikon for rettens hovedingrediens. Bruges som billede på opskrifter uden foto */
 export const recipeIcon = (r: Recipe): string | undefined => {
   const p = proteinOf(r)
@@ -205,7 +244,7 @@ export const recipeIcon = (r: Recipe): string | undefined => {
   const preferred = proteinWords[p] ?? []
   const withIcon = r.ingredients.map((i, idx) => ({ idx, name: i.name, slug: ingredientIconSlug(i.name) })).filter((x) => x.slug)
   // Fond, sukker, fløde og pynt er sjældent det, retten handler om
-  const minor = ['hoensefond', 'sukker', 'floede', 'frisk-koriander', 'lime', 'parmesan', 'revet-mozzarella', 'loeg', 'hvidloeg', 'citron']
+  const minor = ['hoensefond', 'sukker', 'floede', 'frisk-koriander', 'lime', 'parmesan', 'revet-mozzarella', 'loeg', 'hvidloeg', 'citron', ...FLAVOR]
   const main =
     withIcon.find((x) => preferred.some((w) => x.name.toLowerCase().includes(w))) ??
     withIcon.find((x) => x.idx < 2 && !minor.includes(x.slug!)) ??
