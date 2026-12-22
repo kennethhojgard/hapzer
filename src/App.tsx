@@ -7,7 +7,8 @@ import { Budget } from './views/Budget'
 import { Profil } from './views/Profil'
 import { RecipeDetail } from './views/RecipeDetail'
 import { RecipeEditor } from './views/RecipeEditor'
-import { useData } from './store'
+import { allRecipes, getData, useData } from './store'
+import { canonicalId } from './data/duplicates'
 import { useSync } from './sync/sync'
 import { Login, NewPassword } from './views/Login'
 import { HouseholdSetup } from './views/HouseholdSetup'
@@ -23,6 +24,19 @@ const tabFromHash = (): Tab => {
   return ['kalender', 'opskrifter', 'indkob', 'budget', 'profil'].includes(h) ? h : 'kalender'
 }
 
+/** Opskrift fra et delt link (#opskrift/<id>). Huskes, så den kan åbnes efter login */
+const sharedFromHash = () => {
+  const m = /^#opskrift\/([^/?#]+)/.exec(location.hash)
+  return m ? decodeURIComponent(m[1]) : null
+}
+let pendingRecipe: string | null = sharedFromHash()
+const knownRecipe = (id: string) => allRecipes(getData()).some((r) => r.id === id || r.id === canonicalId(id))
+const takePendingRecipe = () => {
+  const id = pendingRecipe
+  pendingRecipe = null
+  return id
+}
+
 export default function App() {
   const friendToken = /^#ven\/([0-9a-f-]{36})$/i.exec(location.hash)?.[1]
   if (friendToken) return <FriendPage token={friendToken} />
@@ -31,18 +45,41 @@ export default function App() {
 
 function HouseholdApp() {
   const { phase, localOnly } = useSync()
+  const [shared, setShared] = useState(() => (pendingRecipe && knownRecipe(pendingRecipe) ? pendingRecipe : null))
   if (phase === 'recovery') return <NewPassword />
   if (!localOnly) {
     if (phase === 'starting') return <main className="auth" aria-busy="true" />
+    if (phase === 'signed-out' && shared)
+      return (
+        <SharedRecipe
+          id={shared}
+          onDone={() => {
+            pendingRecipe = null
+            history.replaceState(null, '', location.pathname)
+            setShared(null)
+          }}
+        />
+      )
     if (phase === 'signed-out') return <Login />
     if (phase === 'no-household') return <HouseholdSetup />
   }
   return <MainApp />
 }
 
+/** En delt opskrift for en, der ikke er logget ind: kun visning, og "Prøv Hapzer" går videre til login */
+function SharedRecipe({ id, onDone }: { id: string; onDone: () => void }) {
+  return (
+    <div className="app">
+      <main />
+      <RecipeDetail id={id} shared onTry={onDone} onClose={onDone} onEdit={() => undefined} />
+    </div>
+  )
+}
+
 function MainApp() {
-  const [tab, setTab] = useState<Tab>(tabFromHash)
-  const [openId, setOpenId] = useState<string | null>(null)
+  const [first] = useState(takePendingRecipe)
+  const [tab, setTab] = useState<Tab>(() => (first ? 'opskrifter' : tabFromHash()))
+  const [openId, setOpenId] = useState<string | null>(first)
   const [editing, setEditing] = useState<{ id?: string } | null>(null)
   const remaining = useData((d) => d.shopping.filter((i) => !i.checked).length)
   useCalendarAutoSync()
@@ -50,10 +87,18 @@ function MainApp() {
   useFriendPull()
 
   useEffect(() => {
-    const onHash = () => setTab(tabFromHash())
+    if (first) history.replaceState(null, '', '#opskrifter')
+    const onHash = () => {
+      const shared = sharedFromHash()
+      if (shared) {
+        history.replaceState(null, '', '#opskrifter')
+        setTab('opskrifter')
+        setOpenId(shared)
+      } else setTab(tabFromHash())
+    }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
-  }, [])
+  }, [first])
 
   const go = (t: Tab) => {
     history.replaceState(null, '', `#${t}`)
