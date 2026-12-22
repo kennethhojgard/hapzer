@@ -802,3 +802,4 @@ textarea.input { resize: vertical; line-height: 1.45; }
 
 /* "+" ved tiden: retten kræver forarbejde dagen før */
 .time-ahead { margin-left: -2px; font-weight: 800; font-size: 1.1em; line-height: 1; }
+.facts > .fact-btn { background: var(--surface-2); border-radius: var(--radius-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }

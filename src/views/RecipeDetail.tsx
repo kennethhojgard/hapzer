@@ -16,7 +16,6 @@ import { prepAhead } from '../lib/prepAhead'
 import { LeftoverTip } from '../components/LeftoverTip'
 import { seasonInfo } from '../lib/season'
 import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
-import { dishNutrition } from '../lib/nutrition'
 import { useRater } from '../components/RatingButtons'
 import { IngredientIcon } from '../components/IngredientIcon'
 import { IngredientInfoSheet } from '../components/IngredientInfoSheet'
@@ -27,6 +26,7 @@ import { formatPortions } from '../lib/portions'
 import type { Ingredient } from '../types'
 import { PhotoCredit, RecipeImage } from '../components/RecipeImage'
 import { CookMode } from '../components/CookMode'
+import { PortionInfoSheet } from '../components/PortionInfoSheet'
 
 const healthText = { 1: 'Hyggemad', 2: 'Almindelig', 3: 'Let og sund' } as const
 
@@ -40,6 +40,7 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
   const [planned, setPlanned] = useState<string | null>(null)
   const [info, setInfo] = useState<Ingredient | null>(null)
   const [cooking, setCooking] = useState(false)
+  const [portionInfo, setPortionInfo] = useState(false)
   const me = useRater()
   const all = useRecipes()
   const mine = useData((d) => d.settings.ratings?.[id]?.[me])
@@ -55,18 +56,11 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
   const allergens = recipeAllergens(recipe)
   const myAllergens = new Set((people ?? []).flatMap((p) => p.allergens ?? []))
   const nutrients = recipeNutrients(recipe)
+  const showKcal = nutrients.coverage >= 0.6 && nutrients.perPortion.kcal >= 150 && nutrients.perPortion.kcal <= 2000
   const factor = s / (recipe.servings || 1)
   const next7 = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i))
   const cost = recipeCost(recipe)
   const season = seasonInfo(recipe, new Date().getMonth() + 1)
-  const nut = dishNutrition(recipe)
-  const nutBits = [
-    `ca. ${Math.round(nut.veg / 10) * 10} g grønt pr. person`,
-    nut.fish > 0 && `${Math.round(nut.fish / 10) * 10} g fisk`,
-    nut.redMeat > 0 && `${Math.round(nut.redMeat / 10) * 10} g rødt kød`,
-    nut.legumes && 'bælgfrugter',
-    nut.wholegrain && 'fuldkorn',
-  ].filter(Boolean)
 
   const addToList = () => {
     recipe.ingredients.filter(buyableLeftover).forEach((ing) => {
@@ -170,6 +164,7 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
       {cooking && (
         <CookMode recipe={recipe} factor={factor} portions={hasPeople ? `${formatPortions(s)} portioner` : `${s} personer`} onClose={() => setCooking(false)} />
       )}
+      {portionInfo && <PortionInfoSheet recipe={recipe} onClose={() => setPortionInfo(false)} />}
       {info && <IngredientInfoSheet ingredient={info} onClose={() => setInfo(null)} />}
       <button className="btn ghost full" onClick={addToList}>
         <Icon name="indkob" size={18} /> Læg på indkøbslisten
@@ -210,18 +205,26 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
         </button>
       </div>
 
-      <h3>Pris og sundhed</h3>
+      <div className="section-head">
+        <h3>Pris og sundhed</h3>
+        <button className="info-btn" onClick={() => setPortionInfo(true)} aria-label="Se hvor sund en portion er">
+          i
+        </button>
+      </div>
       <div className="facts">
         <div>
           <span className="fact-label">Pris</span>
           <strong>{formatKr(cost.perServing * s)}</strong>
           <span className="hint">ca. {formatKr(cost.perServing)} pr. person</span>
         </div>
-        <div>
-          <span className="fact-label">Hovedingrediens</span>
-          <strong>{proteinLabels[proteinOf(recipe)]}</strong>
-          <span className="hint">{healthText[healthOf(recipe)]}</span>
-        </div>
+        <button className="fact-btn" onClick={() => setPortionInfo(true)}>
+          <span className="fact-label">Sundhed</span>
+          <strong>{healthText[healthOf(recipe)]}</strong>
+          <span className="hint">
+            {proteinLabels[proteinOf(recipe)]}
+            {showKcal && ` · ca. ${Math.round(nutrients.perPortion.kcal / 10) * 10} kcal`}
+          </span>
+        </button>
       </div>
       {(season.inSeason.length > 0 || season.outOfSeason.length > 0 || season.seasonalDish) && (
         <p className="season-line">
@@ -229,25 +232,6 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
           {season.inSeason.length > 0 && <>I sæson: {season.inSeason.join(', ')}. </>}
           {season.outOfSeason.length > 0 && <>Ikke dansk sæson nu: {season.outOfSeason.join(', ')}.</>}
         </p>
-      )}
-      <p className="season-line">
-        <strong>Sundhed:</strong> {nutBits.join(', ')}.
-      </p>
-      {nutrients.coverage >= 0.6 && recipe.ingredients.length >= 4 && nutrients.perPortion.kcal >= 150 && nutrients.perPortion.kcal <= 2000 && (
-        <div className="nutri-grid" aria-label="Næringsindhold pr. voksenportion">
-          <div>
-            <span className="fact-label">Energi, ca.</span>
-            <strong>{Math.round(nutrients.perPortion.kcal / 10) * 10} kcal</strong>
-          </div>
-          <div>
-            <span className="fact-label">Protein</span>
-            <strong>{Math.round(nutrients.perPortion.protein)} g</strong>
-          </div>
-          <div>
-            <span className="fact-label">Kostfibre</span>
-            <strong>{Math.round(nutrients.perPortion.fiber)} g</strong>
-          </div>
-        </div>
       )}
       {allergens.length > 0 && (
         <p className="allergen-line">
