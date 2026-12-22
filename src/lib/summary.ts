@@ -28,7 +28,7 @@ export function mainIngredients(r: Recipe, max = 3): string[] {
  * "Kort fortalt" om en ret: hvad den er, hvor lang tid den tager, hvad den
  * koster, og om der er noget særligt (Thermomix, forarbejde, rester).
  */
-export function shortStory(r: Recipe, all: Recipe[]): string {
+export function shortStory(r: Recipe, all: Recipe[], thermomix = true): string {
   const p = proteinOf(r)
   const kind = p === 'vegetar' ? 'vegetarret' : p === 'fisk' || p === 'skaldyr' ? 'fiskeret' : 'ret'
   const adj = ADJ[r.cuisine] ?? r.cuisine
@@ -40,7 +40,7 @@ export function shortStory(r: Recipe, all: Recipe[]): string {
   const health = h === 3 ? 'Meget grønt og ikke for fed.' : h === 1 ? 'Mere hyggemad end hverdagsmad.' : ''
   const second = [pace, health].filter(Boolean).join(' ')
   const extra: string[] = []
-  if (r.thermomix) extra.push('Laves i Thermomix.')
+  if (r.thermomix && thermomix) extra.push('Laves i Thermomix.')
   if (prepAhead(r)) extra.push('Kræver lidt forarbejde dagen før.')
   const rest = r.ingredients.filter((i) => i.leftover).map((i) => i.leftover!)
   if (rest.length) extra.push(`Er nem at lave, hvis I har rester af ${list(rest)}.`)
