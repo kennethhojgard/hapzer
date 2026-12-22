@@ -5,12 +5,11 @@ import { Icon } from '../components/Icon'
 import { TopBanner } from '../components/TopBanner'
 import { RecipeBrowser } from '../components/RecipeBrowser'
 import { CuisineExplorer } from '../components/CuisineExplorer'
-import { FridgeFinder } from '../components/FridgeFinder'
 import { SeasonOverview } from '../components/SeasonOverview'
 
 export function Opskrifter({ onOpenRecipe, onNewRecipe }: { onOpenRecipe: (id: string) => void; onNewRecipe: () => void }) {
   const count = useRecipes().filter((r) => !isLeftoverDish(r)).length
-  const [mode, setMode] = useState<'retter' | 'koeleskab' | 'saeson' | 'koekkener'>(location.hash === '#opskrifter/saeson' ? 'saeson' : 'retter')
+  const [mode, setMode] = useState<'retter' | 'saeson' | 'koekkener'>(location.hash === '#opskrifter/saeson' ? 'saeson' : 'retter')
   const [cuisine, setCuisine] = useState<string | null>(null)
   return (
     <section className="view">
@@ -25,12 +24,9 @@ export function Opskrifter({ onOpenRecipe, onNewRecipe }: { onOpenRecipe: (id: s
           </button>
         }
       />
-      <div className="segmented four">
+      <div className="segmented">
         <button className={mode === 'retter' ? 'on' : ''} onClick={() => setMode('retter')}>
           Alle retter
-        </button>
-        <button className={mode === 'koeleskab' ? 'on' : ''} onClick={() => setMode('koeleskab')}>
-          På køl
         </button>
         <button className={mode === 'saeson' ? 'on' : ''} onClick={() => setMode('saeson')}>
           Sæson
@@ -39,9 +35,7 @@ export function Opskrifter({ onOpenRecipe, onNewRecipe }: { onOpenRecipe: (id: s
           Køkkener
         </button>
       </div>
-      {mode === 'koeleskab' ? (
-        <FridgeFinder onOpenRecipe={onOpenRecipe} />
-      ) : mode === 'saeson' ? (
+      {mode === 'saeson' ? (
         <SeasonOverview onOpenRecipe={onOpenRecipe} />
       ) : mode === 'koekkener' ? (
         <CuisineExplorer
