@@ -53,3 +53,12 @@
 .reminder-line > span:first-of-type { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .reminder-line .text-btn { flex: none; }
 .reminder-panel h3 { margin: 0; }
+
+/* Budget → Historik: uge for uge */
+.week-history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.week-history li { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.week-history li:last-child { border-bottom: 0; }
+.week-history-bars { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px 10px; font-size: 14px; }
+.week-history-bars .lbl { color: var(--muted); }
+.week-history-bars .num { text-align: right; font-variant-numeric: tabular-nums; min-width: 64px; }
+.week-history-bars .budget-bar { margin: 0; }
