@@ -44,6 +44,8 @@ export default defineConfig({
           { src: 'icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
           { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // Langt tryk på app-ikonet: gå direkte til butikslisten
+        shortcuts: [{ name: 'Jeg handler nu', short_name: 'Handler nu', url: `${base}#indkob/handler`, icons: [{ src: 'icon-192.png', sizes: '192x192' }] }],
       },
     }),
   ],

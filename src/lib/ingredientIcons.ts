@@ -197,7 +197,7 @@ const notIcon: Record<string, string[]> = {
   oliven: ['olivenolie', 'jomfruolie'],
   bouillonterning: ['isterning'],
   rasp: ['raspet', 'pinjekerne'],
-  pasta: ['krydderpasta', 'tamarindpasta', 'karry pasta', 'karrypasta', 'misopasta', 'bønnepasta', 'chilipasta', 'sesampasta'],
+  pasta: ['tandpasta', 'krydderpasta', 'tamarindpasta', 'karry pasta', 'karrypasta', 'misopasta', 'bønnepasta', 'chilipasta', 'sesampasta'],
   baer: ['laurbær', 'enebær', 'kaperbær'],
   fladbroed: ['spanakopita'],
   steak: ['steakhouse'],

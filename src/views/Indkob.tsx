@@ -14,6 +14,7 @@ import { wantsOrganic } from '../lib/organic'
 import { useOffers } from '../offers/offers'
 import { TopBanner } from '../components/TopBanner'
 import { StaplesCard } from '../components/StaplesCard'
+import { ShopMode } from '../components/ShopMode'
 
 const kr = (n: number) =>
   n.toLocaleString('da-DK', {
@@ -40,6 +41,7 @@ export function Indkob() {
   const shopDays = useData((d) => d.settings.shopDays)
   const organic = useData((d) => d.settings.planPrefs?.organic)
   const [receipt, setReceipt] = useState(false)
+  const [shopping, setShopping] = useState(() => location.hash === '#indkob/handler')
   const [settings, setSettings] = useState(false)
   const [tab, setTab] = useState<'indkob' | 'basis'>('indkob')
   const [text, setText] = useState('')
@@ -138,6 +140,12 @@ export function Indkob() {
             </button>
           </div>
 
+          {items.length - done > 0 && (
+            <button className="btn primary full shop-now-btn" onClick={() => setShopping(true)}>
+              <Icon name="indkob" size={20} /> Jeg handler nu
+            </button>
+          )}
+
           {skipped.length > 0 && <p className="hint pantry-hint">Ikke med, fordi I altid har det hjemme: {skipped.join(', ')}.</p>}
 
 
@@ -229,6 +237,15 @@ export function Indkob() {
         <Sheet title="Indstillinger for indkøb" onClose={() => setSettings(false)}>
           <ShopDaysPanel />
         </Sheet>
+      )}
+      {shopping && (
+        <ShopMode
+          onClose={() => setShopping(false)}
+          onReceipt={() => {
+            setShopping(false)
+            setReceipt(true)
+          }}
+        />
       )}
       {receipt && <ReceiptSheet onClose={() => setReceipt(false)} />}
     </section>

@@ -1,0 +1,61 @@
+/* "Jeg handler nu": hele skærmen, store tryk-flader til brug i butikken */
+.shopmode {
+  position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 12px;
+  padding: calc(env(safe-area-inset-top) + 14px) 16px 0;
+  background: var(--bg, #f6f3e3); animation: cook-in 0.2s ease-out;
+}
+.shopmode-top { display: flex; align-items: center; gap: 12px; }
+.shopmode-top .cook-close { display: grid; place-items: center; }
+.shopmode-count { display: flex; flex-direction: column; min-width: 0; }
+.shopmode-count strong { font-family: var(--font-heading); font-size: 22px; line-height: 1.2; color: var(--heading); }
+.shopmode-count span { font-size: 14px; color: var(--muted); }
+.shopmode-list {
+  flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 90px); overscroll-behavior: contain;
+}
+.shopmode-aisle h3 {
+  margin: 0 0 6px 4px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.shopmode-aisle ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.shopmode-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px;
+  border: 0; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow);
+  font: inherit; text-align: left; color: var(--heading); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s ease;
+}
+.shopmode-row:active { transform: scale(0.98); }
+.shopmode-row .ing-icon { flex: none; width: 40px; height: 40px; font-size: 26px; }
+.shopmode-row .ing-icon img { width: 40px; height: 40px; }
+.shopmode-box {
+  flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid var(--line);
+  display: grid; place-items: center; color: #fff;
+}
+.shopmode-name {
+  flex: 1; min-width: 0; font-size: 19px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+}
+.shopmode-amount { flex: none; max-width: 40%; font-size: 17px; font-weight: 700; color: var(--primary); text-align: right; overflow-wrap: anywhere; }
+.shopmode-row.checked { min-height: 48px; background: transparent; box-shadow: none; color: var(--muted); }
+.shopmode-row.checked .shopmode-box { background: var(--primary); border-color: var(--primary); }
+.shopmode-row.checked .shopmode-name { font-size: 16px; font-weight: 500; text-decoration: line-through; }
+.shopmode-by { font-size: 13px; font-weight: 500; text-decoration: none; display: inline-block; color: var(--muted); }
+.shopmode-empty { margin: 40px 0; text-align: center; color: var(--muted); }
+.shopmode-done {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 18px; text-align: center;
+  border-radius: 24px; background: var(--surface); box-shadow: var(--shadow);
+}
+.shopmode-done h2 { margin: 0; font-size: 24px; }
+.shopmode-done p { margin: 0 0 6px; color: var(--muted); line-height: 1.45; }
+.shopmode-done-icon {
+  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--primary-soft); color: var(--primary);
+}
+.shopmode-undo {
+  position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 18px); z-index: 61;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 16px; border-radius: var(--radius-md); background: var(--heading); color: #fff; font-size: 15px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 20%); animation: cook-in 0.15s ease-out;
+}
+.shopmode-undo span { min-width: 0; overflow-wrap: anywhere; }
+.shopmode-undo .text-btn { flex: none; color: #fff; font-weight: 700; text-decoration: underline; }
+.shop-now-btn { min-height: 56px; font-size: 17px; }
