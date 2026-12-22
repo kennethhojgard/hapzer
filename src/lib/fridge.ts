@@ -29,3 +29,27 @@ export interface FreezerUse {
 
 export const freezerUses = (items: FreezerItem[] | undefined, today: string): FreezerUse[] =>
   (items ?? []).map((it) => ({ term: freezerTerm(it.line), days: Math.max(0, Math.round((Date.parse(today) - Date.parse(it.added)) / 86_400_000)) })).filter((u) => u.term)
+
+/** Det, I har skrevet under "I køleskabet" (gemmes kun på denne telefon) */
+export const FRIDGE_KEY = 'hapzer:fridge'
+export const loadFridge = (): string[] => {
+  try {
+    const v = JSON.parse(localStorage.getItem(FRIDGE_KEY) ?? '[]')
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+/** Står varen på indkøbslisten allerede i køleskabet eller fryseren? Kun en påmindelse, styrer ikke madplanen */
+export const atHome = (name: string, fridge: string[], freezer: FreezerItem[] | undefined): 'køl' | 'fryser' | undefined => {
+  const n = shopName(name).name || name
+  // Også sammensatte ord: "fløde" passer på "madlavningsfløde"
+  const has = (t: string) => ingredientHas(n, t) || (t.length >= 4 && !t.includes(' ') && n.toLowerCase().split(/\s+/).some((x) => x.endsWith(t)))
+  if (fridge.some((w) => has(w.toLowerCase()))) return 'køl'
+  if ((freezer ?? []).some((it) => {
+    const t = freezerTerm(it.line)
+    return !!t && has(t)
+  })) return 'fryser'
+  return undefined
+}

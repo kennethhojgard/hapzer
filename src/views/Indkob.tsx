@@ -1,5 +1,6 @@
 import { FridgeFinder } from '../components/FridgeFinder'
-import { useState } from 'react'
+import { atHome, loadFridge } from '../lib/fridge'
+import { useMemo, useState } from 'react'
 import { splitItems } from '../lib/itemList'
 import { askConfirm, showAlert } from '../components/Dialog'
 import { useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping } from '../store'
@@ -49,6 +50,9 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
   const [copied, setCopied] = useState(false)
   const [skipped, setSkipped] = useState<string[]>([])
   const done = items.filter((i) => i.checked).length
+  const freezer = useData((d) => d.settings.freezer)
+  const fridge = useMemo(loadFridge, [tab])
+  const home = (name: string) => atHome(name, fridge, freezer)
   useOffers() // tegn listen igen, når tilbuddene ændres
 
   const addLine = (line: string) => {
@@ -188,9 +192,10 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
                       <span className="shop-name" onClick={() => toggleShoppingItem(i.id)}>
                         <IngredientIcon name={i.name} size="small" />
                         <span className="shop-label">
-                          {wantsOrganic(i.name, organic) ? (
+                          {wantsOrganic(i.name, organic) || (!i.checked && home(i.name)) ? (
                             <span className="shop-title">
-                              {cap(i.name)} <span className="organic-tag">Øko</span>
+                              {cap(i.name)} {wantsOrganic(i.name, organic) && <span className="organic-tag">Øko</span>}
+                              {!i.checked && home(i.name) && <span className="home-tag">{home(i.name) === 'køl' ? 'På køl' : 'I fryseren'}</span>}
                             </span>
                           ) : (
                             cap(i.name)

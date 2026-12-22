@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { clearChecked, toggleShoppingItem, useData } from '../store'
 import { aisleLabels, aisleOrder, cap, formatBuyAmount } from '../lib/ingredients'
 import { wantsOrganic } from '../lib/organic'
+import { atHome, loadFridge } from '../lib/fridge'
 import { displayName, useSync } from '../sync/sync'
 import { IngredientIcon } from './IngredientIcon'
 import { Icon } from './Icon'
@@ -43,6 +44,8 @@ function useWakeLock() {
 export function ShopMode({ onClose, onReceipt }: { onClose: () => void; onReceipt: () => void }) {
   const items = useData((d) => d.shopping)
   const organic = useData((d) => d.settings.planPrefs?.organic)
+  const freezer = useData((d) => d.settings.freezer)
+  const [fridge] = useState(loadFridge)
   const { session } = useSync()
   const me = session ? displayName(session) : undefined
   const [undo, setUndo] = useState<{ id: string; name: string } | null>(null)
@@ -138,6 +141,7 @@ export function ShopMode({ onClose, onReceipt }: { onClose: () => void; onReceip
                     <span className="shopmode-name">
                       {cap(i.name)}
                       {wantsOrganic(i.name, organic) && <span className="organic-tag">Øko</span>}
+                      {atHome(i.name, fridge, freezer) && <span className="home-tag">{atHome(i.name, fridge, freezer) === 'køl' ? 'På køl' : 'I fryseren'}</span>}
                     </span>
                     {(i.amount != null || i.unit) && <span className="shopmode-amount">{formatBuyAmount(i.amount, i.unit)}</span>}
                   </button>
