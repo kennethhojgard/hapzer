@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { AppData, CustomOffer, MealPlan, Person, PlannedMeal, Rating, Receipt, Recipe, Settings, ShopDays, ShoppingItem, Staple, FreezerItem } from './types'
+import { notAName } from './lib/birthdays'
 import { catalog } from './data/catalog'
 import { planWeek, prefsOf } from './lib/planner'
 import { addDays, fromKey, startOfWeek, toKey, weekDays } from './lib/dates'
@@ -221,6 +222,29 @@ export const birthdayFavorites = (dateKeys: string[], recipes: Recipe[], people 
   return out
 }
 
+/**
+ * Læg livretten ind på fødselsdagene det næste år, hvis dagen er tom eller kun har et automatisk
+ * forslag. Ændrer plan direkte og siger om noget blev ændret
+ */
+const placeBirthdayFavorites = (plan: Record<string, PlannedMeal>, people: Person[] | undefined, servings: number) => {
+  const today = fromKey(todayKey())
+  const year = Array.from({ length: 366 }, (_, i) => toKey(addDays(today, i)))
+  let changed = false
+  for (const [k, id] of Object.entries(birthdayFavorites(year, allRecipes(state), people))) {
+    const m = plan[k]
+    if (m && (!m.auto || m.away || m.note || m.recipeId === id)) continue
+    plan[k] = { ...m, recipeId: id, servings: m?.servings ?? servings, auto: true }
+    changed = true
+  }
+  return changed
+}
+
+/** Kaldes når appen åbner, så livretter også kommer på fødselsdage længere ude */
+export const applyBirthdayFavorites = () => {
+  const plan = { ...state.plan }
+  if (placeBirthdayFavorites(plan, state.settings.people, defaultPortions(state.settings))) commit({ ...state, plan })
+}
+
 // ---------- Husstandens personer, udstyr og allergier ----------
 /** Portioner til en almindelig aftensmad: udregnet fra personerne, ellers det man har valgt */
 export const defaultPortions = (s: Settings) => householdPortions(s.people) ?? s.defaultServings
@@ -259,13 +283,7 @@ export const setPeople = (people: Person[], friends = state.settings.friends) =>
       plan[k] = { ...m, servings: newDefault }
     }
   }
-  // Livretter på fødselsdage de næste 2 uger, hvis dagen er tom eller kun har et automatisk forslag
-  const soon = Array.from({ length: 14 }, (_, i) => toKey(addDays(fromKey(today), i)))
-  for (const [k, id] of Object.entries(birthdayFavorites(soon, allRecipes(state), people))) {
-    const m = plan[k]
-    if (m && (!m.auto || m.away || m.note)) continue
-    plan[k] = { ...m, recipeId: id, servings: m?.servings ?? newDefault, auto: true }
-  }
+  placeBirthdayFavorites(plan, people, newDefault)
   commit({ ...state, settings, plan })
 }
 
@@ -355,6 +373,7 @@ export const autofillUpcoming = (weeks = 2) => {
   const filled = new Set(state.settings.filledWeeks ?? [])
   const mondays = Array.from({ length: weeks }, (_, i) => toKey(addDays(startOfWeek(new Date()), i * 7)))
   const todo = mondays.filter((m) => !filled.has(m))
+  applyBirthdayFavorites()
   if (!todo.length) return
   for (const m of todo) suggestWeek(weekDays(fromKey(m)).map(toKey), { seed: m })
   const keep = [...filled, ...todo].sort().slice(-12)
@@ -570,6 +589,7 @@ export const addCalendarBirthdays = (found: Record<string, string[]>) => {
     const md = key.slice(5)
     const list = [...(next[md] ?? [])]
     for (const n of names) {
+      if (notAName(n)) continue
       const first = n.toLowerCase().split(' ')[0]
       if (!list.some((x) => x.toLowerCase() === n.toLowerCase() || x.toLowerCase().split(' ')[0] === first)) {
         list.push(n)
