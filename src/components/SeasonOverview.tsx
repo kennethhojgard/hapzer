@@ -3,10 +3,11 @@ import type { Recipe } from '../types'
 import { useRecipes, useSuitable } from '../store'
 import { isLeftoverDish } from '../lib/leftovers'
 import { cap } from '../lib/ingredients'
-import { monthNamesLong, seasonItems, seasonYear } from '../lib/season'
+import { monthNamesLong, monthSpan, seasonItems, seasonYear } from '../lib/season'
 import { Icon } from './Icon'
 import { IngredientIcon } from './IngredientIcon'
 import { RecipeCard } from './RecipeCard'
+import { Sheet } from './Sheet'
 
 interface Hit {
   recipe: Recipe
@@ -14,36 +15,65 @@ interface Hit {
   inNow: string[]
 }
 
+const joinList = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} og ${xs[xs.length - 1]}` : xs[0] ?? '')
+
+function HitList({ hits, onOpen }: { hits: Hit[]; onOpen: (id: string) => void }) {
+  return (
+    <div className="card-list">
+      {hits.map((h) => (
+        <div key={h.recipe.id} className="fridge-hit">
+          <RecipeCard recipe={h.recipe} onClick={() => onOpen(h.recipe.id)} />
+          {h.inNow.length > 0 && (
+            <p className="fridge-line ready">
+              <Icon name="check" size={14} /> {cap(joinList(h.inNow))} i sæson
+            </p>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 /** Hvad er i dansk sæson i en måned, og hvilke retter passer bedst til den */
 export function SeasonOverview({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
   const recipes = useRecipes().filter((r) => !isLeftoverDish(r))
   const suitable = useSuitable()
   const [month, setMonth] = useState(new Date().getMonth() + 1)
-  const [pick, setPick] = useState<string | null>(null)
+  const [pick, setPick] = useState<{ label: string; months: number[] } | null>(null)
   const items = seasonItems(month)
-  const step = (d: number) => {
-    setMonth(((month - 1 + d + 12) % 12) + 1)
-    setPick(null)
-  }
+  const monthName = monthNamesLong[month - 1]
+  const step = (d: number) => setMonth(((month - 1 + d + 12) % 12) + 1)
 
-  const hits = useMemo<Hit[]>(() => {
-    const out: Hit[] = []
+  // Alle egnede retter med sæsonvarer, én gang pr. titel
+  const scored = useMemo(() => {
+    const out: (Hit & { best: boolean; labels: string[] })[] = []
     const seen = new Set<string>()
     for (const r of recipes) {
       const t = r.title.toLowerCase()
       if (seen.has(t) || !suitable(r)) continue
       const y = seasonYear(r)
-      const share = y.share[month - 1]
-      // Kun retter med sæsonvarer, og hvor måneden er blandt de bedste eller mindst halvdelen er i sæson
       if (!y.items.length && !r.months?.length) continue
-      if (!(y.best.includes(month) || share >= 0.5)) continue
-      const inNow = y.items.filter((i) => i.months.includes(month)).map((i) => i.label)
-      if (pick && !inNow.includes(pick)) continue
       seen.add(t)
-      out.push({ recipe: r, share, inNow })
+      out.push({
+        recipe: r,
+        share: y.share[month - 1],
+        best: y.best.includes(month),
+        inNow: y.items.filter((i) => i.months.includes(month)).map((i) => i.label),
+        labels: y.items.map((i) => i.label),
+      })
     }
-    return out.sort((a, b) => b.share - a.share || b.inNow.length - a.inNow.length).slice(0, 40)
-  }, [recipes, suitable, month, pick])
+    return out.sort((a, b) => b.share - a.share || b.inNow.length - a.inNow.length)
+  }, [recipes, suitable, month])
+
+  // Retter der passer bedst til måneden
+  const hits = scored.filter((h) => h.best || h.share >= 0.5).slice(0, 40)
+  // Alle retter med den valgte vare, bedst egnede først
+  const pickHits = pick ? scored.filter((h) => h.labels.includes(pick.label)) : []
+
+  const open = (id: string) => {
+    setPick(null)
+    onOpenRecipe(id)
+  }
 
   return (
     <>
@@ -51,7 +81,7 @@ export function SeasonOverview({ onOpenRecipe }: { onOpenRecipe: (id: string) =>
         <button className="icon-btn small" onClick={() => step(-1)} aria-label="Forrige måned">
           <Icon name="chevronLeft" />
         </button>
-        <h2>{cap(monthNamesLong[month - 1])}</h2>
+        <h2>{cap(monthName)}</h2>
         <button className="icon-btn small" onClick={() => step(1)} aria-label="Næste måned">
           <Icon name="chevronRight" />
         </button>
@@ -62,7 +92,7 @@ export function SeasonOverview({ onOpenRecipe }: { onOpenRecipe: (id: string) =>
         <p className="hint">Bedst og billigst nu. Tryk på en vare for at se retter med den.</p>
         <div className="season-items">
           {items.map((i) => (
-            <button key={i.label} className={`season-item${pick === i.label ? ' on' : ''}`} onClick={() => setPick(pick === i.label ? null : i.label)} aria-pressed={pick === i.label}>
+            <button key={i.label} className="season-item" onClick={() => setPick({ label: i.label, months: i.months })}>
               <IngredientIcon name={i.label} />
               <span className="season-item-name">{cap(i.label)}</span>
               {i.tag && <span className={`season-tag ${i.tag === 'Ny' ? 'new' : 'last'}`}>{i.tag}</span>}
@@ -71,27 +101,21 @@ export function SeasonOverview({ onOpenRecipe }: { onOpenRecipe: (id: string) =>
         </div>
       </section>
 
-      <p className="result-count">
-        {hits.length
-          ? pick
-            ? `${hits.length} retter med ${pick} i ${monthNamesLong[month - 1]}`
-            : `${hits.length >= 40 ? 'De 40' : hits.length} retter, der passer bedst til ${monthNamesLong[month - 1]}`
-          : pick
-            ? `Ingen retter med ${pick} passer til ${monthNamesLong[month - 1]} endnu.`
-            : 'Ingen sæsonretter fundet.'}
-      </p>
-      <div className="card-list">
-        {hits.map((h) => (
-          <div key={h.recipe.id} className="fridge-hit">
-            <RecipeCard recipe={h.recipe} onClick={() => onOpenRecipe(h.recipe.id)} />
-            {h.inNow.length > 0 && (
-              <p className="fridge-line ready">
-                <Icon name="check" size={14} /> {cap(h.inNow.length > 1 ? `${h.inNow.slice(0, -1).join(', ')} og ${h.inNow[h.inNow.length - 1]}` : h.inNow[0])} i sæson
-              </p>
-            )}
+      <p className="result-count">{hits.length ? `${hits.length >= 40 ? 'De 40' : hits.length} retter, der passer bedst til ${monthName}` : 'Ingen sæsonretter fundet.'}</p>
+      <HitList hits={hits} onOpen={onOpenRecipe} />
+
+      {pick && (
+        <Sheet title={cap(pick.label)} onClose={() => setPick(null)}>
+          <div className="season-pick-head">
+            <IngredientIcon name={pick.label} size="large" />
+            <p>
+              I dansk sæson i <strong>{monthSpan(pick.months)}</strong>.
+            </p>
           </div>
-        ))}
-      </div>
+          <p className="result-count">{pickHits.length ? `${pickHits.length} ${pickHits.length === 1 ? 'ret' : 'retter'} med ${pick.label}` : `Ingen retter med ${pick.label} endnu.`}</p>
+          <HitList hits={pickHits} onOpen={open} />
+        </Sheet>
+      )}
     </>
   )
 }
