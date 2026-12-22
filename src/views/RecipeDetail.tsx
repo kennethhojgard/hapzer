@@ -27,6 +27,7 @@ import type { Ingredient } from '../types'
 import { PhotoCredit, RecipeImage } from '../components/RecipeImage'
 import { CookMode } from '../components/CookMode'
 import { PortionInfoSheet } from '../components/PortionInfoSheet'
+import { TimeInfoSheet } from '../components/TimeInfoSheet'
 import { ShareRecipeSheet, recipeText } from '../components/ShareRecipeSheet'
 import { shortStory } from '../lib/summary'
 
@@ -49,6 +50,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: strin
   const [cooking, setCooking] = useState(false)
   const [portionInfo, setPortionInfo] = useState(false)
   const [sharing, setSharing] = useState(false)
+  const [timeInfo, setTimeInfo] = useState(false)
   const me = useRater()
   const all = useRecipes()
   const mine = useData((d) => d.settings.ratings?.[id]?.[me])
@@ -57,7 +59,6 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: strin
   // Tiden fra bunden. Med rester fra en tidligere ret går det hurtigere
   const fresh = cookMinutes(recipe, all)
   const ahead = prepAhead(recipe)
-  const restLabels = recipe.ingredients.filter((i) => i.leftover).map((i) => i.leftover!)
   const s = servings ?? (hasPeople ? defaultServings : recipe.servings)
   const conflicts = recipeConflicts(recipe, people)
   const missing = missingEquipment(recipe, equipment)
@@ -113,7 +114,9 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: strin
           <CuisineIcon cuisine={recipe.cuisine} />
           <span className="cuisine-name">{recipe.cuisine}</span>
         </span>
-        <TimeChip minutes={fresh} ahead={!!ahead} />
+        <button className="chip-btn" onClick={() => setTimeInfo(true)} aria-label="Se hvordan tiden er regnet ud">
+          <TimeChip minutes={fresh} ahead={!!ahead} />
+        </button>
         <PriceChip kr={cost.perServing} perPerson offer={cost.onOffer.length > 0} />
       </div>
 
@@ -134,11 +137,6 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: strin
       {ahead && (
         <p className="hint time-hint">
           <strong>+ Forarbejde dagen før:</strong> {ahead}
-        </p>
-      )}
-      {fresh > recipe.timeMinutes && (
-        <p className="hint time-hint">
-          Tiden er fra bunden. Med rester af {restLabels.join(' og ')} tager den kun {recipe.timeMinutes} min.
         </p>
       )}
 
@@ -196,6 +194,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: strin
       </ul>
       <p className="hint">Tryk på en ingrediens for at se kalorier, vitaminer og mineraler.</p>
       {cooking && <CookMode recipe={recipe} factor={factor} portions={portionText} onClose={() => setCooking(false)} />}
+      {timeInfo && <TimeInfoSheet recipe={recipe} all={all} onClose={() => setTimeInfo(false)} />}
       {sharing && <ShareRecipeSheet recipe={recipe} text={recipeText(recipe, factor, portionText, story)} onClose={() => setSharing(false)} />}
       {portionInfo && <PortionInfoSheet recipe={recipe} onClose={() => setPortionInfo(false)} />}
       {info && <IngredientInfoSheet ingredient={info} onClose={() => setInfo(null)} />}

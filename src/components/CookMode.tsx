@@ -43,7 +43,7 @@ export const mentioned = (step: string, recipe: Recipe) => {
 }
 
 /** Første tid i trinnet, fx "Bag 40 min" eller "simr i 1 time" → minutter */
-const stepMinutes = (step: string): number | null => {
+export const stepMinutes = (step: string): number | null => {
   const m = /(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*(\d+))?\s*(min|minutter|time|timer|t\b)/i.exec(step)
   if (!m) return null
   const n = parseFloat((m[2] ?? m[1]).replace(',', '.'))
