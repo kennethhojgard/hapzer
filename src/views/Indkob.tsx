@@ -121,7 +121,7 @@ export function Indkob() {
 
           <div className="action-row">
             <button className="btn secondary" onClick={fromPlan}>
-              <Icon name="refresh" size={18} /> Fra madplanen
+              <Icon name="refresh" size={18} /> Fra madplan
             </button>
             <button className="btn secondary" onClick={copy} disabled={!items.length}>
               <Icon name={copied ? 'check' : 'list'} size={18} /> {copied ? 'Kopieret' : 'Kopiér liste'}
@@ -182,7 +182,7 @@ export function Indkob() {
           {!items.length && (
             <div className="empty-state">
               <Icon name="indkob" size={40} />
-              <p>Tryk “Fra madplanen”, så samles og sorteres alle ingredienser fra madplanen efter butikkens afdelinger.</p>
+              <p>Tryk “Fra madplan”, så samles og sorteres alle ingredienser fra madplanen efter butikkens afdelinger.</p>
             </div>
           )}
 
