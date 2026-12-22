@@ -150,7 +150,9 @@ export function FriendsPanel() {
 }
 
 /** Navn, alder, aktivitet, allergier og fravalg. Bruges også på vennens egen side */
-export function PersonFields({ p, set, isNew, relation }: { p: Person; set: (patch: Partial<Person>) => void; isNew: boolean; relation?: boolean }) {
+export function PersonFields({ p, set, isNew, relation, friend }: { p: Person; set: (patch: Partial<Person>) => void; isNew: boolean; relation?: boolean; friend?: boolean }) {
+  // Venner og familie spiser kun med en gang imellem, så deres aktivitetsniveau vurderes ikke
+  const guest = friend || relation || p.friend
   const factor = personFactor(p)
   const today = new Date().toISOString().slice(0, 10)
   return (
@@ -182,7 +184,7 @@ export function PersonFields({ p, set, isNew, relation }: { p: Person; set: (pat
           ))}
         </div>
       </div>
-      <div>
+      {!guest && <div>
         <span className="fact-label">Dagligt aktivitetsniveau</span>
         <div className="segmented compact">
           {(Object.keys(activityLabels) as ActivityLevel[]).map((a) => (
@@ -191,7 +193,7 @@ export function PersonFields({ p, set, isNew, relation }: { p: Person; set: (pat
             </button>
           ))}
         </div>
-      </div>
+      </div>}
       <p className="toast-inline">
         {p.name || 'Personen'} spiser ca. {formatPortions(factor)} {formatPortions(factor) === '1' ? 'voksenportion' : 'voksenportioner'}
         {p.birthDate ? ` (${ageLabel(p.birthDate)})` : ''}.

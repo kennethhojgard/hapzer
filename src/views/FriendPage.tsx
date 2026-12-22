@@ -60,7 +60,7 @@ export function FriendPage({ token }: { token: string }) {
             <p className="subtle">
               {household} bruger Hapzer til madplanen. Skriv dine allergier og det, du ikke kan lide, så laver de mad, du kan spise. Kun {household} kan se det.
             </p>
-            <PersonFields p={p} set={(patch) => setP((x) => ({ ...x, ...patch }))} isNew={false} />
+            <PersonFields p={p} set={(patch) => setP((x) => ({ ...x, ...patch }))} isNew={false} friend />
             {error && <p className="error">{error}</p>}
             <button className="btn primary full" disabled={busy || !p.name.trim()} onClick={() => void save()}>
               Gem

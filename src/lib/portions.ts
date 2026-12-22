@@ -58,7 +58,7 @@ export const personFactor = (p: Person, on = new Date()): number => {
   const age = ageOn(p.birthDate, on) ?? 30
   const row = [...energy].reverse().find(([from]) => age >= from) ?? energy[energy.length - 1]
   const mj = p.sex === 'k' ? row[1] : p.sex === 'm' ? row[2] : (row[1] + row[2]) / 2
-  const act = activityFactor[p.activity ?? 'normal']
+  const act = activityFactor[p.friend ? 'normal' : p.activity ?? 'normal']
   return Math.round((mj / REFERENCE) * act * 100) / 100
 }
 
