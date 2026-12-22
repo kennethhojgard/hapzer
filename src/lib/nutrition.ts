@@ -84,6 +84,9 @@ export const gramsOf = (ing: Ingredient, pieceWeight: number): number => {
   return a * pieceWeight
 }
 
+/** Typisk vægt i gram for 1 stk af varen, hvis den kendes (fx løg 100 g) */
+export const pieceWeightOf = (name: string): number | undefined => pieceWeights.find(([w]) => name.toLowerCase().includes(w))?.[1]
+
 /** Omtrentlig vægt i gram af en ingredienslinje, fx "2 løg" = 200 g */
 export const ingredientGrams = (ing: Ingredient): number => {
   const n = ing.name.toLowerCase()
