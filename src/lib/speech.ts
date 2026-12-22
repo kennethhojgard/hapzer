@@ -32,6 +32,24 @@ export const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (naviga
 
 export const IOS_HINT = 'Det virkede ikke her. Tryk i feltet og brug mikrofonen på tastaturet i stedet. Sig fx "tandpasta, mælk og æg".'
 
+export const MIC_BLOCKED = 'Mikrofonen er blokeret for Hapzer. Hold fingeren på Hapzer-ikonet, tryk ⓘ, vælg Tilladelser → Mikrofon → Tillad, og prøv igen.'
+
+/**
+ * Bed telefonen om lov til mikrofonen, så den viser sin "Må Hapzer bruge mikrofonen?"-boks.
+ * Har man sagt nej før, spørger telefonen ikke igen, og så får man en forklaring i stedet
+ */
+export async function askMicrophone(): Promise<'ok' | 'blocked'> {
+  if (!navigator.mediaDevices?.getUserMedia) return 'ok' // talegenkendelsen spørger selv
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    stream.getTracks().forEach((t) => t.stop())
+    return 'ok'
+  } catch (e) {
+    const name = (e as { name?: string }).name
+    return name === 'NotAllowedError' || name === 'SecurityError' ? 'blocked' : 'ok'
+  }
+}
+
 export const KEYBOARD_HINT = 'Jeg kunne ikke høre noget. Prøv igen, eller tryk i feltet og brug mikrofonen på tastaturet.'
 
 /**
@@ -89,7 +107,8 @@ export function listen(
   r.onerror = (e) => {
     if (e.error === 'no-speech' || e.error === 'aborted') finish(KEYBOARD_HINT)
     else if (isIOS()) finish(IOS_HINT)
-    else if (e.error === 'not-allowed' || e.error === 'service-not-allowed') finish('Giv Hapzer lov til at bruge mikrofonen, og prøv igen.')
+    else if (e.error === 'not-allowed') finish(MIC_BLOCKED)
+    else if (e.error === 'service-not-allowed') finish('Telefonens talegenkendelse er ikke tilgængelig. Brug mikrofonen på tastaturet i stedet.')
     else if (e.error === 'network') finish('Tale kræver internet. Tjek forbindelsen, eller brug mikrofonen på tastaturet.')
     else finish(KEYBOARD_HINT)
   }
