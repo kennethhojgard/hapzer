@@ -236,6 +236,10 @@ const base: Record<string, BasePrice> = {
   tarteletskaller: { pak: 20, stk: 2 },
   kammerjunkere: { pak: 20 },
   flutes: { stk: 12 },
+  flute: { stk: 15 },
+  // Plukkes gratis i naturen, men regn lidt for handsker og tid
+  brændenælde: { kg: 1 },
+  stenbiderrogn: { kg: 250 },
   brød: { kg: 50, stk: 25, slice: 1.5 },
   pizzadej: { pak: 15 },
   butterdej: { pak: 15 },
