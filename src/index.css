@@ -832,3 +832,9 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .time-rows li span { min-width: 0; overflow-wrap: anywhere; }
 .time-rows li strong { flex: none; white-space: nowrap; }
 .time-rows li.muted { color: var(--muted); }
+.time-rows li.sum { font-weight: 700; background: var(--surface-2); border-radius: 0 0 var(--radius-md) var(--radius-md); }
+.price-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 6px; vertical-align: 1px; }
+.price-tag { padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.price-tag.offer { background: #FFF1C9; color: #7A5A00; }
+.price-tag.organic { background: var(--success-bg); color: var(--success-ink); }
+.price-tag.guess { background: var(--surface-2); color: var(--muted); }

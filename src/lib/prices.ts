@@ -662,6 +662,26 @@ export function recipeCost(recipe: Recipe): RecipeCost {
   return cost
 }
 
+export interface CostLine {
+  ing: Ingredient
+  /** 0 hvis varen er en basisvare, I altid har */
+  price: number
+  atHome: boolean
+  known: boolean
+  onOffer?: Offer
+  /** Prisen er med økologisk merpris */
+  organic: boolean
+}
+
+/** Prisen ingrediens for ingrediens, til at forklare udregningen */
+export function costLines(recipe: Recipe): CostLine[] {
+  return recipe.ingredients.map((ing) => {
+    if (!ing.leftover && atHome(ing.name)) return { ing, price: 0, atHome: true, known: true, organic: false }
+    const p = priceIngredient(ing)
+    return { ing, price: p.price, atHome: false, known: p.known || !!ing.leftover, onOffer: p.onOffer, organic: !ing.leftover && organicFactor(ing.name, organic) > 1 }
+  })
+}
+
 /** Pris for en planlagt ret med et givet antal personer */
 export const mealCost = (recipe: Recipe, servings: number) => recipeCost(recipe).perServing * servings
 
