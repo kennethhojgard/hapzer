@@ -2,7 +2,7 @@ import type { MealPlan, PlanPrefs, Protein, Recipe } from '../types'
 import { seasonInfo } from './season'
 import { perServingOn, recipeCost } from './prices'
 import { usesTerm, type FreezerUse } from './fridge'
-import { coversLeftover, isLeftoverDish, leftoverCovered } from './leftovers'
+import { cookMinutes, coversLeftover, isLeftoverDish, leftoverCovered } from './leftovers'
 import { fromKey } from './dates'
 import type { Taste } from './taste'
 
@@ -262,11 +262,12 @@ export function planWeek(input: PlanInput): PlanPick[] {
       s -= season.score * 4
       if (season.seasonalDish) s -= 4
       if (season.offSeasonDish) s += 30
-      // Tid
-      if (r.timeMinutes > maxMin) s += busy ? 12 : 6 + (r.timeMinutes - maxMin) / 15
-      if (weekend && r.timeMinutes > 60) s -= 1.5
+      // Tid: med rester fra dagene før er det hurtigere end fra bunden
+      const min = cookMinutes(r, pool, (i) => covered.includes(i))
+      if (min > maxMin) s += busy ? 12 : 6 + (min - maxMin) / 15
+      if (weekend && min > 60) s -= 1.5
       if (dow === 5 && r.tags.includes('fredag')) s -= 3
-      if (busy && r.timeMinutes <= 25) s -= 3
+      if (busy && min <= 25) s -= 3
       // Budget: dyrere end hvad der er råd til giver strafpoint, billigere en lille bonus
       if (holiday) s += r.tags.includes(holiday.tag) ? -40 : 0
       else if (budget > 0 && target > 0) {

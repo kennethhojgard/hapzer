@@ -17,7 +17,7 @@ import { BusyLine, CalendarWeekBar } from '../components/CalendarWeek'
 import { WeekHealth } from '../components/WeekHealth'
 import { WeekShareSheet } from '../components/WeekShareSheet'
 import { RatingButtons } from '../components/RatingButtons'
-import type { PlannedMeal, Recipe } from '../types'
+import type { Ingredient, PlannedMeal, Recipe } from '../types'
 import { TopBanner } from '../components/TopBanner'
 import { formatPortions } from '../lib/portions'
 import { RecipeImage } from '../components/RecipeImage'
@@ -26,7 +26,7 @@ import { LeftoverTip } from '../components/LeftoverTip'
 import { FreezerTip } from '../components/FreezerTip'
 import { BirthdayLine, BirthdayMini } from '../components/BirthdayFlag'
 import { weekChallenge } from '../lib/challenge'
-import { isLeftoverDish, leftoverCovered } from '../lib/leftovers'
+import { cookMinutes, isLeftoverDish, leftoverCovered } from '../lib/leftovers'
 import { hasShopDays, shopTripKeys } from '../lib/shopDays'
 import { EatersField, type Eating } from '../components/EatersField'
 
@@ -317,10 +317,11 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
   const past = key < todayKey
   const plan = useData((d) => d.plan)
   const recipes = useRecipes()
-  const perServing = useMemo(() => {
-    if (!recipe) return null
+  const [perServing, minutes] = useMemo(() => {
+    if (!recipe) return [null, 0]
     const byId = new Map(recipes.map((r) => [r.id, r]))
-    return perServingOn(recipe, (ing) => leftoverCovered(ing, key, plan, byId))
+    const covered = (ing: Ingredient) => leftoverCovered(ing, key, plan, byId)
+    return [perServingOn(recipe, covered), cookMinutes(recipe, recipes, covered)]
   }, [recipe, recipes, plan, key])
   // I ugevisningen står dagen øverst på hvert kort
   const dateLabel = inWeek ? (
@@ -345,7 +346,7 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
               <span className="chip small cuisine-chip" title={recipe.cuisine} aria-label={recipe.cuisine}>
                 <CuisineIcon cuisine={recipe.cuisine} />
               </span>
-              <TimeChip minutes={recipe.timeMinutes} small />
+              <TimeChip minutes={minutes} small />
               <span className="chip small portion-chip">
                 <Icon name="users" size={14} /> {portionLabel(meal?.servings ?? 1)}
               </span>

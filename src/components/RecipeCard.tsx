@@ -6,11 +6,13 @@ import { Icon } from './Icon'
 import { RecipeImage } from './RecipeImage'
 import { recipeCost } from '../lib/prices'
 import { ThermomixBadge } from './ThermomixBadge'
-import { useData } from '../store'
+import { useData, useRecipes } from '../store'
+import { cookMinutes } from '../lib/leftovers'
 import { isFavorite } from '../lib/taste'
 
 export function RecipeCard({ recipe, onClick, compact, servings }: { recipe: Recipe; onClick: () => void; compact?: boolean; servings?: number }) {
   const cost = recipeCost(recipe)
+  const all = useRecipes()
   const fav = useData((d) => isFavorite(recipe, d.settings.ratings))
   const price = servings ? cost.perServing * servings : cost.perServing
   return (
@@ -30,7 +32,7 @@ export function RecipeCard({ recipe, onClick, compact, servings }: { recipe: Rec
           <span className="chip small cuisine-chip" title={recipe.cuisine} aria-label={recipe.cuisine}>
             <CuisineIcon cuisine={recipe.cuisine} />
           </span>
-          <TimeChip minutes={recipe.timeMinutes} small />
+          <TimeChip minutes={cookMinutes(recipe, all)} small />
           <PriceChip kr={price} perPerson={!servings} small offer={cost.onOffer.length > 0} />
         </span>
       </span>

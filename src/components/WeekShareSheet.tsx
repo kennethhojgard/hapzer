@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { MealPlan, Recipe } from '../types'
 import { dayName, fromKey, weekNumber } from '../lib/dates'
 import { monthNamesLong } from '../lib/season'
+import { cookMinutesOn } from '../lib/leftovers'
 import { Sheet } from './Sheet'
 import { Icon } from './Icon'
 import { showAlert } from './Dialog'
@@ -23,7 +24,7 @@ export function weekRows(keys: string[], plan: MealPlan, byId: Map<string, Recip
     const m = plan[k]
     const r = m?.recipeId ? byId.get(m.recipeId) : undefined
     const title = r ? r.title : m?.away ? 'Ude at spise' : m?.note || '–'
-    return { day: cap(dayName(d)), date: `${d.getDate()}/${d.getMonth() + 1}`, title, meta: r ? timeLabel(r.timeMinutes) : '', muted: !r }
+    return { day: cap(dayName(d)), date: `${d.getDate()}/${d.getMonth() + 1}`, title, meta: r ? timeLabel(cookMinutesOn(r, k, plan, byId)) : '', muted: !r }
   })
 }
 

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { CuisineIcon, CuisineLabel } from './CuisineIcon'
 import { useData, useRecipes, useSuitable } from '../store'
 import { isFavorite } from '../lib/taste'
-import { isLeftoverDish } from '../lib/leftovers'
+import { cookMinutes, isLeftoverDish } from '../lib/leftovers'
 import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
 import { seasonInfo } from '../lib/season'
 import type { EquipmentId, Protein, Recipe } from '../types'
@@ -38,9 +38,9 @@ const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x
 const countActive = (f: Filters) =>
   f.cuisines.length + f.proteins.length + f.health.length + (f.maxTime ? 1 : 0) + (f.season ? 1 : 0) + f.equipment.length
 
-function matches(r: Recipe, f: Filters, month: number) {
+function matches(r: Recipe, f: Filters, month: number, all: Recipe[]) {
   if (f.cuisines.length && !f.cuisines.includes(r.cuisine)) return false
-  if (f.maxTime && r.timeMinutes > f.maxTime) return false
+  if (f.maxTime && cookMinutes(r, all) > f.maxTime) return false
   if (f.proteins.length && !f.proteins.includes(proteinOf(r))) return false
   if (f.health.length && !f.health.includes(healthOf(r) as 1 | 3)) return false
   if (f.equipment.length && !f.equipment.some((e) => recipeEquipment(r).includes(e))) return false
@@ -54,7 +54,8 @@ function matches(r: Recipe, f: Filters, month: number) {
 /** Søgning og filtre i opskrifterne: køkken, tid, type, sæson og køkkenredskaber */
 export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: string) => void; cuisine?: string | null }) {
   // Rester-retter står kun i madplanen
-  const recipes = useRecipes().filter((r) => !isLeftoverDish(r))
+  const allRecipes = useRecipes()
+  const recipes = allRecipes.filter((r) => !isLeftoverDish(r))
   const ratings = useData((d) => d.settings.ratings)
   const [q, setQ] = useState('')
   const [quick, setQuick] = useState<Quick>('alle')
@@ -76,7 +77,7 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
   const list = recipes
     // Favoritter = retter med hjerte og retter I har givet "Elsker den"
     .filter((r) => (quick === 'favoritter' ? isFavorite(r, ratings) : true))
-    .filter((r) => matches(r, filters, month))
+    .filter((r) => matches(r, filters, month, allRecipes))
     .filter((r) => {
       if (!words.length) return true
       const hay = [r.title, r.cuisine, ...r.tags, ...r.ingredients.map((i) => i.name)].join(' ').toLowerCase()

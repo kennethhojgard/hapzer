@@ -3,7 +3,7 @@ import { TimeChip } from '../components/TimeChip'
 import { PriceChip } from '../components/PriceChip'
 import { useState } from 'react'
 import { CuisineIcon } from '../components/CuisineIcon'
-import { useData, useRecipe, setLoved, deleteRecipe, setMeal, addShoppingItem } from '../store'
+import { useData, useRecipe, useRecipes, setLoved, deleteRecipe, setMeal, addShoppingItem } from '../store'
 import { Sheet } from '../components/Sheet'
 import { Icon } from '../components/Icon'
 import { ThermomixBadge, recipeLinkLabel } from '../components/ThermomixBadge'
@@ -11,7 +11,7 @@ import { formatAmount, guessAisle, scaleIngredient } from '../lib/ingredients'
 import { buyable } from '../lib/buyable'
 import { addDays, dayName, shortDate, toKey } from '../lib/dates'
 import { formatKr, recipeCost } from '../lib/prices'
-import { buyableLeftover } from '../lib/leftovers'
+import { buyableLeftover, cookMinutes } from '../lib/leftovers'
 import { LeftoverTip } from '../components/LeftoverTip'
 import { seasonInfo } from '../lib/season'
 import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
@@ -40,9 +40,13 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
   const [info, setInfo] = useState<Ingredient | null>(null)
   const [cooking, setCooking] = useState(false)
   const me = useRater()
+  const all = useRecipes()
   const mine = useData((d) => d.settings.ratings?.[id]?.[me])
   if (!recipe) return null
   const loved = !!recipe.favorite || mine === 3
+  // Tiden fra bunden. Med rester fra en tidligere ret går det hurtigere
+  const fresh = cookMinutes(recipe, all)
+  const restLabels = recipe.ingredients.filter((i) => i.leftover).map((i) => i.leftover!)
   const s = servings ?? (hasPeople ? defaultServings : recipe.servings)
   const conflicts = recipeConflicts(recipe, people)
   const missing = missingEquipment(recipe, equipment)
@@ -93,9 +97,15 @@ export function RecipeDetail({ id, onClose, onEdit }: { id: string; onClose: () 
           <CuisineIcon cuisine={recipe.cuisine} />
           <span className="cuisine-name">{recipe.cuisine}</span>
         </span>
-        <TimeChip minutes={recipe.timeMinutes} />
+        <TimeChip minutes={fresh} />
         <PriceChip kr={cost.perServing} perPerson offer={cost.onOffer.length > 0} />
       </div>
+
+      {fresh > recipe.timeMinutes && (
+        <p className="hint time-hint">
+          Tiden er fra bunden. Med rester af {restLabels.join(' og ')} tager den kun {recipe.timeMinutes} min.
+        </p>
+      )}
 
       {(conflicts.length > 0 || missing.length > 0) && (
         <div className="conflict-box">
