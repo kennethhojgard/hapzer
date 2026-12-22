@@ -85,6 +85,7 @@ const rows: Row[] = [
   ['Couscous (tør)', ['couscous'], 250, 360, 12.8, 0.6, 72, 5, 0, 0, 0, 20, 1.1, 24, 0],
   ['Bulgur (tør)', ['bulgur'], 250, 342, 10.8, 1.9, 65, 9.8, 0, 0, 0, 23, 1.9, 33, 283],  // Bulgur, parboiled, rå
   ['Quinoa (tør)', ['quinoa'], 250, 362, 13.3, 6.5, 58, 8.3, 0, 0, 0, 239, 3.6, 41, 1724],  // Quinoa, hvid, rå
+  ['Perlebyg', ['perlebyg', 'byggryn'], 100, 352, 9.9, 1.2, 62, 15.6, 0, 0, 0, 23, 2.5, 29, 0],  // skøn (varedeklaration)
   ['Havregryn', ['havregryn'], 100, 366, 12.9, 6.9, 58, 9.9, 0, 0, 0, 50, 3.9, 115, 59],  // Havregryn, uspec.
   ['Butterdej', ['butterdej'], 275, 400, 6, 26, 36, 1.5, 0, 0, 0, 10, 1, 15, 0],
   ['Pizza- og tærtedej', ['pizzadej', 'tærtedej', 'dej'], 400, 280, 7.5, 7, 46, 2, 0, 0, 0, 15, 1, 15, 0],

@@ -71,6 +71,7 @@ const base: Record<string, BasePrice> = {
   schnitzel: { kg: 150 },
   oksesteg: { kg: 180 },
   oksebov: { kg: 130 },
+  oksebryst: { kg: 90 },
   tyndsteg: { kg: 170 },
   inderlår: { kg: 160 },
   svinenakke: { kg: 75 },
