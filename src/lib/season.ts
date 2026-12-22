@@ -20,6 +20,8 @@ const seasonTable: [string, number[]][] = [
   ['rødkål', range(9, 3)],
   ['spidskål', range(6, 10)],
   ['savojkål', range(9, 3)],
+  ['hvidkål', range(9, 4)],
+  ['torskerogn', range(1, 3)],
   ['porre', range(8, 4)],
   ['knoldselleri', range(9, 4)],
   ['selleri', range(9, 4)],
@@ -67,7 +69,7 @@ const seasonTable: [string, number[]][] = [
   .sort((a, b) => b[0].length - a[0].length)
 
 // Varer på dåse, frost eller tørret følger ikke sæsonen
-const preserved = ['dåse', 'flåede', 'hakkede tomater', 'tomatpuré', 'passata', 'soltørrede', 'frosne', 'frost', 'tørrede', 'kidney', 'sorte bønner', 'hvide bønner', 'bønnespirer', 'karrypasta', 'syltede', 'cherrytomater på glas', 'pesto', 'kikærter', 'gule ærter', 'flækærter', 'glas', 'granatæble', 'kerner', 'ribsgelé']
+const preserved = ['dåse', 'frossen', 'flåede', 'hakkede tomater', 'tomatpuré', 'passata', 'soltørrede', 'frosne', 'frost', 'tørrede', 'kidney', 'sorte bønner', 'hvide bønner', 'bønnespirer', 'karrypasta', 'syltede', 'cherrytomater på glas', 'pesto', 'kikærter', 'gule ærter', 'flækærter', 'glas', 'granatæble', 'kerner', 'ribsgelé']
 
 const seasonOf = (name: string) => {
   const n = name.toLowerCase()
