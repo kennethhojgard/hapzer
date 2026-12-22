@@ -95,10 +95,12 @@
   flex: none;
 }
 
-/* Venner og familie: kompakt visning */
-.friend-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
-.friend-chip { position: relative; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 44px; padding: 4px 14px 4px 4px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-weight: 600; }
+/* Venner og familie: foldet sammen som standard */
+.friend-summary { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px 8px 10px; margin: 8px 0 12px; border-radius: var(--radius-md); background: var(--surface-2); border: 1px solid var(--border); text-align: left; color: var(--muted); }
+.friend-stack { display: flex; flex: none; }
+.friend-stack .person-avatar { border: 2px solid var(--surface-2); margin-left: -12px; }
+.friend-stack .person-avatar:first-child { margin-left: 0; }
 .person-avatar.small { width: 34px; height: 34px; font-size: 15px; }
-.friend-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.friend-chip-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
-.friend-toggle { display: inline-flex; align-items: center; gap: 4px; margin: 6px 0 10px; font-weight: 600; color: var(--primary); }
+.person-avatar.more { background: var(--surface); color: var(--muted); font-size: 13px; }
+.friend-summary-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--text); }
+@media (max-width: 340px) { .friend-stack .person-avatar.more { display: none; } }

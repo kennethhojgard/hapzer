@@ -562,7 +562,7 @@ function MealPicker({
           </button>
         ))}
       </div>
-      <input className="input" placeholder="Søg i opskrifter…" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
+      <input className="input" placeholder="Søg i opskrifter…" value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="picker-list">
         {filtered.map((r) => (
           <RecipeCard key={r.id} recipe={r} compact onClick={() => choose({ recipeId: r.id, ...eating })} />
