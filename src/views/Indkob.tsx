@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { IOS_HINT, MIC_BLOCKED, askMicrophone, isIOS, listen, speechSupported, spokenItems } from '../lib/speech'
+import { useState } from 'react'
+import { splitItems } from '../lib/itemList'
 import { askConfirm, showAlert } from '../components/Dialog'
 import { useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping } from '../store'
 import { aisleLabels, aisleOrder, formatBuyAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
@@ -60,43 +60,12 @@ export function Indkob() {
 
   const add = () => {
     if (!text.trim()) return
-    // Flere varer på én gang, fx dikteret med tastaturets mikrofon: "tandpasta, mælk og æg"
-    const lines = /,|\s og\s/.test(text) ? spokenItems(text) : [text]
+    // Flere varer på én gang: "tandpasta, mælk og æg"
+    const lines = /,|\s og\s/.test(text) ? splitItems(text) : [text]
     ;(lines.length ? lines : [text]).forEach(addLine)
     setText('')
   }
 
-  // Tale: "tandpasta, mælk og æg" bliver til tre varer
-  const [listening, setListening] = useState(false)
-  const [heard, setHeard] = useState('')
-  const stopRef = useRef<() => void>(() => {})
-  const speak = async () => {
-    if (listening) return stopRef.current()
-    setHeard('')
-    setListening(true)
-    if ((await askMicrophone()) === 'blocked') {
-      setListening(false)
-      return setHeard(MIC_BLOCKED)
-    }
-    stopRef.current = listen(
-      (said) => {
-        const lines = spokenItems(said)
-        lines.forEach(addLine)
-        setHeard(lines.length ? `Tilføjet: ${lines.join(', ')}` : `Jeg forstod ikke "${said}". Prøv igen.`)
-      },
-      (msg) => setHeard(msg),
-      () => setListening(false),
-      (partial) => setHeard(partial),
-    )
-  }
-  // Genvejen "Tilføj med stemmen" (hold fingeren på app-ikonet) åbner #indkob/tale
-  useEffect(() => {
-    if (location.hash !== '#indkob/tale') return
-    history.replaceState(null, '', '#indkob')
-    if (speechSupported() && !isIOS()) void speak()
-    else if (isIOS()) setHeard(IOS_HINT)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   const fromPlan = () => {
     // Faste indkøbsdage: aftenerne frem til næste indkøb. Ellers de næste 7 dage
@@ -155,25 +124,10 @@ export function Indkob() {
             }}
           >
             <input className="input" placeholder="Tilføj vare, fx 2 l mælk" value={text} onChange={(e) => setText(e.target.value)} />
-            {speechSupported() && (
-              <button
-                type="button"
-                className={`btn secondary icon-only mic-btn${listening ? ' listening' : ''}`}
-                aria-label={listening ? 'Stop' : 'Sig hvad der skal på listen'}
-                onClick={() => void speak()}
-              >
-                <Icon name="mic" />
-              </button>
-            )}
             <button className="btn primary icon-only" aria-label="Tilføj">
               <Icon name="plus" />
             </button>
           </form>
-          {(listening || heard) && (
-            <p className="speech-hint" role="status">
-              {listening ? (heard ? `Hører: ${heard} …` : 'Lytter … sig fx "tandpasta, mælk og æg". Tryk igen for at stoppe.') : heard}
-            </p>
-          )}
 
           <div className="action-row">
             <button className="btn secondary" onClick={fromPlan}>

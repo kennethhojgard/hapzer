@@ -841,7 +841,3 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .price-tag.organic { background: var(--success-bg); color: var(--success-ink); }
 .price-tag.guess { background: var(--surface-2); color: var(--muted); }
 
-/* Tale til indkøbslisten */
-.mic-btn.listening { background: var(--danger-bg); color: var(--danger-ink); animation: mic-pulse 1.2s ease-in-out infinite; }
-@keyframes mic-pulse { 50% { box-shadow: 0 0 0 6px rgba(179, 38, 30, 0.15); } }
-.speech-hint { margin: -4px 0 0; font-size: 14px; color: var(--text-muted); }
