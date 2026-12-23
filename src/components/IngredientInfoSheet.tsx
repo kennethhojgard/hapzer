@@ -5,7 +5,8 @@ import { dailyReference, foodFor } from '../data/foods'
 import { ingredientNutrients } from '../lib/foodNutrition'
 import { allergenLabel, ingredientAllergens } from '../lib/allergens'
 import { formatAmount } from '../lib/ingredients'
-import { frostText, placeLabel, shelfLife } from '../lib/shelfLife'
+import { placeLabel, shelfLife } from '../lib/shelfLife'
+import { Icon } from './Icon'
 import './household.css'
 
 const fmt = (n: number, digits = 1) => n.toLocaleString('da-DK', { maximumFractionDigits: n >= 10 ? 0 : digits })
@@ -46,23 +47,35 @@ export function IngredientInfoSheet({ ingredient, onClose }: { ingredient: Ingre
       </div>
       {allergens.length > 0 && <p className="allergen-line">Kan indeholde: {allergens.map(allergenLabel).join(', ')}</p>}
       {life && (
-        <div className="shelf-life">
+        <section className="shelf-life" aria-label="Holdbarhed">
           <h3>Holdbarhed</h3>
-          <dl>
-            <dt>{placeLabel[life.place]}</dt>
-            <dd>{life.keep}</dd>
+          <div className="shelf-tiles">
+            <div className="shelf-tile">
+              <Icon name={life.place === 'køl' ? 'fridge' : 'pantry'} size={20} />
+              <small>{placeLabel[life.place]}</small>
+              <strong>{life.keep}</strong>
+            </div>
             {life.opened && (
-              <>
-                <dt>Når den er åbnet</dt>
-                <dd>{life.opened}</dd>
-              </>
+              <div className="shelf-tile">
+                <Icon name="open" size={20} />
+                <small>Åbnet</small>
+                <strong>{life.opened}</strong>
+              </div>
             )}
-            <dt>Fryser</dt>
-            <dd className={life.frost ? undefined : 'no'}>{frostText(life)}</dd>
-          </dl>
-          {life.tip && <p className="subtle">{life.tip}</p>}
+            <div className={`shelf-tile frost${life.frost > 0 ? '' : ' no'}`}>
+              <Icon name="snow" size={20} />
+              <small>Fryser</small>
+              <strong>{life.frost > 0 ? `${life.frost} mdr.` : life.frost < 0 ? 'Ikke nødvendigt' : 'Ikke egnet'}</strong>
+            </div>
+          </div>
+          {life.tip && (
+            <p className="shelf-tip">
+              <Icon name="bulb" size={18} />
+              <span>{life.tip}</span>
+            </p>
+          )}
           <p className="hint">Vejledende. Datoen på pakken og jeres sanser går forud.</p>
-        </div>
+        </section>
       )}
       {food ? (
         <>
