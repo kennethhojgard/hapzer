@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react'
 import type { Recipe } from '../types'
-import { useData, useRecipes, useSuitable, pantryOf } from '../store'
+import { useData, useRecipes, useSuitable, pantryOf, addShoppingItem } from '../store'
 import { FreezerCard } from './FreezerCard'
-import { cap, inPantry, shopName } from '../lib/ingredients'
+import { cap, guessAisle, inPantry, shopName } from '../lib/ingredients'
 import { IngredientIcon } from './IngredientIcon'
 import { isLeftoverDish } from '../lib/leftovers'
 import { CUPBOARD_KEY, FRIDGE_KEY, freezerTerm, ingredientHas as has, loadCupboard, loadFridge } from '../lib/fridge'
 import { Icon } from './Icon'
 import { RecipeCard } from './RecipeCard'
 import { Sheet } from './Sheet'
+import { StapleStock, askToBuy, useListedStaples, useStaplesAtHome } from './StapleStock'
+import { foodStaples, stapleName, type HomePlace } from '../lib/staples'
 
 // Det, de fleste har liggende og gerne vil bruge op
 const QUICK_FRIDGE = ['kylling', 'hakket oksekød', 'æg', 'mælk', 'smør', 'ost', 'fløde', 'bacon', 'laks', 'broccoli', 'gulerødder', 'kartofler']
@@ -38,14 +40,16 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
   const [sub, setSub] = useState<Sub>('koel')
   const [fridge, saveFridge] = useWordList(FRIDGE_KEY, loadFridge)
   const [cupboard, saveCupboard] = useWordList(CUPBOARD_KEY, loadCupboard)
-  const [search, setSearch] = useState<{ title: string; terms: string[] } | null>(null)
+  const [search, setSearch] = useState<{ title: string; terms: string[]; stock: string[] } | null>(null)
   const freezer = useData((d) => d.settings.freezer)
   const home = [...new Set([...fridge, ...cupboard, ...(freezer ?? []).map((it) => freezerTerm(it.line)).filter(Boolean)])]
+  // Basisvarer, der ikke står på indkøbslisten, har I. De tæller ikke som "mangler" i retterne
+  const stock = useStaplesAtHome()
 
   return (
     <>
       {home.length > 0 && (
-        <button className="btn primary full" onClick={() => setSearch({ title: 'Retter med det, I har', terms: home })}>
+        <button className="btn primary full" onClick={() => setSearch({ title: 'Retter med det, I har', terms: home, stock })}>
           <Icon name="sog" size={18} /> Find retter med det, I har
         </button>
       )}
@@ -67,6 +71,7 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
           title="I køleskabet"
           hint="Skriv det, I har og gerne vil bruge op. Det står også som Derhjemme på indkøbslisten."
           placeholder="Fx kylling, broccoli, mælk"
+          place="koel"
           quick={QUICK_FRIDGE}
           items={fridge}
           save={saveFridge}
@@ -78,6 +83,7 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
           title="I skabet"
           hint="Ris, pasta, dåser og det tørre. Salt, olie og krydderier behøver I ikke skrive."
           placeholder="Fx ris, linser, kokosmælk"
+          place="skab"
           quick={QUICK_CUPBOARD}
           items={cupboard}
           save={saveCupboard}
@@ -90,6 +96,7 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
         <Sheet title={search.title} onClose={() => setSearch(null)}>
           <HomeRecipes
             terms={search.terms}
+            stock={search.stock}
             onOpen={(id) => {
               setSearch(null)
               onOpenRecipe(id)
@@ -101,8 +108,16 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
   )
 }
 
-function WordPanel(props: { emoji: string; title: string; hint: string; placeholder: string; quick: string[]; items: string[]; save: (next: string[]) => void }) {
+function WordPanel(props: { emoji: string; title: string; hint: string; placeholder: string; place: HomePlace; quick: string[]; items: string[]; save: (next: string[]) => void }) {
   const { items, save } = props
+  const listed = useListedStaples()
+  const settings = useData((d) => d.settings)
+  const stapleNames = foodStaples(settings).map((x) => stapleName(x.line))
+  // Fjernet fra Derhjemme = brugt op. Spørg, om det skal på indkøbslisten
+  const remove = (w: string) => {
+    save(items.filter((x) => x !== w))
+    if (!listed.has(w)) void askToBuy(w, () => addShoppingItem({ name: w, aisle: guessAisle(w) }))
+  }
   const [text, setText] = useState('')
   const addWord = (w: string) => {
     const t = w.toLowerCase().trim()
@@ -117,7 +132,7 @@ function WordPanel(props: { emoji: string; title: string; hint: string; placehol
     if (words.length) save([...items, ...words])
     setText('')
   }
-  const suggestions = props.quick.filter((w) => !items.includes(w)).slice(0, items.length ? 6 : 12)
+  const suggestions = props.quick.filter((w) => !items.includes(w) && !stapleNames.includes(w)).slice(0, items.length ? 6 : 12)
 
   return (
     <section className="panel fridge-panel">
@@ -141,7 +156,7 @@ function WordPanel(props: { emoji: string; title: string; hint: string; placehol
       {items.length > 0 && (
         <div className="fridge-items">
           {items.map((w) => (
-            <button key={w} className="fridge-item" onClick={() => save(items.filter((x) => x !== w))} aria-label={`Fjern ${w}`}>
+            <button key={w} className="fridge-item" onClick={() => remove(w)} aria-label={`Fjern ${w}`}>
               <IngredientIcon name={w} size="small" />
               <span>{cap(w)}</span>
               <Icon name="close" size={14} />
@@ -152,6 +167,7 @@ function WordPanel(props: { emoji: string; title: string; hint: string; placehol
           </button>
         </div>
       )}
+      <StapleStock place={props.place} skip={items} />
       {suggestions.length > 0 && (
         <>
           <p className="fridge-sub">{items.length ? 'Har I også' : 'Hurtigt valg'}</p>
@@ -171,7 +187,7 @@ function WordPanel(props: { emoji: string; title: string; hint: string; placehol
 }
 
 /** Retter der bruger noget af det, I har. Salt, olie og krydderier tæller som "altid hjemme" */
-function HomeRecipes({ terms, onOpen }: { terms: string[]; onOpen: (id: string) => void }) {
+function HomeRecipes({ terms, stock = [], onOpen }: { terms: string[]; stock?: string[]; onOpen: (id: string) => void }) {
   const all = useRecipes()
   const pantry = useData((d) => pantryOf(d.settings))
   const suitable = useSuitable()
@@ -194,6 +210,7 @@ function HomeRecipes({ terms, onOpen }: { terms: string[]; onOpen: (id: string) 
         if (!name || inPantry(name, pantry) || inPantry(ing.name, pantry)) continue
         const match = terms.find((w) => has(name, w) || has(ing.name, w))
         if (match) got.add(match)
+        else if (stock.some((w) => has(name, w) || has(ing.name, w))) continue
         // Krydderier og urter står ikke som "mangler": dem har man som regel, eller kan undvære
         else if (!clean.spice && !missing.includes(name)) missing.push(name)
       }
@@ -201,7 +218,7 @@ function HomeRecipes({ terms, onOpen }: { terms: string[]; onOpen: (id: string) 
     }
     // Færrest ting at købe først; ved lige mange: flest af jeres ting brugt
     return out.sort((a, b) => a.missing.length - b.missing.length || b.got.length - a.got.length || a.recipe.title.localeCompare(b.recipe.title, 'da')).slice(0, 40)
-  }, [terms, all, pantry, suitable])
+  }, [terms, stock, all, pantry, suitable])
 
   if (!hits.length) return <p className="hint">Ingen retter bruger det. Prøv et andet ord, fx "kylling" i stedet for "kyllingebryst".</p>
   return (

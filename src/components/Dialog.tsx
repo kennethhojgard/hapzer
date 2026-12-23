@@ -16,9 +16,9 @@ let push: ((d: DialogReq) => void) | null = null
 const queue: DialogReq[] = []
 
 /** Spørg brugeren. Giver true ved OK */
-export function askConfirm(message: string, opts: { ok?: string; danger?: boolean } = {}): Promise<boolean> {
+export function askConfirm(message: string, opts: { ok?: string; cancel?: string; danger?: boolean } = {}): Promise<boolean> {
   return new Promise((resolve) => {
-    const d: DialogReq = { message, ok: opts.ok ?? 'OK', cancel: 'Annuller', danger: opts.danger ?? true, resolve }
+    const d: DialogReq = { message, ok: opts.ok ?? 'OK', cancel: opts.cancel ?? 'Annuller', danger: opts.danger ?? true, resolve }
     if (push) push(d)
     else queue.push(d)
   })
