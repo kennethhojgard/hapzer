@@ -1,4 +1,5 @@
 import { useData, updateSettings, restoreHiddenRecipes } from '../store'
+import { ThemeIcon } from './ThemeIcon'
 import { prefsOf } from '../lib/planner'
 import type { PlanPrefs } from '../types'
 import { Icon } from './Icon'
@@ -81,7 +82,7 @@ export function PlanPrefsPanel() {
           return (
             <button key={dow} className={`theme-day${t ? ' on' : ''}`} onClick={() => setPickDay(dow)}>
               <span className="theme-day-name">{label}</span>
-              <span className="theme-day-value">{t ? `${t.emoji}\u00a0${t.label}` : 'Intet tema'}</span>
+              <span className="theme-day-value">{t ? <><ThemeIcon id={t.id} className="theme-icon small" />{t.label}</> : 'Intet tema'}</span>
             </button>
           )
         })}
@@ -98,7 +99,7 @@ export function PlanPrefsPanel() {
             </button>
             {THEMES.map((t) => (
               <button key={t.id} className={`theme-option${themeDays[pickDay] === t.id ? ' on' : ''}`} onClick={() => setTheme(pickDay, t.id)}>
-                <span className="theme-option-emoji">{t.emoji}</span>
+                <span className="theme-option-emoji"><ThemeIcon id={t.id} /></span>
                 <span>
                   <strong>{t.label}</strong>
                   <small>{t.hint}</small>

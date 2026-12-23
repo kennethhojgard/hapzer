@@ -3,7 +3,9 @@ import { CuisineIcon, CuisineLabel } from './CuisineIcon'
 import { useData, useRecipes, useSuitable } from '../store'
 import { isFavorite } from '../lib/taste'
 import { cookMinutes, isLeftoverDish } from '../lib/leftovers'
-import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
+import { proteinOf } from '../lib/planner'
+import { THEMES, fitsTheme, themeOf, type ThemeId } from '../lib/themes'
+import { ThemeIcon } from './ThemeIcon'
 import { seasonInfo } from '../lib/season'
 import type { EquipmentId, Protein, Recipe } from '../types'
 import { EQUIPMENT, recipeEquipment } from '../lib/equipment'
@@ -18,30 +20,35 @@ type Season = 'nu' | 'saesonret'
 interface Filters {
   cuisines: string[]
   maxTime: number | null
-  proteins: Protein[]
-  health: (1 | 3)[]
+  types: ThemeId[]
+  meat: Meat[]
   season: Season | null
   equipment: EquipmentId[]
 }
-const empty: Filters = { cuisines: [], maxTime: null, proteins: [], health: [], season: null, equipment: [] }
+const empty: Filters = { cuisines: [], maxTime: null, types: [], meat: [], season: null, equipment: [] }
 
 const quickLabels: Record<Quick, string> = { alle: 'Alle', favoritter: 'Favoritter' }
 const times = [20, 30, 45, 60]
-const healthLabels = { 3: 'Let og sund', 1: 'Hyggemad' } as const
-const healthIcons = { 3: '🥗', 1: '🍕' } as const
-const proteinIcons: Record<Protein, string> = { okse: '🐄', svin: '🐖', lam: '🐑', kylling: '🐔', fisk: '🐟', skaldyr: '🦐', vegetar: '🥦' }
+// Kød, der ikke har sit eget tema. Fisk, kylling og kødløs ligger under Type (samme liste som temadagene)
+type Meat = Extract<Protein, 'okse' | 'svin' | 'lam'>
+const MEAT: { id: Meat; label: string; icon: string }[] = [
+  { id: 'okse', label: 'Okse', icon: 'oksekoed' },
+  { id: 'svin', label: 'Svin', icon: 'svinekoed' },
+  { id: 'lam', label: 'Lam', icon: 'lammekoed' },
+]
 const seasonIcons: Record<Season, string> = { nu: '🌱', saesonret: '🎄' }
 const seasonLabels: Record<Season, string> = { nu: 'I sæson nu', saesonret: 'Sæsonretter (fx jul)' }
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 const countActive = (f: Filters) =>
-  f.cuisines.length + f.proteins.length + f.health.length + (f.maxTime ? 1 : 0) + (f.season ? 1 : 0) + f.equipment.length
+  f.cuisines.length + f.types.length + f.meat.length + (f.maxTime ? 1 : 0) + (f.season ? 1 : 0) + f.equipment.length
 
 function matches(r: Recipe, f: Filters, month: number, all: Recipe[]) {
   if (f.cuisines.length && !f.cuisines.includes(r.cuisine)) return false
   if (f.maxTime && cookMinutes(r, all) > f.maxTime) return false
-  if (f.proteins.length && !f.proteins.includes(proteinOf(r))) return false
-  if (f.health.length && !f.health.includes(healthOf(r) as 1 | 3)) return false
+  // Flere typer = én af dem skal passe
+  if (f.types.length && !f.types.some((t) => fitsTheme(r, t, cookMinutes(r, all)))) return false
+  if (f.meat.length && !f.meat.includes(proteinOf(r) as Meat)) return false
   if (f.equipment.length && !f.equipment.some((e) => recipeEquipment(r).includes(e))) return false
   if (f.season) {
     const s = seasonInfo(r, month)
@@ -90,8 +97,8 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
   const active: { label: string; cuisine?: string; clear: () => void }[] = [
     ...filters.cuisines.map((c) => ({ label: c, cuisine: c, clear: () => setFilters({ ...filters, cuisines: toggle(filters.cuisines, c) }) })),
     ...(filters.maxTime ? [{ label: `Under ${filters.maxTime} min`, clear: () => setFilters({ ...filters, maxTime: null }) }] : []),
-    ...filters.proteins.map((p) => ({ label: proteinLabels[p], clear: () => setFilters({ ...filters, proteins: toggle(filters.proteins, p) }) })),
-    ...filters.health.map((h) => ({ label: healthLabels[h], clear: () => setFilters({ ...filters, health: toggle(filters.health, h) }) })),
+    ...filters.types.map((t) => ({ label: themeOf(t)?.label ?? t, clear: () => setFilters({ ...filters, types: toggle(filters.types, t) }) })),
+    ...filters.meat.map((m) => ({ label: MEAT.find((x) => x.id === m)!.label, clear: () => setFilters({ ...filters, meat: toggle(filters.meat, m) }) })),
     ...(filters.season ? [{ label: seasonLabels[filters.season], clear: () => setFilters({ ...filters, season: null }) }] : []),
     ...filters.equipment.map((e) => ({ label: EQUIPMENT.find((x) => x.id === e)?.label ?? e, clear: () => setFilters({ ...filters, equipment: toggle(filters.equipment, e) }) })),
   ]
@@ -180,14 +187,19 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
           <fieldset className="filter-group">
             <legend>Type</legend>
             <div className="chip-row">
-              {(Object.keys(proteinLabels) as Protein[]).map((p) => (
-                <button key={p} className={`chip${filters.proteins.includes(p) ? ' on' : ''}`} onClick={() => setFilters({ ...filters, proteins: toggle(filters.proteins, p) })}>
-                  <span aria-hidden="true">{proteinIcons[p]}</span> {proteinLabels[p]}
+              {THEMES.map((t) => (
+                <button key={t.id} className={`chip${filters.types.includes(t.id) ? ' on' : ''}`} onClick={() => setFilters({ ...filters, types: toggle(filters.types, t.id) })}>
+                  <ThemeIcon id={t.id} className="chip-equip-img" /> {t.label}
                 </button>
               ))}
-              {([3, 1] as const).map((h) => (
-                <button key={h} className={`chip${filters.health.includes(h) ? ' on' : ''}`} onClick={() => setFilters({ ...filters, health: toggle(filters.health, h) })}>
-                  <span aria-hidden="true">{healthIcons[h]}</span> {healthLabels[h]}
+            </div>
+          </fieldset>
+          <fieldset className="filter-group">
+            <legend>Kød</legend>
+            <div className="chip-row">
+              {MEAT.map((m) => (
+                <button key={m.id} className={`chip${filters.meat.includes(m.id) ? ' on' : ''}`} onClick={() => setFilters({ ...filters, meat: toggle(filters.meat, m.id) })}>
+                  <img className="chip-equip-img" src={`${import.meta.env.BASE_URL}ingredients/${m.icon}.webp`} alt="" /> {m.label}
                 </button>
               ))}
             </div>

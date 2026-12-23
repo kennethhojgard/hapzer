@@ -945,7 +945,12 @@ input[type='checkbox']:focus-visible { outline: 2px solid var(--primary); outlin
 .theme-options { display: flex; flex-direction: column; gap: 8px; }
 .theme-option { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .theme-option.on { border-color: var(--primary); background: var(--primary-soft); }
-.theme-option-emoji { font-size: 22px; width: 32px; text-align: center; flex: none; }
+.theme-option-emoji { font-size: 22px; width: 40px; text-align: center; flex: none; display: flex; justify-content: center; }
+.theme-icon { width: 40px; height: 40px; object-fit: contain; }
+.theme-icon.emoji { width: auto; height: auto; font-size: 24px; }
+.theme-icon.small { width: 22px; height: 22px; margin-right: 6px; vertical-align: -5px; }
+.theme-icon.small.emoji { font-size: 16px; }
+span.chip-equip-img { width: auto; height: auto; font-size: 16px; }
 .theme-option strong { display: block; }
 .theme-option small { color: var(--muted); }
 
