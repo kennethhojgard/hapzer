@@ -3,9 +3,11 @@ import { atHome, loadFridge } from '../lib/fridge'
 import { useMemo, useState } from 'react'
 import { splitItems } from '../lib/itemList'
 import { askConfirm, showAlert } from '../components/Dialog'
-import { useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping } from '../store'
+import { useRecipes, useSuitable, useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping } from '../store'
 import { aisleLabels, aisleOrder, cap, formatBuyAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
 import { packFor } from '../lib/buyable'
+import { restIdea } from '../lib/restIdea'
+import { toKey } from '../lib/dates'
 import { shopTripKeys } from '../lib/shopDays'
 import { ShopDaysPanel } from '../components/ShopDaysPanel'
 import { Sheet } from '../components/Sheet'
@@ -55,6 +57,38 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
   const fridge = useMemo(loadFridge, [tab])
   const home = (name: string) => atHome(name, fridge, freezer)
   useOffers() // tegn listen igen, når tilbuddene ændres
+  const recipes = useRecipes()
+  const suitable = useSuitable()
+  const plan = useData((d) => d.plan)
+  const servings = useData((d) => d.settings.defaultServings) || 4
+  // Retter der allerede står i madplanen fra i dag og frem, foreslås ikke som "brug resten"
+  const planned = useMemo(() => {
+    const today = toKey(new Date())
+    return new Set(Object.entries(plan).filter(([k, m]) => k >= today && m.recipeId).map(([, m]) => m.recipeId!))
+  }, [plan])
+  const restLine = (i: (typeof items)[number]) => {
+    const pack = packFor(i.name, i.amount, i.unit)
+    if (!pack?.rest) return null
+    const idea = pack.keep && pack.key && pack.restX ? restIdea(pack.key, pack.restX, recipes, planned, (r) => suitable(r), servings) : undefined
+    return (
+      <>
+        <span className="shop-rest">
+          {pack.rest} til overs{pack.keep ? `, holder ${pack.keep} dage` : ''}
+        </span>
+        {idea && (
+          <button
+            className="shop-rest-idea"
+            onClick={(e) => {
+              e.stopPropagation()
+              onOpenRecipe(idea.id)
+            }}
+          >
+            Brug resten i {idea.title} <Icon name="chevronRight" size={14} />
+          </button>
+        )}
+      </>
+    )
+  }
 
   const addLine = (line: string) => {
     const ing = parseIngredientLine(line)
@@ -202,9 +236,7 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
                             cap(i.name)
                           )}
                           {!i.checked && <OfferLine name={i.name} />}
-                          {!i.checked && packFor(i.name, i.amount, i.unit)?.rest && (
-                            <span className="shop-rest">{packFor(i.name, i.amount, i.unit)!.rest} til overs</span>
-                          )}
+                          {!i.checked && restLine(i)}
                         </span>
                         {i.amount != null || i.unit ? <span className="shop-amount">{formatBuyAmount(i.amount, i.unit, i.name)}</span> : null}
                       </span>
