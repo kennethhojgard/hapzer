@@ -431,6 +431,24 @@ const CONDIMENT = /eddike|sauce|karrypasta|misopasta|bønnepasta|mirin|pulver/
 
 const CONDIMENT_ICONS = ['asiatiske-saucer', 'fiskesauce', 'hoisin', 'worcestershire', 'chilisauce', 'karrypasta', 'soja', 'eddike', 'mayonnaise', 'remoulade', 'bearnaise', 'sennep', 'daasetomater', 'krydderier', 'ketchup', 'pesto', 'misopasta', 'mirin', 'pastasauce', 'brun-sovs', 'kaffe', 'balsamico', 'bagepulver', 'spidskommen', 'gurkemeje', 'kanel', 'karry', 'paprikapulver', 'cayennepeber', 'hvidloegspulver', 'chiliflager', 'muskat', 'allehaande', 'nelliker', 'kardemomme', 'korianderfroe', 'safran', 'vanilje', 'brun-farin', 'syltede-agurker']
 
+/** Hele retter (fx "rester af butter chicken") får ikonet for rettens hovedråvare, når intet andet passer */
+const DISH_ICONS: [string, string[]][] = [
+  ['hvid-fisk', ['fisk og veracruz']],
+  ['hakket-oksekoed', ['cottage pie']],
+  ['lasagneplader', ['lasagne']],
+  ['pasta', ['pastitsio']],
+  ['kalveschnitzel', ['saltimbocca']],
+  ['spinat', ['spanakopita']],
+  ['taertedej', ['grønsagstærte']],
+  ['tortillas', ['tostada']],
+  ['svinekoed', ['gyros', 'vindaloo', 'char siu']],
+  ['oksekoed', ['kebab']],
+  ['oksekoed', ['bulgogi', 'bourguignon']],
+  ['linser', ['dhal', 'dal ', 'etiopisk gryderet']],
+  ['kyllingelaar', ['rfissa']],
+  ['kyllingebryst', ['chicken', 'tikka masala', 'biryani']],
+]
+
 const iconCache = new Map<string, string | null>()
 
 /** Slug for husstandens eget tegnede ikon, hvis der er et */
@@ -452,6 +470,7 @@ export const ingredientIconSlug = (name: string): string | undefined => {
       break
     }
   }
+  if (!out) out = DISH_ICONS.find(([, words]) => match(n, words))?.[0] ?? null
   iconCache.set(key, out)
   return out ?? undefined
 }
