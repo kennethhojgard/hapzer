@@ -13,13 +13,13 @@ export const THEMES: { id: ThemeId; label: string; emoji: string; icon?: string;
   { id: 'fisk', label: 'Fisk', emoji: '🐟', icon: 'ingredients/torsk', hint: 'Fisk eller skaldyr' },
   { id: 'vegetar', label: 'Kødløs', emoji: '🥕', icon: 'ingredients/broccoli', hint: 'Vegetarretter' },
   { id: 'kylling', label: 'Kylling', emoji: '🍗', icon: 'ingredients/kyllingelaar', hint: 'Kylling og andet fjerkræ' },
-  { id: 'suppe', label: 'Suppe', emoji: '🍲', hint: 'Supper og gryder med ske' },
+  { id: 'suppe', label: 'Suppe', emoji: '🍲', hint: 'Supper og gryder med ske', icon: 'themes/suppe' },
   { id: 'pasta', label: 'Pasta', emoji: '🍝', icon: 'ingredients/spaghetti', hint: 'Pasta, lasagne og gnocchi' },
   { id: 'sund', label: 'Let og sund', emoji: '🥗', icon: 'ingredients/salat', hint: 'Lette retter med masser af grønt' },
-  { id: 'hygge', label: 'Hyggemad', emoji: '🍕', hint: 'Pizza, burger, tacos og andet hyggemad' },
-  { id: 'hurtig', label: 'Hurtig mad', emoji: '⏱️', hint: 'Retter på højst 25 minutter' },
+  { id: 'hygge', label: 'Hyggemad', emoji: '🍕', hint: 'Pizza, burger, tacos og andet hyggemad', icon: 'themes/hygge' },
+  { id: 'hurtig', label: 'Hurtig mad', emoji: '⏱️', hint: 'Retter på højst 25 minutter', icon: 'themes/hurtig' },
   { id: 'cheat', label: 'Cheat day', emoji: '🍟', icon: 'ingredients/pommes-frites', hint: 'Fed og lækker mad, sundheden holder fri' },
-  { id: 'luksus', label: 'Luksus', emoji: '🥂', hint: 'Fine retter, hvor budgettet må strækkes' },
+  { id: 'luksus', label: 'Luksus', emoji: '🥂', hint: 'Fine retter, hvor budgettet må strækkes', icon: 'themes/luksus' },
 ]
 
 export const themeOf = (id?: string) => THEMES.find((t) => t.id === id)
