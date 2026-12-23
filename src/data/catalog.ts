@@ -1,6 +1,6 @@
 import { MERGED } from './duplicates'
 import type { Protein, Recipe } from '../types'
-import { parseIngredientLine } from '../lib/ingredients'
+import { liquidToMl, parseIngredientLine } from '../lib/ingredients'
 import { householdRecipes } from './household'
 import { CATALOG_STEPS } from './catalogSteps'
 import { leftoverIngredient } from '../lib/leftovers'
@@ -611,6 +611,7 @@ export const catalog = (): Recipe[] =>
     createdAt: i,
   }))
     .concat(householdRecipes())
-    .filter((r) => !MERGED[r.id]))
+    .filter((r) => !MERGED[r.id])
+    .map((r) => ({ ...r, ingredients: r.ingredients.map(liquidToMl) })))
 
 export const isCatalogId = (id: string) => id.startsWith('hz-')
