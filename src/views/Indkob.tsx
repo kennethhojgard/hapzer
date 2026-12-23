@@ -153,7 +153,7 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
           Basisvarer
         </button>
         <button className={tab === 'koel' ? 'on' : ''} onClick={() => setTab('koel')}>
-          På køl
+          Derhjemme
         </button>
       </div>
 
