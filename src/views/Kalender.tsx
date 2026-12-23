@@ -6,6 +6,7 @@ import { CuisineIcon } from '../components/CuisineIcon'
 import { useData, useRecipes, useRemoteLoaded, useSuitable, setMeal, suggestWeek, clearWeek, generateShopping, rerollDay, autofillUpcoming } from '../store'
 import { useSync } from '../sync/sync'
 import { holidayOf, prefsOf, summarizeWeek } from '../lib/planner'
+import { holidayName } from '../lib/holidays'
 import { formatKr, perServingOn } from '../lib/prices'
 import { inSeasonNow, monthNamesLong } from '../lib/season'
 import { CookidooWeek } from '../components/CookidooWeek'
@@ -347,7 +348,8 @@ type DayProps = {
 /** "I dag"-visningen: dagens ret stort med billede */
 function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe, onPick }: DayProps & { inWeek?: boolean }) {
   const key = toKey(date)
-  const holiday = holidayOf(key)
+  const red = holidayName(key)
+  const holiday = holidayOf(key) ?? (red ? { tag: '', label: red } : undefined)
   const past = key < todayKey
   const plan = useData((d) => d.plan)
   const recipes = useRecipes()
@@ -492,7 +494,7 @@ function MonthGrid({
               onClick={() => onPickDay(d)}
               aria-label={`${dayName(d)} ${shortDate(d)}${recipe ? `: ${recipe.title}` : meal?.note ? `: ${meal.note}` : ''}`}
             >
-              <span className="month-num">{d.getDate()}</span>
+              <span className={`month-num${holidayName(key) ? ' red-day' : ''}`} title={holidayName(key)}>{d.getDate()}</span>
               <BirthdayMini dateKey={key} />
               {recipe ? <RecipeImage recipe={recipe} size="xs" /> : meal?.note ? <span className="month-note">{meal.note.slice(0, 5)}</span> : <span className="month-empty" />}
             </button>
