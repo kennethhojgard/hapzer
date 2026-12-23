@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FreezerItem } from '../types'
 import { useData, setFreezer, addShoppingItem } from '../store'
 import { freezerTerm } from '../lib/fridge'
+import { shelfLife } from '../lib/shelfLife'
 import { Icon } from './Icon'
 import { IngredientIcon } from './IngredientIcon'
 import { cap, guessAisle } from '../lib/ingredients'
@@ -64,11 +65,17 @@ export function FreezerCard() {
         <div className="fridge-items">
           {sorted.map((it) => {
             const d = daysSince(it.added)
+            // Holdbarhed på frost for varen. Ukendt: 3 måneder
+            const max = (shelfLife(freezerTerm(it.line) || it.line)?.frost || 3) * 30
             return (
               <button key={`${it.line}|${it.added}`} className="fridge-item" onClick={() => remove(it)} aria-label={`${it.line} er brugt`}>
                 <IngredientIcon name={freezerTerm(it.line) || it.line} size="small" />
                 <span>
-                  {it.line} <small className={`freezer-age${d >= 90 ? ' old' : ''}`}>{age(d)}</small>
+                  {it.line}{' '}
+                  <small className={`freezer-age${d >= max ? ' old' : ''}`}>
+                    {age(d)}
+                    {d >= max ? ', brug snart' : ''}
+                  </small>
                 </span>
                 <Icon name="close" size={14} />
               </button>
