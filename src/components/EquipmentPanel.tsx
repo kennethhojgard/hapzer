@@ -19,10 +19,10 @@ export function EquipmentPanel() {
   return (
     <div className="panel">
       <h3>Køkkenudstyr</h3>
-      <p className="subtle">Vælg hvad I har. Opskrifter der kræver andet udstyr, bliver ikke foreslået og skjules under Opskrifter.</p>
-      <div className="equip-grid">
+      <p className="subtle">Vælg det, I har. Retter, der kræver andet, bliver ikke foreslået.</p>
+      <div className="chip-row equip-chips">
         {EQUIPMENT.map((e) => (
-          <button key={e.id} className={`equip-btn${chosen.includes(e.id) ? ' on' : ''}`} onClick={() => toggle(e.id)} aria-pressed={chosen.includes(e.id)}>
+          <button key={e.id} className={`chip equip-chip${chosen.includes(e.id) ? ' on' : ''}`} onClick={() => toggle(e.id)} aria-pressed={chosen.includes(e.id)}>
             <span className="e" aria-hidden="true">{e.id === 'thermomix' ? <ThermomixBadge /> : e.emoji}</span>
             <span className="equip-label">{e.label}</span>
           </button>
