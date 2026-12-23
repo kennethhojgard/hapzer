@@ -230,7 +230,7 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
                           {wantsOrganic(i.name, organic) || (!i.checked && home(i.name)) ? (
                             <span className="shop-title">
                               {cap(i.name)} {wantsOrganic(i.name, organic) && <span className="organic-tag">Øko</span>}
-                              {!i.checked && home(i.name) && <span className="home-tag">{home(i.name) === 'køl' ? 'På køl' : 'I fryseren'}</span>}
+                              {!i.checked && home(i.name) && <span className="home-tag">{home(i.name) === 'køl' ? 'Derhjemme' : 'I fryseren'}</span>}
                             </span>
                           ) : (
                             cap(i.name)
