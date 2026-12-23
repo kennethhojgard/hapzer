@@ -19,6 +19,9 @@ export function Profil() {
   const plannedCount = useData((d) => Object.keys(d.plan).length)
   const [member, setMember] = useState('')
   const [open, setOpen] = useState(false)
+  const [tab, setTab] = useState<'personer' | 'koekken' | 'madplan'>(
+    location.hash === '#profil/koekken' ? 'koekken' : location.hash === '#profil/madplan' ? 'madplan' : 'personer',
+  )
   const shared = useSync().phase === 'ready'
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -54,11 +57,26 @@ export function Profil() {
         }
       />
 
-      <PeoplePanel />
-      <FriendsPanel />
-      <EquipmentPanel />
+      <div className="segmented">
+        <button className={tab === 'personer' ? 'on' : ''} onClick={() => setTab('personer')}>
+          Personer
+        </button>
+        <button className={tab === 'koekken' ? 'on' : ''} onClick={() => setTab('koekken')}>
+          Mit køkken
+        </button>
+        <button className={tab === 'madplan' ? 'on' : ''} onClick={() => setTab('madplan')}>
+          Madplan
+        </button>
+      </div>
 
-      <PlanPrefsPanel />
+      {tab === 'personer' && (
+        <>
+          <PeoplePanel />
+          <FriendsPanel />
+        </>
+      )}
+      {tab === 'koekken' && <EquipmentPanel />}
+      {tab === 'madplan' && <PlanPrefsPanel />}
 
       <p className="subtle center">Hapzer · version 0.4</p>
       {open && (
