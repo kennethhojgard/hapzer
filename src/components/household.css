@@ -115,3 +115,6 @@
 .day-chips .chip { justify-content: center; text-align: center; padding-left: 0; padding-right: 0; }
 .lunch-off { display: flex; flex-direction: column; gap: 8px; }
 .lunch-off .picker { align-items: stretch; }
+.equip-chips .chip { gap: 6px; }
+.equip-chip .e { font-size: 16px; line-height: 1; display: inline-flex; }
+.equip-chip .tm-badge { width: 18px; height: 18px; margin: 0; }

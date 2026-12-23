@@ -12,7 +12,6 @@ import { useSync } from '../sync/sync'
 import { FriendsPanel, PeoplePanel } from '../components/PeoplePanel'
 import { EquipmentPanel } from '../components/EquipmentPanel'
 
-const roadmap = [{ title: 'Flere tilbud automatisk', text: 'Ugeaviserne hentes automatisk, hvis kæderne åbner for det.' }]
 
 export function Profil() {
   const settings = useData((d) => d.settings)
@@ -61,17 +60,6 @@ export function Profil() {
 
       <PlanPrefsPanel />
 
-      <div className="panel">
-        <h3>På vej</h3>
-        <ul className="roadmap">
-          {roadmap.map((r) => (
-            <li key={r.title}>
-              <strong>{r.title}</strong>
-              <span>{r.text}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
       <p className="subtle center">Hapzer · version 0.4</p>
       {open && (
         <Sheet title="Indstillinger" onClose={() => setOpen(false)}>

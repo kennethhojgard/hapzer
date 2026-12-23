@@ -37,8 +37,7 @@ export function PeoplePanel() {
     <div className="panel">
       <h3>Personer i husstanden</h3>
       <p className="subtle">
-        Med alder og aktivitet bliver portionerne i madplanen og på indkøbslisten realistiske, så en 4-årig ikke tæller som en voksen. Allergier og fravalg
-        holder retterne ude af forslagene.
+        Alder og aktivitet giver de rigtige portioner. Allergier og fravalg holder retter ude af forslagene.
       </p>
       {people.length > 0 && (
         <ul className="person-list">
@@ -118,8 +117,7 @@ export function FriendsPanel() {
       <h3>Venner og familie</h3>
       {friends.length === 0 && (
         <p className="subtle">
-          Tilføj dem, der tit kommer til middag. Vælg dem under "Hvem spiser med" på dagen, så kommer deres allergier og fravalg med, og portionerne passer. Del
-          et link, så de selv kan rette deres præferencer.
+          Dem, der tit kommer til middag. Vælg dem på dagen under "Hvem spiser med".
         </p>
       )}
       {friends.length > 0 && (

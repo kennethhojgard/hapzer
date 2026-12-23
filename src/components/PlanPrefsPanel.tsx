@@ -32,15 +32,15 @@ export function PlanPrefsPanel() {
     <div className="panel">
       <h3>Madplanen</h3>
       <p className="subtle">
-        Hver uge fyldes madplanen med forslag ud fra årstiden, jeres budget (under Budget), jeres bedømmelser og en varieret, sund uge. Retter I selv vælger, bliver
-        aldrig skiftet ud.
+        Forslag ud fra årstid, budget og jeres bedømmelser. Retter, I selv vælger, bliver ikke skiftet ud.
       </p>
-      {stepper('Fiskedage pr. uge', 'fishDays')}
-      {stepper('Vegetardage pr. uge', 'veggieDays')}
-      {stepper('Højst dage med rødt kød', 'maxRedMeatDays')}
-      {stepper('Nye retter pr. uge', 'newPerWeek', 4)}
+      <p className="group-title">Pr. uge</p>
+      {stepper('Fiskedage', 'fishDays')}
+      {stepper('Vegetardage', 'veggieDays')}
+      {stepper('Højst rødt kød', 'maxRedMeatDays')}
+      {stepper('Nye retter', 'newPerWeek', 4)}
       <div className="field-row">
-        <span>Max tid på hverdage</span>
+        <span>Tid på hverdage</span>
         <div className="stepper">
           <button onClick={() => set({ weekdayMaxMinutes: Math.max(15, prefs.weekdayMaxMinutes - 5) })} aria-label="Kortere tid">
             −
