@@ -1,8 +1,9 @@
 import type { Recipe } from '../types'
-import { isSea, proteinOf } from './planner'
+import { healthOf, isSea, proteinOf } from './planner'
+import { recipeCost } from './prices'
 
 /** Faste temadage i madplanen, fx fiskefredag eller kødløs mandag */
-export type ThemeId = 'fisk' | 'vegetar' | 'kylling' | 'suppe' | 'pasta' | 'hygge' | 'hurtig'
+export type ThemeId = 'fisk' | 'vegetar' | 'kylling' | 'suppe' | 'pasta' | 'hygge' | 'hurtig' | 'cheat' | 'luksus'
 
 export const THEMES: { id: ThemeId; label: string; emoji: string; hint: string }[] = [
   { id: 'fisk', label: 'Fisk', emoji: '🐟', hint: 'Fisk eller skaldyr' },
@@ -12,11 +13,16 @@ export const THEMES: { id: ThemeId; label: string; emoji: string; hint: string }
   { id: 'pasta', label: 'Pasta', emoji: '🍝', hint: 'Pasta, lasagne og gnocchi' },
   { id: 'hygge', label: 'Hyggemad', emoji: '🍕', hint: 'Pizza, burger, tacos og andet hyggemad' },
   { id: 'hurtig', label: 'Hurtig mad', emoji: '⏱️', hint: 'Retter på højst 25 minutter' },
+  { id: 'cheat', label: 'Cheat day', emoji: '🍟', hint: 'Fed og lækker mad, sundheden holder fri' },
+  { id: 'luksus', label: 'Luksus', emoji: '🥂', hint: 'Fine retter, hvor budgettet må strækkes' },
 ]
 
 export const themeOf = (id?: string) => THEMES.find((t) => t.id === id)
 
 const words = (r: Recipe) => `${r.title} ${r.ingredients.map((i) => i.name).join(' ')}`.toLowerCase()
+
+const CHEAT = /pommes|fritter|stegt flæsk|bearnaise|cordon bleu|schnitzel|flæskesvær|mac ?(n|and|&) ?cheese|friteret|fried|wienerschnitzel|tarteletter|burgerbøf/
+const LUX = /oksemørbrad|svinemørbrad|roastbeef|flanksteak|saltimbocca|porchetta|coq au vin|andesteg|lammeskank|bøf bearnaise|tun ?steak|entrecote|ribeye|rib-eye|tournedos|wellington|culotte|andebryst|kammusling|hummer|jomfruhummer|krabbe|lammekølle|lammekrone|osso buc|kalvefilet|kalvemørbrad|hjort|rådyr|vildt|helleflynder|pighvar|trøffel|østers(?!sauce)/
 
 /** Passer retten til temaet */
 export function fitsTheme(r: Recipe, id: ThemeId, minutes = r.timeMinutes ?? 0): boolean {
@@ -36,5 +42,10 @@ export function fitsTheme(r: Recipe, id: ThemeId, minutes = r.timeMinutes ?? 0):
       return /pizza|burger(?!ryg)|taco|nachos|quesadilla|burrito|hotdog|kebab|shawarma|fish ?n ?chips|fajitas|wraps/.test(title)
     case 'hurtig':
       return minutes > 0 && minutes <= 25
+    case 'cheat':
+      return healthOf(r) === 1 || CHEAT.test(title) || (fitsTheme(r, 'hygge') && healthOf(r) < 3 && !/kisir|salat/.test(title))
+    case 'luksus':
+      if (/rester|sandwich|panini|ostebrød|tortas|chili|^lun .*salat/.test(title)) return false
+      return LUX.test(title) || (r.tags.includes('weekend') && recipeCost(r).perServing >= 45)
   }
 }
