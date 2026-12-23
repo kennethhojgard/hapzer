@@ -772,6 +772,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .staple-group[open] > summary::after, .staple-sub[open] > summary::after { transform: rotate(90deg); }
 .staple-count { font-size: 12px; font-weight: 600; color: var(--success-ink); background: var(--primary-soft); padding: 2px 8px; border-radius: 99px; }
 .staple-sub { padding-left: 6px; }
+.staple-icon { width: 30px; height: 30px; object-fit: contain; flex: none; }
+.staple-sub .staple-icon { width: 26px; height: 26px; }
 .staple-list { list-style: none; margin: 0 0 8px; padding: 0; }
 .staple-row { display: flex; align-items: center; gap: 8px; min-height: 46px; border-bottom: 1px solid var(--border); }
 .staple-row:last-child { border-bottom: 0; }

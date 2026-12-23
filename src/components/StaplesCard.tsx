@@ -100,7 +100,7 @@ export function StaplesCard() {
         return (
           <details key={g.id} className="staple-group" open={g.id === 'mad'}>
             <summary>
-              <span aria-hidden="true">{g.emoji}</span> {g.label}
+              <StapleIcon icon={g.icon} /> {g.label}
               {n > 0 && <span className="staple-count">{n} på listen</span>}
             </summary>
             {subs.map((sub) => {
@@ -128,7 +128,7 @@ export function StaplesCard() {
               return (
                 <details key={sub.id} className="staple-sub">
                   <summary>
-                    <span aria-hidden="true">{sub.emoji}</span> {sub.label}
+                    <StapleIcon icon={sub.icon} /> {sub.label}
                     {m > 0 && <span className="staple-count">{m}</span>}
                   </summary>
                   {body}
@@ -167,4 +167,8 @@ function AddStaple({ onAdd }: { onAdd: (line: string) => void }) {
       </button>
     </form>
   )
+}
+
+function StapleIcon({ icon }: { icon: string }) {
+  return <img className="staple-icon" src={`${import.meta.env.BASE_URL}${icon}.webp`} alt="" aria-hidden="true" />
 }
