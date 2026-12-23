@@ -127,6 +127,21 @@ export const stapleIcon = (name: string): string | undefined => {
   return slug ? `${import.meta.env.BASE_URL}staples/${slug}.webp` : undefined
 }
 
+/**
+ * Ikon til en vare på indkøbslisten. Husholdningsvarer bruger kun basisvarernes egne ikoner,
+ * så "svampe" (rengøring) ikke bliver en champignon. Madvarer får kun et basisvare-ikon,
+ * hvis varen også er en madvare i basisvarerne. undefined = brug det almindelige madikon,
+ * null = intet ikon.
+ */
+export function shopItemIcon(name: string, aisle: string): string | null | undefined {
+  const n = name.toLowerCase()
+  const household = aisle === 'husholdning'
+  const st = STAPLE_CATALOG.find((x) => stapleName(x.line) === n)
+  const own = st && ((st.group ?? 'mad') !== 'mad') === household ? stapleIcon(n) : undefined
+  if (own) return own
+  return household ? null : undefined
+}
+
 /** Hvem bor i husstanden: kvinder (12-55 år), baby (under 3) og børn (3-12) */
 export function householdWho(people: Person[] | undefined, on = new Date()): Set<StapleWho> {
   const out = new Set<StapleWho>()

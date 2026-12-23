@@ -6,6 +6,7 @@ import { wantsOrganic } from '../lib/organic'
 import { atHome, loadHome } from '../lib/fridge'
 import { displayName, useSync } from '../sync/sync'
 import { IngredientIcon } from './IngredientIcon'
+import { shopItemIcon } from '../lib/staples'
 import { Icon } from './Icon'
 import './cookmode.css'
 import './shopmode.css'
@@ -138,7 +139,7 @@ export function ShopMode({ onClose, onReceipt }: { onClose: () => void; onReceip
                 <li key={i.id}>
                   <button className="shopmode-row" onClick={() => tap(i.id, i.name, false)}>
                     <span className="shopmode-box" aria-hidden="true" />
-                    <IngredientIcon name={i.name} />
+                    <IngredientIcon name={i.name} icon={shopItemIcon(i.name, i.aisle)} />
                     <span className="shopmode-name">
                       {cap(i.name)}
                       {wantsOrganic(i.name, organic) && <span className="organic-tag">Øko</span>}
