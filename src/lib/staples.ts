@@ -9,41 +9,41 @@ export type StapleWho = 'kvinde' | 'baby' | 'barn'
 export interface StapleSub {
   id: string
   label: string
-  emoji: string
+  icon: string
   who?: StapleWho
 }
 
-export const STAPLE_GROUPS: { id: StapleGroup; label: string; emoji: string; subs: StapleSub[] }[] = [
+export const STAPLE_GROUPS: { id: StapleGroup; label: string; icon: string; subs: StapleSub[] }[] = [
   {
     id: 'mad',
     label: 'Fødevarer',
-    emoji: '🥫',
+    icon: 'staples/foedevarer',
     subs: [
-      { id: 'mejeri', label: 'Mejeri og køl', emoji: '🥛' },
-      { id: 'broed', label: 'Brød', emoji: '🍞' },
-      { id: 'frugt', label: 'Frugt og grønt', emoji: '🍎' },
-      { id: 'kolonial', label: 'Kolonial', emoji: '🍝' },
-      { id: 'smag', label: 'Smagsgivere', emoji: '🧂' },
-      { id: 'gryn', label: 'Gryn og bagning', emoji: '🌾' },
-      { id: 'konserves', label: 'Konserves', emoji: '🥫' },
-      { id: 'drikke', label: 'Drikkevarer', emoji: '☕' },
-      { id: 'frost', label: 'Frost', emoji: '❄️' },
-      { id: 'andet', label: 'Andet', emoji: '🛒' },
+      { id: 'mejeri', label: 'Mejeri og køl', icon: 'ingredients/maelk' },
+      { id: 'broed', label: 'Brød', icon: 'ingredients/rugbroed' },
+      { id: 'frugt', label: 'Frugt og grønt', icon: 'ingredients/aeble' },
+      { id: 'kolonial', label: 'Kolonial', icon: 'ingredients/pasta' },
+      { id: 'smag', label: 'Smagsgivere', icon: 'ingredients/salt' },
+      { id: 'gryn', label: 'Gryn og bagning', icon: 'ingredients/mel' },
+      { id: 'konserves', label: 'Konserves', icon: 'ingredients/daasetomater' },
+      { id: 'drikke', label: 'Drikkevarer', icon: 'ingredients/kaffe' },
+      { id: 'frost', label: 'Frost', icon: 'ingredients/vand-is' },
+      { id: 'andet', label: 'Andet', icon: 'staples/andet' },
     ],
   },
   {
     id: 'hygiejne',
     label: 'Hygiejne',
-    emoji: '🧴',
+    icon: 'staples/hygiejne',
     subs: [
-      { id: 'pleje', label: 'Personlig pleje', emoji: '🪥' },
-      { id: 'kvinde', label: 'Til kvinder', emoji: '🌸', who: 'kvinde' },
-      { id: 'baby', label: 'Baby', emoji: '🍼', who: 'baby' },
-      { id: 'barn', label: 'Børn', emoji: '🧸', who: 'barn' },
+      { id: 'pleje', label: 'Personlig pleje', icon: 'staples/pleje' },
+      { id: 'kvinde', label: 'Til kvinder', icon: 'staples/kvinde', who: 'kvinde' },
+      { id: 'baby', label: 'Baby', icon: 'staples/baby', who: 'baby' },
+      { id: 'barn', label: 'Børn', icon: 'staples/barn', who: 'barn' },
     ],
   },
-  { id: 'rengoering', label: 'Rengøring', emoji: '🧽', subs: [{ id: 'rengoering', label: 'Rengøring', emoji: '🧽' }] },
-  { id: 'praktisk', label: 'Praktiske småting', emoji: '🔋', subs: [{ id: 'praktisk', label: 'Praktiske småting', emoji: '🔋' }] },
+  { id: 'rengoering', label: 'Rengøring', icon: 'staples/rengoering', subs: [{ id: 'rengoering', label: 'Rengøring', icon: 'staples/rengoering' }] },
+  { id: 'praktisk', label: 'Praktiske småting', icon: 'staples/praktisk', subs: [{ id: 'praktisk', label: 'Praktiske småting', icon: 'staples/praktisk' }] },
 ]
 
 const C = (group: StapleGroup, sub: string, lines: string[]): Staple[] => lines.map((line) => ({ line, group, sub }))
