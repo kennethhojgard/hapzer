@@ -7,6 +7,7 @@ import { fromKey } from './dates'
 import { packLeft, packNeed } from './buyable'
 import { shopName } from './ingredients'
 import type { Taste } from './taste'
+import { holidayName } from './holidays'
 
 export const defaultPrefs: PlanPrefs = {
   weeklyBudget: 600,
@@ -236,7 +237,7 @@ export function planWeek(input: PlanInput): PlanPick[] {
     const weekend = dow === 5 || dow === 6
     const holiday = holidayOf(key)
     const busy = !holiday && (busyDays?.has(key) ?? false)
-    const maxMin = holiday ? 600 : busy ? Math.min(25, prefs.weekdayMaxMinutes) : weekend || dow === 0 ? 240 : prefs.weekdayMaxMinutes
+    const maxMin = holiday ? 600 : busy ? Math.min(25, prefs.weekdayMaxMinutes) : weekend || dow === 0 || holidayName(key) ? 240 : prefs.weekdayMaxMinutes
 
     // Hvad mangler vi stadig for at nå ugens mål
     const needFish = Math.max(0, prefs.fishDays - st.fish)

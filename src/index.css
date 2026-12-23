@@ -566,6 +566,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .month-cell.today { border-color: var(--primary); background: var(--primary-soft); }
 .month-num { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .month-cell.today .month-num { color: var(--primary); }
+.month-num.red-day { color: #C8102E; }
+.month-cell.today .month-num.red-day { color: #C8102E; }
 .month-cell .recipe-img.xs { width: 32px; height: 32px; border-radius: 10px; font-size: 16px; }
 .month-note { font-size: 10px; font-weight: 600; color: var(--muted); line-height: 32px; }
 .month-empty { width: 6px; height: 6px; margin-top: 13px; border-radius: 50%; background: var(--line); }
