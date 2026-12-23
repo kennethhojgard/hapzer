@@ -7,6 +7,7 @@ import { isLeftoverDish } from '../lib/leftovers'
 import { canonicalId } from '../data/duplicates'
 import { activityLabels, ageLabel, formatPortions, householdPortions, personFactor } from '../lib/portions'
 import { ALLERGENS, allergenLabel } from '../lib/allergens'
+import { LUNCH_DAYS } from '../lib/lunchbox'
 import { DISLIKE_GROUPS, dislikeById } from '../lib/dislikes'
 import { uid } from '../lib/id'
 import { RELATIONS, relationLabel } from '../lib/relations'
@@ -80,6 +81,7 @@ const personNotes = (p: Person, household?: Person[]) =>
     ageLabel(p.birthDate),
     p.activity && p.activity !== 'normal' ? activityLabels[p.activity].toLowerCase() : '',
     ...(p.allergens ?? []).map(allergenLabel),
+    p.lunchbox?.length ? 'madpakke' : '',
     ...(p.dislikes ?? []).map((d) => `ikke ${dislikeById(d)?.label.toLowerCase() ?? d}`),
   ].filter(Boolean)
 
@@ -215,6 +217,8 @@ export function PersonFields({ p, set, isNew, relation, friend }: { p: Person; s
         {p.name || 'Personen'} spiser ca. {formatPortions(factor)} {formatPortions(factor) === '1' ? 'voksenportion' : 'voksenportioner'}
         {p.birthDate ? ` (${ageLabel(p.birthDate)})` : ''}.
       </p>
+
+      {!guest && <Lunchbox p={p} set={set} />}
 
       <h3>Allergier</h3>
       <p className="hint">Retter med disse ingredienser bliver ikke foreslået, når personen spiser med. Tjek altid varedeklarationen.</p>
@@ -446,6 +450,24 @@ function RelationField({ p, set }: { p: Person; set: (patch: Partial<Person>) =>
           {label && <p className="hint">Vises som "{label}", så det giver mening for alle i husstanden.</p>}
         </div>
       )}
+    </>
+  )
+}
+
+/** Madpakke: kun de dage, personen har madpakke med. Ingen dage = madordning, kantine eller hjemme */
+function Lunchbox({ p, set }: { p: Person; set: (patch: Partial<Person>) => void }) {
+  const days = p.lunchbox ?? []
+  return (
+    <>
+      <h3>Madpakke</h3>
+      <p className="hint">Vælg de dage, {p.name || 'personen'} skal have madpakke med. Spring over ved madordning eller kantine. Rugbrød, pålæg, frugt og gulerødder kommer så med på indkøbslisten.</p>
+      <div className="chip-row">
+        {LUNCH_DAYS.map(([d, l]) => (
+          <button key={d} className={`chip${days.includes(d) ? ' on' : ''}`} onClick={() => set({ lunchbox: days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort() })}>
+            {l}
+          </button>
+        ))}
+      </div>
     </>
   )
 }
