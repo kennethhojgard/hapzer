@@ -10,6 +10,15 @@ import { proteinOf } from './planner'
 
 /** [slug, ord i ingrediensnavnet]. De mest specifikke først */
 const drawn: [string, string[]][] = [
+  ['halloumi', ['halloumi']],
+  ['kimchi', ['kimchi']],
+  ['roeget-flaesk', ['røget flæsk', 'røget svinebryst']],
+  ['rispapir', ['rispapir']],
+  ['tarteletter', ['tartelet']],
+  ['croutoner', ['crouton']],
+  ['gule-beder', ['gule beder', 'gul bede', 'gulbede']],
+  ['kalveschnitzel', ['schnitzel', 'schnitzler']],
+  ['kaal', [' kål ', ' kål,']],
   ['revet-mozzarella', ['revet mozzarella', 'pizzaost', 'revet ost']],
   ['mozzarella', ['mozzarella']],
   ['hytteost', ['hytteost', 'cottage cheese']],
@@ -161,6 +170,17 @@ const drawn: [string, string[]][] = [
   ['aeg', ['æg']],
   // Smagsgivere, krydderier og basisvarer. Står efter hovedvarerne, så "tun i olie" stadig er tun
   ['asiatiske-saucer', ['østerssauce']],
+  ['chipotle', ['chipotle']],
+  ['bonitoflager', ['bonito', 'katsuobushi']],
+  ['pandanblade', ['pandan']],
+  ['karryblade', ['karryblad', 'curryblad']],
+  ['kaffe', ['kaffe', 'espresso']],
+  ['marmelade', ['marmelade', 'syltetøj']],
+  ['pastasauce', ['pastasauce', 'tomatsauce på glas']],
+  ['brun-sovs', ['brun sovs', 'brun sauce', 'skysovs']],
+  ['rom', [' rom ', ' rom,']],
+  ['vermouth', ['vermouth', 'vermut']],
+  ['cola', [' cola', 'coca-cola']],
   ['mirin', ['mirin']],
   ['fiskesauce', ['fiskesauce', 'fish sauce']],
   ['hoisin', ['hoisin']],
@@ -366,7 +386,7 @@ const match = (n: string, words: string[]) => words.some((w) => n.includes(w))
 
 const CONDIMENT = /eddike|sauce|karrypasta|misopasta|bønnepasta|mirin|pulver/
 
-const CONDIMENT_ICONS = ['asiatiske-saucer', 'fiskesauce', 'hoisin', 'worcestershire', 'chilisauce', 'karrypasta', 'soja', 'eddike', 'mayonnaise', 'remoulade', 'bearnaise', 'sennep', 'daasetomater', 'krydderier', 'ketchup', 'pesto', 'misopasta', 'mirin', 'balsamico', 'bagepulver', 'spidskommen', 'gurkemeje', 'kanel', 'karry', 'paprikapulver', 'cayennepeber', 'hvidloegspulver', 'chiliflager', 'muskat', 'allehaande', 'nelliker', 'kardemomme', 'korianderfroe', 'safran', 'vanilje', 'brun-farin', 'syltede-agurker']
+const CONDIMENT_ICONS = ['asiatiske-saucer', 'fiskesauce', 'hoisin', 'worcestershire', 'chilisauce', 'karrypasta', 'soja', 'eddike', 'mayonnaise', 'remoulade', 'bearnaise', 'sennep', 'daasetomater', 'krydderier', 'ketchup', 'pesto', 'misopasta', 'mirin', 'pastasauce', 'brun-sovs', 'kaffe', 'balsamico', 'bagepulver', 'spidskommen', 'gurkemeje', 'kanel', 'karry', 'paprikapulver', 'cayennepeber', 'hvidloegspulver', 'chiliflager', 'muskat', 'allehaande', 'nelliker', 'kardemomme', 'korianderfroe', 'safran', 'vanilje', 'brun-farin', 'syltede-agurker']
 
 const iconCache = new Map<string, string | null>()
 
