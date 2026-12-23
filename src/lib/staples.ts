@@ -90,6 +90,7 @@ const STAPLE_ICONS: Record<string, string> = {
   tamponer: 'tamponer',
   bind: 'bind',
   trusseindlæg: 'trusseindlaeg',
+  barberblade: 'barberblade',
   pålæg: 'paalaeg',
   knækbrød: 'knaekbroed',
   müsli: 'muesli',
