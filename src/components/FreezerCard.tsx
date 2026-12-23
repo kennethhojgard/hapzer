@@ -19,7 +19,7 @@ const age = (days: number) =>
  * Fryseren er et venteværelse: det der ligger der, har sin egen fane i "Derhjemme" (under Indkøb), ældst først,
  * så det bliver brugt, før det bliver glemt. Deles med hele husstanden.
  */
-export function FreezerCard({ onSearch }: { onSearch: (term: string) => void }) {
+export function FreezerCard() {
   const items = useData((d) => d.settings.freezer ?? NONE)
   const [text, setText] = useState('')
   const sorted = [...items].sort((a, b) => a.added.localeCompare(b.added))
@@ -39,28 +39,6 @@ export function FreezerCard({ onSearch }: { onSearch: (term: string) => void }) 
       <h3>
         <span aria-hidden="true">❄️</span> I fryseren{items.length ? ` (${items.length})` : ''}
       </h3>
-      {sorted.length > 0 ? (
-        <ul className="freezer-list">
-          {sorted.map((it) => {
-            const d = daysSince(it.added)
-            const term = freezerTerm(it.line)
-            return (
-              <li key={`${it.line}|${it.added}`}>
-                <span className="freezer-name">{it.line}</span>
-                <span className={`freezer-age${d >= 90 ? ' old' : ''}`}>{age(d)}</span>
-                <button className="icon-btn small subtle" onClick={() => onSearch(term)} aria-label={`Find retter med ${term}`}>
-                  <Icon name="sog" size={16} />
-                </button>
-                <button className="icon-btn small subtle" onClick={() => remove(it)} aria-label={`${it.line} er brugt`}>
-                  <Icon name="close" size={16} />
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      ) : (
-        <p className="hint">Skriv det, I lægger i fryseren, så står det her, til det er brugt.</p>
-      )}
       <form
         className="add-row"
         onSubmit={(e) => {
@@ -73,6 +51,24 @@ export function FreezerCard({ onSearch }: { onSearch: (term: string) => void }) 
           <Icon name="plus" />
         </button>
       </form>
+      {sorted.length > 0 ? (
+        <div className="fridge-items">
+          {sorted.map((it) => {
+            const d = daysSince(it.added)
+            return (
+              <button key={`${it.line}|${it.added}`} className="fridge-item" onClick={() => remove(it)} aria-label={`${it.line} er brugt`}>
+                <IngredientIcon name={freezerTerm(it.line) || it.line} size="small" />
+                <span>
+                  {it.line} <small className={`freezer-age${d >= 90 ? ' old' : ''}`}>{age(d)}</small>
+                </span>
+                <Icon name="close" size={14} />
+              </button>
+            )
+          })}
+        </div>
+      ) : (
+        <p className="hint">Skriv det, I lægger i fryseren, så står det her, til det er brugt.</p>
+      )}
       {suggestions.length > 0 && (
         <>
           <p className="fridge-sub">{items.length ? 'Har I også' : 'Hurtigt valg'}</p>
@@ -87,7 +83,7 @@ export function FreezerCard({ onSearch }: { onSearch: (term: string) => void }) 
           </div>
         </>
       )}
-      {sorted.length > 0 && <p className="hint">Tryk på luppen for at finde retter med det. Tryk × når det er brugt. Det ældste står øverst.</p>}
+      {sorted.length > 0 && <p className="hint">Det ældste står først. Tryk på en vare, når den er brugt.</p>}
     </div>
   )
 }

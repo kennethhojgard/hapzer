@@ -746,7 +746,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .freezer-list li { display: flex; align-items: center; gap: 8px; min-height: 44px; border-bottom: 1px solid var(--border); }
 .freezer-list li:last-child { border-bottom: 0; }
 .freezer-name { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
-.freezer-age { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.freezer-age { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
 .freezer-age.old { color: var(--danger, #b3261e); font-weight: 600; }
 .freezer-list .icon-btn.on { opacity: .4; }
 .freezer-tip { background: #E6F0F7; color: #1F4E6E; }

@@ -83,7 +83,7 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
           save={saveCupboard}
         />
       )}
-      {sub === 'frys' && <FreezerCard onSearch={(term) => setSearch({ title: `Retter med ${term}`, terms: [term] })} />}
+      {sub === 'frys' && <FreezerCard />}
 
 
       {search && (
