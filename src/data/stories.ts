@@ -166,7 +166,7 @@ export const STORIES: Readonly<Record<string, string>> = {
   "v-cremet-lakse-og-aspargessuppe-med-kartofler-og-d": "Cremet suppe med laks, asparges og dild. Mild og forårsagtig.",
   "v-cremet-pasta-med-kylling-og-soltoerrede-tomater": "Kylling og soltørrede tomater i cremet sovs over pasta. Altid et hit.",
   "v-cremet-tomatsuppe-med-kylling-og-ris": "Rød, cremet tomatsuppe med kylling og ris. Børnevenlig og lun.",
-  "v-cuban-mojo-pork-med-ris-boenner-og-citrus-kaal": "Svinekam marineret i citrus og hvidløg og langtidsstegt til den er mør, med ris og bønner. Cubansk fest.",
+  "v-cuban-mojo-pork-med-ris-boenner-og-citrus-kaal": "Svinebov marineret i citrus og hvidløg og langtidsstegt til den er mør, med ris og bønner. Cubansk fest.",
   "v-cubansk-tortilla-soup-med-mojo-pork-boenner-majs": "Krydret tomatsuppe med mojo pork, bønner, majs og sprøde tortillas. Rester med karakter.",
   "v-cubanske-rice-bowls-med-mojo-pork-boenner-majs-l": "Mojo pork, bønner og majs på ris med lime og urter. Cubansk og farverig.",
   "v-curry-pie-eller-naan-wraps-med-beef-curry-rester": "Karryrester i sprød pie eller naan-wraps. Rester med smag.",
