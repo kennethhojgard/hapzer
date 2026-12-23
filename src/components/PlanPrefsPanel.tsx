@@ -3,6 +3,19 @@ import { prefsOf } from '../lib/planner'
 import type { PlanPrefs } from '../types'
 import { Icon } from './Icon'
 import { organicLabels } from '../lib/organic'
+import { THEMES, themeOf, type ThemeId } from '../lib/themes'
+import { Sheet } from './Sheet'
+import { useState } from 'react'
+
+const DAYS: [number, string][] = [
+  [1, 'Mandag'],
+  [2, 'Tirsdag'],
+  [3, 'Onsdag'],
+  [4, 'Torsdag'],
+  [5, 'Fredag'],
+  [6, 'Lørdag'],
+  [0, 'Søndag'],
+]
 
 const healthLabels = ['Ligeglad', 'Lidt', 'Meget']
 
@@ -11,6 +24,15 @@ export function PlanPrefsPanel() {
   const stored = useData((d) => d.settings.planPrefs)
   const hidden = useData((d) => d.settings.hiddenRecipes?.length ?? 0)
   const prefs = prefsOf(stored)
+  const [pickDay, setPickDay] = useState<number | null>(null)
+  const themeDays = prefs.themeDays ?? {}
+  const setTheme = (dow: number, id: ThemeId | undefined) => {
+    const next = { ...themeDays }
+    if (id) next[dow] = id
+    else delete next[dow]
+    set({ themeDays: next })
+    setPickDay(null)
+  }
   const set = (patch: Partial<PlanPrefs>) => updateSettings({ planPrefs: { ...stored, ...patch } })
 
   const stepper = (label: string, key: 'fishDays' | 'veggieDays' | 'maxRedMeatDays' | 'newPerWeek', max = 7) => (
@@ -51,6 +73,41 @@ export function PlanPrefsPanel() {
           </button>
         </div>
       </div>
+      <p className="group-title">Faste temadage</p>
+      <p className="hint">Fx fisk om fredagen eller kødløs mandag. Madplanen vælger en ret, der passer, når den fylder ugen ud.</p>
+      <div className="theme-days">
+        {DAYS.map(([dow, label]) => {
+          const t = themeOf(themeDays[dow])
+          return (
+            <button key={dow} className={`theme-day${t ? ' on' : ''}`} onClick={() => setPickDay(dow)}>
+              <span className="theme-day-name">{label}</span>
+              <span className="theme-day-value">{t ? `${t.emoji}\u00a0${t.label}` : 'Intet tema'}</span>
+            </button>
+          )
+        })}
+      </div>
+      {pickDay != null && (
+        <Sheet title={`Tema om ${DAYS.find(([d]) => d === pickDay)![1].toLowerCase()}en`} onClose={() => setPickDay(null)}>
+          <div className="theme-options">
+            <button className={`theme-option${!themeDays[pickDay] ? ' on' : ''}`} onClick={() => setTheme(pickDay, undefined)}>
+              <span className="theme-option-emoji">–</span>
+              <span>
+                <strong>Intet tema</strong>
+                <small>Madplanen vælger frit</small>
+              </span>
+            </button>
+            {THEMES.map((t) => (
+              <button key={t.id} className={`theme-option${themeDays[pickDay] === t.id ? ' on' : ''}`} onClick={() => setTheme(pickDay, t.id)}>
+                <span className="theme-option-emoji">{t.emoji}</span>
+                <span>
+                  <strong>{t.label}</strong>
+                  <small>{t.hint}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        </Sheet>
+      )}
       <div className="field-stack">
         <span>Fokus på sundhed</span>
         <div className="segmented">
