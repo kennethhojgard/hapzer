@@ -11,10 +11,10 @@ const age = (days: number) =>
   days === 0 ? 'i dag' : days < 14 ? `${days} ${days === 1 ? 'dag' : 'dage'}` : days < 60 ? `${Math.round(days / 7)} uger` : `${Math.round(days / 30)} mdr.`
 
 /**
- * Fryseren er et venteværelse: det der ligger der, står altid nederst i "Derhjemme" (under Indkøb), ældst først,
+ * Fryseren er et venteværelse: det der ligger der, har sin egen fane i "Derhjemme" (under Indkøb), ældst først,
  * så det bliver brugt, før det bliver glemt. Deles med hele husstanden.
  */
-export function FreezerCard({ onSearch, searching }: { onSearch: (term: string) => void; searching: string[] }) {
+export function FreezerCard({ onSearch }: { onSearch: (term: string) => void }) {
   const items = useData((d) => d.settings.freezer ?? NONE)
   const [text, setText] = useState('')
   const sorted = [...items].sort((a, b) => a.added.localeCompare(b.added))
@@ -36,12 +36,11 @@ export function FreezerCard({ onSearch, searching }: { onSearch: (term: string) 
           {sorted.map((it) => {
             const d = daysSince(it.added)
             const term = freezerTerm(it.line)
-            const on = searching.includes(term)
             return (
               <li key={`${it.line}|${it.added}`}>
                 <span className="freezer-name">{it.line}</span>
                 <span className={`freezer-age${d >= 90 ? ' old' : ''}`}>{age(d)}</span>
-                <button className={`icon-btn small subtle${on ? ' on' : ''}`} onClick={() => onSearch(term)} disabled={on} aria-label={`Find retter med ${term}`}>
+                <button className="icon-btn small subtle" onClick={() => onSearch(term)} aria-label={`Find retter med ${term}`}>
                   <Icon name="sog" size={16} />
                 </button>
                 <button className="icon-btn small subtle" onClick={() => remove(it)} aria-label={`${it.line} er brugt`}>

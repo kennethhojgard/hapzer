@@ -1,5 +1,5 @@
 import { FridgeFinder } from '../components/FridgeFinder'
-import { atHome, loadFridge } from '../lib/fridge'
+import { atHome, loadHome } from '../lib/fridge'
 import { useMemo, useState } from 'react'
 import { splitItems } from '../lib/itemList'
 import { askConfirm, showAlert } from '../components/Dialog'
@@ -54,7 +54,7 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
   const [skipped, setSkipped] = useState<string[]>([])
   const done = items.filter((i) => i.checked).length
   const freezer = useData((d) => d.settings.freezer)
-  const fridge = useMemo(loadFridge, [tab])
+  const fridge = useMemo(loadHome, [tab])
   const home = (name: string) => atHome(name, fridge, freezer)
   useOffers() // tegn listen igen, når tilbuddene ændres
   const recipes = useRecipes()
