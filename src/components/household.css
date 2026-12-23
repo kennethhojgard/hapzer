@@ -118,3 +118,11 @@
 .equip-img { width: 44px; height: 44px; object-fit: contain; }
 .equip-btn:not(.on) .equip-img { opacity: .55; filter: grayscale(.6); }
 .equip-label { font-size: 12px; hyphens: manual; }
+
+.shelf-life { margin: 4px 0 16px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
+.shelf-life h3 { margin: 0 0 8px; font-size: 15px; }
+.shelf-life dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 8px; }
+.shelf-life dt { color: var(--muted); }
+.shelf-life dd { margin: 0; font-weight: 600; text-align: right; }
+.shelf-life dd.no { color: var(--muted); font-weight: 500; }
+.shelf-life p { margin: 4px 0 0; }

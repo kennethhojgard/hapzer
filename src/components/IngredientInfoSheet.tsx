@@ -5,6 +5,7 @@ import { dailyReference, foodFor } from '../data/foods'
 import { ingredientNutrients } from '../lib/foodNutrition'
 import { allergenLabel, ingredientAllergens } from '../lib/allergens'
 import { formatAmount } from '../lib/ingredients'
+import { frostText, placeLabel, shelfLife } from '../lib/shelfLife'
 import './household.css'
 
 const fmt = (n: number, digits = 1) => n.toLocaleString('da-DK', { maximumFractionDigits: n >= 10 ? 0 : digits })
@@ -28,6 +29,7 @@ export function IngredientInfoSheet({ ingredient, onClose }: { ingredient: Ingre
   const food = foodFor(ingredient.name)
   const inDish = ingredientNutrients(ingredient)
   const allergens = ingredientAllergens(ingredient.name)
+  const life = shelfLife(ingredient.name)
   return (
     <Sheet title={ingredient.name.charAt(0).toUpperCase() + ingredient.name.slice(1)} onClose={onClose}>
       <div className="ing-head">
@@ -43,6 +45,25 @@ export function IngredientInfoSheet({ ingredient, onClose }: { ingredient: Ingre
         </div>
       </div>
       {allergens.length > 0 && <p className="allergen-line">Kan indeholde: {allergens.map(allergenLabel).join(', ')}</p>}
+      {life && (
+        <div className="shelf-life">
+          <h3>Holdbarhed</h3>
+          <dl>
+            <dt>{placeLabel[life.place]}</dt>
+            <dd>{life.keep}</dd>
+            {life.opened && (
+              <>
+                <dt>Når den er åbnet</dt>
+                <dd>{life.opened}</dd>
+              </>
+            )}
+            <dt>Fryser</dt>
+            <dd className={life.frost ? undefined : 'no'}>{frostText(life)}</dd>
+          </dl>
+          {life.tip && <p className="subtle">{life.tip}</p>}
+          <p className="hint">Vejledende. Datoen på pakken og jeres sanser går forud.</p>
+        </div>
+      )}
       {food ? (
         <>
           <table className="nutri-table">
