@@ -75,7 +75,7 @@ const rows: Row[] = [
   ['Bønner (kogte)', ['kidneybønner', 'bønner'], 240, 95, 7.2, 0.85, 10.5, 8, 7.4, 0, 0, 15.7, 1.4, 46, 1810],  // Bønner, røde kidney, kogte, konserves
   ['Tofu', ['tofu'], 400, 126, 13.3, 7.5, 0, 2.5, 0, 0, 0, 8.2, 1.9, 195, 272],  // Tofu, sojabønneost
   // ---------- Korn og brød ----------
-  ['Pasta (tør)', ['pasta', 'spaghetti', 'penne', 'fusilli', 'tagliatelle', 'makaroni', 'lasagneplader', 'rigatoni', 'orzo'], 500, 361, 12.3, 1.8, 72, 3.2, 0, 0, 0, 29, 1.7, 20, 305],  // Pasta, rå
+  ['Pasta (tør)', ['pasta', 'spaghetti', 'penne', 'fusilli', 'tagliatelle', 'makaroni', 'lasagneplader', 'rigatoni', 'orzo', 'pappardelle'], 500, 361, 12.3, 1.8, 72, 3.2, 0, 0, 0, 29, 1.7, 20, 305],  // Pasta, rå
   ['Tortellini (frisk)', ['tortellini', 'ravioli'], 250, 280, 11, 8, 40, 2.5, 0, 0.2, 0.3, 25, 1.2, 120, 0],
   ['Gnocchi', ['gnocchi'], 500, 150, 3.5, 0.3, 33, 1.5, 0, 0, 0, 10, 0.5, 15, 0],
   ['Rispapir', ['rispapir'], 8, 330, 6, 0.5, 80, 1, 0, 0, 0, 3, 1, 20, 0],
@@ -110,13 +110,13 @@ const rows: Row[] = [
   ['Pølser', ['pølse', 'medister', 'chorizo', 'salami'], 100, 219, 12.2, 17.4, 3.2, 0.2, 0, 0.41, 0.75, 3.7, 1.6, 41, 982],  // Medisterpølse, rå
   ['Svinekød (magert)', ['mørbrad', 'svinekam', 'kotelet', 'schnitzel', 'strimler af svin'], 500, 115, 21, 3.3, 0.08, 0, 0, 0.29, 0.6, 2.3, 1, 8, 771],  // Grisekød, mørbrad, afpudset, rå
   ['Hakket svinekød (8-12 %)', ['hakket svin', 'svinekød', 'svinenakke', 'nakkefilet'], 500, 169, 18.9, 10.4, 0, 0, -1, 0.59, 0.72, 4.3, 0.88, 7.7, 1612],  // Grisekød, hakket, 10-15% fedt, råt
-  ['Oksekød (magert)', ['oksebov', 'strimler', 'bøf', 'entrecote', 'roastbeef', 'culotte', 'tykkam', 'flanksteak', 'mørbrad af okse', 'højreb', 'inderlår', 'tyndsteg', 'oksesteg', 'oksemørbrad'], 500, 125, 22, 4.3, 0, 0, 0, 0.4, 1.4, 7, 2.1, 5, 818],  // Oksekød, uspec., helt magert, råt
+  ['Oksekød (magert)', ['oksebov', 'strimler', 'bøf', 'entrecote', 'roastbeef', 'culotte', 'tykkam', 'flanksteak', 'mørbrad af okse', 'højreb', 'inderlår', 'tyndsteg', 'oksesteg', 'oksemørbrad', 'ribeye', 'rådyr', 'hjortekølle'], 500, 125, 22, 4.3, 0, 0, 0, 0.4, 1.4, 7, 2.1, 5, 818],  // Oksekød, uspec., helt magert, råt
   ['Hakket oksekød (8-12 %)', ['hakket okse', 'hakket kalv', 'oksekød', 'okse', 'kalv', 'hakket'], 500, 173, 20, 10.3, 0, 0, 0, 0.73, 1.9, 7.1, 2.1, 6.2, 1739],  // Oksekød, hakket, 8-12% fedt, rå
   ['Kalkun', ['kalkun'], 500, 105, 21, 2.2, 0, 0, 0, 0, 2, 15, 0.77, 10, 732],  // Kalkun, kød, rå
   ['Lam', ['lam'], 500, 330, 13.9, 30, 0, 0, 1, 0.4, 1.2, 2, 1.5, 20, 1234],  // Lammekød, uspec., råt
   // ---------- Fisk og skaldyr ----------
   ['Laks', ['laks'], 150, 228, 15.8, 18.3, 0, 0, 2, 7.9, 4.1, -1, 0.22, 8.7, 1658],  // Laks, atlantisk, opdræt, rå
-  ['Torsk', ['torsk', 'kuller', 'sej', 'rødspætte', 'kulmule', 'hellefisk'], 150, 75, 17.5, 0.58, 0, 0, 0, 1, 1.1, 16, 0.2, 15, 72],  // Torsk, filet, rå
+  ['Torsk', ['torsk', 'kuller', 'sej', 'rødspætte', 'kulmule', 'hellefisk', 'pighvar', 'helleflynder', 'kammusling', 'jomfruhummer', 'krabbe'], 150, 75, 17.5, 0.58, 0, 0, 0, 1, 1.1, 16, 0.2, 15, 72],  // Torsk, filet, rå
   ['Tun (dåse i vand)', ['tun'], 140, 107, 24, 1.2, 0, 0, 0, 2.8, 3.4, 15, 0.99, 8.9, 825],  // Tun i vand, konserves
   ['Makrel', ['makrel'], 125, 187, 17.8, 12.9, 0, 0, 0.18, 8.1, 11.4, 8, 0.78, 14.6, 34],  // Makrel, rå
   ['Sild', ['sild'], 100, 272, 11.9, 16, 19.9, 0, 0, 9, 7.4, 1.8, 0.92, 30, 47],  // Sild, marineret

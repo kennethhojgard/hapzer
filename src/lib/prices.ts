@@ -24,6 +24,14 @@ interface BasePrice {
 
 const base: Record<string, BasePrice> = {
   // Kød og fisk
+  kammusling: { kg: 400 },
+  jomfruhummer: { kg: 380 },
+  pighvar: { kg: 320 },
+  helleflynder: { kg: 260 },
+  krabbe: { kg: 300 },
+  rådyr: { kg: 260 },
+  ribeye: { kg: 320 },
+  lammekrone: { kg: 300 },
   'hakket svinekød': { kg: 60 },
   'hakket oksekød': { kg: 95 },
   'hakket kalv og flæsk': { kg: 70 },
@@ -117,6 +125,11 @@ const base: Record<string, BasePrice> = {
   flødeost: { kg: 70 },
   cheddar: { kg: 110 },
   gruyère: { kg: 220 },
+  gruyere: { kg: 220 },
+  panko: { pak: 20 },
+  pappardelle: { kg: 50 },
+  enebær: { pak: 20, pantry: 2 },
+  miso: { pak: 30, pantry: 3 },
   gruyére: { kg: 220 },
   kvark: { kg: 35 },
   ost: { kg: 85, slice: 1.5 },

@@ -66,7 +66,7 @@ const drawn: [string, string[]][] = [
   ['hel-kylling', ['kylling', 'høne']],
   ['torskerogn', ['torskerogn']],
   ['stenbiderrogn', ['stenbider', 'lumpfish', 'rogn']],
-  ['roedspaette', ['rødspætte']],
+  ['roedspaette', ['rødspætte', 'pighvar', 'helleflynder']],
   ['hornfisk', ['hornfisk']],
   ['torsk', ['torsk']],
   ['hvid-fisk', [' sej', 'kuller', 'kulmule', 'fiskefars', 'hvid fisk', 'pangasius', 'fiskefilet', ' fisk']],
