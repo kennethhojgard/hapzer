@@ -142,7 +142,7 @@ export function ShopMode({ onClose, onReceipt }: { onClose: () => void; onReceip
                     <span className="shopmode-name">
                       {cap(i.name)}
                       {wantsOrganic(i.name, organic) && <span className="organic-tag">Øko</span>}
-                      {atHome(i.name, fridge, freezer) && <span className="home-tag">{atHome(i.name, fridge, freezer) === 'køl' ? 'På køl' : 'I fryseren'}</span>}
+                      {atHome(i.name, fridge, freezer) && <span className="home-tag">{atHome(i.name, fridge, freezer) === 'køl' ? 'Derhjemme' : 'I fryseren'}</span>}
                       {packFor(i.name, i.amount, i.unit)?.rest && <span className="shop-rest">{packFor(i.name, i.amount, i.unit)!.rest} til overs</span>}
                     </span>
                     {(i.amount != null || i.unit) && <span className="shopmode-amount">{formatBuyAmount(i.amount, i.unit, i.name)}</span>}
