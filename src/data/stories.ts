@@ -435,4 +435,13 @@ export const STORIES: Readonly<Record<string, string>> = {
   "aeggekage-purloeg-spinat": "Den danske æggekage med sprød bacon, spinat og masser af purløg. Billigt, hurtigt og elsket af børn.",
   "laks-ramsloeg-kartofler": "Ovnbagt laks med en grøn ramsløgscreme, spinat og ristede mandler. Nemt og fuld af forår.",
   "shakshuka-verde": "Grøn shakshuka: æg bagt i spinat, ramsløg og porrer med feta og yoghurt. Klar på en halv time.",
+  "champignonsuppe-croutoner": "Fløjlsblød champignonsuppe med sprøde croutoner af brødet, der ellers bliver tørt. Brug resten af fløden og svampene her.",
+  "tandoori-kylling-raita": "Kylling marineret i yoghurt og tandoori, bagt let brændt i ovnen og serveret med kølig raita. Spiser hele bægeret yoghurt.",
+  "kylling-souvlaki-tzatziki": "Græske kyllingespyd med hjemmelavet tzatziki og varme pitabrød. En god måde at bruge den store pakke yoghurt på.",
+  "ovnfrittata-spinat-champignon": "Køleskabets redningsret: æg, kartofler og de sidste svampe og spinat bagt sammen med feta i ovnen.",
+  "spinatpandekager-ricotta": "Grønne pandekager fyldt med ricotta og skinke og bagt med ost. Børnene spiser spinaten uden at opdage det.",
+  "torsk-hvidvin-porrer": "Torsk der trækker i en cremet hvidvinssauce med porrer og dild. Fin hverdagsmad til resten af den åbne flaske.",
+  "kylling-hvidvin-estragon": "Fransk bistro-klassiker: kylling i hvidvin og fløde med estragon. Nem, mild og god til resten af vinen.",
+  "oksegryde-roedvin-champignon": "Langtidssimret oksebov i rødvin med champignon og bacon, serveret med smørmos. Weekendmad, der bruger resten af flasken.",
+  "panzanella-kylling": "Toscansk brødsalat, hvor gammelt brød suger tomatsaften. Sommerens bedste måde at bruge brødet op.",
 }
