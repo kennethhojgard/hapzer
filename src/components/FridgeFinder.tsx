@@ -5,7 +5,7 @@ import { FreezerCard } from './FreezerCard'
 import { cap, inPantry, shopName } from '../lib/ingredients'
 import { IngredientIcon } from './IngredientIcon'
 import { isLeftoverDish } from '../lib/leftovers'
-import { CUPBOARD_KEY, FRIDGE_KEY, ingredientHas as has, loadCupboard, loadFridge } from '../lib/fridge'
+import { CUPBOARD_KEY, FRIDGE_KEY, freezerTerm, ingredientHas as has, loadCupboard, loadFridge } from '../lib/fridge'
 import { Icon } from './Icon'
 import { RecipeCard } from './RecipeCard'
 import { Sheet } from './Sheet'
@@ -39,10 +39,16 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
   const [fridge, saveFridge] = useWordList(FRIDGE_KEY, loadFridge)
   const [cupboard, saveCupboard] = useWordList(CUPBOARD_KEY, loadCupboard)
   const [search, setSearch] = useState<{ title: string; terms: string[] } | null>(null)
-  const home = [...new Set([...fridge, ...cupboard])]
+  const freezer = useData((d) => d.settings.freezer)
+  const home = [...new Set([...fridge, ...cupboard, ...(freezer ?? []).map((it) => freezerTerm(it.line)).filter(Boolean)])]
 
   return (
     <>
+      {home.length > 0 && (
+        <button className="btn primary full" onClick={() => setSearch({ title: 'Retter med det, I har', terms: home })}>
+          <Icon name="sog" size={18} /> Find retter med det, I har
+        </button>
+      )}
       <div className="segmented compact home-tabs">
         <button className={sub === 'koel' ? 'on' : ''} onClick={() => setSub('koel')}>
           Køleskab{fridge.length ? ` (${fridge.length})` : ''}
@@ -79,11 +85,6 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
       )}
       {sub === 'frys' && <FreezerCard onSearch={(term) => setSearch({ title: `Retter med ${term}`, terms: [term] })} />}
 
-      {sub !== 'frys' && home.length > 0 && (
-        <button className="btn primary full" onClick={() => setSearch({ title: 'Retter med det, I har', terms: home })}>
-          <Icon name="sog" size={18} /> Find retter med det, I har
-        </button>
-      )}
 
       {search && (
         <Sheet title={search.title} onClose={() => setSearch(null)}>
@@ -198,8 +199,8 @@ function HomeRecipes({ terms, onOpen }: { terms: string[]; onOpen: (id: string) 
       }
       if (got.size) out.push({ recipe: r, got: [...got], missing })
     }
-    // Flest af jeres ting brugt og færrest ting at købe først
-    return out.sort((a, b) => a.missing.length - a.got.length * 2 - (b.missing.length - b.got.length * 2) || a.recipe.title.localeCompare(b.recipe.title, 'da')).slice(0, 40)
+    // Færrest ting at købe først; ved lige mange: flest af jeres ting brugt
+    return out.sort((a, b) => a.missing.length - b.missing.length || b.got.length - a.got.length || a.recipe.title.localeCompare(b.recipe.title, 'da')).slice(0, 40)
   }, [terms, all, pantry, suitable])
 
   if (!hits.length) return <p className="hint">Ingen retter bruger det. Prøv et andet ord, fx "kylling" i stedet for "kyllingebryst".</p>
