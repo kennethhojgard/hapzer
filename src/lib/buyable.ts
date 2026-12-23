@@ -114,3 +114,20 @@ export const packFor = (name: string, amount: number | undefined, unit: string |
   const restX = p.base === 'skiver' || p.base === 'stk' ? Math.floor(left) : Math.round(left / 25) * 25
   return { buy, rest: restX > 0 ? fmt(restX, p.base) : undefined }
 }
+
+/** Varer i faste pakker: hvilken pakketype (key), hvor meget der skal bruges (x) og pakkernes størrelser */
+export const packNeed = (name: string, amount: number | undefined, unit: string | undefined): { key: string; x: number; sizes: number[] } | undefined => {
+  if (amount == null || Number.isNaN(amount)) return undefined
+  const p = PACKS.find((q) => q.re.test(name.trim().toLowerCase()))
+  const b = p && baseOf(amount, unit ?? '')
+  if (!p || !b || b.base !== p.base) return undefined
+  return { key: p.re.source, x: b.x, sizes: p.sizes }
+}
+
+/** Hvor meget der er tilbage af de pakker, man har købt for at dække et samlet forbrug */
+export const packLeft = (need: number, sizes: number[]) => {
+  if (need <= 0) return 0
+  const big = sizes[sizes.length - 1]
+  const one = sizes.find((s) => s >= need * 0.97)
+  return (one ?? Math.ceil(need / big - 0.03) * big) - need
+}
