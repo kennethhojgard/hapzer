@@ -2,7 +2,9 @@ import { updateSettings, useData, useRecipes } from '../store'
 import { EQUIPMENT, canMake } from '../lib/equipment'
 import type { EquipmentId } from '../types'
 import './household.css'
-import { ThermomixBadge } from './ThermomixBadge'
+
+/** Korte navne til de små felter, så teksten ikke deles midt i ord */
+const SHORT: Partial<Record<EquipmentId, string>> = { blender: 'Blender', 'gryde-stoebejern': 'Støbejern', foodprocessor: 'Food\u00adprocessor' }
 
 /** Husstandens køkkenmaskiner og redskaber. Opskrifter der kræver andet, skjules */
 export function EquipmentPanel() {
@@ -20,11 +22,11 @@ export function EquipmentPanel() {
     <div className="panel">
       <h3>Køkkenudstyr</h3>
       <p className="subtle">Vælg det, I har. Retter, der kræver andet, bliver ikke foreslået.</p>
-      <div className="chip-row equip-chips">
+      <div className="equip-grid">
         {EQUIPMENT.map((e) => (
-          <button key={e.id} className={`chip equip-chip${chosen.includes(e.id) ? ' on' : ''}`} onClick={() => toggle(e.id)} aria-pressed={chosen.includes(e.id)}>
-            <span className="e" aria-hidden="true">{e.id === 'thermomix' ? <ThermomixBadge /> : e.emoji}</span>
-            <span className="equip-label">{e.label}</span>
+          <button key={e.id} className={`equip-btn${chosen.includes(e.id) ? ' on' : ''}`} onClick={() => toggle(e.id)} aria-pressed={chosen.includes(e.id)}>
+            <img className="equip-img" src={`${import.meta.env.BASE_URL}equipment/${e.id}.webp`} alt="" loading="lazy" />
+            <span className="equip-label" title={e.label}>{SHORT[e.id] ?? e.label}</span>
           </button>
         ))}
       </div>

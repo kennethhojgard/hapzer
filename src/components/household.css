@@ -22,8 +22,8 @@
 .chip.warn { border-color: var(--danger); color: var(--danger); background: transparent; }
 .chip.small.warn { background: #FDECEC; color: var(--danger); }
 
-.equip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(128px, 100%), 1fr)); gap: 8px; }
-.equip-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; min-width: 0; min-height: 72px; padding: 8px 6px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); font-weight: 600; font-size: 14px; }
+.equip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.equip-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; min-width: 0; min-height: 72px; padding: 8px 4px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); font-weight: 600; font-size: 14px; }
 .equip-btn.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
 .equip-btn .e { font-size: 18px; flex: none; }
 .equip-label { min-width: 0; line-height: 1.2; font-size: 13px; }
@@ -115,6 +115,6 @@
 .day-chips .chip { justify-content: center; text-align: center; padding-left: 0; padding-right: 0; }
 .lunch-off { display: flex; flex-direction: column; gap: 8px; }
 .lunch-off .picker { align-items: stretch; }
-.equip-chips .chip { gap: 6px; }
-.equip-chip .e { font-size: 16px; line-height: 1; display: inline-flex; }
-.equip-chip .tm-badge { width: 18px; height: 18px; margin: 0; }
+.equip-img { width: 44px; height: 44px; object-fit: contain; }
+.equip-btn:not(.on) .equip-img { opacity: .55; filter: grayscale(.6); }
+.equip-label { font-size: 12px; hyphens: manual; }
