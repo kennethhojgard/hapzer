@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getData } from '../store'
-import { eventTime, hasValidToken, refreshBusy, scanBirthdays, syncPlanToCalendar, useGoogle } from '../google/calendar'
+import { ensureToken, eventTime, refreshBusy, scanBirthdays, syncPlanToCalendar, useGoogle } from '../google/calendar'
 import { Icon } from './Icon'
 
 /** Knap til at lægge ugen i Google Kalender. Henter også travle aftener for ugen. */
@@ -11,11 +11,28 @@ export function CalendarWeekBar({ dateKeys }: { dateKeys: string[] }) {
   const connected = g.settings.connected
   const calKey = g.settings.busyCalendarIds.join(',')
 
+  // Læs kalenderen når ugen vises, når appen kommer frem igen, og hvert kvarter mens den er åben
   useEffect(() => {
-    if (connected && hasValidToken()) refreshBusy(keysStr.split(',')).catch(() => {})
+    if (!connected) return
+    const read = () => {
+      if (document.visibilityState !== 'visible') return
+      ensureToken()
+        .then((ok) => (ok ? refreshBusy(keysStr.split(',')) : undefined))
+        .catch(() => {})
+    }
+    read()
+    const timer = window.setInterval(read, 15 * 60_000)
+    document.addEventListener('visibilitychange', read)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', read)
+    }
   }, [keysStr, connected, calKey])
   useEffect(() => {
-    if (connected && hasValidToken()) scanBirthdays().catch(() => {})
+    if (connected)
+      ensureToken()
+        .then((ok) => (ok ? scanBirthdays() : undefined))
+        .catch(() => {})
   }, [connected, calKey])
 
   if (!connected) return null

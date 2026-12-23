@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { supabase } from '../sync/client'
 import type { AppData } from '../types'
 import { addDays, fromKey, toKey } from '../lib/dates'
 import { needsThawing } from '../lib/thaw'
@@ -42,6 +43,8 @@ export interface GoogleSettings {
   /** Opdatér kalenderen automatisk når madplanen ændres (kun mens appen er åben og logget ind) */
   autoSync: boolean
   lastSync?: number
+  /** Husstandens server holder Google-adgangen frisk, så der ikke skal logges ind hver time */
+  server?: boolean
 }
 
 export interface BusyEvent {
@@ -154,6 +157,9 @@ interface TokenResponse {
 interface TokenClient {
   requestAccessToken: (o?: { prompt?: string }) => void
 }
+interface CodeClient {
+  requestCode: () => void
+}
 interface GoogleGlobal {
   accounts: {
     oauth2: {
@@ -163,6 +169,13 @@ interface GoogleGlobal {
         callback: (r: TokenResponse) => void
         error_callback?: (e: { type: string; message?: string }) => void
       }) => TokenClient
+      initCodeClient: (c: {
+        client_id: string
+        scope: string
+        ux_mode: 'popup'
+        callback: (r: { code?: string; error?: string; error_description?: string }) => void
+        error_callback?: (e: { type: string; message?: string }) => void
+      }) => CodeClient
       revoke: (token: string, done?: () => void) => void
     }
   }
@@ -193,12 +206,91 @@ const loadGis = () => {
 const tokenValid = () => !!state.token && state.token.expires > Date.now() + 60_000
 export const hasValidToken = tokenValid
 
+// ---------- Varig adgang via husstandens server (Edge Function "google-token") ----------
+const FN = 'google-token'
+const saveToken = (access: string, expiresIn = 3600) => set({ token: { value: access, expires: Date.now() + expiresIn * 1000 } })
+
+let silent: Promise<string | null> | null = null
+/** Ny adgangsnøgle fra serveren uden pop-up. null hvis serveren ikke kan (ikke sat op, ikke logget ind, nøgle tilbagekaldt) */
+function serverToken(): Promise<string | null> {
+  if (!state.settings.server || !supabase) return Promise.resolve(null)
+  silent ??= (async () => {
+    try {
+      const { data, error } = await supabase!.functions.invoke(FN, { body: { action: 'token' } })
+      if (error || !data?.access_token) {
+        const status = (error as { context?: { status?: number } } | null)?.context?.status
+        // 401/404: nøglen findes ikke længere. Så skal man logge ind med Google igen
+        if (status === 401 || status === 404) updateGoogleSettings({ server: false })
+        return null
+      }
+      saveToken(data.access_token, data.expires_in)
+      return data.access_token as string
+    } catch {
+      return null
+    } finally {
+      silent = null
+    }
+  })()
+  return silent
+}
+
+/** Sørger for en gyldig adgangsnøgle uden pop-up, hvis det kan lade sig gøre */
+export async function ensureToken(): Promise<boolean> {
+  if (tokenValid()) return true
+  return !!(await serverToken())
+}
+
+/** Login med Google, hvor serveren gemmer en varig nøgle. false hvis serveren ikke er sat op */
+async function connectViaServer(google: GoogleGlobal): Promise<string | null> {
+  if (!supabase) return null
+  const { data: session } = await supabase.auth.getSession()
+  if (!session.session) return null
+  const code = await new Promise<string>((resolve, reject) => {
+    google.accounts.oauth2
+      .initCodeClient({
+        client_id: clientId,
+        scope: SCOPES,
+        ux_mode: 'popup',
+        callback: (r) => (r.code ? resolve(r.code) : reject(new Error(r.error_description || r.error || 'Login blev afbrudt'))),
+        error_callback: (e) => reject(new Error(e.type === 'popup_closed' ? 'Login blev lukket' : e.message || 'Login fejlede')),
+      })
+      .requestCode()
+  })
+  const { data, error } = await supabase.functions.invoke(FN, { body: { action: 'connect', code } })
+  if (error || !data?.access_token) return null
+  updateGoogleSettings({ server: !!data.stored || !!state.settings.server })
+  saveToken(data.access_token, data.expires_in)
+  return data.access_token as string
+}
+
+/** Slå varig adgang til for en, der allerede er forbundet. Skal kaldes fra et klik */
+export async function enableServerSync(): Promise<boolean> {
+  set({ error: null })
+  try {
+    const google = await loadGis()
+    return !!(await connectViaServer(google))
+  } catch (e) {
+    set({ error: (e as Error).message })
+    return false
+  }
+}
+
 /** Henter en adgangsnøgle. Skal kaldes fra et klik første gang, ellers blokerer browseren pop-uppen. */
 async function getToken(interactive: boolean): Promise<string> {
   if (tokenValid()) return state.token!.value
+  const fromServer = await serverToken()
+  if (fromServer) return fromServer
   if (!interactive) throw new NeedsLogin()
   if (!clientId) throw new Error('Google er ikke sat op endnu (mangler Client ID).')
   const google = await loadGis()
+  // Med login i husstanden: lad serveren gemme en varig nøgle. Virker det ikke, bruges det almindelige login
+  if (!state.settings.server) {
+    const viaServer = await connectViaServer(google).catch((e: Error) => {
+      if (/lukket|afbrudt/.test(e.message)) throw e
+      return null
+    })
+    if (viaServer) return viaServer
+  }
   return new Promise((resolve, reject) => {
     const client = google.accounts.oauth2.initTokenClient({
       client_id: clientId,
@@ -254,7 +346,8 @@ export async function connectGoogle() {
 export function disconnectGoogle() {
   const t = state.token?.value
   if (t) window.google?.accounts.oauth2.revoke(t)
-  set({ token: null, busy: {}, error: null, settings: { ...state.settings, connected: false, lastSync: undefined } })
+  if (state.settings.server && supabase) supabase.functions.invoke(FN, { body: { action: 'disconnect' } }).catch(() => {})
+  set({ token: null, busy: {}, error: null, settings: { ...state.settings, connected: false, lastSync: undefined, server: false } })
 }
 
 export async function listCalendars(): Promise<CalendarListItem[]> {
