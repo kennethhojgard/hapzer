@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useData, addShoppingItem, removeShoppingItem, setStapleEdits, resetStaples, staplesOf } from '../store'
 import { cap, parseIngredientLine } from '../lib/ingredients'
-import { STAPLE_GROUPS, householdWho, removedStaples, stapleAisle, stapleEdits, stapleName, type StapleGroup } from '../lib/staples'
+import { STAPLE_GROUPS, householdWho, removedStaples, stapleAisle, stapleEdits, stapleIcon, stapleName, type StapleGroup } from '../lib/staples'
 import { Icon } from './Icon'
 import { IngredientIcon } from './IngredientIcon'
 import { ingredientIcon } from '../lib/ingredientIcons'
@@ -69,10 +69,18 @@ export function StaplesCard() {
   const chip = (st: Staple) => {
     const on = listed.has(stapleName(st.line))
     const name = parseIngredientLine(st.line).name
-    const icon = ingredientIcon(name)
+    const own = stapleIcon(name)
+    const food = (st.group ?? 'mad') === 'mad'
+    const icon = own ?? (food ? ingredientIcon(name) : undefined)
     return (
       <button key={st.line} className={`fridge-item${on ? '' : ' add'}${icon ? '' : ' no-icon'}`} onClick={() => toggle(st)} aria-pressed={on}>
-        {icon && <IngredientIcon name={name} size="small" />}
+        {own ? (
+          <span className="ing-icon small" aria-hidden="true">
+            <img src={own} alt="" loading="lazy" decoding="async" />
+          </span>
+        ) : (
+          icon && <IngredientIcon name={name} size="small" />
+        )}
         <span>{cap(name)}</span>
         <Icon name={on ? 'check' : 'plus'} size={14} />
       </button>
