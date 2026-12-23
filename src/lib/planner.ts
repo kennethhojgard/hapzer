@@ -174,17 +174,19 @@ export function planWeek(input: PlanInput): PlanPick[] {
   }
   const budget = prefs.weeklyBudget
   // Åbnede pakker i ugen (fx 250 g smør, hvor der kun bruges 50 g): samlet forbrug pr. pakketype
-  const packUse = new Map<string, { need: number; sizes: number[] }>()
+  const packUse = new Map<string, { day: number; x: number }[]>()
+  const dayOf = (k: string) => Math.round(fromKey(k).getTime() / 864e5)
   const packsOf = (r: Recipe, s: number) =>
     r.ingredients.flatMap((i) => {
       if (i.leftover || !i.name.trim()) return []
       const n = packNeed(shopName(i.name).name, i.amount != null ? (i.amount * s) / (r.servings || 1) : undefined, i.unit)
-      return n ? [n] : []
+      // Kun friske varer bliver til spild: ris, pasta, smør og ost holder længe
+      return n?.keep ? [n] : []
     })
 
   // Hvad ligger der allerede i ugen
   const st: WeekState = { proteins: [], cuisines: [], ids: new Set(), cost: 0, fish: 0, veg: 0, red: 0, meals: 0, fresh: 0 }
-  const add = (r: Recipe, s: number) => {
+  const add = (r: Recipe, s: number, key: string) => {
     const p = proteinOf(r)
     st.ids.add(r.id)
     st.proteins.push(p)
@@ -196,9 +198,7 @@ export function planWeek(input: PlanInput): PlanPick[] {
     if (isRed(p)) st.red++
     if (taste && !taste.tried.has(r.id)) st.fresh++
     for (const n of packsOf(r, s)) {
-      const u = packUse.get(n.key) ?? { need: 0, sizes: n.sizes }
-      u.need += n.x
-      packUse.set(n.key, u)
+      packUse.set(n.key, [...(packUse.get(n.key) ?? []), { day: dayOf(key), x: n.x }])
     }
   }
   for (const k of dateKeys) {
@@ -206,7 +206,7 @@ export function planWeek(input: PlanInput): PlanPick[] {
     if (fill.has(k)) continue
     const r = m?.recipeId ? byId.get(m.recipeId) : undefined
     if (r) {
-      add(r, m!.servings || servings)
+      add(r, m!.servings || servings, k)
       frozenOf(r).forEach((f) => frozenLeft.delete(f.term))
     }
   }
@@ -262,13 +262,14 @@ export function planWeek(input: PlanInput): PlanPick[] {
       if (givesLeftovers.has(r.id) && remainingFill > 1 && leftoverDays < 2) s -= 5
       // Fryseren er et venteværelse: brug det der ligger der, og det ældste først
       for (const f of frozenOf(r)) if (frozenLeft.has(f.term)) s -= 9 + Math.min(6, f.days / 15)
-      // Madspild: brug gerne resten af en pakke, der allerede er åbnet i ugen,
+      // Madspild: brug gerne resten af en frisk pakke, der er åbnet få dage før eller efter,
       // og undgå at åbne en ny pakke, hvor det meste bliver til overs
       let waste = 0
+      const today = dayOf(key)
       for (const n of packsOf(r, servings)) {
-        const u = packUse.get(n.key)
-        const before = u ? packLeft(u.need, u.sizes) : 0
-        const after = packLeft((u?.need ?? 0) + n.x, n.sizes)
+        const near = (packUse.get(n.key) ?? []).filter((u) => Math.abs(u.day - today) <= (n.keep ?? 0)).reduce((sum, u) => sum + u.x, 0)
+        const before = packLeft(near, n.sizes)
+        const after = packLeft(near + n.x, n.sizes)
         waste += (after - before) / n.sizes[0]
       }
       s += Math.max(-8, Math.min(8, waste * WASTE_W))
@@ -335,7 +336,7 @@ export function planWeek(input: PlanInput): PlanPick[] {
     picks.push({ key, recipeId: best.id })
     vplan[key] = { recipeId: best.id, servings }
     if (best.ingredients.some((i) => i.leftover && leftoverCovered(i, key, vplan, byId))) leftoverDays++
-    add(best, servings)
+    add(best, servings, key)
     frozenOf(best).forEach((f) => frozenLeft.delete(f.term))
     prevProtein = proteinOf(best)
     prevCuisine = best.cuisine
