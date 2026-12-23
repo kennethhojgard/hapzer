@@ -140,3 +140,28 @@
 .ing-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit; text-align: center; cursor: pointer; min-width: 0; }
 .ing-tile strong { font-size: 13px; line-height: 1.2; color: var(--heading, var(--text)); overflow-wrap: normal; word-break: normal; }
 .ing-tile small { font-size: 12px; color: var(--muted); }
+
+/* Ingrediens-arket: faner og bokse i samme stil som Holdbarhed */
+.ing-tabs { margin: 4px 0 0; }
+.shelf-life + .shelf-life { margin-top: -6px; }
+.shelf-empty { margin: 0; color: var(--text); font-size: 14px; line-height: 1.4; }
+.shelf-life .season-best { font-size: 14px; margin: 0 0 10px; }
+.shelf-life .season-bar.short { height: 28px; }
+.shelf-life .season-bar:not([data-best]) { background: var(--surface, #fff); }
+.shelf-tile s.was { color: var(--muted); font-weight: 500; font-size: 13px; margin-right: 4px; }
+.ing-dishes-intro { margin: 0 0 10px; }
+.ing-more { margin-top: 12px; width: 100%; }
+.nutri-macros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.nutri-macro { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; background: var(--surface, #fff); border-radius: 12px; min-width: 0; text-align: center; }
+.nutri-macro strong { font-size: 18px; color: var(--heading, var(--text)); line-height: 1.2; }
+.nutri-macro small { font-size: 11px; color: var(--muted); line-height: 1.2; overflow-wrap: normal; word-break: normal; }
+.nutri-row { padding: 10px 12px; }
+.nutri-row + .nutri-row { border-top: 1px solid var(--line); }
+.nutri-row-top { display: flex; align-items: baseline; gap: 8px; }
+.nutri-row-top small { flex: 1; font-size: 14px; color: var(--text); }
+.nutri-row-top strong { font-size: 14px; color: var(--heading, var(--text)); }
+.nutri-pct { width: 44px; text-align: right; font-size: 13px; color: var(--muted); }
+.nutri-bar { display: block; height: 6px; margin-top: 6px; border-radius: 999px; background: var(--primary-soft); overflow: hidden; }
+.nutri-bar span { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
+.nutri-macro .unit { font-size: 12px; font-weight: 600; color: var(--muted); }
+.ing-tabs + .shelf-life, .ing-tabs + .ing-dishes-intro { margin-top: 0; }

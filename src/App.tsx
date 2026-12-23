@@ -128,7 +128,7 @@ function MainApp() {
       <BottomNav active={tab} onChange={go} badge={remaining} />
 
       {openId && !editing && (
-        <RecipeDetail key={`${openId}-${openServings ?? ""}`} id={openId} startServings={openServings} onClose={() => setOpenId(null)} onEdit={() => setEditing({ id: openId })} />
+        <RecipeDetail key={`${openId}-${openServings ?? ""}`} id={openId} startServings={openServings} onOpenRecipe={(rid) => openRecipe(rid)} onClose={() => setOpenId(null)} onEdit={() => setEditing({ id: openId })} />
       )}
       {editing && (
         <RecipeEditor
