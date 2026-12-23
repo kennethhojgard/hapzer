@@ -463,10 +463,21 @@ function RelationField({ p, set }: { p: Person; set: (patch: Partial<Person>) =>
 /** Madpakke: kun de dage, personen har madpakke med. Ingen dage = madordning, kantine eller hjemme */
 function Lunchbox({ p, set }: { p: Person; set: (patch: Partial<Person>) => void }) {
   const days = p.lunchbox ?? []
+  const today = new Date().toISOString().slice(0, 10)
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  // Gamle ferier ryddes væk, når personen gemmes næste gang
+  const off = (p.lunchOff ?? []).filter((o) => (o.to || o.from) >= today)
+  const add = () => {
+    if (!from) return
+    set({ lunchOff: [...off, { from, to: to && to >= from ? to : from }].sort((a, b) => a.from.localeCompare(b.from)) })
+    setFrom('')
+    setTo('')
+  }
   return (
     <section className="person-card">
       <h3>Frokost hjemmefra</h3>
-      <p className="hint">Madpakke eller hjemmearbejde. Varerne kommer med på indkøbslisten.</p>
+      <p className="hint">Madpakke eller hjemmearbejde. Varerne kommer med på indkøbslisten. Helligdage springes over af sig selv.</p>
       <div className="day-chips">
         {LUNCH_DAYS.map(([d, l]) => (
           <button key={d} className={`chip${days.includes(d) ? ' on' : ''}`} onClick={() => set({ lunchbox: days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort() })}>
@@ -474,6 +485,36 @@ function Lunchbox({ p, set }: { p: Person; set: (patch: Partial<Person>) => void
           </button>
         ))}
       </div>
+      {days.length > 0 && (
+        <>
+          <p className="group-title">Ferie og fridage</p>
+          {off.length > 0 && (
+            <div className="chip-row">
+              {off.map((o) => (
+                <button
+                  key={o.from + o.to}
+                  className="chip active-filter"
+                  aria-label={`Fjern ferie ${offLabel(o)}`}
+                  onClick={() => set({ lunchOff: off.filter((x) => x !== o) })}
+                >
+                  {offLabel(o)} <Icon name="close" size={12} />
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="lunch-off">
+            <DateField min={today} value={from} onChange={(v) => { setFrom(v); if (to && to < v) setTo('') }} placeholder="Første fridag" />
+            <DateField min={from || today} value={to} onChange={setTo} placeholder="Sidste fridag (valgfri)" clearable />
+          </div>
+          <button className="btn secondary" disabled={!from} onClick={add}>
+            <Icon name="plus" size={16} /> Tilføj ferie
+          </button>
+        </>
+      )}
     </section>
   )
 }
+
+const MONTHS = ['jan.', 'feb.', 'mar.', 'apr.', 'maj', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.']
+const shortDate = (k: string) => `${Number(k.slice(8, 10))}. ${MONTHS[Number(k.slice(5, 7)) - 1]}`
+const offLabel = (o: { from: string; to: string }) => (o.to && o.to !== o.from ? `${shortDate(o.from)} – ${shortDate(o.to)}` : shortDate(o.from))

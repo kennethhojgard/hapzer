@@ -106,6 +106,8 @@ export interface Person {
   favoriteRecipes?: string[]
   /** Ugedage med frokost fra husstandens køkken: madpakke eller hjemmearbejde (1 = mandag … 5 = fredag). Tom = madordning eller kantine */
   lunchbox?: number[]
+  /** Ferier og fridage uden frokost hjemmefra (YYYY-MM-DD, til og med). Helligdage springes altid over */
+  lunchOff?: { from: string; to: string }[]
   /** Ven eller familie uden for husstanden. Spiser kun med, når de er valgt på dagen */
   friend?: boolean
   /** Fx mormor eller nabo. Kun for venner og familie, deles ikke med vennen */
