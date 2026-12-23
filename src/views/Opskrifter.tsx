@@ -4,13 +4,12 @@ import { isLeftoverDish } from '../lib/leftovers'
 import { Icon } from '../components/Icon'
 import { TopBanner } from '../components/TopBanner'
 import { RecipeBrowser } from '../components/RecipeBrowser'
-import { CuisineExplorer } from '../components/CuisineExplorer'
+import { IngredientExplorer } from '../components/IngredientExplorer'
 import { SeasonOverview } from '../components/SeasonOverview'
 
 export function Opskrifter({ onOpenRecipe, onNewRecipe }: { onOpenRecipe: (id: string) => void; onNewRecipe: () => void }) {
   const count = useRecipes().filter((r) => !isLeftoverDish(r)).length
-  const [mode, setMode] = useState<'retter' | 'saeson' | 'koekkener'>(location.hash === '#opskrifter/saeson' ? 'saeson' : 'retter')
-  const [cuisine, setCuisine] = useState<string | null>(null)
+  const [mode, setMode] = useState<'retter' | 'saeson' | 'raavarer'>(location.hash === '#opskrifter/saeson' ? 'saeson' : 'retter')
   return (
     <section className="view">
       <TopBanner
@@ -31,22 +30,16 @@ export function Opskrifter({ onOpenRecipe, onNewRecipe }: { onOpenRecipe: (id: s
         <button className={mode === 'saeson' ? 'on' : ''} onClick={() => setMode('saeson')}>
           Sæson
         </button>
-        <button className={mode === 'koekkener' ? 'on' : ''} onClick={() => setMode('koekkener')}>
-          Køkkener
+        <button className={mode === 'raavarer' ? 'on' : ''} onClick={() => setMode('raavarer')}>
+          Råvarer
         </button>
       </div>
       {mode === 'saeson' ? (
         <SeasonOverview onOpenRecipe={onOpenRecipe} />
-      ) : mode === 'koekkener' ? (
-        <CuisineExplorer
-          onOpenRecipe={onOpenRecipe}
-          onPickCuisine={(c) => {
-            setCuisine(c)
-            setMode('retter')
-          }}
-        />
+      ) : mode === 'raavarer' ? (
+        <IngredientExplorer onOpenRecipe={onOpenRecipe} />
       ) : (
-        <RecipeBrowser key={cuisine ?? ''} onOpenRecipe={onOpenRecipe} cuisine={cuisine} />
+        <RecipeBrowser onOpenRecipe={onOpenRecipe} />
       )}
     </section>
   )
