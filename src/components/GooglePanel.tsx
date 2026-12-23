@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { askConfirm } from './Dialog'
 import { BirthdayList } from './BirthdayList'
 import {
+  enableServerSync,
   connectGoogle,
   disconnectGoogle,
   googleConfigured,
@@ -140,6 +141,19 @@ export function GooglePanel() {
         <input type="checkbox" checked={s.autoSync} onChange={(e) => updateGoogleSettings({ autoSync: e.target.checked })} />
         Opdatér kalenderen automatisk, når madplanen ændres
       </label>
+      {s.server ? (
+        <p className="hint">Appen holder selv forbindelsen til Google. Kalenderen læses, når appen åbnes, og hvert kvarter.</p>
+      ) : (
+        <div className="field-stack">
+          <p className="hint">Lige nu skal du logge ind med Google hver time. Slå det til, så holder appen selv forbindelsen.</p>
+          <button
+            className="btn secondary align-start"
+            onClick={() => void enableServerSync().then((ok) => setMsg(ok ? '' : 'Det lykkedes ikke. Er du logget ind i husstanden, og er opsætningen i Supabase lavet?'))}
+          >
+            Hold kalenderen opdateret automatisk
+          </button>
+        </div>
+      )}
 
       <BirthdayList />
 
