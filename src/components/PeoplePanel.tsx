@@ -81,7 +81,7 @@ const personNotes = (p: Person, household?: Person[]) =>
     ageLabel(p.birthDate),
     p.activity && p.activity !== 'normal' ? activityLabels[p.activity].toLowerCase() : '',
     ...(p.allergens ?? []).map(allergenLabel),
-    p.lunchbox?.length ? 'madpakke' : '',
+    p.lunchbox?.length ? 'frokost hjemmefra' : '',
     ...(p.dislikes ?? []).map((d) => `ikke ${dislikeById(d)?.label.toLowerCase() ?? d}`),
   ].filter(Boolean)
 
@@ -459,8 +459,8 @@ function Lunchbox({ p, set }: { p: Person; set: (patch: Partial<Person>) => void
   const days = p.lunchbox ?? []
   return (
     <>
-      <h3>Madpakke</h3>
-      <p className="hint">Vælg de dage, {p.name || 'personen'} skal have madpakke med. Spring over ved madordning eller kantine. Rugbrød, pålæg, frugt og gulerødder kommer så med på indkøbslisten.</p>
+      <h3>Frokost hjemmefra</h3>
+      <p className="hint">Vælg de dage, {p.name || 'personen'} spiser frokost fra jeres køkken: madpakke eller hjemmearbejdsdag. Spring over ved madordning eller kantine. Rugbrød, pålæg, frugt og gulerødder kommer så med på indkøbslisten.</p>
       <div className="chip-row">
         {LUNCH_DAYS.map(([d, l]) => (
           <button key={d} className={`chip${days.includes(d) ? ' on' : ''}`} onClick={() => set({ lunchbox: days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort() })}>

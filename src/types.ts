@@ -104,7 +104,7 @@ export interface Person {
   dislikes?: string[]
   /** Livretter (opskrift-id'er). Vælges automatisk på personens fødselsdag */
   favoriteRecipes?: string[]
-  /** Ugedage med madpakke (1 = mandag … 5 = fredag). Tom = madordning, kantine eller hjemme */
+  /** Ugedage med frokost fra husstandens køkken: madpakke eller hjemmearbejde (1 = mandag … 5 = fredag). Tom = madordning eller kantine */
   lunchbox?: number[]
   /** Ven eller familie uden for husstanden. Spiser kun med, når de er valgt på dagen */
   friend?: boolean
