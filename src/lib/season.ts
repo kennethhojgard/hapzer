@@ -178,3 +178,9 @@ export function seasonItems(month: number): { label: string; months: number[]; t
     .map(([k, m]) => ({ label: k, months: m, tag: m.length >= 12 ? undefined : !m.includes(prev) ? ('Ny' as const) : !m.includes(next) ? ('Sidste chance' as const) : undefined }))
     .sort((a, b) => (a.tag === 'Ny' ? -1 : 0) - (b.tag === 'Ny' ? -1 : 0) || a.label.localeCompare(b.label, 'da'))
 }
+
+/** Månederne (1-12) hvor en råvare er i dansk sæson, eller undefined hvis den ikke følger sæsonen */
+export const ingredientSeason = (name: string): { label: string; months: number[] } | undefined => {
+  const hit = seasonOf(name)
+  return hit ? { label: hit[0], months: hit[1] } : undefined
+}

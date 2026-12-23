@@ -40,7 +40,7 @@ const healthText = {
 
 /** shared: opskriften er åbnet fra et delt link af en, der ikke er logget ind. Kun visning */
 /** startServings: portioner fra dagen i Kalenderen, så mængderne passer til dem, der spiser med */
-export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings }: { id: string; onClose: () => void; onEdit: () => void; shared?: boolean; onTry?: () => void; startServings?: number }) {
+export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings, onOpenRecipe }: { id: string; onClose: () => void; onEdit: () => void; shared?: boolean; onTry?: () => void; startServings?: number; onOpenRecipe?: (id: string) => void }) {
   const recipe = useRecipe(id)
   const defaultServings = useData((d) => d.settings.defaultServings)
   const people = useData((d) => d.settings.people)
@@ -204,7 +204,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
       {timeInfo && <TimeInfoSheet recipe={recipe} all={all} onClose={() => setTimeInfo(false)} />}
       {sharing && <ShareRecipeSheet recipe={recipe} text={recipeText(recipe, factor, portionText, story)} onClose={() => setSharing(false)} />}
       {portionInfo && <PortionInfoSheet recipe={recipe} onClose={() => setPortionInfo(false)} />}
-      {info && <IngredientInfoSheet ingredient={info} onClose={() => setInfo(null)} />}
+      {info && <IngredientInfoSheet ingredient={info} recipeId={recipe.id} onOpenRecipe={shared ? undefined : onOpenRecipe} onClose={() => setInfo(null)} />}
       {!shared && (
         <button className="btn ghost full" onClick={addToList}>
           <Icon name="indkob" size={18} /> Læg på indkøbslisten
