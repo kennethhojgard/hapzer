@@ -290,7 +290,8 @@ export function planWeek(input: PlanInput): PlanPick[] {
       if (isSea(p)) s -= urgency(needFish)
       if (p === 'vegetar') s -= urgency(needVeg)
       if (isRed(p)) s += redLeft <= 0 ? 14 : 0
-      s -= (healthOf(r) - 2) * (1 + prefs.healthFocus * 1.5)
+      // Cheat day: sundheden holder fri den dag
+      if (theme !== 'cheat') s -= (healthOf(r) - 2) * (1 + prefs.healthFocus * 1.5)
       // Årstid
       s -= season.score * 4
       if (season.seasonalDish) s -= 4
@@ -307,7 +308,8 @@ export function planWeek(input: PlanInput): PlanPick[] {
       if (holiday) s += r.tags.includes(holiday.tag) ? -40 : 0
       else if (budget > 0 && target > 0) {
         const over = (cost - target) / target
-        s += over > 0 ? over * 8 : over * 2
+        // Luksusdag: budgettet må strækkes, så dyre retter straffes langt mindre
+        s += over > 0 ? over * (theme === 'luksus' ? 1.5 : 8) : over * 2
       }
       // Tilbud
       const saved = recipeCost(r).saved
