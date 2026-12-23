@@ -7,7 +7,7 @@ import { IngredientIcon } from './IngredientIcon'
 import { cap } from '../lib/ingredients'
 
 // Det, de fleste har i fryseren
-const QUICK = ['hakket oksekød', 'kyllingebryst', 'kyllingelår', 'laks', 'torsk', 'ærter', 'spinat', 'majs', 'rugbrød', 'boller', 'blåbær', 'hindbær']
+const QUICK = ['hakket oksekød', 'hakket svinekød', 'kyllingebryst', 'kyllingelår', 'hel kylling', 'flæskesteg', 'svinemørbrad', 'oksebov', 'lammekølle', 'medister', 'frikadeller', 'pølser', 'laks', 'torsk', 'rejer', 'ærter', 'spinat', 'majs', 'rugbrød', 'boller', 'blåbær', 'hindbær']
 
 const NONE: FreezerItem[] = []
 const today = () => new Date().toLocaleDateString('sv-SE')
@@ -30,8 +30,10 @@ export function FreezerCard() {
     setText('')
   }
   const addWord = (w: string) => setFreezer([...items, { line: cap(w), added: today() }])
-  const have = new Set(items.map((it) => freezerTerm(it.line) || it.line.toLowerCase()))
-  const suggestions = QUICK.filter((w) => !have.has(w)).slice(0, items.length ? 6 : 12)
+  const have = new Set(items.flatMap((it) => [freezerTerm(it.line), it.line.toLowerCase()].filter(Boolean)))
+  const [all, setAll] = useState(false)
+  const missing = QUICK.filter((w) => !have.has(w))
+  const suggestions = all ? missing : missing.slice(0, items.length ? 6 : 12)
   const remove = (it: FreezerItem) => setFreezer(items.filter((x) => x !== it))
 
   return (
@@ -80,6 +82,11 @@ export function FreezerCard() {
                 <Icon name="plus" size={14} />
               </button>
             ))}
+            {missing.length > suggestions.length && (
+              <button className="text-btn" onClick={() => setAll(true)}>
+                Vis flere ({missing.length - suggestions.length})
+              </button>
+            )}
           </div>
         </>
       )}
