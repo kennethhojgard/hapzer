@@ -943,6 +943,7 @@ input[type='checkbox']:focus-visible { outline: 2px solid var(--primary); outlin
 .theme-day.on { background: var(--primary-soft); border-color: var(--primary); }
 .theme-day.on .theme-day-value { font-weight: 600; min-width: 0; text-align: right; color: var(--muted); }
 .theme-options { display: flex; flex-direction: column; gap: 8px; }
+.theme-group-title { margin: 10px 0 0; font-family: var(--font-heading); font-size: 15px; font-weight: 700; color: var(--heading); }
 .theme-option { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .theme-option.on { border-color: var(--primary); background: var(--primary-soft); }
 .theme-option-emoji { font-size: 22px; width: 40px; text-align: center; flex: none; display: flex; justify-content: center; }
