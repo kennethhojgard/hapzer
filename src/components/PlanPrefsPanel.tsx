@@ -4,9 +4,9 @@ import { prefsOf } from '../lib/planner'
 import type { PlanPrefs } from '../types'
 import { Icon } from './Icon'
 import { organicLabels } from '../lib/organic'
-import { THEMES, themeOf, type ThemeId } from '../lib/themes'
+import { THEMES, THEME_GROUPS, themeOf, type ThemeId } from '../lib/themes'
 import { Sheet } from './Sheet'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 
 const DAYS: [number, string][] = [
   [1, 'Mandag'],
@@ -97,14 +97,19 @@ export function PlanPrefsPanel() {
                 <small>Madplanen vælger frit</small>
               </span>
             </button>
-            {THEMES.map((t) => (
-              <button key={t.id} className={`theme-option${themeDays[pickDay] === t.id ? ' on' : ''}`} onClick={() => setTheme(pickDay, t.id)}>
-                <span className="theme-option-emoji"><ThemeIcon id={t.id} /></span>
-                <span>
-                  <strong>{t.label}</strong>
-                  <small>{t.hint}</small>
-                </span>
-              </button>
+            {THEME_GROUPS.map((g) => (
+              <Fragment key={g.id}>
+                <h3 className="theme-group-title">{g.label}</h3>
+                {THEMES.filter((t) => t.group === g.id).map((t) => (
+                  <button key={t.id} className={`theme-option${themeDays[pickDay] === t.id ? ' on' : ''}`} onClick={() => setTheme(pickDay, t.id)}>
+                    <span className="theme-option-emoji"><ThemeIcon id={t.id} /></span>
+                    <span>
+                      <strong>{t.label}</strong>
+                      <small>{t.hint}</small>
+                    </span>
+                  </button>
+                ))}
+              </Fragment>
             ))}
           </div>
         </Sheet>

@@ -3,23 +3,33 @@ import { healthOf, isSea, proteinOf } from './planner'
 import { recipeCost } from './prices'
 
 /** Faste temadage i madplanen, fx fiskefredag eller kødløs mandag */
-export type ThemeId = 'fisk' | 'vegetar' | 'kylling' | 'suppe' | 'pasta' | 'sund' | 'hygge' | 'hurtig' | 'cheat' | 'luksus'
+export type ThemeId = 'fisk' | 'vegetar' | 'kylling' | 'okse' | 'svin' | 'lam' | 'suppe' | 'pasta' | 'sund' | 'hygge' | 'hurtig' | 'cheat' | 'luksus'
 
 /**
- * Temaer og ret-typer er den samme liste: temadage i madplanen og "Type" i filteret i Opskrifter.
+ * Temaer og filtre er den samme liste: temadage i madplanen og "Protein"/"Type" i filteret i Opskrifter.
+ * Inden for en gruppe er det enten-eller, mellem grupperne skal begge passe.
  * icon = tegnet ikon (sti under public/, uden .webp). Mangler det, bruges emoji.
  */
-export const THEMES: { id: ThemeId; label: string; emoji: string; icon?: string; hint: string }[] = [
-  { id: 'fisk', label: 'Fisk', emoji: '🐟', icon: 'ingredients/torsk', hint: 'Fisk eller skaldyr' },
-  { id: 'vegetar', label: 'Kødløs', emoji: '🥕', icon: 'ingredients/broccoli', hint: 'Vegetarretter' },
-  { id: 'kylling', label: 'Kylling', emoji: '🍗', icon: 'ingredients/kyllingelaar', hint: 'Kylling og andet fjerkræ' },
-  { id: 'suppe', label: 'Suppe', emoji: '🍲', hint: 'Supper og gryder med ske', icon: 'themes/suppe' },
-  { id: 'pasta', label: 'Pasta', emoji: '🍝', icon: 'ingredients/spaghetti', hint: 'Pasta, lasagne og gnocchi' },
-  { id: 'sund', label: 'Let og sund', emoji: '🥗', icon: 'ingredients/salat', hint: 'Lette retter med masser af grønt' },
-  { id: 'hygge', label: 'Hyggemad', emoji: '🍕', hint: 'Pizza, burger, tacos og andet hyggemad', icon: 'themes/hygge' },
-  { id: 'hurtig', label: 'Hurtig mad', emoji: '⏱️', hint: 'Retter på højst 25 minutter', icon: 'themes/hurtig' },
-  { id: 'cheat', label: 'Cheat day', emoji: '🍟', icon: 'ingredients/pommes-frites', hint: 'Fed og lækker mad, sundheden holder fri' },
-  { id: 'luksus', label: 'Luksus', emoji: '🥂', hint: 'Fine retter, hvor budgettet må strækkes', icon: 'themes/luksus' },
+export type ThemeGroup = 'protein' | 'type'
+export const THEME_GROUPS: { id: ThemeGroup; label: string }[] = [
+  { id: 'protein', label: 'Protein' },
+  { id: 'type', label: 'Type' },
+]
+
+export const THEMES: { id: ThemeId; group: ThemeGroup; label: string; emoji: string; icon?: string; hint: string }[] = [
+  { id: 'fisk', group: 'protein', label: 'Fisk', emoji: '🐟', icon: 'ingredients/torsk', hint: 'Fisk eller skaldyr' },
+  { id: 'vegetar', group: 'protein', label: 'Vegetar', emoji: '🥕', icon: 'ingredients/broccoli', hint: 'Uden kød og fisk' },
+  { id: 'kylling', group: 'protein', label: 'Kylling', emoji: '🍗', icon: 'ingredients/kyllingelaar', hint: 'Kylling og andet fjerkræ' },
+  { id: 'okse', group: 'protein', label: 'Okse', emoji: '🥩', icon: 'ingredients/oksekoed', hint: 'Okse- og kalvekød' },
+  { id: 'svin', group: 'protein', label: 'Svin', emoji: '🥓', icon: 'ingredients/svinekoed', hint: 'Svinekød' },
+  { id: 'lam', group: 'protein', label: 'Lam', emoji: '🍖', icon: 'ingredients/lammekoed', hint: 'Lammekød' },
+  { id: 'suppe', group: 'type', label: 'Suppe', emoji: '🍲', hint: 'Supper og gryder med ske', icon: 'themes/suppe' },
+  { id: 'pasta', group: 'type', label: 'Pasta', emoji: '🍝', icon: 'ingredients/spaghetti', hint: 'Pasta, lasagne og gnocchi' },
+  { id: 'sund', group: 'type', label: 'Let og sund', emoji: '🥗', icon: 'ingredients/salat', hint: 'Lette retter med masser af grønt' },
+  { id: 'hygge', group: 'type', label: 'Hyggemad', emoji: '🍕', hint: 'Pizza, burger, tacos og andet hyggemad', icon: 'themes/hygge' },
+  { id: 'hurtig', group: 'type', label: 'Hurtig mad', emoji: '⏱️', hint: 'Retter på højst 25 minutter', icon: 'themes/hurtig' },
+  { id: 'cheat', group: 'type', label: 'Cheat day', emoji: '🍟', icon: 'ingredients/pommes-frites', hint: 'Fed og lækker mad, sundheden holder fri' },
+  { id: 'luksus', group: 'type', label: 'Luksus', emoji: '🥂', hint: 'Fine retter, hvor budgettet må strækkes', icon: 'themes/luksus' },
 ]
 
 export const themeOf = (id?: string) => THEMES.find((t) => t.id === id)
@@ -38,7 +48,10 @@ export function fitsTheme(r: Recipe, id: ThemeId, minutes = r.timeMinutes ?? 0):
     case 'vegetar':
       return proteinOf(r) === 'vegetar'
     case 'kylling':
-      return proteinOf(r) === 'kylling'
+    case 'okse':
+    case 'svin':
+    case 'lam':
+      return proteinOf(r) === id
     case 'suppe':
       return /suppe|chowder|ramen|pho\b|bouillabaisse|minestrone|gazpacho/.test(title)
     case 'pasta':
