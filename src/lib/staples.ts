@@ -72,6 +72,30 @@ const LEGACY_DEFAULT = ['mælk', 'rugbrød', 'franskbrød', 'smør', 'æg', 'ost
 
 export const stapleName = (line: string) => parseIngredientLine(line).name.toLowerCase()
 
+/**
+ * Egne tegnede ikoner til basisvarer (public/staples/<slug>.webp). Ikke-madvarer bruger kun disse,
+ * så fx "svampe" (rengøring) ikke får champignon-ikonet. Navn → slug.
+ */
+const STAPLE_ICONS: Record<string, string> = {
+  toiletpapir: 'toiletpapir',
+  tandpasta: 'tandpasta',
+  tandbørster: 'tandboerster',
+  shampoo: 'shampoo',
+  balsam: 'balsam',
+  håndsæbe: 'haandsaebe',
+  bodyshampoo: 'bodyshampoo',
+  deodorant: 'deodorant',
+  bomuldspinde: 'bomuldspinde',
+  plastre: 'plastre',
+  tamponer: 'tamponer',
+  bind: 'bind',
+  trusseindlæg: 'trusseindlaeg',
+}
+export const stapleIcon = (name: string): string | undefined => {
+  const slug = STAPLE_ICONS[name.toLowerCase()]
+  return slug ? `${import.meta.env.BASE_URL}staples/${slug}.webp` : undefined
+}
+
 /** Hvem bor i husstanden: kvinder (12-55 år), baby (under 3) og børn (3-12) */
 export function householdWho(people: Person[] | undefined, on = new Date()): Set<StapleWho> {
   const out = new Set<StapleWho>()
