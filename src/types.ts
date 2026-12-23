@@ -1,3 +1,4 @@
+import type { ThemeId } from './lib/themes'
 export type Aisle =
   | 'frugt-groent'
   | 'koed-fisk'
@@ -278,6 +279,8 @@ export interface PlanPrefs {
   newPerWeek: number
   /** Økologi: 0 = ligeglad, 1 = det vigtigste, 2 = mest muligt */
   organic?: 0 | 1 | 2
+  /** Faste temadage: ugedag (0 = søndag) → tema, fx fiskefredag */
+  themeDays?: Partial<Record<number, ThemeId>>
 }
 
 export interface AppData {

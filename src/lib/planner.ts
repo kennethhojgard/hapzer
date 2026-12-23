@@ -8,6 +8,7 @@ import { packLeft, packNeed } from './buyable'
 import { shopName } from './ingredients'
 import type { Taste } from './taste'
 import { holidayName } from './holidays'
+import { fitsTheme } from './themes'
 
 export const defaultPrefs: PlanPrefs = {
   weeklyBudget: 600,
@@ -237,6 +238,7 @@ export function planWeek(input: PlanInput): PlanPick[] {
     const weekend = dow === 5 || dow === 6
     const holiday = holidayOf(key)
     const busy = !holiday && (busyDays?.has(key) ?? false)
+    const theme = holiday ? undefined : prefs.themeDays?.[dow]
     const maxMin = holiday ? 600 : busy ? Math.min(25, prefs.weekdayMaxMinutes) : weekend || dow === 0 || holidayName(key) ? 240 : prefs.weekdayMaxMinutes
 
     // Hvad mangler vi stadig for at nå ugens mål
@@ -299,6 +301,8 @@ export function planWeek(input: PlanInput): PlanPick[] {
       if (weekend && min > 60) s -= 1.5
       if (dow === 5 && r.tags.includes('fredag')) s -= 3
       if (busy && min <= 25) s -= 3
+      // Faste temadage, fx fiskefredag. Helligdage går forud
+      if (theme && fitsTheme(r, theme, min)) s -= 25
       // Budget: dyrere end hvad der er råd til giver strafpoint, billigere en lille bonus
       if (holiday) s += r.tags.includes(holiday.tag) ? -40 : 0
       else if (budget > 0 && target > 0) {
