@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useData, addShoppingItem, removeShoppingItem, setStapleEdits, resetStaples, staplesOf } from '../store'
-import { cap, parseIngredientLine } from '../lib/ingredients'
+import { cap, guessAisle, parseIngredientLine } from '../lib/ingredients'
 import { STAPLE_GROUPS, householdWho, removedStaples, stapleAisle, stapleEdits, stapleIcon, stapleName, type StapleGroup } from '../lib/staples'
 import { Icon } from './Icon'
 import { IngredientIcon } from './IngredientIcon'
@@ -21,6 +21,7 @@ export function StaplesCard() {
   const removed = removedStaples(settings)
   const who = householdWho(settings.people)
   const [edit, setEdit] = useState(false)
+  const [q, setQ] = useState('')
   const listed = new Map(items.filter((i) => !i.checked).map((i) => [i.name.toLowerCase(), i.id]))
 
   const toggle = (st: Staple) => {
@@ -44,6 +45,20 @@ export function StaplesCard() {
     const t = line.trim()
     if (!t || staples.some((x) => stapleName(x.line) === stapleName(t))) return
     setStapleEdits({ staplesAdded: [...edits.added, { line: t, group, sub }], staplesRemoved: edits.removed.filter((n) => n !== stapleName(t)) })
+  }
+
+  // Søgning på tværs af alle grupper (kun varer, husstanden kan se)
+  const visible = staples.filter((x) => {
+    const sub = STAPLE_GROUPS.find((g) => g.id === (x.group ?? 'mad'))?.subs.find((y) => y.id === (x.sub ?? 'andet'))
+    return !sub?.who || who.has(sub.who)
+  })
+  const term = q.trim().toLowerCase()
+  const hits = term ? visible.filter((x) => stapleName(x.line).includes(term)) : []
+  const addFree = () => {
+    const ing = parseIngredientLine(q.trim())
+    if (!ing.name || listed.has(ing.name.toLowerCase())) return
+    addShoppingItem({ name: ing.name, amount: ing.amount, unit: ing.unit, aisle: guessAisle(ing.name) })
+    setQ('')
   }
 
   const onListCount = (list: Staple[]) => list.filter((x) => listed.has(stapleName(x.line))).length
@@ -100,7 +115,46 @@ export function StaplesCard() {
           ? 'Fjern det, I ikke ser som basisvarer, og tilføj jeres egne. "Hver gang" lægger varen på listen, hver gang den hentes fra madplanen.'
           : 'Tryk på det, I mangler, så kommer det på indkøbslisten. Grøn = på listen.'}
       </p>
-      {STAPLE_GROUPS.map((g) => {
+      {!edit && (
+        <form
+          className="search-box staple-search"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (hits.length === 1) {
+              if (!listed.has(stapleName(hits[0].line))) toggle(hits[0])
+              setQ('')
+            } else if (!hits.length) addFree()
+          }}
+        >
+          <Icon name="sog" size={20} />
+          <input placeholder="Søg i basisvarer" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Søg i basisvarer" enterKeyHint="search" />
+          {q && (
+            <button type="button" className="icon-btn small subtle" onClick={() => setQ('')} aria-label="Ryd søgning">
+              <Icon name="close" size={16} />
+            </button>
+          )}
+        </form>
+      )}
+      {!edit && term && (
+        <div className="staple-hits">
+          {hits.length > 0 ? (
+            <div className="fridge-items staple-chips">{hits.map(chip)}</div>
+          ) : (
+            <>
+              <p className="hint">Ingen basisvare hedder "{q.trim()}".</p>
+              {listed.has(parseIngredientLine(q.trim()).name.toLowerCase()) ? (
+                <p className="hint">Den står allerede på indkøbslisten.</p>
+              ) : (
+                <button className="btn secondary full" onClick={addFree}>
+                  <Icon name="plus" size={18} /> Sæt {cap(parseIngredientLine(q.trim()).name)} på listen
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      )}
+      {!(term && !edit) && STAPLE_GROUPS.map((g) => {
         const inGroup = staples.filter((x) => (x.group ?? 'mad') === g.id)
         const subs = g.subs.filter((sub) => !sub.who || who.has(sub.who))
         const n = onListCount(inGroup)
