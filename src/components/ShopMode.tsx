@@ -3,7 +3,7 @@ import { clearChecked, toggleShoppingItem, useData } from '../store'
 import { aisleLabels, aisleOrder, cap, formatBuyAmount } from '../lib/ingredients'
 import { packFor } from '../lib/buyable'
 import { wantsOrganic } from '../lib/organic'
-import { atHome, loadFridge } from '../lib/fridge'
+import { atHome, loadHome } from '../lib/fridge'
 import { displayName, useSync } from '../sync/sync'
 import { IngredientIcon } from './IngredientIcon'
 import { Icon } from './Icon'
@@ -46,7 +46,7 @@ export function ShopMode({ onClose, onReceipt }: { onClose: () => void; onReceip
   const items = useData((d) => d.shopping)
   const organic = useData((d) => d.settings.planPrefs?.organic)
   const freezer = useData((d) => d.settings.freezer)
-  const [fridge] = useState(loadFridge)
+  const [fridge] = useState(loadHome)
   const { session } = useSync()
   const me = session ? displayName(session) : undefined
   const [undo, setUndo] = useState<{ id: string; name: string } | null>(null)

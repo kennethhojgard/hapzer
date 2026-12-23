@@ -41,6 +41,19 @@ export const loadFridge = (): string[] => {
   }
 }
 
+/** Det, I har skrevet under "I skabet": ris, pasta, dåser og det tørre (kun på denne telefon) */
+export const CUPBOARD_KEY = 'hapzer:cupboard'
+export const loadCupboard = (): string[] => {
+  try {
+    const v = JSON.parse(localStorage.getItem(CUPBOARD_KEY) ?? '[]')
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
+/** Køleskab + skab: alt det, I har skrevet, I har derhjemme (fryseren står for sig) */
+export const loadHome = (): string[] => [...new Set([...loadFridge(), ...loadCupboard()])]
+
 /** Står varen på indkøbslisten allerede i køleskabet eller fryseren? Kun en påmindelse, styrer ikke madplanen */
 export const atHome = (name: string, fridge: string[], freezer: FreezerItem[] | undefined): 'køl' | 'fryser' | undefined => {
   const n = shopName(name).name || name
