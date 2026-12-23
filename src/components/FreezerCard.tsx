@@ -3,6 +3,11 @@ import type { FreezerItem } from '../types'
 import { useData, setFreezer } from '../store'
 import { freezerTerm } from '../lib/fridge'
 import { Icon } from './Icon'
+import { IngredientIcon } from './IngredientIcon'
+import { cap } from '../lib/ingredients'
+
+// Det, de fleste har i fryseren
+const QUICK = ['hakket oksekød', 'kyllingebryst', 'kyllingelår', 'laks', 'torsk', 'ærter', 'spinat', 'majs', 'rugbrød', 'boller', 'blåbær', 'hindbær']
 
 const NONE: FreezerItem[] = []
 const today = () => new Date().toLocaleDateString('sv-SE')
@@ -24,6 +29,9 @@ export function FreezerCard({ onSearch }: { onSearch: (term: string) => void }) 
     if (lines.length) setFreezer([...items, ...lines.map((line): FreezerItem => ({ line, added: today() }))])
     setText('')
   }
+  const addWord = (w: string) => setFreezer([...items, { line: cap(w), added: today() }])
+  const have = new Set(items.map((it) => freezerTerm(it.line) || it.line.toLowerCase()))
+  const suggestions = QUICK.filter((w) => !have.has(w)).slice(0, items.length ? 6 : 12)
   const remove = (it: FreezerItem) => setFreezer(items.filter((x) => x !== it))
 
   return (
@@ -65,6 +73,20 @@ export function FreezerCard({ onSearch }: { onSearch: (term: string) => void }) 
           <Icon name="plus" />
         </button>
       </form>
+      {suggestions.length > 0 && (
+        <>
+          <p className="fridge-sub">{items.length ? 'Har I også' : 'Hurtigt valg'}</p>
+          <div className="fridge-items">
+            {suggestions.map((w) => (
+              <button key={w} className="fridge-item add" onClick={() => addWord(w)} aria-label={`Læg ${w} i fryseren`}>
+                <IngredientIcon name={w} size="small" />
+                <span>{cap(w)}</span>
+                <Icon name="plus" size={14} />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       {sorted.length > 0 && <p className="hint">Tryk på luppen for at finde retter med det. Tryk × når det er brugt. Det ældste står øverst.</p>}
     </div>
   )
