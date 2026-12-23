@@ -10,7 +10,6 @@ import { EQUIPMENT, recipeEquipment } from '../lib/equipment'
 import { RecipeCard } from './RecipeCard'
 import { Icon } from './Icon'
 import { Sheet } from './Sheet'
-import { ThermomixBadge } from './ThermomixBadge'
 import { timeColor } from './TimeChip'
 
 type Quick = 'alle' | 'favoritter'
@@ -208,7 +207,7 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
             <div className="chip-row">
               {tools.map((e) => (
                 <button key={e.id} className={`chip${filters.equipment.includes(e.id) ? ' on' : ''}`} onClick={() => setFilters({ ...filters, equipment: toggle(filters.equipment, e.id) })}>
-                  {e.id === 'thermomix' ? <ThermomixBadge /> : <span aria-hidden="true">{e.emoji}</span>} {e.label}
+                  <img className="chip-equip-img" src={`${import.meta.env.BASE_URL}equipment/${e.id}.webp`} alt="" /> {e.label}
                 </button>
               ))}
             </div>
