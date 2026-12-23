@@ -55,7 +55,7 @@ export function fitsTheme(r: Recipe, id: ThemeId, minutes = r.timeMinutes ?? 0):
     case 'suppe':
       return /suppe|chowder|ramen|pho\b|bouillabaisse|minestrone|gazpacho/.test(title)
     case 'pasta':
-      return /pasta|spaghetti|lasagne|tagliatelle|penne|makaroni|gnocchi|ravioli|tortellini|carbonara|bolognese|fusilli|rigatoni|linguine|orzo/.test(words(r))
+      return /(?<!karry|curry|chili|miso|sesam|reje|tamarind)pasta|spaghetti|lasagne|tagliatelle|penne|makaroni|gnocchi|ravioli|tortellini|carbonara|bolognese|fusilli|rigatoni|linguine|orzo/.test(words(r))
     case 'hygge':
       return /pizza|burger(?!ryg)|taco|nachos|quesadilla|burrito|hotdog|kebab|shawarma|fish ?n ?chips|fajitas|wraps/.test(title)
     case 'hurtig':
