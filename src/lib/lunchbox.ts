@@ -1,5 +1,6 @@
 import type { Person } from '../types'
 import { personFactor } from './portions'
+import { holidayName } from './holidays'
 
 /** Ugedage til madpakker: 1 = mandag … 5 = fredag (som Date.getDay) */
 export const LUNCH_DAYS: [number, string][] = [
@@ -22,7 +23,10 @@ const weekday = (key: string) => new Date(`${key}T12:00:00`).getDay()
 
 /** Hvem der skal have madpakke med på dagen */
 export const lunchboxPeople = (people: Person[] | undefined, key: string): Person[] =>
-  (people ?? []).filter((p) => !p.friend && p.lunchbox?.includes(weekday(key)))
+  holidayName(key) ? [] : (people ?? []).filter((p) => !p.friend && p.lunchbox?.includes(weekday(key)) && !onLunchBreak(p, key))
+
+/** Personen har ferie eller fri på dagen */
+export const onLunchBreak = (p: Person, key: string) => (p.lunchOff ?? []).some((o) => key >= o.from && key <= (o.to || o.from))
 
 /** Antal madpakker i perioden, regnet i voksenportioner */
 const lunchPortions = (people: Person[] | undefined, keys: string[]) =>

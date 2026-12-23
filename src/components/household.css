@@ -113,3 +113,5 @@
 .friend-page .person-card { background: none; box-shadow: none; padding: 0; }
 .day-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .day-chips .chip { justify-content: center; text-align: center; padding-left: 0; padding-right: 0; }
+.lunch-off { display: flex; flex-direction: column; gap: 8px; }
+.lunch-off .picker { align-items: stretch; }
