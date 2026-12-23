@@ -75,7 +75,7 @@ const rows: Row[] = [
   ['Bønner (kogte)', ['kidneybønner', 'bønner'], 240, 95, 7.2, 0.85, 10.5, 8, 7.4, 0, 0, 15.7, 1.4, 46, 1810],  // Bønner, røde kidney, kogte, konserves
   ['Tofu', ['tofu'], 400, 126, 13.3, 7.5, 0, 2.5, 0, 0, 0, 8.2, 1.9, 195, 272],  // Tofu, sojabønneost
   // ---------- Korn og brød ----------
-  ['Pasta (tør)', ['pasta', 'spaghetti', 'penne', 'fusilli', 'tagliatelle', 'makaroni', 'lasagneplader', 'rigatoni', 'orzo', 'pappardelle'], 500, 361, 12.3, 1.8, 72, 3.2, 0, 0, 0, 29, 1.7, 20, 305],  // Pasta, rå
+  ['Pasta (tør)', ['pasta', 'spaghetti', 'penne', 'fusilli', 'tagliatelle', 'makaroni', 'lasagneplader', 'rigatoni', 'orzo', 'pappardelle', 'linguine', 'sobanudler'], 500, 361, 12.3, 1.8, 72, 3.2, 0, 0, 0, 29, 1.7, 20, 305],  // Pasta, rå
   ['Tortellini (frisk)', ['tortellini', 'ravioli'], 250, 280, 11, 8, 40, 2.5, 0, 0.2, 0.3, 25, 1.2, 120, 0],
   ['Gnocchi', ['gnocchi'], 500, 150, 3.5, 0.3, 33, 1.5, 0, 0, 0, 10, 0.5, 15, 0],
   ['Rispapir', ['rispapir'], 8, 330, 6, 0.5, 80, 1, 0, 0, 0, 3, 1, 20, 0],
