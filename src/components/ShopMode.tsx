@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { clearChecked, toggleShoppingItem, useData } from '../store'
 import { aisleLabels, aisleOrder, cap, formatBuyAmount } from '../lib/ingredients'
+import { packFor } from '../lib/buyable'
 import { wantsOrganic } from '../lib/organic'
 import { atHome, loadFridge } from '../lib/fridge'
 import { displayName, useSync } from '../sync/sync'
@@ -142,8 +143,9 @@ export function ShopMode({ onClose, onReceipt }: { onClose: () => void; onReceip
                       {cap(i.name)}
                       {wantsOrganic(i.name, organic) && <span className="organic-tag">Øko</span>}
                       {atHome(i.name, fridge, freezer) && <span className="home-tag">{atHome(i.name, fridge, freezer) === 'køl' ? 'På køl' : 'I fryseren'}</span>}
+                      {packFor(i.name, i.amount, i.unit)?.rest && <span className="shop-rest">{packFor(i.name, i.amount, i.unit)!.rest} til overs</span>}
                     </span>
-                    {(i.amount != null || i.unit) && <span className="shopmode-amount">{formatBuyAmount(i.amount, i.unit)}</span>}
+                    {(i.amount != null || i.unit) && <span className="shopmode-amount">{formatBuyAmount(i.amount, i.unit, i.name)}</span>}
                   </button>
                 </li>
               ))}

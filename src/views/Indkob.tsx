@@ -5,6 +5,7 @@ import { splitItems } from '../lib/itemList'
 import { askConfirm, showAlert } from '../components/Dialog'
 import { useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping } from '../store'
 import { aisleLabels, aisleOrder, cap, formatBuyAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
+import { packFor } from '../lib/buyable'
 import { shopTripKeys } from '../lib/shopDays'
 import { ShopDaysPanel } from '../components/ShopDaysPanel'
 import { Sheet } from '../components/Sheet'
@@ -85,7 +86,7 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
     const lines = aisleOrder.flatMap((a) => {
       const group = items.filter((i) => i.aisle === a && !i.checked)
       if (!group.length) return []
-      return [`${aisleLabels[a]}:`, ...group.map((i) => `- ${[formatBuyAmount(i.amount, i.unit), wantsOrganic(i.name, organic) ? `øko ${i.name}` : i.name].filter(Boolean).join(' ')}`), '']
+      return [`${aisleLabels[a]}:`, ...group.map((i) => `- ${[formatBuyAmount(i.amount, i.unit, i.name), wantsOrganic(i.name, organic) ? `øko ${i.name}` : i.name].filter(Boolean).join(' ')}`), '']
     })
     try {
       await navigator.clipboard.writeText(lines.join('\n'))
@@ -201,8 +202,11 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
                             cap(i.name)
                           )}
                           {!i.checked && <OfferLine name={i.name} />}
+                          {!i.checked && packFor(i.name, i.amount, i.unit)?.rest && (
+                            <span className="shop-rest">{packFor(i.name, i.amount, i.unit)!.rest} til overs</span>
+                          )}
                         </span>
-                        {i.amount != null || i.unit ? <span className="shop-amount">{formatBuyAmount(i.amount, i.unit)}</span> : null}
+                        {i.amount != null || i.unit ? <span className="shop-amount">{formatBuyAmount(i.amount, i.unit, i.name)}</span> : null}
                       </span>
                       <button className="icon-btn small subtle" onClick={() => removeShoppingItem(i.id)} aria-label={`Fjern ${i.name}`}>
                         <Icon name="close" size={16} />
