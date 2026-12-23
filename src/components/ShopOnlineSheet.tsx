@@ -63,7 +63,7 @@ export function ShopOnlineSheet({ onClose }: { onClose: () => void }) {
             Vare {inCart + 1} af {total}
           </p>
           <h3 className="shop-step-name">{cap(current.name)}</h3>
-          {current.amount != null || current.unit ? <p className="subtle">Mængde: {formatBuyAmount(current.amount, current.unit)}</p> : null}
+          {current.amount != null || current.unit ? <p className="subtle">Mængde: {formatBuyAmount(current.amount, current.unit, current.name)}</p> : null}
 
           <button className="btn primary full" onClick={() => open(current.name)}>
             <Icon name="sog" size={18} /> Find hos {shop.name}

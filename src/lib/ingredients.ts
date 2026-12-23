@@ -1,6 +1,6 @@
 import type { Aisle, Ingredient, MealPlan, Recipe, ShoppingItem } from '../types'
 import { uid } from './id'
-import { buyable } from './buyable'
+import { buyable, packFor } from './buyable'
 import { needsBuying } from './leftovers'
 import { pieceWeightOf } from './nutrition'
 
@@ -293,7 +293,9 @@ export const ingredientToLine = (i: Ingredient) =>
   [i.amount != null ? (Math.round(i.amount * 100) / 100).toLocaleString('da-DK', { maximumFractionDigits: 2 }) : '', i.unit ?? '', i.name].filter(Boolean).join(' ')
 
 /** Mængde til indkøbslisten: rundet op til noget man kan købe og altid med enhed, fx "2 stk." */
-export const formatBuyAmount = (amount?: number, unit?: string) => {
+export const formatBuyAmount = (amount?: number, unit?: string, name?: string) => {
+  const pack = name ? packFor(name, amount, unit) : undefined
+  if (pack) return pack.buy
   const b = buyable(amount, unit)
   return formatAmount(b.amount, b.unit)
 }

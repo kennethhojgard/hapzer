@@ -454,6 +454,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .offer-price { color: var(--heading); font-size: 14px; }
 .shop-label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .shop-offer { font-size: 12px; color: var(--success-ink); font-weight: 600; }
+.shop-rest { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
+.shopmode-name .shop-rest { flex-basis: 100%; font-size: 13px; }
 .shop-title { display: inline; }
 .organic-tag { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: var(--success-bg, #e3f1e6); color: var(--success-ink); font-size: 11px; font-weight: 700; vertical-align: 1px; white-space: nowrap; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
