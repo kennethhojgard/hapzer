@@ -775,6 +775,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .staple-icon { width: 30px; height: 30px; object-fit: contain; flex: none; }
 .staple-sub .staple-icon { width: 26px; height: 26px; }
 .staple-list { list-style: none; margin: 0 0 8px; padding: 0; }
+.staple-chips { margin: 4px 0 12px; }
+.fridge-item.no-icon { padding-left: 14px; }
 .staple-row { display: flex; align-items: center; gap: 8px; min-height: 46px; border-bottom: 1px solid var(--border); }
 .staple-row:last-child { border-bottom: 0; }
 .staple-name { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }

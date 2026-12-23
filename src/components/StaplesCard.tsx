@@ -3,6 +3,8 @@ import { useData, addShoppingItem, removeShoppingItem, setStapleEdits, resetStap
 import { cap, parseIngredientLine } from '../lib/ingredients'
 import { STAPLE_GROUPS, householdWho, removedStaples, stapleAisle, stapleEdits, stapleName, type StapleGroup } from '../lib/staples'
 import { Icon } from './Icon'
+import { IngredientIcon } from './IngredientIcon'
+import { ingredientIcon } from '../lib/ingredientIcons'
 import { askConfirm } from './Dialog'
 import type { Staple } from '../types'
 
@@ -10,7 +12,7 @@ const whoNote = { kvinde: 'fordi der er en kvinde i husstanden', baby: 'fordi de
 
 /**
  * Basisvarer i grupper (Fødevarer med undergrupper, Hygiejne, Rengøring, Praktiske småting).
- * Tryk "Mangler", så kommer varen på indkøbslisten. Varer til kvinder, baby og børn følger husstanden.
+ * Tryk på en vare (chip), så kommer den på indkøbslisten. Varer til kvinder, baby og børn følger husstanden.
  */
 export function StaplesCard() {
   const settings = useData((d) => d.settings)
@@ -47,7 +49,6 @@ export function StaplesCard() {
   const onListCount = (list: Staple[]) => list.filter((x) => listed.has(stapleName(x.line))).length
 
   const row = (st: Staple) => {
-    const on = listed.has(stapleName(st.line))
     const name = parseIngredientLine(st.line).name
     return (
       <li key={st.line} className="staple-row">
@@ -55,27 +56,26 @@ export function StaplesCard() {
           {cap(name)}
           {st.auto && <span className="staple-auto-tag" title="Kommer med hver gang">↻</span>}
         </span>
-        {edit ? (
-          <>
-            <button className={`chip small${st.auto ? ' on' : ''}`} onClick={() => toggleAuto(st)} aria-pressed={!!st.auto}>
-              <Icon name="refresh" size={14} /> Hver gang
-            </button>
-            <button className="icon-btn small subtle" onClick={() => remove(st)} aria-label={`Fjern ${name} fra basisvarer`}>
-              <Icon name="close" size={16} />
-            </button>
-          </>
-        ) : (
-          <button className={`btn small staple-btn${on ? ' on' : ''}`} onClick={() => toggle(st)} aria-pressed={on}>
-            {on ? (
-              <>
-                <Icon name="check" size={16} /> På listen
-              </>
-            ) : (
-              'Mangler'
-            )}
-          </button>
-        )}
+        <button className={`chip small${st.auto ? ' on' : ''}`} onClick={() => toggleAuto(st)} aria-pressed={!!st.auto}>
+          <Icon name="refresh" size={14} /> Hver gang
+        </button>
+        <button className="icon-btn small subtle" onClick={() => remove(st)} aria-label={`Fjern ${name} fra basisvarer`}>
+          <Icon name="close" size={16} />
+        </button>
       </li>
+    )
+  }
+  // Samme chips som i Derhjemme: tryk = mangler (grøn med flueben), tryk igen = fjern fra listen
+  const chip = (st: Staple) => {
+    const on = listed.has(stapleName(st.line))
+    const name = parseIngredientLine(st.line).name
+    const icon = ingredientIcon(name)
+    return (
+      <button key={st.line} className={`fridge-item${on ? '' : ' add'}${icon ? '' : ' no-icon'}`} onClick={() => toggle(st)} aria-pressed={on}>
+        {icon && <IngredientIcon name={name} size="small" />}
+        <span>{cap(name)}</span>
+        <Icon name={on ? 'check' : 'plus'} size={14} />
+      </button>
     )
   }
 
@@ -90,7 +90,7 @@ export function StaplesCard() {
       <p className="hint">
         {edit
           ? 'Fjern det, I ikke ser som basisvarer, og tilføj jeres egne. "Hver gang" lægger varen på listen, hver gang den hentes fra madplanen.'
-          : 'Tryk "Mangler", så kommer varen på indkøbslisten.'}
+          : 'Tryk på det, I mangler, så kommer det på indkøbslisten. Grøn = på listen.'}
       </p>
       {STAPLE_GROUPS.map((g) => {
         const inGroup = staples.filter((x) => (x.group ?? 'mad') === g.id)
@@ -110,7 +110,7 @@ export function StaplesCard() {
               const body = (
                 <>
                   {sub.who && <p className="hint small">Vises {whoNote[sub.who]}.</p>}
-                  <ul className="staple-list">{list.map(row)}</ul>
+                  {edit ? <ul className="staple-list">{list.map(row)}</ul> : <div className="fridge-items staple-chips">{list.map(chip)}</div>}
                   {edit && gone.length > 0 && (
                     <div className="chip-row staple-removed">
                       {gone.map((x) => (
