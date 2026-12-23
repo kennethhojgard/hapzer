@@ -84,6 +84,11 @@ function MainApp() {
   const [first] = useState(takePendingRecipe)
   const [tab, setTab] = useState<Tab>(() => (first ? 'opskrifter' : tabFromHash()))
   const [openId, setOpenId] = useState<string | null>(first)
+  const [openServings, setOpenServings] = useState<number | undefined>()
+  const openRecipe = (id: string, servings?: number) => {
+    setOpenServings(servings)
+    setOpenId(id)
+  }
   const [editing, setEditing] = useState<{ id?: string } | null>(null)
   const remaining = useData((d) => d.shopping.filter((i) => !i.checked).length)
   useCalendarAutoSync()
@@ -97,7 +102,7 @@ function MainApp() {
       if (shared) {
         history.replaceState(null, '', '#opskrifter')
         setTab('opskrifter')
-        setOpenId(shared)
+        openRecipe(shared)
       } else setTab(tabFromHash())
     }
     window.addEventListener('hashchange', onHash)
@@ -113,17 +118,17 @@ function MainApp() {
   return (
     <div className="app">
       <main>
-        {tab === 'kalender' && <Kalender onOpenRecipe={setOpenId} onGoShopping={() => go('indkob')} />}
-        {tab === 'opskrifter' && <Opskrifter onOpenRecipe={setOpenId} onNewRecipe={() => setEditing({})} />}
-        {tab === 'indkob' && <Indkob onOpenRecipe={setOpenId} />}
-        {tab === 'budget' && <Budget onOpenRecipe={setOpenId} />}
+        {tab === 'kalender' && <Kalender onOpenRecipe={openRecipe} onGoShopping={() => go('indkob')} />}
+        {tab === 'opskrifter' && <Opskrifter onOpenRecipe={openRecipe} onNewRecipe={() => setEditing({})} />}
+        {tab === 'indkob' && <Indkob onOpenRecipe={openRecipe} />}
+        {tab === 'budget' && <Budget onOpenRecipe={openRecipe} />}
         {tab === 'profil' && <Profil />}
       </main>
 
       <BottomNav active={tab} onChange={go} badge={remaining} />
 
       {openId && !editing && (
-        <RecipeDetail id={openId} onClose={() => setOpenId(null)} onEdit={() => setEditing({ id: openId })} />
+        <RecipeDetail key={`${openId}-${openServings ?? ""}`} id={openId} startServings={openServings} onClose={() => setOpenId(null)} onEdit={() => setEditing({ id: openId })} />
       )}
       {editing && (
         <RecipeEditor
@@ -131,7 +136,7 @@ function MainApp() {
           onClose={() => setEditing(null)}
           onSaved={(id) => {
             setEditing(null)
-            setOpenId(id)
+            openRecipe(id)
           }}
         />
       )}
