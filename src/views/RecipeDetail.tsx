@@ -39,13 +39,14 @@ const healthText = {
 } as const
 
 /** shared: opskriften er åbnet fra et delt link af en, der ikke er logget ind. Kun visning */
-export function RecipeDetail({ id, onClose, onEdit, shared, onTry }: { id: string; onClose: () => void; onEdit: () => void; shared?: boolean; onTry?: () => void }) {
+/** startServings: portioner fra dagen i Kalenderen, så mængderne passer til dem, der spiser med */
+export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings }: { id: string; onClose: () => void; onEdit: () => void; shared?: boolean; onTry?: () => void; startServings?: number }) {
   const recipe = useRecipe(id)
   const defaultServings = useData((d) => d.settings.defaultServings)
   const people = useData((d) => d.settings.people)
   const equipment = useData((d) => d.settings.equipment)
   const hasPeople = !!people?.length
-  const [servings, setServings] = useState<number | null>(null)
+  const [servings, setServings] = useState<number | null>(startServings ?? null)
   const [planned, setPlanned] = useState<string | null>(null)
   const [info, setInfo] = useState<Ingredient | null>(null)
   const [cooking, setCooking] = useState(false)
