@@ -12,7 +12,8 @@ import { proteinOf } from './planner'
 const drawn: [string, string[]][] = [
   ['revet-mozzarella', ['revet mozzarella', 'pizzaost', 'revet ost']],
   ['mozzarella', ['mozzarella']],
-  ['ricotta', ['ricotta', 'hytteost', 'cottage cheese', 'burrata']],
+  ['hytteost', ['hytteost', 'cottage cheese']],
+  ['ricotta', ['ricotta', 'burrata']],
   ['toerrede-tomater', ['tørrede tomater', 'soltørrede']],
   ['pommes-frites', ['pommes frites', 'pommes', 'fritter']],
   ['hummus-falafel', ['hummus', 'falafel', 'falafler']],
@@ -81,6 +82,8 @@ const drawn: [string, string[]][] = [
   ['citron', ['citron']],
   ['cheddar', ['cheddar']],
   ['gruyere', ['gruy']],
+  ['gedeost', ['gedeost', 'chèvre', 'chevre']],
+  ['smoereost', ['smøreost', 'flødeost', 'philadelphia']],
   ['ost', [' ost', 'ost ', 'ost,', 'oste', 'cheddar', 'gouda', 'emmentaler', 'gruy']],
   ['roedkaal', ['rødkål']],
   ['rugbroed', ['rugbrød']],
@@ -137,7 +140,8 @@ const drawn: [string, string[]][] = [
   ['blaabaer', ['blåbær']],
   ['hindbaer', ['hindbær']],
   ['baer', ['jordbær', 'tyttebær', 'blåbær', 'hindbær', 'brombær', 'solbær', 'ribs', ' bær']],
-  ['rosiner', ['rosin', 'abrikos', 'dadler', 'tørret frugt', 'tranebær, tørrede']],
+  ['abrikoser', ['abrikos']],
+  ['rosiner', ['rosin', 'dadler', 'tørret frugt', 'tranebær, tørrede']],
   ['blandede-groentsager', ['blandede grøntsager', 'frosne grøntsager', 'wokgrøntsager', 'grøntsagsblanding', ' grøntsager', ' grønsager']],
   ['bladbede', ['bladbede', 'mangold']],
   ['rabarber', ['rabarber']],
@@ -158,7 +162,9 @@ const drawn: [string, string[]][] = [
   ['misopasta', ['miso', 'bønnepasta', 'chilipasta', 'gochujang', 'doubanjiang', 'karrypasta', 'currypasta', 'curry paste', 'krydderpasta', 'tamarindpasta', 'karry pasta']],
   ['soja', ['soja', 'soya', 'kecap', 'shoyu', 'tamari', 'ketjap']],
   ['eddike', ['eddike', 'balsamico']],
-  ['mayonnaise', ['mayonnaise', 'mayo', 'remoulade', 'bearnaise', 'aioli']],
+  ['remoulade', ['remoulade']],
+  ['bearnaise', ['bearnaise', 'béarnaise']],
+  ['mayonnaise', ['mayonnaise', 'mayo', 'aioli']],
   ['sennep', ['sennep', 'dijon']],
   ['daasetomater', ['hakkede tomater', 'flåede', 'passata', 'tomatpuré', 'tomatpure', 'tomatsauce', 'dåsetomat', 'tomater, dåse']],
   ['sesam', ['sesam', 'tahin']],
@@ -166,7 +172,8 @@ const drawn: [string, string[]][] = [
   ['peanutbutter', ['peanutbutter', 'peanut butter', 'jordnøddesmør']],
   ['mandler', ['mandel', 'mandler']],
   ['peanuts', ['peanut', 'jordnød']],
-  ['valnoedder', ['valnød', 'hasselnød', 'pekan']],
+  ['hasselnoedder', ['hasselnød']],
+  ['valnoedder', ['valnød', 'pekan']],
   ['pinjekerner', ['pinjekerne']],
   ['noedder', ['nødder', 'nødde', 'mandel', 'mandler', 'hasselnød', 'valnød', 'cashew', 'pistacie', 'jordnød', 'peanut', 'pekan', 'pinjekerne', 'græskarkerne', 'solsikkekerne']],
   ['chiliflager', ['chiliflager', 'chilipulver', 'chili flakes', 'chiliflakes', 'knust chili', 'gochugaru']],
@@ -180,7 +187,8 @@ const drawn: [string, string[]][] = [
   ['gurkemeje', ['gurkemeje']],
   ['kanel', ['kanel']],
   ['karry', ['karry', 'curry', 'garam masala', 'tandoori']],
-  ['paprikapulver', ['røget paprika', 'sød paprika', 'paprikapulver', 'paprika, sød', 'paprika, røget', 'edelsüß', 'stødt paprika', 'paprika, stødt', 'cayenne']],
+  ['cayennepeber', ['cayenne']],
+  ['paprikapulver', ['røget paprika', 'sød paprika', 'paprikapulver', 'paprika, sød', 'paprika, røget', 'edelsüß', 'stødt paprika', 'paprika, stødt']],
   ['hvidloegspulver', ['hvidløgspulver', 'hvidløgsgranulat', 'løgpulver']],
   ['allehaande', ['allehånde']],
   ['muskat', ['muskat', 'macis']],
@@ -332,7 +340,7 @@ const match = (n: string, words: string[]) => words.some((w) => n.includes(w))
 
 const CONDIMENT = /eddike|sauce|karrypasta|misopasta|bønnepasta|mirin|pulver/
 
-const CONDIMENT_ICONS = ['asiatiske-saucer', 'fiskesauce', 'hoisin', 'worcestershire', 'chilisauce', 'karrypasta', 'soja', 'eddike', 'mayonnaise', 'sennep', 'daasetomater', 'krydderier', 'ketchup', 'pesto', 'misopasta', 'bagepulver-gaer', 'spidskommen', 'gurkemeje', 'kanel', 'karry', 'paprikapulver', 'hvidloegspulver', 'chiliflager', 'muskat', 'allehaande', 'nelliker', 'kardemomme', 'korianderfroe', 'safran', 'vanilje', 'brun-farin', 'syltede-agurker']
+const CONDIMENT_ICONS = ['asiatiske-saucer', 'fiskesauce', 'hoisin', 'worcestershire', 'chilisauce', 'karrypasta', 'soja', 'eddike', 'mayonnaise', 'remoulade', 'bearnaise', 'sennep', 'daasetomater', 'krydderier', 'ketchup', 'pesto', 'misopasta', 'bagepulver-gaer', 'spidskommen', 'gurkemeje', 'kanel', 'karry', 'paprikapulver', 'cayennepeber', 'hvidloegspulver', 'chiliflager', 'muskat', 'allehaande', 'nelliker', 'kardemomme', 'korianderfroe', 'safran', 'vanilje', 'brun-farin', 'syltede-agurker']
 
 const iconCache = new Map<string, string | null>()
 
