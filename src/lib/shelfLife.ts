@@ -12,7 +12,7 @@ export interface ShelfLife {
   keep: string
   /** Hvor længe den holder, når pakken er åbnet, hvis det er anderledes */
   opened?: string
-  /** Måneder i fryseren. 0 = egner sig ikke til frost */
+  /** Måneder i fryseren. 0 = egner sig ikke til frost, -1 = ikke nødvendigt (holder sig tørt) */
   frost: number
   /** Kort råd om frost eller opbevaring */
   tip?: string
@@ -25,12 +25,12 @@ const SKIP = /tørre|tørret|stødt|pulver|flager|bouillon|fond\b|fond$|sauce|ed
 
 const RULES: Rule[] = [
   [/^kogte?\s|rester/, { place: 'køl', keep: '1-2 dage', frost: 3, tip: 'Køl madrester hurtigt ned og frys det, I ikke når.' }],
-  [/syltet|syltede/, { place: 'skab', keep: 'til datoen', opened: '1-2 måneder i køleskabet', frost: 0 }],
+  [/syltet|syltede/, { place: 'skab', keep: 'til datoen', opened: '1-2 mdr. på køl', frost: 0 }],
   [/gulerod|gulerød|pastinak|persillerod|persillerød|selleri|rødbede|knoldselleri|jordskok|rodfrugt|rodfrugter|søde kartofler|græskar/, { place: 'køl', keep: '2-3 uger', frost: 12, tip: 'Blancher 2-3 min inden frost.' }],
   // Fisk og skaldyr
   [/rejer|kammusling|muslinger|hummer|krabbe|blæksprutte|skaldyr/, { place: 'køl', keep: '1 dag', frost: 3, tip: 'Køb gerne frosne og tø dem op i køleskabet.' }],
   [/laks|makrel|sild|ørred|tunsteak|tunbøf|hellefisk/, { place: 'køl', keep: '1-2 dage', frost: 3, tip: 'Fed fisk harsker hurtigere på frost end mager fisk.' }],
-  [/tun\b|makrel i tomat|ansjos|sardin/, { place: 'skab', keep: 'til datoen', opened: '2 dage i køleskabet', frost: 0 }],
+  [/tun\b|makrel i tomat|ansjos|sardin/, { place: 'skab', keep: 'til datoen', opened: '2 dage på køl', frost: 0 }],
   [/torsk|sej|kuller|rødspætte|helleflynder|pighvar|kulmule|fisk|fiskefilet|rødfisk|skrubbe|tunge/, { place: 'køl', keep: '1-2 dage', frost: 6 }],
   // Kød
   [/^hakket (okse|svine|lam|kylling|kalkun|kalv|kød)|^hakket lammekød|kødfars|frikadelle|kødboller|kofta/, { place: 'køl', keep: '1-2 dage', frost: 3, tip: 'Frys det flat i en pose, så tør det hurtigt op.' }],
@@ -44,18 +44,20 @@ const RULES: Rule[] = [
   [/^æg$|æg\b|æggeblomme/, { place: 'køl', keep: 'ca. 4 uger', frost: 6, tip: 'Kan kun fryses uden skal, pisket sammen.' }],
   [/creme fraiche|yoghurt|skyr|kvark|cremefraiche|ymer|tykmælk/, { place: 'køl', keep: 'til datoen', opened: '4-5 dage', frost: 0, tip: 'Skiller på frost. Kan dog bruges i bagværk.' }],
   [/fløde/, { place: 'køl', keep: 'til datoen', opened: '3-4 dage', frost: 3, tip: 'Bliver lidt kornet på frost, men fin til sauce og supper.' }],
-  [/kokosmælk/, { place: 'skab', keep: 'til datoen', opened: '3 dage i køleskabet', frost: 3, tip: 'Frys resten i en isterningbakke.' }],
+  [/kokosmælk/, { place: 'skab', keep: 'til datoen', opened: '3 dage på køl', frost: 3, tip: 'Frys resten i en isterningbakke.' }],
   [/mælk|kærnemælk/, { place: 'køl', keep: 'til datoen', opened: '3-5 dage', frost: 3, tip: 'Ryst den godt efter optøning.' }],
-  [/smør|margarine/, { place: 'køl', keep: '2-3 måneder', frost: 6 }],
+  [/smør|margarine/, { place: 'køl', keep: '2-3 mdr.', frost: 6 }],
   [/mozzarella|burrata/, { place: 'køl', keep: 'til datoen', opened: '1-2 dage', frost: 3, tip: 'Frossen mozzarella er bedst på pizza og i gratin.' }],
   [/feta|hytteost|ricotta|mascarpone|flødeost|halloumi/, { place: 'køl', keep: 'til datoen', opened: '3-5 dage', frost: 3, tip: 'Smuldrer efter frost, så brug den i varme retter.' }],
-  [/(^|\s)\S*ost(\b|$)|parmesan|cheddar|gruy[eé]re|pecorino|gouda|emmentaler|manchego/, { place: 'køl', keep: '3-4 uger åbnet', frost: 3, tip: 'Revet ost kan fryses og drysses direkte fra frost.' }],
+  [/(^|\s)\S*ost(\b|$)|parmesan|cheddar|gruy[eé]re|pecorino|gouda|emmentaler|manchego/, { place: 'køl', keep: '3-4 uger', frost: 3, tip: 'Revet ost kan fryses og drysses direkte fra frost.' }],
   [/tofu|tempeh/, { place: 'køl', keep: 'til datoen', opened: '3-4 dage i vand', frost: 3, tip: 'Bliver mere fast og svampet på frost, godt til stegning.' }],
   // Brød og kolonial
   [/brød|boller|tortilla|wraps|pita|naan|baguette|flute|burgerbolle|toast/, { place: 'stue', keep: '2-4 dage', frost: 3, tip: 'Frys det skåret, så kan I tage det, I skal bruge.' }],
-  [/dåse|hakkede tomater|flåede tomater|tomatpuré|kikærter|kidneybønner|sorte bønner|hvide bønner|butterbeans/, { place: 'skab', keep: 'til datoen', opened: '3 dage i køleskabet', frost: 3, tip: 'Hæld resten over i en lukket boks.' }],
-  [/(^|\s)(\S*ris|pasta|spaghetti|linguine|tagliatelle|penne|lasagneplader|orzo|\S*nudler|couscous|bulgur|quinoa|\S*linser|perlebyg|\S*gryn|\S*mel|\S*sukker|polenta|rasp|panko)$/, { place: 'skab', keep: 'over et år', frost: 3, tip: 'Kogt ris og pasta holder 1-2 dage i køleskabet. Køl det hurtigt ned.' }],
-  [/nødder|mandler|cashew|valnød|hasselnød|pinjekerner|frø|kerner|sesam/, { place: 'skab', keep: '6 måneder', frost: 12, tip: 'Nødder harsker. På frost holder de sig friske.' }],
+  [/dåse|hakkede tomater|flåede tomater|tomatpuré|kikærter|kidneybønner|sorte bønner|hvide bønner|butterbeans/, { place: 'skab', keep: 'til datoen', opened: '3 dage på køl', frost: 3, tip: 'Hæld resten over i en lukket boks.' }],
+  [/(^|\s)(\S*sukker|farin|flormelis|honning|sirup)$/, { place: 'skab', keep: 'flere år', frost: -1, tip: 'Holder næsten for evigt, når det står tørt og lukket.' }],
+  [/(^|\s)(\S*mel|\S*gryn|rasp|panko|polenta|bagepulver)$/, { place: 'skab', keep: '6-12 mdr.', frost: -1, tip: 'Opbevar det tørt og lukket, så kommer der ikke mel-møl i.' }],
+  [/(^|\s)(\S*ris|pasta|spaghetti|linguine|tagliatelle|penne|lasagneplader|orzo|\S*nudler|couscous|bulgur|quinoa|\S*linser|perlebyg)$/, { place: 'skab', keep: 'over et år', frost: -1, tip: 'Kogt ris og pasta holder 1-2 dage i køleskabet og 3 mdr. i fryseren. Køl det hurtigt ned.' }],
+  [/nødder|mandler|cashew|valnød|hasselnød|pinjekerner|frø|kerner|sesam/, { place: 'skab', keep: '6 mdr.', frost: 12, tip: 'Nødder harsker. På frost holder de sig friske.' }],
   [/vin\b|hvidvin|rødvin/, { place: 'skab', keep: 'til datoen', opened: '4-5 dage', frost: 6, tip: 'Frys rester i isterninger til saucer.' }],
   [/hummus|pesto|tzatziki|dip/, { place: 'køl', keep: 'til datoen', opened: '4-5 dage', frost: 3 }],
   // Frugt og grønt
@@ -64,9 +66,9 @@ const RULES: Rule[] = [
   [/tomat(?!pur)/, { place: 'stue', keep: '3-5 dage', frost: 6, tip: 'Tomater smager bedst uden for køleskabet. Frosne kan kun bruges i sauce.' }],
   [/agurk|radise/, { place: 'køl', keep: '5-7 dage', frost: 0 }],
   [/peberfrugt|chili/, { place: 'køl', keep: '1-2 uger', frost: 6, tip: 'Frys i strimler til wok og gryderetter.' }],
-  [/hvidløg/, { place: 'skab', keep: '1-3 måneder', frost: 6 }],
-  [/løg|skalotte|porre|forårsløg/, { place: 'skab', keep: '1-2 måneder', frost: 6, tip: 'Porrer og forårsløg skal i køleskabet. Hakkede løg kan fryses direkte.' }],
-  [/kartof/, { place: 'skab', keep: '2-4 uger mørkt og køligt', frost: 0, tip: 'Rå kartofler tåler ikke frost. Kogte kan fryses i mos.' }],
+  [/hvidløg/, { place: 'skab', keep: '1-3 mdr.', frost: 6 }],
+  [/løg|skalotte|porre|forårsløg/, { place: 'skab', keep: '1-2 mdr.', frost: 6, tip: 'Porrer og forårsløg skal i køleskabet. Hakkede løg kan fryses direkte.' }],
+  [/kartof/, { place: 'skab', keep: '2-4 uger, mørkt', frost: 0, tip: 'Rå kartofler tåler ikke frost. Kogte kan fryses i mos.' }],
   [/kål|grønkål|rosenkål|broccoli|blomkål/, { place: 'køl', keep: '4-7 dage', frost: 12, tip: 'Blancher 2-3 min inden frost. Hel hvidkål og rødkål holder 2-3 uger.' }],
   [/asparges|sukkerærter|bønner|haricots/, { place: 'køl', keep: '2-3 dage', frost: 8, tip: 'Blancher 1-2 min inden frost.' }],
   [/ærter|majs|edamame/, { place: 'køl', keep: '2-3 dage', frost: 12, tip: 'Køb dem gerne frosne.' }],
@@ -89,7 +91,4 @@ export function shelfLife(name: string): ShelfLife | undefined {
   return undefined
 }
 
-export const placeLabel: Record<Place, string> = { køl: 'Køleskab', skab: 'Skab', stue: 'Stuetemperatur' }
-
-/** "op til 9 mdr." eller "egner sig ikke" */
-export const frostText = (s: ShelfLife) => (s.frost ? `op til ${s.frost} mdr.` : 'egner sig ikke')
+export const placeLabel: Record<Place, string> = { køl: 'Køleskab', skab: 'Skab', stue: 'Køkkenbord' }

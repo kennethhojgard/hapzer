@@ -66,7 +66,8 @@ export function FreezerCard() {
           {sorted.map((it) => {
             const d = daysSince(it.added)
             // Holdbarhed på frost for varen. Ukendt: 3 måneder
-            const max = (shelfLife(freezerTerm(it.line) || it.line)?.frost || 3) * 30
+            const frost = shelfLife(freezerTerm(it.line) || it.line)?.frost ?? 0
+            const max = (frost > 0 ? frost : 3) * 30
             return (
               <button key={`${it.line}|${it.added}`} className="fridge-item" onClick={() => remove(it)} aria-label={`${it.line} er brugt`}>
                 <IngredientIcon name={freezerTerm(it.line) || it.line} size="small" />
