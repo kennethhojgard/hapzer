@@ -176,79 +176,85 @@ export function PersonFields({ p, set, isNew, relation, friend }: { p: Person; s
   const today = new Date().toISOString().slice(0, 10)
   return (
     <>
-      <label>
-        Navn
-        <input className="input" value={p.name} onChange={(e) => set({ name: e.target.value })} placeholder="Skriv navn" autoFocus={isNew} />
-      </label>
-      {relation && <RelationField p={p} set={set} />}
-      <label>
-        Fødselsdato <span className="hint">alderen regnes ud, så portionen vokser med barnet</span>
-        <DateField max={today} clearable value={p.birthDate ?? ''} onChange={(v) => set({ birthDate: v || undefined })} />
-      </label>
-      <div className="field-row">
-        <span>
-          Køn <span className="hint">kun til portioner fra 14 år</span>
-        </span>
-        <div className="segmented compact">
-          {(
-            [
-              [undefined, 'Ikke angivet'],
-              ['k', 'Kvinde'],
-              ['m', 'Mand'],
-            ] as const
-          ).map(([v, l]) => (
-            <button key={l} className={p.sex === v ? 'on' : ''} onClick={() => set({ sex: v })}>
-              {l}
-            </button>
-          ))}
-        </div>
-      </div>
-      {!guest && <div>
-        <span className="fact-label">Dagligt aktivitetsniveau</span>
-        <div className="segmented compact">
-          {(Object.keys(activityLabels) as ActivityLevel[]).map((a) => (
-            <button key={a} className={(p.activity ?? 'normal') === a ? 'on' : ''} onClick={() => set({ activity: a })}>
-              {activityLabels[a]}
-            </button>
-          ))}
-        </div>
-      </div>}
-      <p className="toast-inline">
-        {p.name || 'Personen'} spiser ca. {formatPortions(factor)} {formatPortions(factor) === '1' ? 'voksenportion' : 'voksenportioner'}
-        {p.birthDate ? ` (${ageLabel(p.birthDate)})` : ''}.
-      </p>
-
-      {!guest && <Lunchbox p={p} set={set} />}
-
-      <h3>Allergier</h3>
-      <p className="hint">Retter med disse ingredienser bliver ikke foreslået, når personen spiser med. Tjek altid varedeklarationen.</p>
-      <div className="chip-row">
-        {ALLERGENS.map((a) => (
-          <button
-            key={a.id}
-            className={`chip${p.allergens?.includes(a.id) ? ' on' : ''}`}
-            title={a.hint}
-            onClick={() => set({ allergens: toggle<Allergen>(p.allergens, a.id) })}
-          >
-            {a.label}
-          </button>
-        ))}
-      </div>
-
-      <h3>Kan ikke lide</h3>
-      <p className="hint">Fx friske tomater, selvom tomatsauce er fint. Retter med fravalg kommer ikke med i forslagene.</p>
-      {DISLIKE_GROUPS.map((g) => (
-        <div key={g.group}>
-          <p className="group-title">{g.group}</p>
-          <div className="chip-row">
-            {g.items.map((d) => (
-              <button key={d.id} className={`chip${p.dislikes?.includes(d.id) ? ' on' : ''}`} onClick={() => set({ dislikes: toggle(p.dislikes, d.id) })}>
-                {d.label}
+      <section className="person-card">
+        <label>
+          Navn
+          <input className="input" value={p.name} onChange={(e) => set({ name: e.target.value })} placeholder="Skriv navn" autoFocus={isNew} />
+        </label>
+        {relation && <RelationField p={p} set={set} />}
+        <label>
+          Fødselsdato
+          <DateField max={today} clearable value={p.birthDate ?? ''} onChange={(v) => set({ birthDate: v || undefined })} />
+        </label>
+        <div className="person-field">
+          <span className="fact-label">Køn</span>
+          <div className="segmented compact">
+            {(
+              [
+                [undefined, 'Ikke angivet'],
+                ['k', 'Kvinde'],
+                ['m', 'Mand'],
+              ] as const
+            ).map(([v, l]) => (
+              <button key={l} className={p.sex === v ? 'on' : ''} onClick={() => set({ sex: v })}>
+                {l}
               </button>
             ))}
           </div>
         </div>
-      ))}
+        {!guest && (
+          <div className="person-field">
+            <span className="fact-label">Aktivitet i hverdagen</span>
+            <div className="chip-row">
+              {(Object.keys(activityLabels) as ActivityLevel[]).map((a) => (
+                <button key={a} className={`chip${(p.activity ?? 'normal') === a ? ' on' : ''}`} onClick={() => set({ activity: a })}>
+                  {activityLabels[a]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <p className="toast-inline">
+          {p.name || 'Personen'} spiser ca. {formatPortions(factor)} {formatPortions(factor) === '1' ? 'voksenportion' : 'voksenportioner'}
+          {p.birthDate ? ` (${ageLabel(p.birthDate)})` : ''}.
+        </p>
+      </section>
+
+      {!guest && <Lunchbox p={p} set={set} />}
+
+      <section className="person-card">
+        <h3>Allergier</h3>
+        <p className="hint">Retter med dem bliver ikke foreslået. Tjek altid varedeklarationen.</p>
+        <div className="chip-row">
+          {ALLERGENS.map((a) => (
+            <button
+              key={a.id}
+              className={`chip${p.allergens?.includes(a.id) ? ' on' : ''}`}
+              title={a.hint}
+              onClick={() => set({ allergens: toggle<Allergen>(p.allergens, a.id) })}
+            >
+              {a.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="person-card">
+        <h3>Kan ikke lide</h3>
+        <p className="hint">Retter med det bliver ikke foreslået.</p>
+        {DISLIKE_GROUPS.map((g) => (
+          <div key={g.group}>
+            <p className="group-title">{g.group}</p>
+            <div className="chip-row">
+              {g.items.map((d) => (
+                <button key={d.id} className={`chip${p.dislikes?.includes(d.id) ? ' on' : ''}`} onClick={() => set({ dislikes: toggle(p.dislikes, d.id) })}>
+                  {d.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
     </>
   )
 }
@@ -264,11 +270,11 @@ function FavoriteRecipes({ p, set }: { p: Person; set: (patch: Partial<Person>) 
     ? recipes.filter((r) => !isLeftoverDish(r) && !chosen.some((c) => c.id === r.id) && r.title.toLowerCase().includes(term)).slice(0, 6)
     : []
   return (
-    <>
+    <section className="person-card">
       <h3>Livretter</h3>
       <p className="hint">
         {p.birthDate
-          ? `På ${p.name ? (/[sxz]$/i.test(p.name) ? `${p.name}'` : `${p.name}s`) : 'personens'} fødselsdag kommer en af livretterne automatisk på madplanen. Med flere livretter skiftes der fra år til år.`
+          ? `På ${p.name ? (/[sxz]$/i.test(p.name) ? `${p.name}'` : `${p.name}s`) : 'personens'} fødselsdag kommer en livret automatisk på madplanen.`
           : 'Skriv fødselsdatoen ovenfor, så kommer en livret automatisk på madplanen på fødselsdagen.'}
       </p>
       {chosen.length > 0 && (
@@ -303,7 +309,7 @@ function FavoriteRecipes({ p, set }: { p: Person; set: (patch: Partial<Person>) 
         </ul>
       )}
       {term && !hits.length && <p className="hint">Ingen retter passer. Livretter skal være opskrifter i appen.</p>}
-    </>
+    </section>
   )
 }
 
@@ -458,16 +464,16 @@ function RelationField({ p, set }: { p: Person; set: (patch: Partial<Person>) =>
 function Lunchbox({ p, set }: { p: Person; set: (patch: Partial<Person>) => void }) {
   const days = p.lunchbox ?? []
   return (
-    <>
+    <section className="person-card">
       <h3>Frokost hjemmefra</h3>
-      <p className="hint">Vælg de dage, {p.name || 'personen'} spiser frokost fra jeres køkken: madpakke eller hjemmearbejdsdag. Spring over ved madordning eller kantine. Rugbrød, pålæg, frugt og gulerødder kommer så med på indkøbslisten.</p>
-      <div className="chip-row">
+      <p className="hint">Madpakke eller hjemmearbejde. Varerne kommer med på indkøbslisten.</p>
+      <div className="day-chips">
         {LUNCH_DAYS.map(([d, l]) => (
           <button key={d} className={`chip${days.includes(d) ? ' on' : ''}`} onClick={() => set({ lunchbox: days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort() })}>
             {l}
           </button>
         ))}
       </div>
-    </>
+    </section>
   )
 }

@@ -104,3 +104,12 @@
 .person-avatar.more { background: var(--surface); color: var(--muted); font-size: 13px; }
 .friend-summary-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--text); }
 @media (max-width: 340px) { .friend-stack .person-avatar.more { display: none; } }
+
+/* Personvinduet: ét kort pr. emne */
+.person-card { background: var(--surface); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); }
+.person-card h3 { margin: 0; }
+.person-card .hint { margin: -6px 0 0; }
+.person-field { display: flex; flex-direction: column; gap: 6px; }
+.friend-page .person-card { background: none; box-shadow: none; padding: 0; }
+.day-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.day-chips .chip { justify-content: center; text-align: center; padding-left: 0; padding-right: 0; }
