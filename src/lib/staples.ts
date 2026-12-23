@@ -191,3 +191,11 @@ export function removedStaples(s: Settings, on = new Date()): Staple[] {
 }
 
 export const stapleAisle = (s: Staple): Aisle => (s.group && s.group !== 'mad' ? 'husholdning' : guessAisle(parseIngredientLine(s.line).name))
+
+/** Hvor en fødevare-basisvare står derhjemme: køleskab, fryser eller skabet */
+export type HomePlace = 'koel' | 'frys' | 'skab'
+const PLACE: Record<string, HomePlace> = { mejeri: 'koel', frugt: 'koel', frost: 'frys' }
+export const placeOf = (s: Staple): HomePlace => PLACE[s.sub ?? ''] ?? 'skab'
+
+/** Fødevare-basisvarer: står de ikke på indkøbslisten, har I dem derhjemme */
+export const foodStaples = (s: Settings, on = new Date()) => staplesFor(s, on).filter((x) => (x.group ?? 'mad') === 'mad')

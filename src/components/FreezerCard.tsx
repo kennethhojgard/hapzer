@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import type { FreezerItem } from '../types'
-import { useData, setFreezer } from '../store'
+import { useData, setFreezer, addShoppingItem } from '../store'
 import { freezerTerm } from '../lib/fridge'
 import { Icon } from './Icon'
 import { IngredientIcon } from './IngredientIcon'
-import { cap } from '../lib/ingredients'
+import { cap, guessAisle } from '../lib/ingredients'
+import { StapleStock, askToBuy, useListedStaples } from './StapleStock'
 
 // Det, de fleste har i fryseren
 const QUICK = ['hakket oksekød', 'hakket svinekød', 'kyllingebryst', 'kyllingelår', 'hel kylling', 'flæskesteg', 'svinemørbrad', 'oksebov', 'lammekølle', 'medister', 'frikadeller', 'pølser', 'laks', 'torsk', 'rejer', 'ærter', 'spinat', 'majs', 'rugbrød', 'boller', 'blåbær', 'hindbær']
@@ -34,7 +35,13 @@ export function FreezerCard() {
   const [all, setAll] = useState(false)
   const missing = QUICK.filter((w) => !have.has(w))
   const suggestions = all ? missing : missing.slice(0, items.length ? 6 : 12)
-  const remove = (it: FreezerItem) => setFreezer(items.filter((x) => x !== it))
+  const listed = useListedStaples()
+  // Brugt = væk fra fryseren. Spørg, om der skal købes nyt
+  const remove = (it: FreezerItem) => {
+    setFreezer(items.filter((x) => x !== it))
+    const n = freezerTerm(it.line) || it.line.toLowerCase()
+    if (!listed.has(n)) void askToBuy(n, () => addShoppingItem({ name: n, aisle: guessAisle(n) }))
+  }
 
   return (
     <div className="panel freezer-panel">
@@ -71,6 +78,7 @@ export function FreezerCard() {
       ) : (
         <p className="hint">Skriv det, I lægger i fryseren, så står det her, til det er brugt.</p>
       )}
+      <StapleStock place="frys" skip={[...have]} />
       {suggestions.length > 0 && (
         <>
           <p className="fridge-sub">{items.length ? 'Har I også' : 'Hurtigt valg'}</p>
