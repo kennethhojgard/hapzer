@@ -5,7 +5,8 @@ import { catalog } from './data/catalog'
 import { planWeek, prefsOf } from './lib/planner'
 import { addDays, fromKey, startOfWeek, toKey, weekDays } from './lib/dates'
 import { uid } from './lib/id'
-import { buildPlanItems, DEFAULT_PANTRY, parseIngredientLine } from './lib/ingredients'
+import { buildPlanItems, DEFAULT_PANTRY, guessAisle, parseIngredientLine } from './lib/ingredients'
+import { lunchboxItems } from './lib/lunchbox'
 import { setPriceOrganic, setPricePantry } from './lib/prices'
 import { stapleAisle, stapleEdits, staplesFor } from './lib/staples'
 import { freezerUses } from './lib/fridge'
@@ -437,6 +438,12 @@ export const generateShopping = (dateKeys: string[]): { added: number; skipped: 
   const checkedNames = new Set(
     state.shopping.filter((i) => i.source === 'plan' && i.checked).map((i) => i.name.toLowerCase()),
   )
+  // Madpakker til dem, der har madpakke med på dagene
+  for (const l of lunchboxItems(state.settings.people, dateKeys)) {
+    const same = fresh.find((i) => i.name.toLowerCase() === l.name && i.unit === l.unit)
+    if (same) same.amount = (same.amount ?? 0) + l.amount
+    else fresh.push({ id: uid(), ...l, aisle: guessAisle(l.name), checked: false, source: 'plan' })
+  }
   // Basisvarer, der skal med hver gang
   const manual = state.shopping.filter((i) => i.source === 'manual')
   const have = new Set([...fresh, ...manual].map((i) => i.name.toLowerCase()))
