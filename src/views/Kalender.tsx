@@ -84,7 +84,7 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
   const seasonal = useMemo(() => inSeasonNow(month).slice(0, 8), [month])
   const byId = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes])
   const ratings = useData((d) => d.settings.ratings)
-  // Ugens udfordring (en ny ret) markeres på sin dag, så den hænger sammen med Opskrifter → Køkkener
+  // Ugens udfordring (en ny ret) markeres på sin dag
   const challengeKey = useMemo(() => weekChallenge(recipes, ratings, plan, keys)?.dateKey, [recipes, ratings, plan, keys])
   const dayAnchorKeys = useMemo(() => weekDays(startOfWeek(anchor)).map(toKey), [anchor])
   const dayChallengeKey = useMemo(() => weekChallenge(recipes, ratings, plan, dayAnchorKeys)?.dateKey, [recipes, ratings, plan, dayAnchorKeys])
