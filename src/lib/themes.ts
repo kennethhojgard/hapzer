@@ -3,17 +3,22 @@ import { healthOf, isSea, proteinOf } from './planner'
 import { recipeCost } from './prices'
 
 /** Faste temadage i madplanen, fx fiskefredag eller kødløs mandag */
-export type ThemeId = 'fisk' | 'vegetar' | 'kylling' | 'suppe' | 'pasta' | 'hygge' | 'hurtig' | 'cheat' | 'luksus'
+export type ThemeId = 'fisk' | 'vegetar' | 'kylling' | 'suppe' | 'pasta' | 'sund' | 'hygge' | 'hurtig' | 'cheat' | 'luksus'
 
-export const THEMES: { id: ThemeId; label: string; emoji: string; hint: string }[] = [
-  { id: 'fisk', label: 'Fisk', emoji: '🐟', hint: 'Fisk eller skaldyr' },
-  { id: 'vegetar', label: 'Kødløs', emoji: '🥕', hint: 'Vegetarretter' },
-  { id: 'kylling', label: 'Kylling', emoji: '🍗', hint: 'Kylling og andet fjerkræ' },
+/**
+ * Temaer og ret-typer er den samme liste: temadage i madplanen og "Type" i filteret i Opskrifter.
+ * icon = tegnet ikon (sti under public/, uden .webp). Mangler det, bruges emoji.
+ */
+export const THEMES: { id: ThemeId; label: string; emoji: string; icon?: string; hint: string }[] = [
+  { id: 'fisk', label: 'Fisk', emoji: '🐟', icon: 'ingredients/torsk', hint: 'Fisk eller skaldyr' },
+  { id: 'vegetar', label: 'Kødløs', emoji: '🥕', icon: 'ingredients/broccoli', hint: 'Vegetarretter' },
+  { id: 'kylling', label: 'Kylling', emoji: '🍗', icon: 'ingredients/kyllingelaar', hint: 'Kylling og andet fjerkræ' },
   { id: 'suppe', label: 'Suppe', emoji: '🍲', hint: 'Supper og gryder med ske' },
-  { id: 'pasta', label: 'Pasta', emoji: '🍝', hint: 'Pasta, lasagne og gnocchi' },
+  { id: 'pasta', label: 'Pasta', emoji: '🍝', icon: 'ingredients/spaghetti', hint: 'Pasta, lasagne og gnocchi' },
+  { id: 'sund', label: 'Let og sund', emoji: '🥗', icon: 'ingredients/salat', hint: 'Lette retter med masser af grønt' },
   { id: 'hygge', label: 'Hyggemad', emoji: '🍕', hint: 'Pizza, burger, tacos og andet hyggemad' },
   { id: 'hurtig', label: 'Hurtig mad', emoji: '⏱️', hint: 'Retter på højst 25 minutter' },
-  { id: 'cheat', label: 'Cheat day', emoji: '🍟', hint: 'Fed og lækker mad, sundheden holder fri' },
+  { id: 'cheat', label: 'Cheat day', emoji: '🍟', icon: 'ingredients/pommes-frites', hint: 'Fed og lækker mad, sundheden holder fri' },
   { id: 'luksus', label: 'Luksus', emoji: '🥂', hint: 'Fine retter, hvor budgettet må strækkes' },
 ]
 
@@ -42,6 +47,8 @@ export function fitsTheme(r: Recipe, id: ThemeId, minutes = r.timeMinutes ?? 0):
       return /pizza|burger(?!ryg)|taco|nachos|quesadilla|burrito|hotdog|kebab|shawarma|fish ?n ?chips|fajitas|wraps/.test(title)
     case 'hurtig':
       return minutes > 0 && minutes <= 25
+    case 'sund':
+      return healthOf(r) === 3
     case 'cheat':
       return healthOf(r) === 1 || CHEAT.test(title) || (fitsTheme(r, 'hygge') && healthOf(r) < 3 && !/kisir|salat/.test(title))
     case 'luksus':
