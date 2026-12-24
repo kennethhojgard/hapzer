@@ -35,6 +35,15 @@ function HitList({ hits, onOpen }: { hits: Hit[]; onOpen: (id: string) => void }
 }
 
 /** Hvad er i dansk sæson i en måned, og hvilke retter passer bedst til den */
+// Lange sammensatte ord deles ved sammensætningen (med bindestreg), aldrig midt i et ord
+const JOINTS = ['brænde|nælde', 'jomfru|hummer', 'stenbider|rogn', 'torske|rogn', 'persille|rod', 'knold|selleri', 'stikkels|bær', 'peber|frugt', 'butter|nut', 'forårs|løg', 'rosen|kål', 'savoj|kål', 'spids|kål', 'blom|kål', 'grøn|kål', 'hvid|kål', 'rød|kål', 'rød|bede', 'rød|spætte', 'jord|skok', 'jord|bær', 'gule|rødder', 'rod|frugt', 'brom|bær', 'hind|bær', 'blå|bær', 'sol|bær', 'kirse|bær']
+const soft = (label: string) => {
+  const hit = JOINTS.find((j) => label.toLowerCase().endsWith(j.replace('|', '')))
+  if (!hit) return label
+  const tail = hit.split('|')[1]
+  return `${label.slice(0, label.length - tail.length)}\u00AD${label.slice(label.length - tail.length)}`
+}
+
 export function SeasonOverview({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
   const recipes = useRecipes().filter((r) => !isLeftoverDish(r))
   const suitable = useSuitable()
@@ -94,7 +103,7 @@ export function SeasonOverview({ onOpenRecipe }: { onOpenRecipe: (id: string) =>
           {items.map((i) => (
             <button key={i.label} className="season-item" onClick={() => setPick({ label: i.label, months: i.months })}>
               <IngredientIcon name={i.label} />
-              <span className="season-item-name">{cap(i.label)}</span>
+              <span className={`season-item-name${i.label.length >= 10 ? ' long' : ''}`}>{soft(cap(i.label))}</span>
               {i.tag && <span className={`season-tag ${i.tag === 'Ny' ? 'new' : 'last'}`}>{i.tag}</span>}
             </button>
           ))}
