@@ -58,7 +58,7 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
           Køleskab{fridge.length ? ` (${fridge.length})` : ''}
         </button>
         <button className={sub === 'frys' ? 'on' : ''} onClick={() => setSub('frys')}>
-          Fryser
+          Fryser{freezer?.length ? ` (${freezer.length})` : ''}
         </button>
         <button className={sub === 'skab' ? 'on' : ''} onClick={() => setSub('skab')}>
           Skabet{cupboard.length ? ` (${cupboard.length})` : ''}
