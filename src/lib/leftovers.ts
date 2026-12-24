@@ -62,6 +62,22 @@ export function leftoverSource(ing: Ingredient, dateKey: string, plan: MealPlan,
   return undefined
 }
 
+/**
+ * Kun det af resten, som dagens ret faktisk har. "and og ris" fra en and med brunede
+ * kartofler bliver til "and", for der er ingen ris at gemme
+ */
+function fromBase(base: Recipe, label: string): string {
+  const parts = label.split(/\s+og\s+|,\s*/i).map((p) => p.trim()).filter(Boolean)
+  if (parts.length < 2) return label
+  const text = `${base.title} ${base.ingredients.map((i) => i.name).join(' ')}`.toLowerCase()
+  const has = (part: string) => {
+    const ws = part.toLowerCase().split(/[^a-zæøåäöüé]+/).filter((w) => w.length >= 2)
+    return ws.length > 0 && ws.every((w) => new RegExp(`(^|[^a-zæøå])${w}`).test(text))
+  }
+  const kept = parts.filter((p, i) => i === 0 || has(p))
+  return kept.length > 1 ? `${kept.slice(0, -1).join(', ')} og ${kept[kept.length - 1]}` : kept[0]
+}
+
 export interface LeftoverTip {
   /** Hvad der skal gemmes, fx "ca. 300 g kylling" */
   what: string
@@ -76,6 +92,8 @@ export interface LeftoverTip {
  */
 export function leftoverTips(dateKey: string, plan: MealPlan, byId: Map<string, Recipe>, days = 4): LeftoverTip[] {
   const out: LeftoverTip[] = []
+  const todayId = plan[dateKey]?.recipeId
+  const base = todayId ? byId.get(todayId) : undefined
   for (let i = 1; i <= days; i++) {
     const k = toKey(addDays(fromKey(dateKey), i))
     const m = plan[k]
@@ -85,10 +103,8 @@ export function leftoverTips(dateKey: string, plan: MealPlan, byId: Map<string, 
       if (!ing.leftover || leftoverSource(ing, k, plan, byId, days) !== dateKey) continue
       const factor = (m!.servings || r.servings) / (r.servings || 1)
       const amt = ing.amount != null ? ing.amount * factor : undefined
-      const what =
-        ing.unit === 'g' && amt != null
-          ? `ca. ${Math.max(50, Math.round(amt / 50) * 50)} g ${ing.leftover}`
-          : ing.leftover
+      const label = base ? fromBase(base, ing.leftover) : ing.leftover
+      const what = ing.unit === 'g' && amt != null ? `ca. ${Math.max(50, Math.round(amt / 50) * 50)} g ${label}` : label
       out.push({ what, key: k, recipe: r })
     }
   }
