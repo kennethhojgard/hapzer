@@ -69,18 +69,37 @@ const seasonTable: [string, number[]][] = [
   ['muslinger', range(9, 4)],
   ['jomfruhummer', range(4, 9)],
   ['and', [11, 12]],
+  // Danske gulerødder: nye fra juni, lagergulerødder holder til april. Importen tager over i maj
+  ['gulerødder', range(6, 4)],
+  ['hokkaido', range(9, 11)],
+  ['kålrabi', range(6, 10)],
+  ['fennikel', range(7, 10)],
+  ['kirsebær', range(7, 8)],
+  ['blommer', range(8, 9)],
+  ['solbær', range(7, 8)],
+  ['ribs', range(7, 8)],
+  ['stikkelsbær', range(6, 7)],
+  ['brombær', range(8, 9)],
 ]
   .map(([k, m]) => [k, m] as [string, number[]])
   .sort((a, b) => b[0].length - a[0].length)
 
 // Varer på dåse, frost eller tørret følger ikke sæsonen
-const preserved = ['dåse', 'frossen', 'flåede', 'hakkede tomater', 'tomatpuré', 'passata', 'soltørrede', 'frosne', 'frost', 'tørrede', 'kidney', 'sorte bønner', 'hvide bønner', 'bønnespirer', 'karrypasta', 'syltede', 'cherrytomater på glas', 'pesto', 'kikærter', 'gule ærter', 'flækærter', 'glas', 'granatæble', 'kerner', 'ribsgelé']
+const preserved = ['dåse', 'frossen', 'flåede', 'hakkede tomater', 'tomatpuré', 'passata', 'soltørrede', 'frosne', 'frost', 'tørrede', 'kidney', 'sorte bønner', 'hvide bønner', 'bønnespirer', 'karrypasta', 'syltede', 'cherrytomater på glas', 'pesto', 'kikærter', 'gule ærter', 'flækærter', 'glas', 'granatæble', 'kerner', 'frø', 'ribsgelé']
+
+// Nøgleord, der skal matches mere præcist end "indeholder"
+const SPECIAL: Record<string, RegExp> = {
+  and: /(^|\s)and(e|ebryst|elår|esteg)?(\s|$)/,
+  gulerødder: /gulerod|gulerød/,
+  ribs: /(^|\s)ribs(\s|$)/,
+  blommer: /(^|\s)blommer?(\s|$)/,
+}
 
 const seasonOf = (name: string) => {
   const n = name.toLowerCase()
   if (preserved.some((p) => n.includes(p))) return undefined
   // "and" kun som eget ord, ellers rammer vi fx "mandler"
-  return seasonTable.find(([k]) => (k === 'and' ? /(^|\s)and(e|ebryst|elår|esteg)?(\s|$)/.test(n) : n.includes(k)))
+  return seasonTable.find(([k]) => (k in SPECIAL ? SPECIAL[k].test(n) : n.includes(k)))
 }
 
 export interface SeasonInfo {
