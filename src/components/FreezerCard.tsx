@@ -7,6 +7,7 @@ import { Icon } from './Icon'
 import { IngredientIcon } from './IngredientIcon'
 import { cap, guessAisle } from '../lib/ingredients'
 import { StapleStock, askToBuy, useListedStaples } from './StapleStock'
+import { askConfirm } from './Dialog'
 
 // Det, de fleste har i fryseren
 const QUICK = ['hakket oksekød', 'hakket svinekød', 'kyllingebryst', 'kyllingelår', 'hel kylling', 'flæskesteg', 'svinemørbrad', 'oksebov', 'lammekølle', 'medister', 'frikadeller', 'pølser', 'laks', 'torsk', 'rejer', 'ærter', 'spinat', 'majs', 'rugbrød', 'boller', 'blåbær', 'hindbær']
@@ -26,9 +27,19 @@ export function FreezerCard() {
   const [text, setText] = useState('')
   const sorted = [...items].sort((a, b) => a.added.localeCompare(b.added))
 
-  const add = () => {
+  // Varer, der ikke tåler frost (frost = 0 i holdbarheden), giver en lille advarsel først
+  const okToFreeze = async (lines: string[]) => {
+    const bad = lines.map((l) => ({ l, s: shelfLife(freezerTerm(l) || l) })).filter((x) => x.s?.frost === 0)
+    if (!bad.length) return true
+    const names = bad.map((x) => (freezerTerm(x.l) || x.l).toLowerCase())
+    const what = `${cap(names.join(', ').replace(/, ([^,]*)$/, ' og $1'))} egner sig ikke til fryseren.`
+    const tip = bad.length === 1 && bad[0].s?.tip ? ` ${bad[0].s.tip}` : ''
+    return askConfirm(`${what}${tip}`, { ok: 'Frys alligevel', cancel: 'Fortryd', danger: false })
+  }
+  const add = async () => {
     const lines = text.split(/[,\n]+/).map((l) => l.trim()).filter(Boolean)
-    if (lines.length) setFreezer([...items, ...lines.map((line): FreezerItem => ({ line, added: today() }))])
+    if (!lines.length || !(await okToFreeze(lines))) return
+    setFreezer([...items, ...lines.map((line): FreezerItem => ({ line, added: today() }))])
     setText('')
   }
   const addWord = (w: string) => setFreezer([...items, { line: cap(w), added: today() }])
@@ -53,7 +64,7 @@ export function FreezerCard() {
         className="add-row"
         onSubmit={(e) => {
           e.preventDefault()
-          add()
+          void add()
         }}
       >
         <input className="input" placeholder="Fx 500 g hakket oksekød" value={text} onChange={(e) => setText(e.target.value)} aria-label="Læg noget i fryseren" />

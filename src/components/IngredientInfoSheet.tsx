@@ -7,7 +7,7 @@ import { dailyReference, foodFor } from '../data/foods'
 import { ingredientNutrients } from '../lib/foodNutrition'
 import { allergenLabel, ingredientAllergens } from '../lib/allergens'
 import { formatAmount, inPantry } from '../lib/ingredients'
-import { placeLabel, shelfLife } from '../lib/shelfLife'
+import { keepsLong, placeLabel, shelfLife } from '../lib/shelfLife'
 import { ingredientSeason, monthNamesLong, monthSpan } from '../lib/season'
 import { basePriceOf, findBase, offerFor, priceIngredient, type PriceUnit } from '../lib/prices'
 import { packFor } from '../lib/buyable'
@@ -188,7 +188,7 @@ function AboutTab({ name }: { name: string }) {
       ) : (
         <section className="shelf-life" aria-label="Holdbarhed">
           <h3>Holdbarhed</h3>
-          <p className="shelf-empty">Holder længe. Se datoen på pakken.</p>
+          <p className="shelf-empty">{keepsLong(name) ? 'Holder længe. Se datoen på pakken.' : 'Vi har ingen holdbarhed for denne vare endnu. Se datoen på pakken.'}</p>
         </section>
       )}
     </>
