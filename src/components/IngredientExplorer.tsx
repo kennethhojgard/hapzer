@@ -5,8 +5,8 @@ import { isLeftoverDish } from '../lib/leftovers'
 import { cap, guessAisle, inPantry } from '../lib/ingredients'
 import { ingredientIconSlug } from '../lib/ingredientIcons'
 import { IngredientIcon } from './IngredientIcon'
-import { RecipeCard } from './RecipeCard'
 import { Sheet } from './Sheet'
+import { IngredientInfoSheet } from './IngredientInfoSheet'
 import { Icon } from './Icon'
 import { ingredientSeason } from '../lib/season'
 
@@ -160,25 +160,7 @@ export function IngredientExplorer({ onOpenRecipe }: { onOpenRecipe: (id: string
         )
       })}
       {!shown.length && <p className="hint">{needle ? `Ingen råvarer passer på "${q}".` : 'Ingen råvarer passer på filteret.'}</p>}
-      {pick && (
-        <Sheet title={pick.label} onClose={() => setPick(null)}>
-          <p className="subtle">
-            {pick.recipes.length} {pick.recipes.length === 1 ? 'ret' : 'retter'} med {pick.label.toLowerCase()}
-          </p>
-          <div className="card-list">
-            {pick.recipes.map((r) => (
-              <RecipeCard
-                key={r.id}
-                recipe={r}
-                onClick={() => {
-                  setPick(null)
-                  onOpenRecipe(r.id)
-                }}
-              />
-            ))}
-          </div>
-        </Sheet>
-      )}
+      {pick && <IngredientInfoSheet ingredient={{ name: pick.label.toLowerCase() }} startTab="retter" onClose={() => setPick(null)} onOpenRecipe={onOpenRecipe} />}
       {open && (
         <Sheet title="Filtrér råvarer" onClose={() => setOpen(false)}>
           <fieldset className="filter-group">

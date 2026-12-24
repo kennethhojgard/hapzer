@@ -3,11 +3,11 @@ import type { Recipe } from '../types'
 import { useRecipes, useSuitable } from '../store'
 import { isLeftoverDish } from '../lib/leftovers'
 import { cap } from '../lib/ingredients'
-import { monthNamesLong, monthSpan, seasonItems, seasonYear } from '../lib/season'
+import { monthNamesLong, seasonItems, seasonYear } from '../lib/season'
 import { Icon } from './Icon'
 import { IngredientIcon } from './IngredientIcon'
 import { RecipeCard } from './RecipeCard'
-import { Sheet } from './Sheet'
+import { IngredientInfoSheet } from './IngredientInfoSheet'
 
 interface Hit {
   recipe: Recipe
@@ -67,13 +67,6 @@ export function SeasonOverview({ onOpenRecipe }: { onOpenRecipe: (id: string) =>
 
   // Retter der passer bedst til måneden
   const hits = scored.filter((h) => h.best || h.share >= 0.5).slice(0, 40)
-  // Alle retter med den valgte vare, bedst egnede først
-  const pickHits = pick ? scored.filter((h) => h.labels.includes(pick.label)) : []
-
-  const open = (id: string) => {
-    setPick(null)
-    onOpenRecipe(id)
-  }
 
   return (
     <>
@@ -104,18 +97,7 @@ export function SeasonOverview({ onOpenRecipe }: { onOpenRecipe: (id: string) =>
       <p className="result-count">{hits.length ? `${hits.length >= 40 ? 'De 40' : hits.length} retter, der passer bedst til ${monthName}` : 'Ingen sæsonretter fundet.'}</p>
       <HitList hits={hits} onOpen={onOpenRecipe} />
 
-      {pick && (
-        <Sheet title={cap(pick.label)} onClose={() => setPick(null)}>
-          <div className="season-pick-head">
-            <IngredientIcon name={pick.label} size="large" />
-            <p>
-              I dansk sæson i <strong>{monthSpan(pick.months)}</strong>.
-            </p>
-          </div>
-          <p className="result-count">{pickHits.length ? `${pickHits.length} ${pickHits.length === 1 ? 'ret' : 'retter'} med ${pick.label}` : `Ingen retter med ${pick.label} endnu.`}</p>
-          <HitList hits={pickHits} onOpen={open} />
-        </Sheet>
-      )}
+      {pick && <IngredientInfoSheet ingredient={{ name: pick.label }} startTab="retter" seasonLabel={pick.label} seasonMonth={month} onClose={() => setPick(null)} onOpenRecipe={onOpenRecipe} />}
     </>
   )
 }
