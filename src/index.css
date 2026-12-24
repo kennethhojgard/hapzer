@@ -320,6 +320,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
   width: 100%; max-width: 640px; max-height: 92dvh; display: flex; flex-direction: column;
   background: var(--bg); border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: var(--elev-2); animation: slide .26s var(--ease);
 }
+.sheet.tall { height: 92dvh; }
 .sheet-handle { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 8px auto 0; }
 .sheet-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px 8px; }
 .sheet-header h2 { font-size: 21px; line-height: 1.2; text-transform: none; }

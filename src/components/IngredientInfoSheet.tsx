@@ -68,7 +68,7 @@ export function IngredientInfoSheet({
   const pack = packFor(ingredient.name, ingredient.amount, ingredient.unit)
 
   return (
-    <Sheet title={cap(ingredient.name)} onClose={onClose}>
+    <Sheet title={cap(ingredient.name)} onClose={onClose} tall>
       <div className="ing-head">
         <IngredientIcon name={ingredient.name} size="large" />
         <div>
