@@ -388,7 +388,7 @@ function NutritionTab({ food }: { food: ReturnType<typeof foodFor> }) {
         Procent af en voksens dagsbehov efter de nordiske anbefalinger.{' '}
         {food.fridaId
           ? '© Den Danske Fødevaredatabase, version 6.1 (maj 2026), DTU Fødevareinstituttet.'
-          : 'Skøn ud fra varedeklarationer, varen findes ikke i Fødevaredatabasen.'}
+          : 'Varen findes ikke i Fødevaredatabasen. Tallene er et skøn ud fra indholdet (varedeklarationer og lignende varer).'}
       </p>
     </section>
   )

@@ -14,7 +14,7 @@ type Row = [string, string[], number, number, number, number, number, number, nu
 
 const rows: Row[] = [
   // ---------- Grønt ----------
-  ['Bouillon (færdig)', ['bouillon', 'fond'], 500, 4.3, 0.28, 0.23, 0.29, 0, 0, 0.01, 0, 1, 0.02, 6, 277],  // Bouillon, hønsekød, spiseklar
+  ['Bouillon (færdig)', ['bouillon', 'boullion', 'fond', 'dashi'], 500, 4.3, 0.28, 0.23, 0.29, 0, 0, 0.01, 0, 1, 0.02, 6, 277],  // Bouillon, hønsekød, spiseklar
   ['Agurk', ['agurk'], 350, 11.9, 0.72, 0.03, 1.8, 0.77, 10.4, 0, 0, 17.6, 0.2, 17.7, 388],  // Agurk, rå
   ['Flåede tomater (dåse)', ['flåede', 'hakkede tomater', 'passata'], 400, 21, 1.1, 0.3, 3.1, 0.9, 11.3, 0, 0, 24, 0.97, 31, 596],  // Tomat, flået, konserves
   ['Tomatpuré', ['tomatpuré', 'tomatpure'], 15, 43, 1.6, 0.2, 8.6, 0.4, 9, 0, 0, 72, 0.6, 19.9, 1246],  // Tomatpure
@@ -143,17 +143,78 @@ const rows: Row[] = [
   ['Sesamfrø og tahin', ['sesam', 'tahin'], 10, 605, 19.6, 54, 4, 13.3, 0, 0, 0, 170, 8.9, 959, 370],  // Sesamfrø, hele
   ['Mayonnaise og bearnaise', ['mayonnaise', 'mayo', 'bearnaise', 'remoulade', 'aioli', 'dressing'], 50, 715, 0.81, 79, 0.05, 0, 0, 0.2, 0.28, 0, 0.22, 15, 1964],  // Mayonnaise
   ['Sauce og dip (ketchup, sennep, chili)', ['ketchup', 'sennep', 'sriracha', 'sambal', 'salsa', 'fiskesauce', 'hoisin', 'østerssauce', 'chilisauce', 'worcestershire', 'bbq'], 15, 114, 2.5, 2.4, 18.9, 3.3, 3.9, 0, 0, 5, 0.6, 18.5, 1262],  // Tomatketchup
-  ['Krydderier', ['salt', 'peber', 'spidskommen', 'karry', 'kanel', 'muskat', 'garam masala', 'gurkemeje', 'laurbær', 'tacokrydderi', 'oregano', 'paprika', 'stjerneanis', 'chiliflager', 'koriander (stødt)', 'krydderi', 'vanilje'], 3, 300, 12, 10, 40, 30, 1, 0, 0, 30, 30, 500, 0],
+  ['Krydderier', ['salt', 'peber', 'spidskommen', 'karry', 'kanel', 'muskat', 'garam masala', 'gurkemeje', 'laurbær', 'tacokrydderi', 'oregano', 'paprika', 'stjerneanis', 'chiliflager', 'koriander (stødt)', 'krydderi', 'vanilje', 'safran', 'allehånde', 'bukkehorn', 'kardemomme', 'nellike', 'sumak', 'ras el hanout', "za'atar", 'enebær', 'krydderurter', 'blandede urter', 'bouquet garni', 'salamblade', 'pandanblade', 'bonitoflager'], 3, 300, 12, 10, 40, 30, 1, 0, 0, 30, 30, 500, 0],
   ['Ricotta', ['ricotta', 'hytteost'], 250, 150, 11, 10, 3, 0, 0, 0.2, 0.4, 12, 0.4, 210, 0],
   ['Eddike', ['eddike', 'balsamico'], 15, 19.6, 0.4, 0, 0.4, 0, 0, 0, 0, 0, 0.5, 12, 226],  // Eddike
   ['Olivenolie', ['olivenolie', 'rapsolie', 'sesamolie', 'olie'], 15, 900, 0, 100, 0, 0, 0, 0, 0, 0, 0.56, 1, 1467],  // Olivenolie
   ['Kokosmælk', ['kokosmælk'], 400, 190, 2, 20, 3, 0, 1, 0, 0, 16, 1.6, 16, 0],
-  ['Sojasauce og miso', ['soja', 'miso', 'ketjap'], 15, 56, 6.9, 0.04, 7, 0, 0, 0, 0, 14, 1.9, 19, 92],  // Soja sauce
+  ['Sojasauce og miso', ['soja', 'soya', 'shoyu', 'miso', 'ketjap'], 15, 56, 6.9, 0.04, 7, 0, 0, 0, 0, 14, 1.9, 19, 92],  // Soja sauce
   ['Pesto', ['pesto'], 190, 405, 4, 40, 6.8, 2.5, 48, 0.03, -1, 36, 1, 145, 1958],  // Pesto, basilikum
   ['Jordnødder', ['jordnød', 'peanut'], 30, 596, 26, 49, 8.5, 7.7, 0, 0, 0, 106, 1.9, 56, 150],  // Jordnød, tørret
   ['Mandler', ['mandler', 'mandel'], 30, 606, 21, 52, 7.8, 10.6, 0.8, 0, 0, 76, 3.4, 257, 35],  // Mandel, rå
   ['Cashewnødder', ['cashew', 'nødder'], 30, 603, 15.3, 46, 30, 3, 0, 0, 0, 69, 6, 45, 815],  // Cashewnød, tørristet
   ['Mørk chokolade 70 %', ['chokolade'], 20, 549, 5.7, 32, 60, 0.9, 0, 0, 0, 7, 2.8, 64, 1022],  // Chokolade, mørk
+  // ---------- Tilføjet 24/12: varer der manglede næringsdata ----------
+  ['Appelsin', ['appelsin'], 200, 48.56, 0.89, 0.12, 9.32, 1.97, 54.41, 0.0, 0.0, 46.17, 0.12, 29.61, 70],  // Appelsin, rå
+  ['Bagepulver', ['bagepulver'], 5, 0.0, -1, 0.0, -1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 11300.0, 1312],  // Bagepulver
+  ['Pinjekerner', ['pinjekerne'], 30, 677.9, 13.99, 61.9, 13.03, 6.35, 0.8, 0.0, 0.0, 63.4, 4.85, 9.9, 806],  // Pinjekerner, tørret
+  ['Kokosolie', ['kokosolie'], 15, 899.1, 0.0, 99.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.02, 0.0, 1440],  // Kokosolie
+  ['Peberrod', ['peberrod'], 15, 104.1, 7.7, 0.7, 13.0, 7.5, 152.0, 0.0, 0.0, -1, 1.3, 93.7, 496],  // Peberrod, rå
+  ['Kærnemælk', ['kærnemælk'], 250, 36.08, 3.4, 0.5, 3.79, 0.0, 0.3, 0.08, 0.2, 2.9, 0.02, 120.69, 32],  // Kærnemælk
+  ['Kokosmel', ['kokosmel'], 20, 636.0, 6.47, 61.3, 2.26, 24.7, 0.0, 0.0, 0.0, 20.6, 2.75, 11.04, 704],  // Kokosmel
+  ['Bladbede', ['bladbede'], 300, 20.76, 1.8, 0.2, 2.14, 1.6, 30.0, 0.0, 0.0, 14.0, 1.8, 51.0, 715],  // Bladbede, sølvbede, rå
+  ['Ribsgelé', ['ribsgel'], 20, 237.7, 0.2, 0.1, 59.0, 0.0, -1, 0.0, -1, -1, 0.55, 10.0, 709],  // Ribsgele
+  ['Gær', ['gær'], 25, 113.9, 8.4, 1.9, 12.7, 6.2, 0.1, 0.0, 0.0, 1000.0, 1.6, 15.0, 319],  // Bagegær, presset, rå
+  ['Jordskok', ['jordskok'], 100, 79.27, 2.1, 0.6, 15.07, 2.6, 6.0, 0.0, 0.0, 36.0, 0.6, 28.0, 950],  // Jordskok, rå
+  ['Kvark', ['kvark'], 250, 57.6, 9.14, 0.3, 3.94, 0.0, 1.0, 0.07, 0.39, 27.0, 0.02, 121.0, 307],  // Kvark, 5+
+  ['Rabarber', ['rabarber'], 150, 25.9, 0.9, 0.3, 3.0, 3.8, 13.0, 0.0, 0.0, 7.0, 0.3, 115.48, 10],  // Rabarber, rå
+  ['Gruyère', ['gruyere', 'gruyère'], 30, 396.1, 29.9, 30.1, 1.4, 0.0, 0.0, 0.29, 1.5, 20.0, 0.4, 990.0, 341],  // Gruyere, 45+
+  ['Kakao', ['kakao'], 10, 405.03, 21.7, 21.9, 17.93, 24.0, 0.0, 0.0, 0.0, 41.0, 11.0, 105.0, 1256],  // Kakao, pulver
+  ['Pulverkaffe', ['pulverkaffe', 'instant kaffe'], 5, 301.5, 18.27, 1.7, 43.73, 19.1, 0.0, 0.0, 0.0, 22.0, 4.4, 160.0, 720],  // Kaffe, instant, pulver
+  ['Nakkesteg', ['nakkesteg', 'nakkekam'], 1000, 274.81, 16.1, 23.38, 0.0, 0.0, 0.0, 0.46, 0.89, 5.09, 0.75, 8.41, 74],  // Grisekød, nakkekam med svær, rå
+  ['Soltørrede tomater', ['soltørrede'], 50, 281.61, 14.11, 2.97, 43.46, 12.3, 39.2, 0.0, 0.0, 68.0, 9.09, 110.0, 169],  // Tomat, soltørret
+  ['Savoykål', ['savoykål', 'savojkål'], 800, 27.1, 2.0, 0.1, 3.0, 3.1, 57.5, 0.0, 0.0, 80.0, 0.4, 35.0, 752],  // Savoykål, rå
+  ['Tyttebær', ['tyttebær'], 20, 54.03, 0.75, 0.5, 10.38, 2.5, 11.0, 0.0, 0.0, 2.0, 0.4, 20.0, 769],  // Tyttebær, rå
+  ['Gedeost', ['gedeost'], 30, 310.58, 17.82, 25.66, 2.09, 0.0, 0.0, 0.36, 0.19, 48.0, 0.1, 339.57, 1775],  // Gedeost, blød, 45-55+
+  ['Stenbiderrogn', ['stenbiderrogn'], 20, 105.98, 13.27, 5.7, 0.4, 0.0, 10.0, 3.8, 19.5, 22.0, 0.54, 19.5, 589],  // Kaviar, uægte (stenbiderrogn)
+  ['Brombær', ['brombær'], 125, 35.18, 1.31, 0.47, 3.77, 5.29, 10.28, 0.0, 0.0, 32.08, 0.48, 24.38, 1849],  // Brombær, rå
+  ['Jordbær', ['jordbær'], 15, 38.46, 0.66, 0.6, 6.86, 1.49, 66.85, 0.0, 0.0, 117.0, 0.26, 18.53, 1],  // Jordbær, rå
+  ['Tørrede abrikoser', ['tørrede abrikoser', 'abrikoser, tørrede'], 10, 247.63, 3.53, 1.7, 55.05, 9.3, 1.0, 0.0, 0.0, 14.0, 6.0, 67.5, 458],  // Abrikos, tørret
+  ['Abrikosmarmelade', ['abrikosmarmelade', 'aprikosmarmelade'], 20, 220.8, 0.4, 0.2, 53.7, 1.3, -1, -1, -1, -1, -1, -1, 803],  // Abrikosmarmelade
+  ['Kammerjunkere', ['kammerjunker'], 10, 466.51, 5.44, 17.79, 70.18, 1.97, 0.0, 0.0, 0.1, 7.5, 0.6, 508.0, 1224],  // Kammerjunkere
+  ['Vermouth', ['vermouth'], 100, 117.8, 0.1, 0.0, 5.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.34, 7.0, 217],  // Vermouth, tør
+  ['Rom og brandy', ['rom', 'brandy', 'cognac'], 30, 277.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.04, 0.0, 325],  // Rom
+  ['Øl', ['øl'], 330, 35.9, 0.35, 0.0, 2.25, 0.0, 0.0, 0.0, 0.0, 8.14, 0.0, 5.8, 1905],  // Pilsner, almindelig, 4-5 % vol.
+  ['Cola', ['cola'], 330, 41.19, 0.0, 0.0, 10.3, 0.0, 3.85, 0.0, 0.0, 0.0, 0.01, 4.09, 1889],  // Sodavand, tilsat sukker
+  ['Pommes frites (frost)', ['pommes frites'], 150, 129.08, 2.25, 3.4, 21.07, 2.6, 10.92, 0.0, 0.0, 18.65, 0.46, 7.8, 1847],  // Pommes frites, bølgeskårne, dybfrost
+  ['Jalapeños', ['jalapeño', 'jalapeno'], 15, 26.5, 0.9, 0.1, 4.9, 1.2, 68.0, 0.0, 0.0, 10.0, 0.5, 7.0, 470],  // Peber, chili, konserves
+  ['Kikærtemel', ['kikærtemel'], 50, 336.83, 21.75, 6.0, 38.48, 20.96, 0.62, 0.0, 0.0, 181.0, 4.7, 115.0, 0],  // Skøn: samme som tørrede kikærter
+  ['Kokoscreme', ['kokoscreme'], 200, 330, 3.6, 34, 6, 0, 1, 0, 0, 16, 1.6, 16, 0],  // Skøn: varedeklaration
+  ['Kecap manis', ['kecap manis', 'ketjap manis'], 15, 270, 3, 0, 64, 0, 0, 0, 0, 10, 1.5, 20, 0],  // Skøn: varedeklaration
+  ['Mirin', ['mirin'], 15, 240, 0.3, 0, 43, 0, 0, 0, 0, 0, 0, 2, 0],  // Skøn: varedeklaration
+  ['Hummus', ['hummus'], 100, 260, 7, 20, 11, 5, 1, 0, 0, 60, 2, 40, 0],  // Skøn: varedeklaration
+  ['Ghee', ['ghee'], 15, 880, 0.3, 99.5, 0, 0, 0, 0.6, 0, 0, 0, 4, 0],  // Skøn: afsmeltet smør
+  ['Nori', ['nori'], 3, 300, 40, 4, 20, 30, 30, 0, 10, 1500, 12, 300, 0],  // Skøn: tørret tang, varedeklaration
+  ['Blandede grøntsager', ['blandede grøntsager', 'grøntsagsblanding'], 400, 50, 2.5, 0.4, 7, 3.5, 20, 0, 0, 40, 0.7, 30, 0],  // Skøn: frossen blanding, varedeklaration
+  ['Tostadas', ['tostada'], 15, 480, 7, 22, 60, 5, 0, 0, 0, 20, 1.5, 150, 0],  // Skøn: som majschips, varedeklaration
+  ['Coleslaw', ['coleslaw'], 100, 150, 1, 12, 9, 2, 20, 0, 0, 30, 0.4, 40, 0],  // Skøn: varedeklaration
+  ['Falafel', ['falafel', 'falafl'], 30, 250, 8, 13, 23, 6, 2, 0, 0, 100, 2.5, 55, 0],  // Skøn: varedeklaration
+  ['Gule beder', ['gule beder', 'gulbede'], 150, 52.04, 1.69, 0.25, 9.61, 2.3, 8.0, 0.0, 0.0, 91.0, 0.6, 28.1, 0],  // Skøn: samme som rødbede
+  ['Manchego', ['manchego'], 30, 420, 26, 34, 0.5, 0, 0, 0.3, 1.5, 10, 0.3, 800, 0],  // Skøn: fåreost, varedeklaration
+  ['Croutoner', ['crouton'], 10, 430, 11, 15, 62, 3, 0, 0, 0, 30, 1.5, 80, 0],  // Skøn: varedeklaration
+  ['Pepperoni', ['pepperoni'], 30, 509.5, 13.88, 49.2, 2.79, 0.0, 0.0, 0.69, 1.3, 3.0, 1.1, 11.1, 0],  // Skøn: samme som salami
+  ['Brun sovs', ['brun sovs', 'brun sauce'], 100, 70, 1.5, 4, 7, 0.2, 0, 0, 0.1, 3, 0.2, 30, 0],  // Skøn: varedeklaration
+  ['Kimchi', ['kimchi'], 100, 20, 1.5, 0.5, 2.5, 2, 10, 0, 0, 50, 0.5, 40, 0],  // Skøn: varedeklaration
+  ['Brændenælder', ['brændenælde'], 50, 42, 2.7, 0.1, 0.6, 6.9, -1, 0, 0, 14, 1.6, 481, 0],  // Skøn: blancheret, udenlandsk fødevaredata
+  ['Panko', ['panko'], 30, 351.3, 10.7, 1.5, 70.3, 6.9, 0.0, 0.0, 0.0, 39.0, 0.7, 50.0, 0],  // Skøn: samme som rasp
+  ['Hjortefilet', ['hjortefilet', 'hjortekød', 'hjort'], 600, 120, 23, 2.4, 0, 0, 0, 0.3, 3, 6, 3.4, 5, 0],  // Skøn: udenlandsk fødevaredata
+  ['Shiitake', ['shiitake'], 15, 34, 2.2, 0.5, 4.3, 2.5, 0, 0.4, 0, 13, 0.4, 2, 0],  // Skøn: udenlandsk fødevaredata
+  ['Kapers', ['kapers'], 10, 23, 2.4, 0.9, 1.7, 3.2, 4, 0, 0, 23, 1.7, 40, 0],  // Skøn: udenlandsk fødevaredata
+  ['Chipotlepasta', ['chipotle'], 15, 90, 2, 3, 12, 5, 5, 0, 0, 10, 2, 30, 0],  // Skøn: varedeklaration
+  ['Tomatsauce', ['tomatsauce', 'pastasauce'], 400, 55, 1.6, 1.8, 7.5, 1.5, 9, 0, 0, 20, 0.8, 25, 0],  // Skøn: varedeklaration
+  ['Blandede frø', ['blandede frø', 'frøblanding'], 30, 620.35, 24.69, 54.35, 3.13, 9.95, 0.0, 0.0, 0.0, 151.0, 4.85, 87.5, 0],  // Skøn: samme som solsikkefrø
+  ['Tarteletter', ['tartelet'], 8, 530, 7, 32, 52, 2, 0, 0, 0, 10, 1, 15, 0],  // Skøn: butterdej, varedeklaration
+  ['Isterninger', ['isterning', 'is '], 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],  // Skøn: vand
 ]
 
 export interface Food {
