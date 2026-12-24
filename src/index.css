@@ -751,6 +751,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .freezer-age.old { color: var(--danger, #b3261e); font-weight: 600; }
 .freezer-list .icon-btn.on { opacity: .4; }
 .freezer-tip { background: #E6F0F7; color: #1F4E6E; }
+button.freezer-tip { width: 100%; border: 0; text-align: left; font: inherit; font-size: 13px; cursor: pointer; }
 
 /* Del madplanen */
 .week-share-img { width: 100%; height: auto; border-radius: var(--radius-md); box-shadow: var(--shadow); }

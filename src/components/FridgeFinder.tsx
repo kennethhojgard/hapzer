@@ -37,7 +37,7 @@ function useWordList(key: string, load: () => string[]) {
  * så listerne er det vigtigste på siden.
  */
 export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
-  const [sub, setSub] = useState<Sub>('koel')
+  const [sub, setSub] = useState<Sub>(() => (location.hash === '#indkob/fryser' ? 'frys' : 'koel'))
   const [fridge, saveFridge] = useWordList(FRIDGE_KEY, loadFridge)
   const [cupboard, saveCupboard] = useWordList(CUPBOARD_KEY, loadCupboard)
   const [search, setSearch] = useState<{ title: string; terms: string[]; stock: string[] } | null>(null)
