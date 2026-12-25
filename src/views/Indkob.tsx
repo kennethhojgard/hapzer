@@ -20,6 +20,7 @@ import { useOffers } from '../offers/offers'
 import { TopBanner } from '../components/TopBanner'
 import { StaplesCard } from '../components/StaplesCard'
 import { ShopMode } from '../components/ShopMode'
+import { ShopForCard } from '../components/ShopForCard'
 
 const kr = (n: number) =>
   n.toLocaleString('da-DK', {
@@ -190,6 +191,8 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
               <Icon name="indkob" size={20} /> Jeg handler nu
             </button>
           )}
+
+          {items.some((i) => i.source === 'plan') && <ShopForCard onOpenRecipe={onOpenRecipe} />}
 
           {skipped.length > 0 && <p className="hint pantry-hint">Ikke med, fordi I altid har det hjemme: {skipped.join(', ')}.</p>}
 
