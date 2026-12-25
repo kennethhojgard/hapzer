@@ -132,6 +132,8 @@ h1, h2, h3, p { margin: 0; }
   /* Glide-animationen mellem perioder må ikke gøre siden bredere, så bundmenuen flytter sig */
   overflow-x: clip;
 }
+.view.fill { min-height: 100dvh; padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px + var(--gutter)); }
+.receipt-btn { margin-top: auto; white-space: nowrap; }
 .view-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 4px; }
 .view-header h1 { font-size: 30px; letter-spacing: -0.02em; }
 .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary); }
