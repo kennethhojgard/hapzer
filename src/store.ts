@@ -455,7 +455,8 @@ export const generateShopping = (dateKeys: string[]): { added: number; skipped: 
     fresh.push({ id: uid(), name: ing.name, amount: ing.amount, unit: ing.unit, aisle: stapleAisle(st), checked: false, source: 'plan' })
   }
   const planItems = fresh.map((i) => ({ ...i, checked: checkedNames.has(i.name.toLowerCase()) }))
-  commit({ ...state, shopping: [...planItems, ...manual] })
+  const shopFor = dateKeys.filter((k) => state.plan[k]?.recipeId)
+  commit({ ...state, shopping: [...planItems, ...manual], settings: { ...state.settings, shopFor } })
   const listed = new Set(planItems.map((i) => i.name.toLowerCase()))
   return { added: planItems.length, skipped: [...skipped].filter((n) => !listed.has(n)).sort() }
 }
@@ -483,7 +484,7 @@ export const removeShoppingItem = (id: string) =>
   commit({ ...state, shopping: state.shopping.filter((i) => i.id !== id) })
 
 export const clearChecked = () => commit({ ...state, shopping: state.shopping.filter((i) => !i.checked) })
-export const clearShopping = () => commit({ ...state, shopping: [] })
+export const clearShopping = () => commit({ ...state, shopping: [], settings: { ...state.settings, shopFor: undefined } })
 
 // ---------- Profil ----------
 export const updateSettings = (s: Partial<Settings>) => commit({ ...state, settings: { ...state.settings, ...s } })

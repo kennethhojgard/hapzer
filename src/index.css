@@ -859,17 +859,17 @@ button.freezer-tip { width: 100%; border: 0; text-align: left; font: inherit; fo
 /* Søndagsoverblik over næste uge */
 .next-week-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; cursor: pointer; font: inherit; color: inherit; background: var(--surface); border-radius: var(--radius-lg); padding: 12px 14px; box-shadow: var(--shadow); }
 .next-week-icon { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--primary-soft); color: var(--success-ink); }
-.next-week-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--text-muted); }
+.next-week-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--muted); }
 .next-week-text strong { font-size: 16px; color: var(--heading); }
 .next-week-go { flex: none; font-weight: 700; color: var(--primary); font-size: 15px; white-space: nowrap; }
 .next-week-list { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .next-week-list li { display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: var(--radius-md); padding: 8px 10px; }
-.next-week-day { flex: none; width: 36px; display: flex; flex-direction: column; align-items: center; font-size: 12px; color: var(--text-muted); line-height: 1.2; }
+.next-week-day { flex: none; width: 36px; display: flex; flex-direction: column; align-items: center; font-size: 12px; color: var(--muted); line-height: 1.2; }
 .next-week-day strong { font-size: 14px; color: var(--heading); }
 .next-week-dish { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.next-week-dish.empty { color: var(--text-muted); font-size: 14px; cursor: default; }
+.next-week-dish.empty { color: var(--muted); font-size: 14px; cursor: default; }
 .next-week-title { min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-.next-week-meta { display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 13px; color: var(--text-muted); }
+.next-week-meta { display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 13px; color: var(--muted); }
 .next-week-new { background: var(--primary-soft); color: var(--success-ink); border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 700; }
 .next-week-list .btn.icon-only { flex: none; }
 .next-week-total { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; font-size: 15px; }
@@ -968,3 +968,15 @@ span.chip-equip-img { width: auto; height: auto; font-size: 16px; }
 @media (max-width: 340px) {
   .segmented button { padding: 6px 4px; font-size: 13px; }
 }
+
+/* Du handler ind til */
+.shop-for { padding-top: 10px; padding-bottom: 10px; }
+.shop-for .shop-for-head strong { font-size: 15px; color: var(--heading); }
+.shop-for ul { margin-top: 4px !important; border-top: 1px solid var(--border) !important; }
+.shop-for ul { list-style: none; margin: 0; padding: 0; }
+.shop-for li + li { border-top: 1px solid var(--border); }
+.shop-for button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.shop-for .shop-for-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.shop-for small { color: var(--muted); font-size: 12px; }
+.shop-for strong { font-size: 14px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.shop-for svg { flex: none; color: var(--muted); }

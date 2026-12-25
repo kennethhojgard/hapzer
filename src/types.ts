@@ -187,6 +187,8 @@ export interface Settings {
   pantry?: string[]
   /** Det der ligger i fryseren, ældst først. Deles i husstanden */
   freezer?: FreezerItem[]
+  /** Dagene (YYYY-MM-DD), indkøbslisten sidst blev lavet ud fra med "Fra madplan" */
+  shopFor?: string[]
 }
 
 export interface FreezerItem {
