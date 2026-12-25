@@ -133,7 +133,7 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
   }
 
   return (
-    <section className="view">
+    <section className="view fill">
       <TopBanner
         image="indkob"
         eyebrow="Indkøbsliste"
@@ -260,10 +260,6 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
             </div>
           )}
 
-          <button className="btn secondary full" onClick={() => setReceipt(true)}>
-            <Icon name="check" size={18} /> Færdig med at handle? Gem kvitteringen
-          </button>
-
           {items.length > 0 && (
             <div className="action-row">
               <button className="btn ghost" onClick={clearChecked} disabled={!done}>
@@ -281,6 +277,11 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
               </button>
             </div>
           )}
+
+          {/* Nederst på siden, lige over bundmenuen */}
+          <button className="btn secondary full receipt-btn" onClick={() => setReceipt(true)}>
+            <Icon name="check" size={18} /> Færdig? Gem kvitteringen
+          </button>
         </>
       )}
       {settings && (
