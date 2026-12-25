@@ -8,7 +8,7 @@ import { ingredientNutrients } from '../lib/foodNutrition'
 import { allergenLabel, ingredientAllergens } from '../lib/allergens'
 import { formatAmount, inPantry } from '../lib/ingredients'
 import { keepsLong, placeLabel, shelfLife } from '../lib/shelfLife'
-import { ingredientSeason, monthNamesLong, monthSpan } from '../lib/season'
+import { ingredientSeason, monthNamesLong, monthSpan, seasonYear } from '../lib/season'
 import { basePriceOf, findBase, offerFor, priceIngredient, type PriceUnit } from '../lib/prices'
 import { packFor } from '../lib/buyable'
 import { ingredientIconSlug } from '../lib/ingredientIcons'
@@ -40,7 +40,7 @@ const micros: { key: keyof typeof dailyReference; label: string; unit: string }[
 const letters = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D']
 const UNIT_LABEL: Record<PriceUnit, string> = { kg: 'Pr. kg', l: 'Pr. liter', stk: 'Pr. stk.', pak: 'Pr. pakke' }
 
-type Tab = 'vare' | 'pris' | 'retter' | 'naering'
+export type Tab = 'vare' | 'pris' | 'retter' | 'naering'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'vare', label: 'Råvaren' },
   { id: 'pris', label: 'Pris' },
@@ -54,14 +54,23 @@ export function IngredientInfoSheet({
   onClose,
   recipeId,
   onOpenRecipe,
+  startTab = 'vare',
+  seasonLabel,
+  seasonMonth,
 }: {
   ingredient: Ingredient
   onClose: () => void
   /** Retten arket er åbnet fra, så den ikke står under "Retter" */
   recipeId?: string
   onOpenRecipe?: (id: string) => void
+  /** Fanen arket åbner på. Fra Sæson og Råvarer er det "Retter" */
+  startTab?: Tab
+  /** Åbnet fra Sæson: "Retter" viser alle retter med sæsonvaren (fx alle bær eller svampe) */
+  seasonLabel?: string
+  /** Måneden i Sæson-fanen (1-12): retterne, der passer bedst til den, står først */
+  seasonMonth?: number
 }) {
-  const [tab, setTab] = useState<Tab>('vare')
+  const [tab, setTab] = useState<Tab>(startTab)
   const food = foodFor(ingredient.name)
   const inDish = ingredientNutrients(ingredient)
   const allergens = ingredientAllergens(ingredient.name)
@@ -94,6 +103,8 @@ export function IngredientInfoSheet({
       {tab === 'retter' && (
         <DishesTab
           name={ingredient.name}
+          seasonLabel={seasonLabel}
+          seasonMonth={seasonMonth}
           recipeId={recipeId}
           rest={pack?.rest}
           restX={pack?.restX}
@@ -285,34 +296,51 @@ const keyOf = (name: string) => {
   return ingredientIconSlug(n) ?? findBase(n)?.key
 }
 
-function DishesTab({ name, recipeId, rest, restX, onOpen }: { name: string; recipeId?: string; rest?: string; restX?: number; onOpen?: (id: string) => void }) {
+function DishesTab({
+  name,
+  seasonLabel,
+  seasonMonth,
+  recipeId,
+  rest,
+  restX,
+  onOpen,
+}: {
+  name: string
+  seasonLabel?: string
+  seasonMonth?: number
+  recipeId?: string
+  rest?: string
+  restX?: number
+  onOpen?: (id: string) => void
+}) {
   const recipes = useRecipes()
   const suitable = useSuitable()
   const [all, setAll] = useState(false)
   const key = keyOf(name)
   const list = useMemo(() => {
-    if (!key) return []
+    if (!key && !seasonLabel) return []
+    const match = (n: string) => (seasonLabel ? ingredientSeason(n)?.label === seasonLabel : keyOf(n) === key)
     const seen = new Set<string>()
-    const out: { r: Recipe; grams: number }[] = []
+    const out: { r: Recipe; grams: number; fit: number }[] = []
     for (const r of recipes) {
       const t = r.title.toLowerCase()
       if (r.id === recipeId || seen.has(t) || isLeftoverDish(r) || !suitable(r)) continue
-      const ing = r.ingredients.find((i) => !i.leftover && keyOf(i.name) === key)
+      const ing = r.ingredients.find((i) => !i.leftover && match(i.name))
       if (!ing) continue
       seen.add(t)
-      out.push({ r, grams: ingredientNutrients(ing)?.grams ?? 0 })
+      out.push({ r, grams: ingredientNutrients(ing)?.grams ?? 0, fit: seasonMonth ? seasonYear(r).share[seasonMonth - 1] : 0 })
     }
     // Med en rest: de retter der bruger omtrent resten først. Ellers dem hvor varen fylder mest
     return out
-      .sort((a, b) => (restX ? Math.abs(a.grams - restX) - Math.abs(b.grams - restX) : b.grams - a.grams))
+      .sort((a, b) => (restX ? Math.abs(a.grams - restX) - Math.abs(b.grams - restX) : b.fit - a.fit || b.grams - a.grams))
       .map((x) => x.r)
-  }, [recipes, suitable, key, recipeId, restX])
+  }, [recipes, suitable, key, seasonLabel, seasonMonth, recipeId, restX])
 
   if (!list.length) {
     return (
       <section className="shelf-life">
-        <h3>Andre retter</h3>
-        <p className="shelf-empty">Ingen andre retter i kogebogen bruger den endnu.</p>
+        <h3>{recipeId ? 'Andre retter' : 'Retter'}</h3>
+        <p className="shelf-empty">{recipeId ? 'Ingen andre retter i kogebogen bruger den endnu.' : 'Ingen retter i kogebogen bruger den endnu.'}</p>
       </section>
     )
   }
@@ -320,8 +348,8 @@ function DishesTab({ name, recipeId, rest, restX, onOpen }: { name: string; reci
   return (
     <>
       <p className="subtle ing-dishes-intro">
-        {rest ? `Brug de ca. ${rest}, der bliver til overs, i en af ` : 'Den bruges også i '}
-        {list.length} {list.length === 1 ? 'anden ret' : 'andre retter'}.
+        {rest ? `Brug de ca. ${rest}, der bliver til overs, i en af ` : recipeId ? 'Den bruges også i ' : 'Den bruges i '}
+        {list.length} {recipeId ? (list.length === 1 ? 'anden ret' : 'andre retter') : list.length === 1 ? 'ret' : 'retter'}.
       </p>
       <div className="card-list">
         {shown.map((r) => (
