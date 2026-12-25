@@ -188,6 +188,8 @@ export function monthSpan(months: number[]): string {
   return runs.length > 1 ? `${runs.slice(0, -1).join(', ')} og ${runs[runs.length - 1]}` : runs[0]
 }
 
+const rank = (tag?: string) => (tag === 'Ny' ? 0 : tag === 'Sidste chance' ? 1 : 2)
+
 /** Sæsonvarer i en måned (1-12), med "Ny" hvis sæsonen lige er startet og "Sidste chance" hvis den slutter */
 export function seasonItems(month: number): { label: string; months: number[]; tag?: 'Ny' | 'Sidste chance' }[] {
   const prev = ((month + 10) % 12) + 1
@@ -195,7 +197,8 @@ export function seasonItems(month: number): { label: string; months: number[]; t
   return seasonTable
     .filter(([k, m]) => k !== 'and' && m.includes(month))
     .map(([k, m]) => ({ label: k, months: m, tag: m.length >= 12 ? undefined : !m.includes(prev) ? ('Ny' as const) : !m.includes(next) ? ('Sidste chance' as const) : undefined }))
-    .sort((a, b) => (a.tag === 'Ny' ? -1 : 0) - (b.tag === 'Ny' ? -1 : 0) || a.label.localeCompare(b.label, 'da'))
+    // Ny først, så Sidste chance, så resten. Alfabetisk inden for hver gruppe
+    .sort((a, b) => rank(a.tag) - rank(b.tag) || a.label.localeCompare(b.label, 'da'))
 }
 
 /** Månederne (1-12) hvor en råvare er i dansk sæson, eller undefined hvis den ikke følger sæsonen */
