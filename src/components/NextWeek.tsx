@@ -1,13 +1,20 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Sheet } from './Sheet'
 import { Icon } from './Icon'
 import { RecipeImage } from './RecipeImage'
-import { approveWeek, rerollDay, useData, useRecipes } from '../store'
+import { approveWeek, rerollDay, restoreDays, tweakWeek, useData, useRecipes, type WeekTweak } from '../store'
 import { addDays, dayName, shortDate, startOfWeek, toKey, weekDays, weekNumber } from '../lib/dates'
 import { perServingOn } from '../lib/prices'
 import { leftoverCovered } from '../lib/leftovers'
 import { prefsOf } from '../lib/planner'
 import type { MealPlan, Recipe } from '../types'
+
+const TWEAKS: { id: WeekTweak; label: string; done: string }[] = [
+  { id: 'billigere', label: 'Billigere', done: 'Ugen er gjort billigere' },
+  { id: 'sundere', label: 'Sundere', done: 'Ugen er gjort sundere' },
+  { id: 'hurtigere', label: 'Hurtigere', done: 'Hverdagene er gjort hurtigere' },
+  { id: 'ny', label: 'Helt ny uge', done: 'Her er en helt ny uge' },
+]
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -81,8 +88,38 @@ export function NextWeekCard({ onOpen }: { onOpen: () => void }) {
 export function NextWeekSheet({ onClose, onOpenRecipe }: { onClose: () => void; onOpenRecipe: (id: string) => void }) {
   const w = useNextWeek()
   const over = w.total > w.budget
+  const [undo, setUndo] = useState<{ before: MealPlan; text: string; from: number } | null>(null)
+  const tweak = (t: (typeof TWEAKS)[number]) => {
+    const from = w.total
+    setUndo({ before: tweakWeek(w.keys, t.id), text: t.done, from })
+  }
   return (
     <Sheet title={`Næste uge · uge ${weekNumber(w.monday)}`} onClose={onClose}>
+      <p className="next-week-sub">Juster hele ugen</p>
+      <div className="chip-row">
+        {TWEAKS.map((t) => (
+          <button key={t.id} className="chip" onClick={() => tweak(t)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {undo && (
+        <p className="next-week-undo">
+          <span>
+            {undo.text}
+            {Math.round(undo.from) !== Math.round(w.total) && ` (${Math.round(undo.from).toLocaleString('da-DK')} → ${Math.round(w.total).toLocaleString('da-DK')} kr.)`}
+          </span>
+          <button
+            className="text-btn small"
+            onClick={() => {
+              restoreDays(w.keys, undo.before)
+              setUndo(null)
+            }}
+          >
+            Fortryd
+          </button>
+        </p>
+      )}
       <ul className="next-week-list">
         {w.days.map((d) => {
           const date = new Date(d.key + 'T12:00')

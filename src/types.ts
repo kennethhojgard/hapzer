@@ -280,7 +280,7 @@ export interface PlanPrefs {
   /** Max tilberedningstid mandag-torsdag */
   weekdayMaxMinutes: number
   /** 0 = ligeglad, 1 = lidt, 2 = meget */
-  healthFocus: 0 | 1 | 2
+  healthFocus: number // 0, 1 eller 2 i indstillingerne. "Sundere uge" bruger midlertidigt mere
   /** Ord der ikke må indgå, fx "svampe" eller "koriander" */
   avoid: string[]
   /** Antal retter pr. uge I ikke har smagt før */
