@@ -17,6 +17,7 @@ import {
 import { dealDay, type DealDay } from '../lib/dealDay'
 import { hasShopDays, shopTripKeys } from '../lib/shopDays'
 import { askConfirm } from './Dialog'
+import { offerLeftoverFollowUp } from './leftoverFollowUp'
 import { isLeftoverDish } from '../lib/leftovers'
 import type { Recipe } from '../types'
 import { useOffers } from '../offers/offers'
@@ -424,12 +425,13 @@ function DealCard({ recipe, saved, day, servings, onOpen }: { recipe: Recipe; sa
     const old = plan[key]
     setMeal(key, { recipeId: recipe.id, servings: old?.servings ?? servings, eaters: old?.eaters, guests: old?.guests })
     setDone(key)
-    const ok = await askConfirm(`${recipe.title} er lagt i madplanen ${label(key)} Skal varerne på indkøbslisten?`, { ok: 'Ja tak', cancel: 'Nej tak', danger: false })
+    const extra = await offerLeftoverFollowUp(key, recipe)
+    const ok = await askConfirm(`${recipe.title} er lagt i madplanen ${label(key)}${extra ? `, og resteretten ${label(extra)}` : ''} Skal varerne på indkøbslisten?`, { ok: 'Ja tak', cancel: 'Nej tak', danger: false })
     if (!ok) return
     const st = getData()
     const hasPlanItems = st.shopping.some((i) => i.source === 'plan')
     const base = st.settings.shopFor?.length ? st.settings.shopFor : hasPlanItems ? shopTripKeys(st.settings.shopDays) : []
-    generateShopping([...new Set([...base, key])].sort())
+    generateShopping([...new Set([...base, key, ...(extra ? [extra] : [])])].sort())
     setListed(true)
   }
   const buyText = () => {
