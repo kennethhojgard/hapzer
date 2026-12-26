@@ -15,6 +15,7 @@ import { Sheet } from '../components/Sheet'
 import { ReceiptSheet } from '../components/ReceiptSheet'
 import { Icon } from '../components/Icon'
 import { IngredientIcon } from '../components/IngredientIcon'
+import { suggestPool, suggestItems } from '../lib/itemSuggest'
 import { hardToFind, pandasiaSearch } from '../data/substitutes'
 import { offerFor } from '../lib/prices'
 import { wantsOrganic } from '../lib/organic'
@@ -69,6 +70,18 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
   const suitable = useSuitable()
   const plan = useData((d) => d.plan)
   const servings = useData((d) => d.settings.defaultServings) || 4
+  const pool = useMemo(() => suggestPool(recipes), [recipes])
+  // Forslag gælder det sidste, der skrives (efter komma/og), og beholder en mængde som "2 "
+  const lastPart = text.split(/,|\s og\s/).pop() ?? ''
+  const typed = parseIngredientLine(lastPart)
+  const suggestions = useMemo(() => suggestItems(pool, typed.name), [pool, typed.name])
+  const pick = (name: string) => {
+    const before = text.slice(0, text.length - lastPart.length)
+    const amount = lastPart.trim().slice(0, lastPart.trim().length - typed.name.length).trim()
+    ;(before ? splitItems(before) : []).forEach(addLine)
+    addLine(amount ? `${amount} ${name}` : name)
+    setText('')
+  }
   // Retter der allerede står i madplanen fra i dag og frem, foreslås ikke som "brug resten"
   const planned = useMemo(() => {
     const today = toKey(new Date())
@@ -183,6 +196,19 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
               <Icon name="plus" />
             </button>
           </form>
+          {suggestions.length > 0 && (
+            <ul className="suggest-list" aria-label="Forslag">
+              {suggestions.map((n) => (
+                <li key={n}>
+                  <button type="button" onClick={() => pick(n)}>
+                    <IngredientIcon name={n} size="small" />
+                    <span className="suggest-name">{cap(n)}</span>
+                    <Icon name="plus" size={16} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
 
           <div className="action-row shop-actions">
             <button className="btn secondary" onClick={fromPlan}>
