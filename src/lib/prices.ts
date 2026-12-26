@@ -359,6 +359,7 @@ const base: Record<string, BasePrice> = {
   shiitake: { kg: 160, pak: 25 },
   citrongræs: { stk: 4, w: 25 },
   kaffirlimeblade: { pak: 15, pantry: 2 },
+  'kaffir limeblade': { pak: 15, pantry: 2 },
   peberrod: { kg: 60, pak: 15 },
   misopasta: { pak: 30, pantry: 3 },
   tamarindpasta: { pak: 25, pantry: 2 },

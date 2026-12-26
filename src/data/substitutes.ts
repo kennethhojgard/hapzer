@@ -14,7 +14,7 @@ const SUBSTITUTES: [RegExp, string, Kind?][] = [
   [/chili-bønnepasta|doubanjiang/, 'gochujang eller sambal oelek med lidt sojasauce', 'asia'],
   [/tikka karry ?pasta/, 'garam masala, tomatpuré og lidt chili', 'asia'],
   [/tamarind/, 'limesaft med lidt brun farin', 'asia'],
-  [/kaffirlime/, 'revet limeskal', 'asia'],
+  [/kaffir ?lime/, 'revet limeskal', 'asia'],
   [/citrongræs/, 'revet citronskal', 'asia'],
   [/pandan/, 'et par dråber vanilje (smagen bliver lidt anderledes)', 'asia'],
   [/karryblade/, 'udelad dem, eller brug 1 laurbærblad', 'asia'],
