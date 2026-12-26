@@ -10,7 +10,7 @@ import { Icon } from './Icon'
 import { RecipeCard } from './RecipeCard'
 import { Sheet } from './Sheet'
 import { StaplesCard } from './StaplesCard'
-import { StapleStock, askToBuy, useListedStaples, useStaplesAtHome } from './StapleStock'
+import { StapleStock, useHomeCount, askToBuy, useListedStaples, useStaplesAtHome } from './StapleStock'
 import { foodStaples, stapleName, type HomePlace } from '../lib/staples'
 
 // Det, de fleste har liggende og gerne vil bruge op
@@ -47,6 +47,9 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
   const home = [...new Set([...fridge, ...cupboard, ...(freezer ?? []).map((it) => freezerTerm(it.line)).filter(Boolean)])]
   // Basisvarer, der ikke står på indkøbslisten, har I. De tæller ikke som "mangler" i retterne
   const stock = useStaplesAtHome()
+  const fridgeCount = useHomeCount('koel', fridge)
+  const cupboardCount = useHomeCount('skab', cupboard)
+  const freezerCount = useHomeCount('frys', (freezer ?? []).map((it) => freezerTerm(it.line) ?? it.line))
 
   return (
     <>
@@ -57,13 +60,13 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
       )}
       <div className="segmented compact home-tabs">
         <button className={sub === 'koel' ? 'on' : ''} onClick={() => setSub('koel')}>
-          Køleskab{fridge.length ? ` (${fridge.length})` : ''}
+          Køleskab{fridgeCount ? ` (${fridgeCount})` : ''}
         </button>
         <button className={sub === 'frys' ? 'on' : ''} onClick={() => setSub('frys')}>
-          Fryser{freezer?.length ? ` (${freezer.length})` : ''}
+          Fryser{freezerCount ? ` (${freezerCount})` : ''}
         </button>
         <button className={sub === 'skab' ? 'on' : ''} onClick={() => setSub('skab')}>
-          Skabet{cupboard.length ? ` (${cupboard.length})` : ''}
+          Skabet{cupboardCount ? ` (${cupboardCount})` : ''}
         </button>
 
       </div>
@@ -150,7 +153,6 @@ function WordPanel(props: { emoji: string; title: string; hint: string; placehol
     <section className="panel fridge-panel">
       <h3>
         <span aria-hidden="true">{props.emoji}</span> {props.title}
-        {items.length ? ` (${items.length})` : ''}
       </h3>
       <p className="hint">{props.hint}</p>
       <form

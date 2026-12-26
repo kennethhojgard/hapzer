@@ -20,6 +20,14 @@ export function useStaplesAtHome(): string[] {
   return foodStaples(settings).map((x) => stapleName(x.line)).filter((n) => !listed.has(n))
 }
 
+/** Hvor mange ting I har et sted: det I selv har skrevet + basisvarerne der, som ikke står på indkøbslisten */
+export function useHomeCount(place: HomePlace, words: string[]): number {
+  const settings = useData((d) => d.settings)
+  const listed = useListedStaples()
+  const staples = foodStaples(settings).filter((x) => placeOf(x) === place).map((x) => stapleName(x.line))
+  return words.length + staples.filter((n) => !listed.has(n) && !words.includes(n)).length
+}
+
 /** Spørg, om det, der er sluppet op, skal på indkøbslisten */
 export async function askToBuy(name: string, add: () => void) {
   const ok = await askConfirm(`Er I løbet tør for ${name}? Skal det på indkøbslisten?`, { ok: 'Ja, sæt på listen', cancel: 'Nej tak', danger: false })
