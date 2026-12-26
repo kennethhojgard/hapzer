@@ -4,6 +4,10 @@ import { addDays, fromKey, toKey } from './dates'
 import { cookMinutesOn } from './leftovers'
 import { holidayName } from './holidays'
 import { prefsOf } from './planner'
+import { hasShopDays, sameEveningOf, upcomingShopDays } from './shopDays'
+import { onlineShops } from '../offers/chains'
+
+const ONLINE = onlineShops.map((s) => s.name)
 
 export interface DealDay {
   /** Dagen vi foreslår, eller undefined hvis ingen ledig dag passer */
@@ -18,6 +22,12 @@ export interface DealDay {
   names: string[]
   /** Tilbuddet kan ikke nås længere */
   expired?: boolean
+  /** Tilbuddet slutter før jeres næste indkøbsdag */
+  noTrip?: boolean
+  /** Dagen varerne købes eller bestilles */
+  buy?: string
+  /** Mindst én vare kommer fra nethandel og skal leveres */
+  online?: boolean
 }
 
 const FRESH = /fisk|rødspætte|torsk|laks|sej|kuller|rejer|hummer|muslinger|kylling|hakket|kød|steak|filet|mørbrad|bryst|lår/i
@@ -47,8 +57,21 @@ export function dealDay(recipe: Recipe, plan: MealPlan, settings: Settings, byId
   const lastBuy = until ?? toKey(addDays(now, 7))
   if (lastBuy < today || (lastBuy === today && now.getHours() >= 20)) return { until, offers, names, expired: true }
   const fresh = offers.some((o) => FRESH.test(o.match))
-  const cookBy = toKey(addDays(fromKey(lastBuy), fresh ? 1 : 3))
-  const first = now.getHours() >= 17 ? addDays(now, 1) : now
+  // Nethandel leveres tidligst dagen efter
+  const online = offers.some((o) => ONLINE.includes(o.store ?? ''))
+  const from = now.getHours() >= 20 ? addDays(now, 1) : now
+  const sd = settings.shopDays
+  let buy: string
+  if (hasShopDays(sd)) {
+    // I handler på jeres faste indkøbsdage: tilbuddet skal gælde endnu den dag
+    const [next] = upcomingShopDays(sd, from, 1)
+    if (!next || next > lastBuy) return { until, offers, names, noTrip: true }
+    buy = next
+  } else buy = toKey(from)
+  const sameDay = !online && (hasShopDays(sd) ? sameEveningOf(sd) : !(buy === today && now.getHours() >= 17))
+  const ready = sameDay ? fromKey(buy) : addDays(fromKey(buy), 1)
+  const cookBy = toKey(addDays(ready, fresh ? 1 : 3))
+  const first = ready
   const prefs = prefsOf(settings.planPrefs)
   for (let d = first; toKey(d) <= cookBy && toKey(d) <= horizon; d = addDays(d, 1)) {
     const key = toKey(d)
@@ -57,7 +80,7 @@ export function dealDay(recipe: Recipe, plan: MealPlan, settings: Settings, byId
     const relaxed = d.getDay() === 0 || d.getDay() === 6 || !!holidayName(key)
     const max = relaxed ? 240 : prefs.weekdayMaxMinutes
     if (cookMinutesOn(recipe, key, plan, byId) > max) continue
-    return { key, until, offers, names }
+    return { key, until, offers, names, buy, online }
   }
-  return { until, offers, names }
+  return { until, offers, names, buy, online }
 }
