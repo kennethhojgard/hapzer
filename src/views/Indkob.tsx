@@ -3,13 +3,14 @@ import { atHome, loadHome } from '../lib/fridge'
 import { useMemo, useState } from 'react'
 import { splitItems } from '../lib/itemList'
 import { askConfirm, showAlert } from '../components/Dialog'
-import { useRecipes, useSuitable, useData, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping } from '../store'
+import { useRecipes, useSuitable, useData, shoppingNow, parentSwaps, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping } from '../store'
 import { aisleLabels, aisleOrder, cap, formatBuyAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
 import { packFor } from '../lib/buyable'
 import { restIdea } from '../lib/restIdea'
 import { toKey } from '../lib/dates'
 import { shopTripKeys } from '../lib/shopDays'
 import { ShopDaysPanel } from '../components/ShopDaysPanel'
+import { askUseInstead } from '../components/StapleStock'
 import { MyStoresPanel } from '../components/MyStoresPanel'
 import { Sheet } from '../components/Sheet'
 import { ReceiptSheet } from '../components/ReceiptSheet'
@@ -131,10 +132,18 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
   }
 
 
-  const fromPlan = () => {
+  const fromPlan = async () => {
     // Faste indkøbsdage: aftenerne frem til næste indkøb. Ellers de næste 7 dage
     const { added: n, skipped: sk } = generateShopping(shopTripKeys(shopDays))
     setSkipped(sk)
+    // "Du har pasta derhjemme. Vil du bruge det i stedet for fusilli?"
+    const fresh = shoppingNow().filter((i) => i.source === 'plan' && !i.checked)
+    const swaps = parentSwaps(fresh.map((i) => i.name))
+    if (swaps.size) {
+      const yes = await askUseInstead(swaps)
+      fresh.filter((i) => yes.has(i.name)).forEach((i) => removeShoppingItem(i.id))
+      if (yes.size) setSkipped([...sk, ...[...yes].map((x) => `${x.toLowerCase()} (I bruger ${swaps.get(x)})`)])
+    }
     if (!n) showAlert(shopDays?.days.length ? 'Der er ingen retter i madplanen frem til næste indkøb.' : 'Der er ingen retter i madplanen de næste 7 dage.')
   }
 

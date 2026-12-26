@@ -22,6 +22,27 @@ export const homeHas = (ingredient: string, term: string) => {
   return words.length > 0 && words.every((w) => parts.some((x) => same(x, w)))
 }
 
+/**
+ * Overbegreber: har I "pasta" derhjemme, kan det bruges i stedet for fusilli, penne osv. (Kenneth 27/12).
+ * Kun ting, der kan bytte direkte. Risottoris, sushiris og grødris er ikke med
+ */
+export const PARENTS: Record<string, string[]> = {
+  pasta: ['spaghetti', 'fusilli', 'penne', 'linguine', 'tagliatelle', 'rigatoni', 'farfalle', 'makaroni', 'pappardelle', 'fettuccine', 'conchiglie', 'tortiglioni', 'paccheri', 'bucatini', 'casarecce', 'orecchiette', 'spaghettini', 'pastaskruer', 'fuldkornspasta'],
+  ris: ['jasminris', 'basmatiris', 'langkornet ris', 'parboiled ris', 'fuldkornsris', 'brune ris'],
+  nudler: ['ægnudler', 'hvedenudler', 'risnudler', 'udon', 'ramennudler', 'mie nudler'],
+  tortillas: ['hvedetortillas', 'tortillawraps', 'wraps'],
+  'hakkede tomater': ['flåede tomater', 'tomater, dåse', 'tomater på dåse'],
+}
+
+/** Har I overbegrebet derhjemme ("pasta"), når retten skal bruge en bestemt slags ("fusilli")? */
+export const parentAtHome = (name: string, homeWords: string[]): string | undefined => {
+  for (const [parent, kids] of Object.entries(PARENTS)) {
+    if (!homeWords.some((w) => w.toLowerCase() === parent)) continue
+    if (kids.some((k) => homeHas(name, k))) return parent
+  }
+  return undefined
+}
+
 /** Navnet man søger på: "500 g hakket oksekød" → "hakket oksekød" */
 export const freezerTerm = (line: string) => shopName(parseIngredientLine(line).name).name.toLowerCase()
 
