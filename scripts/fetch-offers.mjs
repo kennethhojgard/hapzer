@@ -1,7 +1,7 @@
 /**
  * Henter ugens tilbud fra kædernes egne hjemmesider og gemmer dem i public/offers.json.
  * Køres af GitHub Actions hver morgen før appen bygges, så telefonerne bare henter en fil.
- * Lige nu: Rema 1000 (avisvarer på shop.rema1000.dk, robots.txt tillader det).
+ * Lige nu: Rema 1000 (avisvarer på shop.rema1000.dk) og Nemlig.com (/tilbud). robots.txt tillader begge.
  * Fejler en kæde, gemmes de andre alligevel.
  */
 import { writeFileSync, mkdirSync } from 'node:fs'
@@ -51,6 +51,8 @@ const nice = (s) => {
     .replace(/\bhk\.\s*/g, 'hakket ')
     .replace(/hakket gris & kalv/g, 'hakket kalv og flæsk')
     .replace(/hakket grisekød/g, 'hakket svinekød')
+    .replace(/hakket grise og kalvekød/g, 'hakket kalv og flæsk')
+    .replace(/hakket lammekød/g, 'hakket lam')
     .replace(/\s+/g, ' ')
     .trim()
   return t.charAt(0).toUpperCase() + t.slice(1)
@@ -93,7 +95,42 @@ async function rema() {
   return [...byId.values()]
 }
 
-const chains = { rema1000: rema }
+/** Nemlig.com: siden /tilbud har varerne som data i siden (robots.txt tillader den, crawl-delay 10) */
+async function nemlig() {
+  const html = await get('https://www.nemlig.com/tilbud')
+  const m = html.match(/<script id="ng-state" type="application\/json">([\s\S]*?)<\/script>/)
+  if (!m) throw new Error('ingen data på siden')
+  const found = new Map()
+  const walk = (o) => {
+    if (Array.isArray(o)) return o.forEach(walk)
+    if (!o || typeof o !== 'object') return
+    if ('priceOriginal' in o && 'title' in o && 'price' in o) found.set(o.id, o)
+    Object.values(o).forEach(walk)
+  }
+  walk(JSON.parse(m[1]))
+  // Siden viser ikke slutdatoen, men den hentes igen hver morgen
+  const d = new Date(Date.now() + 36 * 3600 * 1000)
+  const validTo = d.toISOString().slice(0, 10)
+  const perOf = { Weight: 'kg', Volume: 'l', Pieces: 'stk' }
+  const out = []
+  for (const p of found.values()) {
+    if (!(p.priceDiscount > 0) || !(p.price > 0)) continue
+    const u = p.pricePerUnit && perOf[p.pricePerUnit.unitType]
+    out.push({
+      id: `nemlig-${p.id}`,
+      chain: 'nemlig',
+      title: nice(p.title),
+      description: String(p.description ?? '').split('/')[0].trim().toLowerCase(),
+      price: p.price / 100,
+      before: p.priceOriginal > p.price ? p.priceOriginal / 100 : undefined,
+      validTo,
+      unitPrice: u && p.pricePerUnit.value > 0 ? { value: p.pricePerUnit.value / 100, per: u } : undefined,
+    })
+  }
+  return out
+}
+
+const chains = { rema1000: rema, nemlig }
 const out = { fetchedAt: new Date().toISOString(), offers: [], chains: {} }
 for (const [id, fn] of Object.entries(chains)) {
   try {

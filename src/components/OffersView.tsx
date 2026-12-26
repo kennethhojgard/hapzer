@@ -4,7 +4,7 @@ import { addCustomOffer, addShoppingItem, pruneCustomOffers, removeCustomOffer, 
 import { useOffers } from '../offers/offers'
 import { AUTO_CHAINS, loadAutoOffers, useAutoOffers } from '../offers/auto'
 import { normalUnitPrice } from '../lib/prices'
-import { chainName, chains, foodWasteChains } from '../offers/chains'
+import { chainName, chains, foodWasteChains, storeChains } from '../offers/chains'
 import { keyFor } from '../offers/match'
 import { loadFoodWaste, useFoodWaste, type FoodWasteItem } from '../offers/foodWaste'
 import type { RawOffer } from '../offers/types'
@@ -296,7 +296,8 @@ const andList = (xs: string[]) => xs.join(', ').replace(/, ([^,]*)$/, ' og $1')
 
 /** De gode tilbud fra husstandens kæder, hentet automatisk og holdt op mod appens normalpriser */
 function AutoOffers() {
-  const physical = useData((d) => d.settings.stores?.physical) ?? []
+  const stores = useData((d) => d.settings.stores)
+  const physical = storeChains(stores)
   const auto = useAutoOffers()
   const s = useOffers()
   const [all, setAll] = useState(false)
@@ -306,8 +307,8 @@ function AutoOffers() {
   if (!supported.length)
     return (
       <p className="subtle">
-        Appen kan lige nu hente tilbud automatisk fra {andList(AUTO_CHAINS.map(chainName))}. {andList(missing.map(chainName))} lægger kun avisen ud som billeder, og dem må vi ikke
-        hente.
+        Appen kan lige nu hente tilbud automatisk fra {andList(AUTO_CHAINS.map(chainName))}. Fra {andList(missing.map(chainName))} kan vi ikke hente dem: de fleste kæder lægger kun
+        avisen ud som billeder, og dem må vi ikke hente.
       </p>
     )
   if (auto.status === 'error') return <p className="error">Tilbuddene kunne ikke hentes lige nu. Prøv igen om lidt.</p>

@@ -63,4 +63,4 @@ const subscribe = (l: () => void) => {
 export const useAutoOffers = () => useSyncExternalStore(subscribe, () => state)
 
 /** Kæder vi kan hente tilbud fra automatisk */
-export const AUTO_CHAINS = ['rema1000']
+export const AUTO_CHAINS = ['rema1000', 'nemlig']

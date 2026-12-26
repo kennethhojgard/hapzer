@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useData } from '../store'
 import { chainPriceOffers, useOffers } from '../offers/offers'
-import { chainName } from '../offers/chains'
+import { chainName, storeChains } from '../offers/chains'
 import { priceIngredient, withOffers, formatKr } from '../lib/prices'
 import { cap } from '../lib/ingredients'
 import { Icon } from './Icon'
@@ -10,11 +10,11 @@ import './household.css'
 /** "Bedst at handle i …": hvilken af husstandens butikker der er billigst til indkøbslisten lige nu */
 export function BestStoreCard() {
   const items = useData((d) => d.shopping)
-  const physical = useData((d) => d.settings.stores?.physical)
+  const stores = useData((d) => d.settings.stores)
   const s = useOffers()
   const ranking = useMemo(() => {
     const open = items.filter((i) => !i.checked)
-    const chains = [...new Set(s.matched.map((o) => o.chain).filter((c): c is string => !!c && (physical ?? []).includes(c)))]
+    const chains = [...new Set(s.matched.map((o) => o.chain).filter((c): c is string => !!c && storeChains(stores).includes(c)))]
     return chains
       .map((chain) => {
         const offers = chainPriceOffers(chain)
@@ -38,7 +38,7 @@ export function BestStoreCard() {
       })
       .filter((x) => x.saved >= 5)
       .sort((a, b) => b.saved - a.saved)
-  }, [items, physical, s.matched])
+  }, [items, stores, s.matched])
 
   if (!ranking.length) return null
   const [best, ...rest] = ranking
