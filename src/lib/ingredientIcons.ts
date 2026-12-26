@@ -152,6 +152,7 @@ const drawn: [string, string[]][] = [
   ['spareribs', ['spareribs', 'babyback', 'baby back', 'ribben']],
   ['koteletter', ['kotelet']],
   ['svinekoed', ['svine', 'mørbrad', 'nakkesteg', 'hamburgerryg', 'flæskesteg', 'stegeflæsk', 'pulled pork', 'ribbensteg']],
+  ['pepperoni', ['pepperoni']],
   ['salami', ['salami', 'pepperoni', 'spegepølse']],
   ['chorizo', ['chorizo']],
   ['medister', ['medister']],
@@ -164,6 +165,7 @@ const drawn: [string, string[]][] = [
   ['savojkaal', ['savojkål', 'savoykål']],
   ['braendenaelder', ['brændenæld', 'nælde']],
   ['spidskaal', ['spidskål']],
+  ['coleslaw', ['coleslaw']],
   ['hvidkaal', ['hvidkål', 'spidskål', 'savojkål', 'savoykål', 'kinakål', 'coleslaw']],
   ['broccoli', ['broccoli', 'brocoli']],
   ['aubergine', ['aubergine']],
@@ -297,6 +299,7 @@ const drawn: [string, string[]][] = [
   ['blandede-groentsager', ['blandede grøntsager', 'frosne grøntsager', 'wokgrøntsager', 'grøntsagsblanding', ' grøntsager', ' grønsager']],
   ['bladbede', ['bladbede', 'mangold']],
   ['rabarber', ['rabarber']],
+  ['kakao', ['kakao']],
   ['chokolade', ['chokolade', 'kakao']],
   ['paere', ['pære']],
   ['aeblemost', ['æblemost', 'æblejuice', 'æblesaft']],
@@ -341,6 +344,7 @@ const drawn: [string, string[]][] = [
   ['roedvinseddike', ['rødvinseddike']],
   ['hvidvinseddike', ['hvidvinseddike']],
   ['aebleeddike', ['æblecidereddike', 'æbleeddike', 'cidereddike']],
+  ['sherryeddike', ['sherryeddike']],
   ['eddike', ['eddike']],
   ['remoulade', ['remoulade']],
   ['bearnaise', ['bearnaise', 'béarnaise']],
@@ -367,6 +371,7 @@ const drawn: [string, string[]][] = [
   ['graeskarkerner', ['græskarkerne']],
   ['solsikkekerner', ['solsikkekerne']],
   ['noedder', ['nødder', 'nødde', 'mandel', 'mandler', 'hasselnød', 'valnød', 'jordnød', 'peanut', 'pekan', 'pinjekerne']],
+  ['chilipulver', ['chilipulver']],
   ['chiliflager', ['chiliflager', 'chilipulver', 'chili flakes', 'chiliflakes', 'knust chili', 'gochugaru']],
   ['jalapeno', ['jalapeñ', 'jalapen']],
   ['poblano', ['poblano']],
@@ -385,6 +390,7 @@ const drawn: [string, string[]][] = [
   ['gurkemeje', ['gurkemeje']],
   ['kanel', ['kanel']],
   ['garam-masala', ['garam masala']],
+  ['tandoori', ['tandoori']],
   ['karry', ['karry', 'curry', 'garam masala', 'tandoori']],
   ['cayennepeber', ['cayenne']],
   ['paprikapulver', ['røget paprika', 'sød paprika', 'paprikapulver', 'paprika, sød', 'paprika, røget', 'edelsüß', 'stødt paprika', 'paprika, stødt']],
@@ -399,14 +405,22 @@ const drawn: [string, string[]][] = [
   ['fennikelfroe', ['fennikelfrø']],
   ['stjerneanis', ['stjerneanis']],
   ['sennepsfroe', ['sennepsfrø', 'sennepskorn']],
+  ['bukkehornfroe', ['bukkehorn']],
   ['hele-froe', ['bukkehorn', 'blandede frø']],
   ['sumak', ['sumak', 'sumac']],
   ['zaatar', ["za'atar", 'zaatar']],
+  ['italienske-krydderurter', ['italiensk krydderi', 'italienske krydderurter']],
+  ['bouquet-garni', ['bouquet garni']],
+  ['dashipulver', ['dashi']],
+  ['femkrydderi', ['femkrydderi', '5-krydderi', 'five spice']],
+  ['ras-el-hanout', ['ras el hanout']],
+  ['tacokrydderi', ['tacokrydderi', 'taco krydderi']],
   ['krydderier', ['krydderi', 'spidskommen', 'gurkemeje', 'karry', 'garam masala', 'kanel', 'muskat', 'paprika', 'stødt', 'frø', 'sumak', 'ras el hanout', 'allehånde', 'nellike', 'kardemomme', 'safran', 'stjerneanis', 'berbere', 'cayenne', 'bukkehorn', 'pulver', "za'atar", 'tandoori', 'vanilje']],
   ['ahornsirup', ['ahornsirup', 'ahorn', 'maple']],
   ['honning', ['honning', 'sirup']],
   ['hvidvin', ['hvidvin']],
   ['roedvin', ['rødvin']],
+  ['marsala', ['marsala']],
   ['portvin', ['portvin', 'madeira', 'marsala']],
   ['oel', [' øl ', ' øl,', ' øl)', 'mørk øl', 'lys øl', 'pilsner', 'hvede øl', 'hvedeøl', 'porter', 'stout', 'pale ale']],
   ['cognac', ['cognac', 'brandy', 'calvados', 'armagnac', 'whisky']],
@@ -420,6 +434,7 @@ const drawn: [string, string[]][] = [
   ['olivenolie', ['olie', 'oliven']],
   ['kikaertemel', ['kikærtemel', 'gram mel', 'besan']],
   ['majsstivelse', ['majsstivelse', 'majsena', 'maizena', 'majsmel']],
+  ['fuldkornshvedemel', ['fuldkornshvedemel', 'fuldkornsmel']],
   ['mel', [' mel ', ' mel,', 'hvedemel', 'rugmel', 'speltmel', 'majsmel', 'kartoffelmel', 'rismel', 'fuldkornsmel', 'grahamsmel', 'durummel', 'boghvedemel', 'havremel', 'tipo 00', 'majsstivelse', 'majsena', 'kikærtemel']],
   ['purloeg', ['purløg']],
   ['foraarsloeg', ['forårsløg']],
@@ -569,7 +584,7 @@ const match = (n: string, words: string[]) => words.some((w) => n.includes(w))
 
 const CONDIMENT = /eddike|sauce|karrypasta|misopasta|bønnepasta|mirin|pulver/
 
-const CONDIMENT_ICONS = ['tomatsauce', 'chili-boennepasta', 'loegpulver', 'sambal-oelek', 'laksapasta', 'krydderpasta', 'kecap-manis', 'ingefaer-stoedt', 'riseddike', 'roedvinseddike', 'hvidvinseddike', 'aebleeddike', 'garam-masala', 'sumak', 'zaatar', 'sriracha', 'dijonsennep', 'tomatpure', 'asiatiske-saucer', 'fiskesauce', 'hoisin', 'worcestershire', 'chilisauce', 'karrypasta', 'soja', 'eddike', 'mayonnaise', 'remoulade', 'bearnaise', 'sennep', 'daasetomater', 'krydderier', 'ketchup', 'pesto', 'misopasta', 'mirin', 'pastasauce', 'brun-sovs', 'kaffe', 'balsamico', 'bagepulver', 'spidskommen', 'gurkemeje', 'kanel', 'karry', 'paprikapulver', 'cayennepeber', 'hvidloegspulver', 'chiliflager', 'muskat', 'allehaande', 'nelliker', 'kardemomme', 'korianderfroe', 'safran', 'vanilje', 'brun-farin', 'syltede-agurker']
+const CONDIMENT_ICONS = ['sherryeddike', 'chilipulver', 'dashipulver', 'tandoori', 'femkrydderi', 'ras-el-hanout', 'tacokrydderi', 'italienske-krydderurter', 'bouquet-garni', 'bukkehornfroe', 'kakao', 'tomatsauce', 'chili-boennepasta', 'loegpulver', 'sambal-oelek', 'laksapasta', 'krydderpasta', 'kecap-manis', 'ingefaer-stoedt', 'riseddike', 'roedvinseddike', 'hvidvinseddike', 'aebleeddike', 'garam-masala', 'sumak', 'zaatar', 'sriracha', 'dijonsennep', 'tomatpure', 'asiatiske-saucer', 'fiskesauce', 'hoisin', 'worcestershire', 'chilisauce', 'karrypasta', 'soja', 'eddike', 'mayonnaise', 'remoulade', 'bearnaise', 'sennep', 'daasetomater', 'krydderier', 'ketchup', 'pesto', 'misopasta', 'mirin', 'pastasauce', 'brun-sovs', 'kaffe', 'balsamico', 'bagepulver', 'spidskommen', 'gurkemeje', 'kanel', 'karry', 'paprikapulver', 'cayennepeber', 'hvidloegspulver', 'chiliflager', 'muskat', 'allehaande', 'nelliker', 'kardemomme', 'korianderfroe', 'safran', 'vanilje', 'brun-farin', 'syltede-agurker']
 
 /** Hele retter (fx "rester af butter chicken") får ikonet for rettens hovedråvare, når intet andet passer */
 const DISH_ICONS: [string, string[]][] = [
