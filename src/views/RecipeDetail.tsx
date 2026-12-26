@@ -1,10 +1,11 @@
 import { askConfirm } from '../components/Dialog'
+import { askUseInstead } from '../components/StapleStock'
 import { TimeChip } from '../components/TimeChip'
 import { PriceChip } from '../components/PriceChip'
 import { useState } from 'react'
 import { CuisineIcon } from '../components/CuisineIcon'
 import { offerLeftoverFollowUp } from '../components/leftoverFollowUp'
-import { useData, useRecipe, useRecipes, setLoved, deleteRecipe, setMeal, addShoppingItem, addShopRecipe, homeChecker, pantryOf, settingsNow } from '../store'
+import { useData, useRecipe, useRecipes, setLoved, deleteRecipe, setMeal, addShoppingItem, addShopRecipe, homeChecker, parentSwaps, pantryOf, settingsNow } from '../store'
 import { Sheet } from '../components/Sheet'
 import { Icon } from '../components/Icon'
 import { ThermomixBadge, recipeLinkLabel, useHasThermomix, visibleUrl } from '../components/ThermomixBadge'
@@ -88,7 +89,10 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
     const pantry = pantryOf(settingsNow())
     const all = recipe.ingredients.filter(buyableLeftover)
     const have = all.filter((ing) => inPantry(ing.name.toLowerCase(), pantry) || home(ing.name))
-    const list = all.filter((ing) => !have.includes(ing))
+    // "Du har pasta derhjemme. Vil du bruge det i stedet for fusilli?"
+    const swaps = parentSwaps(all.filter((ing) => !have.includes(ing)).map((ing) => ing.name))
+    const swapped = swaps.size ? await askUseInstead(swaps) : new Set<string>()
+    const list = all.filter((ing) => !have.includes(ing) && !swapped.has(ing.name))
     list.forEach((ing) => {
       const sc = scaleIngredient(ing, factor)
       const b = buyable(sc.amount, sc.unit)
@@ -100,7 +104,8 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
       })
     })
     addShopRecipe(recipe.id)
-    const msg = `${list.length} ${list.length === 1 ? 'ingrediens er' : 'ingredienser er'} lagt på indkøbslisten.` + (have.length ? ` Det har I derhjemme: ${have.map((i) => i.name.toLowerCase()).join(', ')}.` : '')
+    const msg = `${list.length} ${list.length === 1 ? 'ingrediens er' : 'ingredienser er'} lagt på indkøbslisten.` + (have.length ? ` Det har I derhjemme: ${have.map((i) => i.name.toLowerCase()).join(', ')}.` : '') +
+      (swapped.size ? ` I bruger ${[...swapped].map((n) => `${swaps.get(n)} i stedet for ${n.toLowerCase()}`).join(', ')}.` : '')
     const go = await askConfirm(msg, { ok: 'Gå til indkøbslisten', cancel: 'Bliv her', danger: false })
     if (go) {
       onClose()

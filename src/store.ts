@@ -9,7 +9,7 @@ import { buildPlanItems, DEFAULT_PANTRY, guessAisle, parseIngredientLine } from 
 import { lunchboxItems } from './lib/lunchbox'
 import { setPriceOrganic, setPricePantry } from './lib/prices'
 import { stapleAisle, stapleEdits, staplesFor } from './lib/staples'
-import { freezerTerm, freezerUses, homeHas, loadHome } from './lib/fridge'
+import { freezerTerm, freezerUses, homeHas, loadHome, parentAtHome } from './lib/fridge'
 import { applyCustomOffers } from './offers/offers'
 import { storeChains } from './offers/chains'
 import { buildTaste } from './lib/taste'
@@ -469,19 +469,33 @@ export const generateShopping = (dateKeys: string[]): { added: number; skipped: 
 }
 
 export const settingsNow = () => state.settings
+export const shoppingNow = () => state.shopping
 export const pantryOf = (s: Settings): string[] => s.pantry ?? DEFAULT_PANTRY
 /**
  * Har I det derhjemme? Køleskab, skabet, fryseren og basisvarer, der ikke står på indkøbslisten.
  * Så kommer det ikke på listen, når en ret lægges på (Kenneth 27/12)
  */
-export const homeChecker = (s: Settings = state.settings, shopping = state.shopping) => {
+export const homeWords = (s: Settings = state.settings, shopping = state.shopping): string[] => {
   const listed = new Set(shopping.filter((i) => !i.checked).map((i) => i.name.toLowerCase()))
-  const words = [
+  return [
     ...loadHome(),
     ...staplesFor(s).filter((x) => x.group === 'mad').map((x) => parseIngredientLine(x.line).name.toLowerCase()).filter((n) => !listed.has(n)),
     ...(s.freezer ?? []).map((it) => freezerTerm(it.line)).filter((t): t is string => !!t),
   ]
+}
+export const homeChecker = (s: Settings = state.settings, shopping = state.shopping) => {
+  const words = homeWords(s, shopping)
   return (name: string) => words.find((w) => homeHas(name, w))
+}
+/** "Du har pasta": varer, hvor I har overbegrebet derhjemme. Navn → overbegreb */
+export const parentSwaps = (names: string[]): Map<string, string> => {
+  const words = homeWords()
+  const out = new Map<string, string>()
+  for (const n of names) {
+    const p = parentAtHome(n, words)
+    if (p) out.set(n, p)
+  }
+  return out
 }
 export const setPantry = (pantry: string[] | undefined) => updateSettings({ pantry })
 
