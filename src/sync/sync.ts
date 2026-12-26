@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react'
 import type { RealtimeChannel, Session } from '@supabase/supabase-js'
 import { supabase } from './client'
-import { applyRemote, getData, setCommitHook, emptyData } from '../store'
-import { applyEntries, diff, entryKey, fromEntries, toEntryMap, type Entry, type Kind } from './entries'
+import { allRecipes, applyRemote, getData, setCommitHook, emptyData } from '../store'
+import { toKey } from '../lib/dates'
+import { applyEntries, diff, dishSnapshot, entryKey, fromEntries, toEntryMap, type Entry, type Kind } from './entries'
 
 export interface Household {
   id: string
@@ -172,11 +173,37 @@ async function pull() {
     rows.push(...(data as Row[]))
     if (data.length < 1000) break
   }
+  knownDishes = new Map(rows.filter((r) => r.kind === 'dish' && !r.deleted).map((r) => [r.id, JSON.stringify(r.data)]))
   const remote = fromEntries(rows, getData().settings)
   // Bevar den lokale rækkefølge på indkøbslisten
   const order = new Map(getData().shopping.map((s, i) => [s.id, i]))
   remote.shopping.sort((a, b) => (order.get(a.id) ?? 1e9) - (order.get(b.id) ?? 1e9))
   applyRemote(applyEntries(remote, Object.values(outbox)))
+  queueDishes()
+}
+
+// Kogebogsretter i madplanen de næste 14 dage, som databasen ikke kender (til påmindelserne)
+let knownDishes = new Map<string, string>()
+function queueDishes() {
+  const d = getData()
+  const own = new Set(d.recipes.map((r) => r.id))
+  const byId = new Map(allRecipes(d).map((r) => [r.id, r]))
+  const today = toKey(new Date())
+  const out: Entry[] = []
+  for (const [k, m] of Object.entries(d.plan)) {
+    if (k < today || k > toKey(new Date(Date.now() + 14 * 86_400_000)) || !m.recipeId || own.has(m.recipeId)) continue
+    const r = byId.get(m.recipeId)
+    if (!r) continue
+    const data = dishSnapshot(r)
+    const json = JSON.stringify(data)
+    if (knownDishes.get(r.id) === json) continue
+    knownDishes.set(r.id, json)
+    out.push({ kind: 'dish', id: r.id, data })
+  }
+  if (out.length) {
+    queue(out)
+    scheduleFlush()
+  }
 }
 
 async function loadMembers() {
@@ -236,6 +263,7 @@ function enterHousehold(h: Household) {
   set({ household: h, phase: 'ready' })
   setCommitHook((prev, next) => {
     queue(diff(prev, next))
+    if (prev.plan !== next.plan) queueDishes()
     set({ sync: navigator.onLine ? 'pending' : 'offline' })
     scheduleFlush()
   })
