@@ -1,7 +1,7 @@
 import type { Protein, Recipe } from '../types'
 import { parseIngredientLine } from '../lib/ingredients'
 import { HOUSEHOLD_DROP, HOUSEHOLD_STEPS, householdExtra, householdLeftoverLines } from './householdSteps'
-import { leftoverIngredient } from '../lib/leftovers'
+import { leftoverIngredient, withRiceLeftover } from '../lib/leftovers'
 import { ingredientNutrients, recipeNutrients } from '../lib/foodNutrition'
 
 /**
@@ -399,11 +399,14 @@ export const householdRecipes = (): Recipe[] =>
     health,
     tags,
     months: months || undefined,
-    ingredients: ingredients
-      .map(parseIngredientLine)
-      .filter((ing) => !dropped(id, ing.name))
-      .concat(householdExtra(id).map(parseIngredientLine))
-      .concat(householdLeftoverLines(id).map((l) => leftoverIngredient(l, parseIngredientLine))),
+    ingredients: withRiceLeftover(
+      title,
+      ingredients
+        .map(parseIngredientLine)
+        .filter((ing) => !dropped(id, ing.name))
+        .concat(householdExtra(id).map(parseIngredientLine))
+        .concat(householdLeftoverLines(id).map((l) => leftoverIngredient(l, parseIngredientLine))),
+    ),
     steps: HOUSEHOLD_STEPS[id] ?? [],
     favorite: false,
     builtin: true,

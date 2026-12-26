@@ -32,6 +32,15 @@ export function leftoverIngredient(line: string, parse: (l: string) => Ingredien
   return { name: instead ? instead.trim() : label, amount: grams, unit: 'g', leftover: label, ...raw }
 }
 
+/** Fried rice og stegte ris er bedst med kolde ris fra dagen før: "kogte ris" bliver en rest af ris */
+const FRIED_RICE = /fried rice|stegte? ris|nasi goreng|kimchi-?ris/i
+export function withRiceLeftover(title: string, ings: Ingredient[]): Ingredient[] {
+  if (!FRIED_RICE.test(title)) return ings
+  return ings.map((i) => (!i.leftover && /^kogte ris\b/i.test(i.name) ? { ...i, name: 'kogte ris', leftover: 'ris' } : i))
+}
+/** Kog ris i en ret dagen før (ikke de kogte ris i en anden fried rice) */
+const cooksRice = (base: Recipe) => !FRIED_RICE.test(base.title) && base.ingredients.some((i) => !i.leftover && /^(ris|jasminris|basmatiris|brune ris|sushiris)$/i.test(i.name.trim()))
+
 const STOP = new Set(['rester', 'eller', 'med', 'og', 'ris', 'fyld', 'sauce', 'den', 'det', 'til', 'fra', 'hel', 'evt'])
 const words = (s: string) =>
   s
@@ -50,6 +59,7 @@ export function leftoverCovered(ing: Ingredient, dateKey: string, plan: MealPlan
 /** Kan retten give rester til ingrediensen? Fx "Hel kylling med rodfrugter" giver rester af kylling */
 export function coversLeftover(base: Recipe, ing: Ingredient): boolean {
   if (!ing.leftover || isLeftoverDish(base)) return false
+  if (ing.leftover === 'ris') return cooksRice(base)
   // Det før "og" er hovedsagen: "gullasch og kartoffelmos" kommer fra en gullasch.
   // Alle ordene skal passe, så "pulled pork" ikke dækkes af "pulled chicken"
   const want = words(ing.leftover.split(/\s+og\s+/i)[0])
@@ -119,7 +129,7 @@ export function leftoverTips(dateKey: string, plan: MealPlan, byId: Map<string, 
       const label = base ? fromBase(base, ing.leftover) : ing.leftover
       const g = ing.unit === 'g' && amt != null ? `ca. ${Math.max(50, Math.round(amt / 50) * 50)} g ` : ''
       // Rå fars gemmes, før retten formes og steges (arayes steger kødet inde i brødet)
-      const what = ing.leftoverRaw ? `${g}af den rå ${label}fars, før du former og steger,` : `${g}${label}`
+      const what = ing.leftover === 'ris' ? `${g}kogte ris ekstra (kolde ris er bedst til fried rice),` : ing.leftoverRaw ? `${g}af den rå ${label}fars, før du former og steger,` : `${g}${label}`
       out.push({ what, key: k, recipe: r })
     }
   }
@@ -154,6 +164,7 @@ const QUICK: [RegExp, number][] = [
   [/^(en hel and|and|andebryst)\b/, 25],
   [/^frikadeller\b/, 30],
   [/^pastasauce\b/, 15],
+  [/^(kogte )?ris$/, 15],
 ]
 
 const baseTimeCache = new WeakMap<Recipe[], Map<string, number | null>>()
@@ -220,6 +231,7 @@ export function restIds(all: Recipe[]): Set<string> {
   for (const u of all) {
     const rest = u.ingredients.filter((i) => i.leftover)
     if (!rest.length || isLeftoverDish(u)) continue
+    if (rest.some((i) => i.leftover === 'ris')) out.add(u.id)
     for (const b of all) {
       if (b.id === u.id || !rest.some((i) => coversLeftover(b, i) && bigPiece(b, i))) continue
       out.add(u.id)

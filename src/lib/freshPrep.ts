@@ -36,6 +36,7 @@ export function freshStep(ing: Ingredient, all: Recipe[], factor = 1): string | 
   if (/\b(and|andebryst)\b/.test(both))
     return `Steg ${what} med skindsiden nedad på en pande i 10 min, vend og steg 8 min mere. Lad kødet hvile, og skær det i skiver.`
   if (/^frikadeller/.test(label)) return `Rør farsen, form frikadeller${amt ? ` af ${amt} fars` : ''}, og steg dem på en pande i 20 min, til de er gennemstegte.`
+  if (/^ris$/.test(label)) return `Kog ${amt ? `${amt} ` : ''}ris efter anvisningen, bred dem ud på en bakke og lad dem køle helt af, så de ikke klistrer på panden.`
   if (/^pastasauce/.test(label)) return 'Svits hakket løg og hvidløg i olie, tilsæt flåede tomater, og lad saucen simre i 15 min. Smag til med salt og peber.'
   return dish
 }
