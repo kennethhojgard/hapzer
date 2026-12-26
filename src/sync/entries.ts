@@ -1,7 +1,18 @@
 import type { AppData, PlannedMeal, Receipt, Recipe, Settings, ShoppingItem } from '../types'
 
 /** AppData deles op i små rækker, så to telefoner kan rette forskellige ting samtidig. */
-export type Kind = 'recipe' | 'plan' | 'shopping' | 'settings' | 'receipt'
+export type Kind = 'recipe' | 'plan' | 'shopping' | 'settings' | 'receipt' | 'dish'
+
+/**
+ * Kogebogens egne retter (hz-…) ligger kun i appen, ikke i databasen. Så påmindelserne kan sige
+ * "I aften: <ret>", lægges et lille udtryk af de planlagte retter op som rækker af typen 'dish'.
+ */
+export interface DishSnapshot {
+  title: string
+  timeMinutes?: number
+  ingredients: { name: string }[]
+}
+export const dishSnapshot = (r: Recipe): DishSnapshot => ({ title: r.title, timeMinutes: r.timeMinutes, ingredients: r.ingredients.map((i) => ({ name: i.name })) })
 
 export interface Entry {
   kind: Kind

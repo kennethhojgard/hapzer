@@ -114,6 +114,11 @@ async function householdDay(hid: string, date: string) {
   if (meal.recipeId) {
     const { data } = await db.from('entries').select('data').eq('household_id', hid).eq('kind', 'recipe').eq('id', meal.recipeId).eq('deleted', false).maybeSingle()
     recipe = data?.data as Recipe | undefined
+    // Kogebogens egne retter ligger ikke som 'recipe', men appen lægger et udtryk op som 'dish'
+    if (!recipe) {
+      const { data: dish } = await db.from('entries').select('data').eq('household_id', hid).eq('kind', 'dish').eq('id', meal.recipeId).eq('deleted', false).maybeSingle()
+      recipe = dish?.data ? ({ id: meal.recipeId, ...(dish.data as Omit<Recipe, 'id'>) } as Recipe) : undefined
+    }
   }
   return { meal, recipe }
 }
@@ -206,7 +211,9 @@ async function run() {
           ? { title: `🍽 I aften: ${recipe.title}`, body: recipe.timeMinutes ? `Tager ca. ${recipe.timeMinutes} min.` : 'Velbekomme!' }
           : meal?.note
             ? { title: `🍽 I aften: ${meal.note}`, body: 'Ingen madlavning i dag.' }
-            : { title: '🍽 Hvad skal I have i aften?', body: 'Der er ingen ret på madplanen i dag.' }
+            : meal?.recipeId
+              ? { title: '🍽 Aftensmad i aften', body: 'Se aftenens ret i Hapzer.' }
+              : { title: '🍽 Hvad skal I have i aften?', body: 'Der er ingen ret på madplanen i dag.' }
         if (await send(sub, { ...payload, tag: `dinner-${today.date}`, url: APP_URL })) sent++
       }
     }
