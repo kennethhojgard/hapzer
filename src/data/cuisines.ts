@@ -22,7 +22,7 @@ export const CUISINES: Record<string, string> = {
   Indisk:
     'Det indiske køkken er lige så forskelligt som landet. Nord bruger mere mejeri, hvede og tandoorovn, syd mere ris, kokos og karryblade. Krydderier ristes i fedt for at få smagen frem: spidskommen, koriander, gurkemeje, kardemomme, garam masala. Dal og ris er hverdagsmad i hele landet.',
   Thai:
-    'Det thailandske køkken balancerer stærkt, surt, sødt og salt i hver ret. Fiskesauce, lime, chili, citrongræs, galangal, kaffirlime og kokosmælk er grundsmagene. Ris spises til næsten alt, og karrypasta laves af friske krydderier.',
+    'Det thailandske køkken balancerer stærkt, surt, sødt og salt i hver ret. Fiskesauce, lime, chili, citrongræs, galangal, kaffir limeblade og kokosmælk er grundsmagene. Ris spises til næsten alt, og karrypasta laves af friske krydderier.',
   Kinesisk:
     'Det kinesiske køkken har otte store regionale køkkener, fra mildt kantonesisk til stærkt sichuansk. Wokken, ris og nudler er grundstenen. Soja, ingefær, hvidløg, forårsløg, risvin og sesamolie går igen, og grøntsager skæres små, så de steger hurtigt.',
   Japansk:
