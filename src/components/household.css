@@ -185,3 +185,10 @@
 .offer-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--primary-soft); font-size: 26px; }
 .offer-icon .ing-icon { width: 100%; height: 100%; background: none; border-radius: 0; font-size: 26px; }
 .offer-list .offer-icon img { width: 100%; height: 100%; padding: 4px; background: none; border-radius: 0; object-fit: contain; }
+.store-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 800; line-height: 1; letter-spacing: -.02em; vertical-align: -3px; }
+.store-badge.tight { font-size: 8px; }
+.store-badge.large { width: 32px; height: 32px; font-size: 14px; }
+.store-badge.large.tight { font-size: 11px; }
+.offer-info .meta.offer-store { flex-wrap: nowrap; align-items: flex-start; gap: 6px; }
+.offer-store > span:last-child { min-width: 0; }
+.store-chips .chip { display: inline-flex; align-items: center; gap: 6px; }

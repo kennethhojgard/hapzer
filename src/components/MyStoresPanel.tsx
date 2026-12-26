@@ -1,5 +1,6 @@
 import { updateSettings, useData } from '../store'
 import { chains, onlineShops } from '../offers/chains'
+import { StoreBadge } from './StoreBadge'
 
 /** Mine butikker under Indkøb → indstillinger: kæder I handler i, i butik og online */
 export function MyStoresPanel() {
@@ -14,6 +15,7 @@ export function MyStoresPanel() {
     <div className="store-chips" role="group" aria-label={label}>
       {list.map((c) => (
         <button key={c.id} className={`chip${on.includes(c.id) ? ' on' : ''}`} aria-pressed={on.includes(c.id)} onClick={() => toggle(kind, c.id)}>
+          <StoreBadge id={c.id} />
           {c.name}
         </button>
       ))}

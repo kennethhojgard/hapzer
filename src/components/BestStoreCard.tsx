@@ -2,9 +2,9 @@ import { useMemo } from 'react'
 import { useData } from '../store'
 import { chainPriceOffers, useOffers } from '../offers/offers'
 import { chainName, storeChains } from '../offers/chains'
+import { StoreBadge } from './StoreBadge'
 import { priceIngredient, withOffers, formatKr } from '../lib/prices'
 import { cap } from '../lib/ingredients'
-import { Icon } from './Icon'
 import './household.css'
 
 /** "Bedst at handle i …": hvilken af husstandens butikker der er billigst til indkøbslisten lige nu */
@@ -44,9 +44,7 @@ export function BestStoreCard() {
   const [best, ...rest] = ranking
   return (
     <div className="panel best-store">
-      <span className="best-store-icon">
-        <Icon name="check" size={18} />
-      </span>
+      <StoreBadge id={best.chain} size="large" />
       <div className="best-store-body">
         <strong>Bedst at handle i {chainName(best.chain)}</strong>
         <span className="subtle">
