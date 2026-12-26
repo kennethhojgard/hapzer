@@ -7,7 +7,7 @@ import { addDays, fromKey, startOfWeek, toKey, weekDays } from './lib/dates'
 import { uid } from './lib/id'
 import { buildPlanItems, DEFAULT_PANTRY, guessAisle, parseIngredientLine } from './lib/ingredients'
 import { lunchboxItems } from './lib/lunchbox'
-import { setPriceOrganic, setPricePantry } from './lib/prices'
+import { recipeCost, setPriceOrganic, setPricePantry } from './lib/prices'
 import { stapleAisle, stapleEdits, staplesFor } from './lib/staples'
 import { freezerTerm, freezerUses, homeHas, loadHome, parentAtHome } from './lib/fridge'
 import { applyCustomOffers } from './offers/offers'
@@ -330,6 +330,65 @@ export const suggestWeek = (dateKeys: string[], opts: { replaceAuto?: boolean; s
   }
   commit({ ...state, plan })
   return picks.length
+}
+
+export type WeekTweak = 'billigere' | 'sundere' | 'hurtigere' | 'ny'
+
+/**
+ * Juster en hel uge på én gang (Kenneth 27/12): billigere, sundere, hurtigere eller bare en helt ny uge.
+ * Dage med en note (ude at spise osv.) og fødselsdagens livret bliver. Hvem der spiser med, beholdes.
+ * Giver den gamle plan for dagene tilbage, så det kan fortrydes
+ */
+export const tweakWeek = (dateKeys: string[], tweak: WeekTweak): MealPlan => {
+  const today = todayKey()
+  const before: MealPlan = {}
+  for (const k of dateKeys) if (state.plan[k]) before[k] = state.plan[k]
+  const ctx = planContext(dateKeys[0])
+  const fixed = birthdayFavorites(dateKeys, ctx.recipes)
+  const fillKeys = dateKeys.filter((k) => k >= today && !state.plan[k]?.note && !state.plan[k]?.away && !fixed[k])
+  if (!fillKeys.length) return before
+  const p = { ...ctx.prefs }
+  const cost = (k: string) => {
+    const m = state.plan[k]
+    const r = m?.recipeId ? ctx.recipes.find((x) => x.id === m.recipeId) : undefined
+    return r ? recipeCost(r).perServing * (m?.servings || ctx.servings) : 0
+  }
+  if (tweak === 'billigere') {
+    // Sigt efter en fjerdedel under det, ugen koster nu (eller budgettet, hvis det er lavere)
+    const now = dateKeys.reduce((s, k) => s + cost(k), 0)
+    p.weeklyBudget = Math.max(100, Math.round(Math.min(p.weeklyBudget || now, now || p.weeklyBudget) * 0.75))
+  }
+  if (tweak === 'sundere') {
+    p.healthFocus = 4
+    p.veggieDays = Math.min(4, p.veggieDays + 1)
+    p.fishDays = Math.min(3, p.fishDays + 1)
+    p.maxRedMeatDays = Math.max(0, p.maxRedMeatDays - 1)
+  }
+  if (tweak === 'hurtigere') p.weekdayMaxMinutes = Math.min(p.weekdayMaxMinutes, 25)
+  const without = { ...state.plan }
+  for (const k of fillKeys) delete without[k]
+  // En helt ny uge: ingen af ugens nuværende retter igen
+  const current = new Set(fillKeys.map((k) => state.plan[k]?.recipeId).filter(Boolean))
+  const recipes = tweak === 'ny' ? ctx.recipes.filter((r) => !current.has(r.id)) : ctx.recipes
+  const busy = tweak === 'hurtigere' ? new Set([...(busyDays ?? []), ...fillKeys.filter((k) => ![0, 6].includes(fromKey(k).getDay()))]) : busyDays
+  const picks = planWeek({ ...ctx, prefs: p, recipes, plan: without, dateKeys, fillKeys, fixed, seed: `${dateKeys[0]}:${tweak}:${Date.now()}`, busyDays: busy })
+  const plan = { ...state.plan }
+  for (const pk of picks) {
+    const cur = state.plan[pk.key]
+    plan[pk.key] = { recipeId: pk.recipeId, servings: cur?.servings ?? ctx.servings, eaters: cur?.eaters, guests: cur?.guests, auto: true }
+  }
+  commit({ ...state, plan })
+  return before
+}
+
+/** Fortryd en justering: læg de gamle dage tilbage */
+export const restoreDays = (dateKeys: string[], before: MealPlan) => {
+  const plan = { ...state.plan }
+  for (const k of dateKeys) {
+    if (before[k]) plan[k] = before[k]
+    else delete plan[k]
+  }
+  commit({ ...state, plan })
 }
 
 /** Find et nyt forslag til én dag, forskelligt fra det nuværende */

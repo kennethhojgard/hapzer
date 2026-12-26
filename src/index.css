@@ -989,3 +989,8 @@ span.chip-equip-img { width: auto; height: auto; font-size: 16px; }
 .suggest-list .suggest-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .suggest-list button:active { background: var(--bg); }
 .suggest-list button > svg { color: var(--muted); flex: none; }
+.next-week-sub { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.next-week-undo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--surface-2); font-size: 14px; }
+.next-week-undo .text-btn { flex: none; }
+.next-week-sub + .chip-row { margin-bottom: 14px; }
+.next-week-undo + .next-week-list, .next-week-undo { margin-bottom: 14px; }
