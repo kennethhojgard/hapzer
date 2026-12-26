@@ -1,7 +1,7 @@
 import type { Aisle, Ingredient, MealPlan, Recipe, ShoppingItem } from '../types'
 import { uid } from './id'
 import { buyable, packFor } from './buyable'
-import { needsBuying } from './leftovers'
+import { needsBuying, leftoverExtras } from './leftovers'
 import { pieceWeightOf } from './nutrition'
 
 /** Stort begyndelsesbogstav til visning (data gemmes uændret) */
@@ -187,8 +187,15 @@ export const buildPlanItems = (
     const meal = plan[key]
     const recipe = meal?.recipeId ? byId.get(meal.recipeId) : undefined
     if (!recipe) continue
-    const factor = (meal!.servings || recipe.servings) / (recipe.servings || 1)
-    for (const ing of recipe.ingredients) {
+    // Ekstra til en ret dagen efter, der bygger på resterne: mere af én vare, eller flere portioner af hele retten
+    const extra = new Map<number, number>()
+    let more = 0
+    for (const x of leftoverExtras(key, plan, byId)) {
+      if (x.index < 0) more += x.servings
+      else extra.set(x.index, (extra.get(x.index) ?? 0) + x.amount)
+    }
+    const factor = ((meal!.servings || recipe.servings) + more) / (recipe.servings || 1)
+    for (const [idx, ing] of recipe.ingredients.entries()) {
       if (!ing.name.trim() || !needsBuying(ing, key, plan, byId)) continue
       const clean = shopName(ing.name)
       const name = clean.name
@@ -197,6 +204,7 @@ export const buildPlanItems = (
         continue
       }
       const scaled = scaleIngredient(liquidToMl(ing), factor)
+      if (extra.has(idx) && scaled.amount != null) scaled.amount += extra.get(idx)!
       // En kvist, en skefuld eller "3 cm" køber man ikke: vis kun varen
       const plain = clean.measured || SPOON.has((scaled.unit ?? '').toLowerCase())
       const n = plain ? { amount: undefined, unit: '' } : normalize(scaled.amount, scaled.unit)

@@ -136,6 +136,82 @@ export function leftoverTips(dateKey: string, plan: MealPlan, byId: Map<string, 
   return out
 }
 
+/** Ekstra til resterne. Enten mere af én ingrediens (index/amount, i ingrediensens enhed) eller ekstra portioner af hele retten */
+export interface LeftoverExtra {
+  index: number
+  amount: number
+  unit: string
+  /** Hele retten laves større (fx 400 g butter chicken til nachos dagen efter) */
+  servings: number
+  /** Dagen resterne bruges, og retten */
+  key: string
+  recipe: Recipe
+}
+
+const WEIGHT: Record<string, number> = { g: 1, kg: 1000, ml: 1, dl: 100, l: 1000 }
+
+/**
+ * Når en ret dagen efter bygger på resterne, skal grundretten laves stor nok (Kenneth 27/12).
+ * Kun i madplanen: opskriften selv ændres ikke. Kogt kød vejer ca. 25 % mindre end råt, kogte ris ca. 2,5 gange
+ * mere end rå. Er der allerede rigeligt (en stor steg), lægges der ikke noget til
+ */
+export function leftoverExtras(dateKey: string, plan: MealPlan, byId: Map<string, Recipe>, days = LEFTOVER_DAYS): LeftoverExtra[] {
+  const meal = plan[dateKey]
+  const base = meal?.recipeId ? byId.get(meal.recipeId) : undefined
+  if (!base) return []
+  const baseServ = meal!.servings || base.servings || 1
+  const scale = baseServ / (base.servings || 1)
+  const isG = (bi: Ingredient) => bi.unit === 'g' || bi.unit === 'kg'
+  const gramsOf = (bi: Ingredient) => (bi.amount ?? 0) * (WEIGHT[bi.unit ?? ''] ?? 0)
+  const out: LeftoverExtra[] = []
+  for (let i = 1; i <= days; i++) {
+    const k = toKey(addDays(fromKey(dateKey), i))
+    const m = plan[k]
+    const r = m?.recipeId ? byId.get(m.recipeId) : undefined
+    if (!r) continue
+    for (const ing of r.ingredients) {
+      if (!ing.leftover || leftoverSource(ing, k, plan, byId, days) !== dateKey) continue
+      if (ing.amount == null || !isG(ing)) continue
+      const grams = ing.amount * (ing.unit === 'kg' ? 1000 : 1) * ((m!.servings || r.servings) / (r.servings || 1))
+      // En hel ret som rest (butter chicken, chili con carne): lav flere portioner af hele retten
+      if (ing.leftover !== 'ris' && !ing.leftoverRaw && !buyableLeftover(ing)) {
+        const perServing = base.ingredients.filter((bi) => !bi.leftover).reduce((s, bi) => s + gramsOf(bi), 0) / (base.servings || 1)
+        if (perServing > 0) out.push({ index: -1, amount: 0, unit: '', servings: Math.round((grams / perServing) * 10) / 10, key: k, recipe: r })
+        continue
+      }
+      let idx = -1
+      let raw = grams
+      let perPortion = 175
+      if (ing.leftover === 'ris') {
+        idx = base.ingredients.findIndex((bi) => !bi.leftover && isG(bi) && /(^|[\s-])\S*ris(\s|,|$)/i.test(bi.name) && !/riseddike|risnudl|rispapir/i.test(bi.name))
+        raw = grams / 2.5
+        perPortion = 75
+      } else {
+        const want = words(ing.leftover.split(/\s+og\s+/i)[0])
+        idx = base.ingredients.findIndex((bi) => !bi.leftover && isG(bi) && want.every((w) => bi.name.toLowerCase().includes(w)))
+        // Ellers rettens tungeste kød eller fisk (köftefars → hakket oksekød)
+        if (idx < 0) {
+          let best = 0
+          base.ingredients.forEach((bi, j) => {
+            if (bi.leftover || !isG(bi) || guessAisle(bi.name) !== 'koed-fisk') return
+            if (gramsOf(bi) > best) (best = gramsOf(bi)), (idx = j)
+          })
+        }
+        raw = ing.leftoverRaw ? grams : grams / 0.75
+      }
+      if (idx < 0) continue
+      const bi = base.ingredients[idx]
+      // Det, der allerede er mere end aftensmaden skal bruge, tæller med
+      const slack = Math.max(0, gramsOf(bi) * scale - perPortion * baseServ)
+      const need = Math.max(0, raw - slack)
+      if (need < 50) continue
+      const rounded = Math.round(need / 50) * 50
+      out.push({ index: idx, amount: bi.unit === 'kg' ? rounded / 1000 : rounded, unit: bi.unit!, servings: 0, key: k, recipe: r })
+    }
+  }
+  return out
+}
+
 /**
  * Kan resterne købes som en almindelig vare, hvis de ikke findes? Ja for fx
  * "kylling" eller "300 g hakket oksekød", nej for en hel ret som "tikka masala".

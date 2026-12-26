@@ -2,7 +2,7 @@ import { askConfirm } from '../components/Dialog'
 import { askUseInstead } from '../components/StapleStock'
 import { TimeChip } from '../components/TimeChip'
 import { PriceChip } from '../components/PriceChip'
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { CuisineIcon } from '../components/CuisineIcon'
 import { offerLeftoverFollowUp } from '../components/leftoverFollowUp'
 import { useData, useRecipe, useRecipes, setLoved, deleteRecipe, setMeal, addShoppingItem, addShopRecipe, homeChecker, parentSwaps, pantryOf, settingsNow } from '../store'
@@ -11,9 +11,9 @@ import { Icon } from '../components/Icon'
 import { ThermomixBadge, recipeLinkLabel, useHasThermomix, visibleUrl } from '../components/ThermomixBadge'
 import { inPantry, cap, formatAmount, guessAisle, scaleIngredient } from '../lib/ingredients'
 import { buyable } from '../lib/buyable'
-import { addDays, dayName, shortDate, toKey } from '../lib/dates'
+import { addDays, dayName, fromKey, shortDate, toKey } from '../lib/dates'
 import { formatKr, recipeCost } from '../lib/prices'
-import { buyableLeftover, cookMinutes } from '../lib/leftovers'
+import { leftoverExtras, buyableLeftover, cookMinutes } from '../lib/leftovers'
 import { prepAhead } from '../lib/prepAhead'
 import { LeftoverLinks } from '../components/LeftoverLinks'
 import { LeftoverTip } from '../components/LeftoverTip'
@@ -45,13 +45,21 @@ const healthText = {
 
 /** shared: opskriften er åbnet fra et delt link af en, der ikke er logget ind. Kun visning */
 /** startServings: portioner fra dagen i Kalenderen, så mængderne passer til dem, der spiser med */
-export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings, onOpenRecipe }: { id: string; onClose: () => void; onEdit: () => void; shared?: boolean; onTry?: () => void; startServings?: number; onOpenRecipe?: (id: string) => void }) {
+export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings, planKey, onOpenRecipe }: { id: string; onClose: () => void; onEdit: () => void; shared?: boolean; onTry?: () => void; startServings?: number; planKey?: string; onOpenRecipe?: (id: string) => void }) {
   const recipe = useRecipe(id)
   const defaultServings = useData((d) => d.settings.defaultServings)
   const people = useData((d) => d.settings.people)
   const equipment = useData((d) => d.settings.equipment)
   const hasPeople = !!people?.length
-  const [servings, setServings] = useState<number | null>(startServings ?? null)
+  // Fra en dag i madplanen: laves der ekstra til en ret dagen efter, der bygger på resterne (kun her, ikke i selve opskriften)
+  const planNow = useData((d) => d.plan)
+  const allRecipes = useRecipes()
+  const extras = useMemo(
+    () => (planKey && planNow[planKey]?.recipeId === id ? leftoverExtras(planKey, planNow, new Map(allRecipes.map((r) => [r.id, r]))) : []),
+    [planKey, planNow, allRecipes, id],
+  )
+  const moreServings = extras.reduce((s, x) => s + x.servings, 0)
+  const [servings, setServings] = useState<number | null>(startServings != null ? Math.round((startServings + moreServings) * 10) / 10 : null)
   const [planned, setPlanned] = useState<string | null>(null)
   const [info, setInfo] = useState<Ingredient | null>(null)
   const [cooking, setCooking] = useState(false)
@@ -205,9 +213,16 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
         </div>
       </div>
       {recipe.url?.includes('cookidoo') && <p className="hint">Ingredienserne er hentet fra Cookidoo og regnet om til 4 voksne portioner aftensmad.</p>}
+      {moreServings > 0 && (
+        <p className="hint">
+          Inkl. {formatPortions(moreServings)} portion ekstra, så der er rester til {extras.filter((x) => x.servings).map((x) => `${dayName(fromKey(x.key)).toLowerCase()} (${x.recipe.title})`).join(' og ')}.
+        </p>
+      )}
       <ul className="ingredient-list">
         {recipe.ingredients.map((ing, i) => {
           const sc = scaleIngredient(ing, factor)
+          const ex = extras.find((x) => x.index === i)
+          if (ex && sc.amount != null) sc.amount += ex.amount
           const bad = ingredientAllergens(ing.name).filter((a) => myAllergens.has(a))
           return (
             <li key={i} className="with-icon" onClick={() => setInfo(sc)} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setInfo(sc)}>
@@ -216,6 +231,11 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
               <span>
                 {cap(ing.name)}
                 {ing.leftover && <span className="leftover-note">eller rester af {ing.leftover}</span>}
+                {ex && (
+                  <span className="leftover-note">
+                    Inkl. {formatAmount(ex.amount, ex.unit)} ekstra til {dayName(fromKey(ex.key)).toLowerCase()}
+                  </span>
+                )}
                 {!ing.leftover && substituteFor(ing.name) && <span className="leftover-note">Alternativ: {substituteFor(ing.name)}</span>}
               </span>
               {bad.length ? <span className="warn">{bad.map(allergenLabel).join(', ')}</span> : <span className="info-dot">ⓘ</span>}

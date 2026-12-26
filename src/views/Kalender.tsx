@@ -44,7 +44,7 @@ const monthLong = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli',
 const portionLabel = (n: number) => (Number.isInteger(n) ? `${n} pers.` : `${formatPortions(n)} port.`)
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: string, servings?: number) => void; onGoShopping: () => void }) {
+export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: string, servings?: number, planKey?: string) => void; onGoShopping: () => void }) {
   const [mode, setMode] = useState<Mode>('uge')
   const [anchor, setAnchor] = useState(() => new Date())
   const [picking, setPicking] = useState<string | null>(null)
@@ -342,7 +342,7 @@ type DayProps = {
   todayKey: string
   /** Dagens ret er ugens udfordring */
   challenge?: boolean
-  onOpenRecipe: (id: string, servings?: number) => void
+  onOpenRecipe: (id: string, servings?: number, planKey?: string) => void
   onPick: (key: string) => void
 }
 
@@ -372,7 +372,7 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
     <div className={`day-hero${inWeek ? ' in-week' : ''}${key === todayKey ? ' today' : ''}${past ? ' past' : ''}`}>
       {recipe ? (
         <>
-          <button className="day-hero-img" onClick={() => onOpenRecipe(recipe.id, meal?.servings)} aria-label={`Åbn ${recipe.title}`}>
+          <button className="day-hero-img" onClick={() => onOpenRecipe(recipe.id, meal?.servings, key)} aria-label={`Åbn ${recipe.title}`}>
             <RecipeImage recipe={recipe} size="hero" />
             {dateLabel}
             {(holiday || challenge || meal?.auto) && (
@@ -398,7 +398,7 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
             <BusyLine dateKey={key} />
             <AbsenceBadge dateKey={key} />
             <div className="action-row">
-              <button className="btn primary" onClick={() => onOpenRecipe(recipe.id, meal?.servings)}>
+              <button className="btn primary" onClick={() => onOpenRecipe(recipe.id, meal?.servings, key)}>
                 Se opskriften
               </button>
               {!past && (
