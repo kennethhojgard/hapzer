@@ -303,7 +303,7 @@ export function planWeek(input: PlanInput): PlanPick[] {
       if (dow === 5 && r.tags.includes('fredag')) s -= 3
       if (busy && min <= 25) s -= 3
       // Faste temadage, fx fiskefredag. Helligdage går forud
-      if (theme && fitsTheme(r, theme, min)) s -= 25
+      if (theme && fitsTheme(r, theme, min, pool)) s -= 25
       // Budget: dyrere end hvad der er råd til giver strafpoint, billigere en lille bonus
       if (holiday) s += r.tags.includes(holiday.tag) ? -40 : 0
       else if (budget > 0 && target > 0) {

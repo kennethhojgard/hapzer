@@ -197,3 +197,35 @@ export function cookMinutes(r: Recipe, all: Recipe[], covered?: (ing: Ingredient
 /** Tiden på en bestemt dag i madplanen: med rester, hvis grundretten er lavet dagene før */
 export const cookMinutesOn = (r: Recipe, dateKey: string, plan: MealPlan, byId: Map<string, Recipe>) =>
   cookMinutes(r, [...byId.values()], (ing) => leftoverCovered(ing, dateKey, plan, byId))
+
+/** Et stort stykke (hel kylling, steg, hamburgerryg på 1 kg eller mere), som man sjældent spiser op på én dag */
+function bigPiece(base: Recipe, ing: Ingredient): boolean {
+  const want = words((ing.leftover ?? '').split(/\s+og\s+/i)[0])
+  const main = base.ingredients.find((i) => !i.leftover && want.every((w) => i.name.toLowerCase().includes(w)))
+  if (!main) return false
+  if (/(^|\s)hel(e)?\s/i.test(main.name)) return true
+  const g = main.unit === 'kg' ? (main.amount ?? 0) * 1000 : main.unit === 'g' ? (main.amount ?? 0) : 0
+  return g >= 1000
+}
+
+const restCache = new WeakMap<Recipe[], Set<string>>()
+/**
+ * Retter, der hører til et rester-par: grundretter, der giver rester (glaseret hamburgerryg),
+ * og retter, der laves af dem (tarteletter med hamburgerryg). Til filteret "Bedst med rester".
+ */
+export function restIds(all: Recipe[]): Set<string> {
+  const hit = restCache.get(all)
+  if (hit) return hit
+  const out = new Set<string>()
+  for (const u of all) {
+    const rest = u.ingredients.filter((i) => i.leftover)
+    if (!rest.length || isLeftoverDish(u)) continue
+    for (const b of all) {
+      if (b.id === u.id || !rest.some((i) => coversLeftover(b, i) && bigPiece(b, i))) continue
+      out.add(u.id)
+      out.add(b.id)
+    }
+  }
+  restCache.set(all, out)
+  return out
+}

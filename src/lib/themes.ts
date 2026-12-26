@@ -1,9 +1,10 @@
 import type { Recipe } from '../types'
 import { healthOf, isSea, proteinOf } from './planner'
 import { recipeCost } from './prices'
+import { restIds } from './leftovers'
 
 /** Faste temadage i madplanen, fx fiskefredag eller kødløs mandag */
-export type ThemeId = 'fisk' | 'vegetar' | 'kylling' | 'okse' | 'svin' | 'lam' | 'suppe' | 'pasta' | 'sund' | 'hygge' | 'hurtig' | 'cheat' | 'luksus'
+export type ThemeId = 'fisk' | 'vegetar' | 'kylling' | 'okse' | 'svin' | 'lam' | 'suppe' | 'pasta' | 'sund' | 'hygge' | 'hurtig' | 'cheat' | 'luksus' | 'rester'
 
 /**
  * Temaer og filtre er den samme liste: temadage i madplanen og "Protein"/"Type" i filteret i Opskrifter.
@@ -29,6 +30,7 @@ export const THEMES: { id: ThemeId; group: ThemeGroup; label: string; emoji: str
   { id: 'hygge', group: 'type', label: 'Hyggemad', emoji: '🍕', hint: 'Pizza, burger, tacos og andet hyggemad', icon: 'themes/hygge' },
   { id: 'hurtig', group: 'type', label: 'Hurtig mad', emoji: '⏱️', hint: 'Retter på højst 25 minutter', icon: 'themes/hurtig' },
   { id: 'cheat', group: 'type', label: 'Cheat day', emoji: '🍟', icon: 'ingredients/pommes-frites', hint: 'Fed og lækker mad, sundheden holder fri' },
+  { id: 'rester', group: 'type', label: 'Bedst med rester', emoji: '♻️', hint: 'Store stykker kød og retterne, resterne bliver til dagen efter' },
   { id: 'luksus', group: 'type', label: 'Luksus', emoji: '🥂', hint: 'Fine retter, hvor budgettet må strækkes', icon: 'themes/luksus' },
 ]
 
@@ -40,7 +42,7 @@ const CHEAT = /pommes|fritter|stegt flæsk|bearnaise|cordon bleu|schnitzel|flæs
 const LUX = /oksemørbrad|svinemørbrad|roastbeef|flanksteak|saltimbocca|porchetta|coq au vin|andesteg|lammeskank|bøf bearnaise|tun ?steak|entrecote|ribeye|rib-eye|tournedos|wellington|culotte|andebryst|kammusling|hummer|jomfruhummer|krabbe|lammekølle|lammekrone|osso buc|kalvefilet|kalvemørbrad|hjort|rådyr|vildt|helleflynder|pighvar|trøffel|østers(?!sauce)/
 
 /** Passer retten til temaet */
-export function fitsTheme(r: Recipe, id: ThemeId, minutes = r.timeMinutes ?? 0): boolean {
+export function fitsTheme(r: Recipe, id: ThemeId, minutes = r.timeMinutes ?? 0, all?: Recipe[]): boolean {
   const title = r.title.toLowerCase()
   switch (id) {
     case 'fisk':
@@ -64,6 +66,8 @@ export function fitsTheme(r: Recipe, id: ThemeId, minutes = r.timeMinutes ?? 0):
       return healthOf(r) === 3
     case 'cheat':
       return healthOf(r) === 1 || CHEAT.test(title) || (fitsTheme(r, 'hygge') && healthOf(r) < 3 && !/kisir|salat/.test(title))
+    case 'rester':
+      return all ? restIds(all).has(r.id) : r.ingredients.some((i) => i.leftover)
     case 'luksus':
       if (/rester|sandwich|panini|ostebrød|tortas|chili|^lun .*salat/.test(title)) return false
       return LUX.test(title) || (r.tags.includes('weekend') && recipeCost(r).perServing >= 45)
