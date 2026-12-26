@@ -193,6 +193,8 @@ export interface Settings {
   freezer?: FreezerItem[]
   /** Dagene (YYYY-MM-DD), indkøbslisten sidst blev lavet ud fra med "Fra madplan" */
   shopFor?: string[]
+  /** Retter lagt på indkøbslisten direkte fra en opskrift (vises i "Du handler ind til") */
+  shopRecipes?: string[]
 }
 
 export interface FreezerItem {
