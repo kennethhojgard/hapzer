@@ -24,7 +24,7 @@ export const homeHas = (ingredient: string, term: string) => {
 
 /**
  * Overbegreber: har I "pasta" derhjemme, kan det bruges i stedet for fusilli, penne osv. (Kenneth 27/12).
- * Kun ting, der kan bytte direkte. Risottoris, sushiris og grødris er ikke med
+ * Kun ting, der kan bytte direkte. Risottoris, sushiris, grødris, sesamolie og særlige eddiker er ikke med
  */
 export const PARENTS: Record<string, string[]> = {
   pasta: ['spaghetti', 'fusilli', 'penne', 'linguine', 'tagliatelle', 'rigatoni', 'farfalle', 'makaroni', 'pappardelle', 'fettuccine', 'conchiglie', 'tortiglioni', 'paccheri', 'bucatini', 'casarecce', 'orecchiette', 'spaghettini', 'pastaskruer', 'fuldkornspasta'],
@@ -32,6 +32,16 @@ export const PARENTS: Record<string, string[]> = {
   nudler: ['ægnudler', 'hvedenudler', 'risnudler', 'udon', 'ramennudler', 'mie nudler'],
   tortillas: ['hvedetortillas', 'tortillawraps', 'wraps'],
   'hakkede tomater': ['flåede tomater', 'tomater, dåse', 'tomater på dåse'],
+  olie: ['vegetabilsk olie', 'rapsolie', 'solsikkeolie', 'neutral olie', 'madolie'],
+  olivenolie: ['ekstra jomfruolivenolie', 'jomfruolivenolie'],
+  citroner: ['citronsaft', 'citron'],
+  kartofler: ['nye kartofler', 'små kartofler', 'faste kartofler', 'melede kartofler', 'bagekartofler'],
+  bouillonterninger: ['bouillonterning', 'grøntsagsbouillon', 'hønsebouillon', 'kyllingebouillon', 'oksebouillon', 'bouillon'],
+  'revet ost': ['revet cheddar', 'revet mozzarella', 'pizzaost', 'pizzatopping'],
+  yoghurt: ['yoghurt naturel', 'græsk yoghurt', 'tyrkisk yoghurt'],
+  'frosne ærter': ['ærter, frost', 'ærter'],
+  rasp: ['panko'],
+  eddike: ['lagereddike', 'husholdningseddike', 'hvid eddike'],
 }
 
 /** Har I overbegrebet derhjemme ("pasta"), når retten skal bruge en bestemt slags ("fusilli")? */
