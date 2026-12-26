@@ -95,3 +95,14 @@ export function StapleStock({ place, skip = [], lead, onClear }: { place: HomePl
     </>
   )
 }
+
+/** "Du har pasta derhjemme. Vil du bruge det i stedet for fusilli?" Giver de navne, der byttes */
+export async function askUseInstead(swaps: Map<string, string>): Promise<Set<string>> {
+  const yes = new Set<string>()
+  for (const [name, parent] of swaps) {
+    const n = name.toLowerCase()
+    const ok = await askConfirm(`Du har ${parent} derhjemme. Vil du bruge det i stedet for ${n}?`, { ok: `Ja, brug ${parent}`, cancel: `Nej, køb ${n}`, danger: false })
+    if (ok) yes.add(name)
+  }
+  return yes
+}
