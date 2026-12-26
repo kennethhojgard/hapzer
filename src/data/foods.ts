@@ -190,7 +190,7 @@ const rows: Row[] = [
   ['Jalapeños', ['jalapeño', 'jalapeno'], 15, 26.5, 0.9, 0.1, 4.9, 1.2, 68.0, 0.0, 0.0, 10.0, 0.5, 7.0, 470],  // Peber, chili, konserves
   ['Kikærtemel', ['kikærtemel'], 50, 336.83, 21.75, 6.0, 38.48, 20.96, 0.62, 0.0, 0.0, 181.0, 4.7, 115.0, 0],  // Skøn: samme som tørrede kikærter
   ['Kokoscreme', ['kokoscreme'], 200, 330, 3.6, 34, 6, 0, 1, 0, 0, 16, 1.6, 16, 0],  // Skøn: varedeklaration
-  ['Kecap manis', ['kecap manis', 'ketjap manis'], 15, 270, 3, 0, 64, 0, 0, 0, 0, 10, 1.5, 20, 0],  // Skøn: varedeklaration
+  ['Ketjap manis', ['ketjap manis', 'kecap manis'], 15, 270, 3, 0, 64, 0, 0, 0, 0, 10, 1.5, 20, 0],  // Skøn: varedeklaration
   ['Mirin', ['mirin'], 15, 240, 0.3, 0, 43, 0, 0, 0, 0, 0, 0, 2, 0],  // Skøn: varedeklaration
   ['Hummus', ['hummus'], 100, 260, 7, 20, 11, 5, 1, 0, 0, 60, 2, 40, 0],  // Skøn: varedeklaration
   ['Ghee', ['ghee'], 15, 880, 0.3, 99.5, 0, 0, 0, 0.6, 0, 0, 0, 4, 0],  // Skøn: afsmeltet smør

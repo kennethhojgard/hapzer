@@ -52,7 +52,7 @@ export const CUISINES: Record<string, string> = {
   Peruviansk:
     'Det peruvianske køkken blander inka-tradition med spansk, afrikansk, kinesisk og japansk mad. Kartofler (over 3000 sorter), majs, chili som ají amarillo og lime er typiske. Ceviche og lomo saltado er nationale klassikere.',
   Indonesisk:
-    'Det indonesiske køkken spænder over tusindvis af øer. Ris, kokos, peanuts, chili, sød soja (kecap manis), citrongræs og sambal går igen. Nasi goreng, saté og rendang kendes i hele verden.',
+    'Det indonesiske køkken spænder over tusindvis af øer. Ris, kokos, peanuts, chili, sød soja (ketjap manis), citrongræs og sambal går igen. Nasi goreng, saté og rendang kendes i hele verden.',
   Filippinsk:
     'Det filippinske køkken blander malajisk, kinesisk og spansk mad. Eddike, soja, hvidløg og laurbær er typiske, og surt er en elsket smag. Adobo regnes ofte for nationalretten.',
   Portugisisk:
