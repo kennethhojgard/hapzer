@@ -14,6 +14,7 @@ import { addDays, fromKey, shortDate, toKey } from '../lib/dates'
 import { useSync } from '../sync/sync'
 import { Icon } from './Icon'
 import { IngredientIcon } from './IngredientIcon'
+import { StoreBadge } from './StoreBadge'
 import './household.css'
 import { RecipeCard } from './RecipeCard'
 
@@ -90,7 +91,10 @@ export function OffersView({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
                 </span>
                 <span className="offer-info">
                   <span className="offer-title">{o.title}</span>
-                  <span className="meta">{[chainName(o.chain), o.validTo && `til ${shortDate(fromKey(o.validTo))}`].filter(Boolean).join(' · ')}</span>
+                  <span className="meta offer-store">
+                    <StoreBadge id={o.chain} />
+                    <span>{[chainName(o.chain), o.validTo && `til ${shortDate(fromKey(o.validTo))}`].filter(Boolean).join(' · ')}</span>
+                  </span>
                   <span className="meta">
                     <strong className="offer-price">{kr(o.price)} kr.</strong>
                     {unitPriceText(o) && <span>{unitPriceText(o)}</span>}
@@ -337,7 +341,10 @@ function AutoOffers() {
                 </span>
                 <span className="offer-info">
                   <span className="offer-title">{o.title}</span>
-                  <span className="meta">{[chainName(o.chain), o.description, o.validTo && `til ${shortDate(fromKey(o.validTo))}`].filter(Boolean).join(' · ')}</span>
+                  <span className="meta offer-store">
+                    <StoreBadge id={o.chain} />
+                    <span>{[chainName(o.chain), o.description, o.validTo && `til ${shortDate(fromKey(o.validTo))}`].filter(Boolean).join(' · ')}</span>
+                  </span>
                   <span className="meta">
                     <strong className="offer-price">{kr(o.price)} kr.</strong>
                     {unitPriceText(o) && <span>{unitPriceText(o)}</span>}
