@@ -17,7 +17,7 @@ export const GROUPS: { id: Group; label: string; chip: string; icon: string }[] 
 const FOWL = /kylling|kalkun|(^|\s)and(\s|$)|(^|\s)ande(bryst|lår|fedt|steg|kølle)?(\s|$)|perlehøne/
 // Ikke \b: ø og æ tæller ikke som bogstaver for \b, så \børred ville ramme "tørrede"
 const SEA =
-  /laks|torsk|(^|\s)sej(\s|$)|rødspætte|helleflynder|pighvar|makrel|sild|(^|\s)tun(\s|$)|tunfisk|tunbøf|tunsteak|rejer|muslinger|kammusling|hummer|krabbe|fisk|kulmule|(^|\s)ørred|blæksprutte|ansjos|rogn/
+  /laks(?!a)|torsk|(^|\s)sej(\s|$)|rødspætte|helleflynder|pighvar|makrel|sild|(^|\s)tun(\s|$)|tunfisk|tunbøf|tunsteak|rejer|muslinger|kammusling|hummer|krabbe|fisk|kulmule|(^|\s)ørred|blæksprutte|ansjos|rogn/
 const FRUIT = /mango|æble|pære|citron|lime|appelsin|banan|bær|ananas|melon|granatæble|kiwi|(^|\s)blommer?(\s|$)|fersken|abrikos|vindrue|rabarber|dadler|rosiner|svesker|figner/
 // Det guessAisle ikke kender (giver "andet")
 const MEAT = /pancetta|kalvefilet|flanksteg|flankesteg|ribeye|entrecote|hjort|rådyr|vildsvin|nakkesteg|pepperoni|salami|schnitzel|schnitzl|chorizo|spegepølse/
@@ -94,8 +94,37 @@ const wordsOf = (s: string) =>
   plain(s)
     .split(/[^a-z]+/)
     .filter((w) => w.length >= 2 && !FILLER.has(w))
+/**
+ * Kun forskellige navne for præcis samme vare (stavemåder, dansk/engelsk).
+ * Ægte varianter som piskefløde og madlavningsfløde får hver sit ikon (Kenneth 26/12)
+ */
+const SYNONYMS: [string, string[]][] = [
+  ['savojkål', ['savoykål']],
+  ['sojasauce', ['soja', 'soyasauce', 'shoyu']],
+  ['peanuts', ['jordnødder']],
+  ['bouillon', ['fond']],
+  ['hønsefond', ['hønsebouillon']],
+  ['fiskefond', ['fiskebouillon']],
+  ['oksefond', ['oksebouillon', 'flydende oksebouillon']],
+  ['muslinger', ['blåmuslinger']],
+  ['flanksteak', ['flankesteg']],
+  ['svinenakke', ['nakkesteg']],
+  ['bladselleri', ['selleristilk', 'selleristilke']],
+  ['salat', ['salathoved', 'salatblade']],
+  ['tunsteak', ['tunbøffer']],
+  ['femkrydderi', ['5-krydderi', 'five spice']],
+  ['æbleeddike', ['æblecidereddike']],
+  ['prosciutto', ['parmaskinke']],
+  ['mælk', ['sødmælk']],
+  ['hvedemel', ['bagehvedemel']],
+]
+const canonOf = new Map(SYNONYMS.flatMap(([c, names]) => [[c, c] as const, ...names.map((n) => [n, c] as const)]))
+const canon = (s: string) => canonOf.get(s.toLowerCase().trim())
+
 /** Er det samme råvare? "rød peberfrugt" og "peberfrugter" ja, "entrecote" og "oksemørbrad" nej */
 export function sameThing(a: string, b: string): boolean {
+  const ca = canon(cleanLabel(a))
+  if (ca && ca === canon(cleanLabel(b))) return true
   const wa = wordsOf(plain(a))
   const wb = wordsOf(plain(b))
   return wa.some((x) => wb.some((y) => x.startsWith(y.slice(0, 6)) || y.startsWith(x.slice(0, 6))))
@@ -109,5 +138,5 @@ export function cleanLabel(name: string): string {
     .replace(/\s+eller\s.*$/, '')
     .replace(/^(\d+-\d+\s+)?((kviste?|stilke?|stængler|bundter|bundt|med top|ark|cm|tørret|frisk|friske|små|stor|store|lille|blade)\s+)+/, '')
     .trim()
-  return s || name
+  return canon(s) ?? (s || name)
 }

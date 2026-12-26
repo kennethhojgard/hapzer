@@ -239,6 +239,8 @@ const base: Record<string, BasePrice> = {
   // Frost
   'frosne ærter': { kg: 25 },
   ærter: { kg: 25 },
+  sukkerærter: { kg: 80 },
+  sneærter: { kg: 80 },
   'frossen spinat': { kg: 30 },
   edamame: { kg: 50 },
 

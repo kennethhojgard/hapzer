@@ -39,8 +39,8 @@ const drawn: [string, string[]][] = [
   ['sobanudler', ['soba']],
   ['aegnudler', ['ægnudl']],
   ['orzo', ['orzo']],
-  ['makaroni', ['makaroni', 'macaroni']],
-  ['fusilli', ['fusilli']],
+  ['makaroni', ['makaroni', 'macaroni', 'pastarør']],
+  ['fusilli', ['fusilli', 'pastaskruer']],
   ['tagliatelle', ['tagliatelle']],
   ['rugmel', ['rugmel']],
   ['panko', ['panko']],
@@ -293,7 +293,7 @@ const drawn: [string, string[]][] = [
   ['salsa', ['salsa']],
   ['ketchup', ['ketchup', 'bbq', 'barbecue']],
   ['kapers', ['kapers', 'kaperbær']],
-  ['karrypasta', ['karrypasta', 'currypasta', 'curry paste', 'karry pasta', 'krydderpasta']],
+  ['karrypasta', ['laksapasta', 'karrypasta', 'currypasta', 'curry paste', 'karry pasta', 'krydderpasta']],
   ['tamarind', ['tamarind']],
   ['misopasta', ['miso', 'bønnepasta', 'chilipasta', 'gochujang', 'doubanjiang', 'karrypasta', 'currypasta', 'curry paste', 'krydderpasta', 'karry pasta']],
   ['soyamaelk', ['soyamælk', 'sojamælk', 'sojadrik', 'soyadrik']],
@@ -407,6 +407,8 @@ const drawn: [string, string[]][] = [
 
 // Ord der ligner, men ikke er ingrediensen (fx "ris" i "rismel" er fint, men ikke i "gris")
 const notIcon: Record<string, string[]> = {
+  sukker: ['sukkerært'],
+  laks: ['laksa'],
   sej: ['torsk'],
   naan: ['ris eller'],
   melon: ['vandmelon'],
@@ -442,7 +444,7 @@ const notIcon: Record<string, string[]> = {
   oliven: ['olivenolie', 'jomfruolie'],
   bouillonterning: ['isterning'],
   rasp: ['raspet', 'pinjekerne'],
-  pasta: ['tandpasta', 'krydderpasta', 'tamarindpasta', 'karry pasta', 'karrypasta', 'misopasta', 'bønnepasta', 'chilipasta', 'sesampasta'],
+  pasta: ['tandpasta', 'krydderpasta', 'tamarindpasta', 'karry pasta', 'karrypasta', 'laksapasta', 'misopasta', 'bønnepasta', 'chilipasta', 'sesampasta'],
   baer: ['laurbær', 'enebær', 'kaperbær'],
   fladbroed: ['spanakopita'],
   steak: ['steakhouse'],

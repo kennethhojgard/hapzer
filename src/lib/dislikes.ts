@@ -52,7 +52,7 @@ export const DISLIKE_GROUPS: { group: string; items: Dislike[] }[] = [
       { id: 'rejer', label: 'Rejer', match: ['rejer', 'reje', 'scampi'] },
       { id: 'muslinger', label: 'Muslinger', match: ['musling'] },
       { id: 'blaeksprutte', label: 'Blæksprutte', match: ['blæksprutte', 'calamari'] },
-      { id: 'laks', label: 'Laks', match: ['laks'] },
+      { id: 'laks', label: 'Laks', match: ['laks'], except: ['laksa'] },
       { id: 'tun', label: 'Tun', match: ['tun'], except: ['tunge'] },
       { id: 'sild', label: 'Sild og makrel', match: ['sild', 'makrel'] },
       { id: 'roeget-fisk', label: 'Røget fisk', match: ['røget laks', 'røget makrel', 'røget sild', 'røget ål', 'røget fisk'] },
