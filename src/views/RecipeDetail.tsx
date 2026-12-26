@@ -4,7 +4,7 @@ import { PriceChip } from '../components/PriceChip'
 import { useState } from 'react'
 import { CuisineIcon } from '../components/CuisineIcon'
 import { offerLeftoverFollowUp } from '../components/leftoverFollowUp'
-import { useData, useRecipe, useRecipes, setLoved, deleteRecipe, setMeal, addShoppingItem } from '../store'
+import { useData, useRecipe, useRecipes, setLoved, deleteRecipe, setMeal, addShoppingItem, addShopRecipe } from '../store'
 import { Sheet } from '../components/Sheet'
 import { Icon } from '../components/Icon'
 import { ThermomixBadge, recipeLinkLabel, useHasThermomix, visibleUrl } from '../components/ThermomixBadge'
@@ -94,6 +94,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
         aisle: guessAisle(sc.name),
       })
     })
+    addShopRecipe(recipe.id)
     const go = await askConfirm(`${list.length} ingredienser er lagt på indkøbslisten.`, { ok: 'Gå til indkøbslisten', cancel: 'Bliv her', danger: false })
     if (go) {
       onClose()

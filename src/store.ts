@@ -485,7 +485,9 @@ export const removeShoppingItem = (id: string) =>
   commit({ ...state, shopping: state.shopping.filter((i) => i.id !== id) })
 
 export const clearChecked = () => commit({ ...state, shopping: state.shopping.filter((i) => !i.checked) })
-export const clearShopping = () => commit({ ...state, shopping: [], settings: { ...state.settings, shopFor: undefined } })
+export const clearShopping = () => commit({ ...state, shopping: [], settings: { ...state.settings, shopFor: undefined, shopRecipes: undefined } })
+export const addShopRecipe = (id: string) =>
+  commit({ ...state, settings: { ...state.settings, shopRecipes: [...(state.settings.shopRecipes ?? []).filter((x) => x !== id), id] } })
 
 // ---------- Profil ----------
 export const updateSettings = (s: Partial<Settings>) => commit({ ...state, settings: { ...state.settings, ...s } })
