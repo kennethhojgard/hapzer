@@ -21,8 +21,9 @@ export function leftoverIngredient(line: string, parse: (l: string) => Ingredien
   const instead = body.match(/\(i stedet for (?:frisk\s+)?([^)]+)\)/i)?.[1]
   const grams = Number(body.match(/ca\.\s*(\d+)\s*g/i)?.[1] ?? 400)
   const label = what.replace(/\s*\([^)]*\)/g, '').trim()
-  if (alt && /\d/.test(alt)) return { ...parse(alt), leftover: label }
-  return { name: instead ? instead.trim() : label, amount: grams, unit: 'g', leftover: label }
+  const raw = /\(rå( fars)?\)/i.test(what) ? { leftoverRaw: true } : {}
+  if (alt && /\d/.test(alt)) return { ...parse(alt), leftover: label, ...raw }
+  return { name: instead ? instead.trim() : label, amount: grams, unit: 'g', leftover: label, ...raw }
 }
 
 const STOP = new Set(['rester', 'eller', 'med', 'og', 'ris', 'fyld', 'sauce', 'den', 'det', 'til', 'fra', 'hel', 'evt'])
@@ -110,7 +111,9 @@ export function leftoverTips(dateKey: string, plan: MealPlan, byId: Map<string, 
       const factor = (m!.servings || r.servings) / (r.servings || 1)
       const amt = ing.amount != null ? ing.amount * factor : undefined
       const label = base ? fromBase(base, ing.leftover) : ing.leftover
-      const what = ing.unit === 'g' && amt != null ? `ca. ${Math.max(50, Math.round(amt / 50) * 50)} g ${label}` : label
+      const g = ing.unit === 'g' && amt != null ? `ca. ${Math.max(50, Math.round(amt / 50) * 50)} g ` : ''
+      // Rå fars gemmes, før retten formes og steges (arayes steger kødet inde i brødet)
+      const what = ing.leftoverRaw ? `${g}af den rå ${label}fars, før du former og steger,` : `${g}${label}`
       out.push({ what, key: k, recipe: r })
     }
   }
