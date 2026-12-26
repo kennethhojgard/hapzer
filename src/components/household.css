@@ -199,3 +199,4 @@
 .shop-actions > .shop-now-btn { min-height: 0; font-size: inherit; }
 .shop-actions > .btn svg { flex: none; }
 @media (max-width: 359px) { .shop-actions > .btn svg { display: none; } }
+.offer-link { color: inherit; text-decoration: none; } .offer-link svg { display: inline; vertical-align: -1px; color: var(--muted); }

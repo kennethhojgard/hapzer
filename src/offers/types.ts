@@ -12,6 +12,8 @@ export interface RawOffer {
   validFrom?: string
   validTo?: string
   image?: string
+  /** Link til varen hos kæden */
+  url?: string
   /** Pris pr. kg, l eller stk, hvis den kan regnes ud */
   unitPrice?: { value: number; per: 'kg' | 'l' | 'stk' | 'pak' }
 }

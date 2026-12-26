@@ -340,7 +340,13 @@ function AutoOffers() {
                   <IngredientIcon name={o.title} />
                 </span>
                 <span className="offer-info">
-                  <span className="offer-title">{o.title}</span>
+                  {o.url ? (
+                    <a className="offer-title offer-link" href={o.url} target="_blank" rel="noopener noreferrer">
+                      {o.title} <Icon name="external" size={14} />
+                    </a>
+                  ) : (
+                    <span className="offer-title">{o.title}</span>
+                  )}
                   <span className="meta offer-store">
                     <StoreBadge id={o.chain} />
                     <span>{[chainName(o.chain), o.description, o.validTo && `til ${shortDate(fromKey(o.validTo))}`].filter(Boolean).join(' · ')}</span>
