@@ -99,6 +99,7 @@ const base: Record<string, BasePrice> = {
   fiskefars: { kg: 90 },
   fisk: { kg: 130, w: 110 },
   rejer: { kg: 160 },
+  tigerrejer: { kg: 200 },
   muslinger: { kg: 60 },
   tun: { pak: 15, kg: 120 },
   makrel: { pak: 12, kg: 90 },
