@@ -11,7 +11,7 @@ export const GROUPS: { id: Group; label: string; chip: string; icon: string }[] 
   { id: 'mejeri', label: 'Mejeri og æg', chip: 'Mejeri', icon: 'maelk' },
   { id: 'kolonial', label: 'Pasta, ris, bønner og nødder', chip: 'Kolonial', icon: 'pasta' },
   { id: 'broed', label: 'Brød og dej', chip: 'Brød', icon: 'rugbroed' },
-  { id: 'smag', label: 'Krydderier, saucer og vin', chip: 'Krydderier', icon: 'karry' },
+  { id: 'smag', label: 'Smagsgivere', chip: 'Smagsgivere', icon: 'karry' },
 ]
 
 const FOWL = /kylling|kalkun|(^|\s)and(\s|$)|(^|\s)ande(bryst|lår|fedt|steg|kølle)?(\s|$)|perlehøne/
