@@ -33,6 +33,7 @@ const base: Record<string, BasePrice> = {
   ribeye: { kg: 320 },
   lammekrone: { kg: 300 },
   'hakket svinekød': { kg: 60 },
+  'hakket skinkekød': { kg: 70 },
   'hakket oksekød': { kg: 95 },
   'hakket kalv og flæsk': { kg: 70 },
   'hakket lam': { kg: 130 },
@@ -484,6 +485,16 @@ export const setOffers = (list: Offer[]) => {
   offerListeners.forEach((l) => l())
 }
 export const getOffers = () => offers
+/** Regn med en anden liste tilbud et øjeblik, fx kun én kædes, for at sammenligne butikker */
+export function withOffers<T>(list: Offer[], fn: () => T): T {
+  const prev = offers
+  offers = [...list].sort((a, b) => b.match.length - a.match.length)
+  try {
+    return fn()
+  } finally {
+    offers = prev
+  }
+}
 export const subscribeOffers = (l: () => void) => {
   offerListeners.add(l)
   return () => offerListeners.delete(l)
@@ -559,7 +570,9 @@ export const offerFor = (name: string, today = new Date().toISOString().slice(0,
 
 const findOffer = (name: string, today: string) => {
   const n = name.toLowerCase()
-  return offers.find((o) => n.includes(o.match.toLowerCase()) && (!o.validTo || o.validTo >= today))
+  // Samme vare som i pristabellen: "fed hvidløg" er hvidløg, ikke løg på tilbud
+  const key = findBase(n)?.key
+  return offers.find((o) => (key ? key === o.match.toLowerCase() : matchesKey(n, o.match.toLowerCase())) && (!o.validTo || o.validTo >= today))
 }
 
 /** Pris for en mængde ud fra en pristabel. undefined hvis den ikke kan regnes ud */

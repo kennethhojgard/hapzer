@@ -447,8 +447,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .shop-next li { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
 .shop-online-btn { margin-top: 10px; }
 /* ---------- Tilbud ---------- */
-.deal { position: relative; }
-.deal .chip { position: absolute; bottom: 12px; right: 12px; }
+.deal { display: grid; gap: 6px; }
+.deal > .chip { justify-self: end; }
 .offer-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
 .offer-list li { display: flex; align-items: center; gap: 12px; padding: 10px 8px 10px 10px; border-bottom: 1px solid var(--line); }
 .offer-list li:last-child { border-bottom: 0; }

@@ -2,6 +2,8 @@ import { DateField } from './Pickers'
 import { useEffect, useMemo, useState } from 'react'
 import { addCustomOffer, addShoppingItem, pruneCustomOffers, removeCustomOffer, updateSettings, useData, useRecipes } from '../store'
 import { useOffers } from '../offers/offers'
+import { AUTO_CHAINS, loadAutoOffers, useAutoOffers } from '../offers/auto'
+import { normalUnitPrice } from '../lib/prices'
 import { chainName, chains, foodWasteChains } from '../offers/chains'
 import { keyFor } from '../offers/match'
 import { loadFoodWaste, useFoodWaste, type FoodWasteItem } from '../offers/foodWaste'
@@ -11,6 +13,7 @@ import { guessAisle } from '../lib/ingredients'
 import { addDays, fromKey, shortDate, toKey } from '../lib/dates'
 import { useSync } from '../sync/sync'
 import { Icon } from './Icon'
+import './household.css'
 import { RecipeCard } from './RecipeCard'
 
 const kr = (n: number) => n.toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -33,6 +36,7 @@ export function OffersView({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
   const s = useOffers()
   const recipes = useRecipes()
   const [showForm, setShowForm] = useState(false)
+  const auto = useAutoOffers()
 
   useEffect(pruneCustomOffers, [])
 
@@ -67,12 +71,14 @@ export function OffersView({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
 
       <div className="field-row">
         <p className="filter-label">Ugens tilbud</p>
-        <button className="btn secondary" onClick={() => setShowForm(!showForm)}>
-          <Icon name={showForm ? 'close' : 'plus'} size={16} /> {showForm ? 'Luk' : 'Tilføj tilbud'}
+        <button className="btn secondary nowrap" onClick={() => loadAutoOffers(true)} disabled={auto.status === 'loading'}>
+          <Icon name="refresh" size={16} /> {auto.status === 'loading' ? 'Henter …' : 'Hent tilbud'}
         </button>
       </div>
+      <AutoOffers />
+      {(s.all.length > 0 || showForm) && <p className="filter-label">Egne tilbud</p>}
       {showForm && <OfferForm onDone={() => setShowForm(false)} />}
-      {s.all.length > 0 ? (
+      {s.all.length > 0 && (
         <ul className="offer-list">
           {s.all.map((o) => {
             const m = s.matched.find((x) => x.id === o.id)
@@ -96,13 +102,10 @@ export function OffersView({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
             )
           })}
         </ul>
-      ) : (
-        !showForm && (
-          <p className="subtle">
-            Ser I et godt tilbud i en avis, så tast det ind her. Madplanen foreslår retter med varen, og indkøbslisten viser hvor den er billig. Hele husstanden kan se tilbuddene.
-          </p>
-        )
       )}
+      <button className="text-btn own-offer-btn" onClick={() => setShowForm(!showForm)}>
+        {showForm ? 'Luk' : 'Har I set et tilbud et andet sted? Tast det selv ind'}
+      </button>
 
       <FoodWasteSection />
     </>
@@ -285,6 +288,72 @@ function FoodWasteSection() {
             )}
           </div>
         ))}
+    </>
+  )
+}
+
+const andList = (xs: string[]) => xs.join(', ').replace(/, ([^,]*)$/, ' og $1')
+
+/** De gode tilbud fra husstandens kæder, hentet automatisk og holdt op mod appens normalpriser */
+function AutoOffers() {
+  const physical = useData((d) => d.settings.stores?.physical) ?? []
+  const auto = useAutoOffers()
+  const s = useOffers()
+  const [all, setAll] = useState(false)
+  const supported = physical.filter((c) => AUTO_CHAINS.includes(c))
+  const missing = physical.filter((c) => !AUTO_CHAINS.includes(c))
+  if (!physical.length) return <p className="subtle">Vælg de butikker, I handler i, under Indkøb → Indstillinger. Så henter appen ugens tilbud fra dem hver morgen.</p>
+  if (!supported.length)
+    return (
+      <p className="subtle">
+        Appen kan lige nu hente tilbud automatisk fra {andList(AUTO_CHAINS.map(chainName))}. {andList(missing.map(chainName))} lægger kun avisen ud som billeder, og dem må vi ikke
+        hente.
+      </p>
+    )
+  if (auto.status === 'error') return <p className="error">Tilbuddene kunne ikke hentes lige nu. Prøv igen om lidt.</p>
+  if (!auto.file) return <p className="subtle">Henter ugens tilbud …</p>
+  const when = new Date(auto.file.fetchedAt)
+  const list = all ? s.best : s.best.slice(0, 12)
+  return (
+    <>
+      <p className="subtle">
+        {s.auto.length} tilbud fra {andList(supported.map(chainName))}, hentet {shortDate(when)} kl. {when.toLocaleTimeString('da-DK', { hour: '2-digit', minute: '2-digit' })}.{' '}
+        {s.best.length ? `${s.best.length} er klart billigere end normalt, og madplanen bruger dem.` : 'Ingen af dem er klart billigere end normalt.'}
+        {missing.length > 0 && ` ${andList(missing.map(chainName))} kan vi ikke hente fra.`}
+      </p>
+      {list.length > 0 && (
+        <ul className="offer-list">
+          {list.map((o) => {
+            const normal = o.unitPrice && o.unitPrice.per !== 'pak' ? normalUnitPrice(o.key, o.unitPrice.per) : undefined
+            return (
+              <li key={o.id}>
+                <span className="offer-info">
+                  <span className="offer-title">{o.title}</span>
+                  <span className="meta">{[chainName(o.chain), o.description, o.validTo && `til ${shortDate(fromKey(o.validTo))}`].filter(Boolean).join(' · ')}</span>
+                  <span className="meta">
+                    <strong className="offer-price">{kr(o.price)} kr.</strong>
+                    {unitPriceText(o) && <span>{unitPriceText(o)}</span>}
+                    {o.ratio != null && <span className="chip small offer">−{Math.round((1 - o.ratio) * 100)}%</span>}
+                  </span>
+                  {normal != null && o.unitPrice && (
+                    <span className="hint">
+                      Normalt ca. {kr(normal)} kr./{perLabel[o.unitPrice.per]}
+                    </span>
+                  )}
+                </span>
+                <button className="icon-btn small" onClick={() => addShoppingItem({ name: cap(o.key), aisle: guessAisle(o.key) })} aria-label={`Sæt ${o.title} på indkøbslisten`}>
+                  <Icon name="plus" size={18} />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {s.best.length > 12 && (
+        <button className="text-btn" onClick={() => setAll(!all)}>
+          {all ? 'Vis færre' : `Vis alle ${s.best.length}`}
+        </button>
+      )}
     </>
   )
 }

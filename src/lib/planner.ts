@@ -311,9 +311,9 @@ export function planWeek(input: PlanInput): PlanPick[] {
         // Luksusdag: budgettet må strækkes, så dyre retter straffes langt mindre
         s += over > 0 ? over * (theme === 'luksus' ? 1.5 : 8) : over * 2
       }
-      // Tilbud
-      const saved = recipeCost(r).saved
-      if (saved > 0) s -= Math.min(4, saved / 10)
+      // Tilbud: jo større en del af retten der er på tilbud, jo mere trækker den
+      const c = recipeCost(r)
+      if (c.saved > 0) s -= Math.min(8, c.saved / 10 + (c.saved / Math.max(1, c.total)) * 10)
       if (r.favorite) s -= 1.5
       // Smag: hvad husstanden har bedømt, og nye retter når ugen mangler dem
       if (taste) {

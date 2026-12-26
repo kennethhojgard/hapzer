@@ -61,12 +61,28 @@ export function loadFoodWaste(zip: string | undefined, force = false): Promise<v
   running = (async () => {
     const { data, error } = await client.functions.invoke('food-waste', { body: { zip } })
     if (error || !data?.stores) {
-      const missing = (error as { context?: { status?: number } } | null)?.context?.status === 404
+      const ctx = (error as { context?: Response } | null)?.context
+      const status = ctx?.status
+      // Funktionen fortæller hvad der er galt, fx at nøglen mangler
+      let reason = ''
+      let sgStatus: number | undefined
+      try {
+        const body = ctx && typeof ctx.json === 'function' ? await ctx.clone().json() : undefined
+        reason = body?.error ?? ''
+        sgStatus = body?.status
+      } catch {
+        /* intet svar at læse */
+      }
       set({
         status: state.stores.length && state.zip === zip ? 'ready' : 'error',
-        error: missing
-          ? 'Madspild er ikke sat op endnu (funktionen "food-waste" mangler i Supabase).'
-          : 'Madspild-tilbud kunne ikke hentes lige nu.',
+        error:
+          status === 404
+            ? 'Madspild er ikke sat op endnu (funktionen "food-waste" mangler i Supabase).'
+            : reason === 'missing_key'
+              ? 'Madspild mangler nøglen til Salling Group (hemmeligheden SALLING_API_KEY i Supabase).'
+              : reason === 'salling' && (sgStatus === 401 || sgStatus === 403)
+                ? 'Salling Group afviste nøglen. Tjek SALLING_API_KEY i Supabase.'
+                : 'Madspild-tilbud kunne ikke hentes lige nu.',
       })
       return
     }
