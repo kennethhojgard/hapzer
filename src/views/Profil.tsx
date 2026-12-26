@@ -1,3 +1,4 @@
+import { isLeftoverDish } from '../lib/leftovers'
 import { useRef, useState } from 'react'
 import { askConfirm, showAlert } from '../components/Dialog'
 import { useData, useRecipes, updateSettings, exportData, importData, resetData } from '../store'
@@ -15,7 +16,7 @@ import { EquipmentPanel } from '../components/EquipmentPanel'
 
 export function Profil() {
   const settings = useData((d) => d.settings)
-  const recipeCount = useRecipes().length
+  const recipeCount = useRecipes().filter((r) => !isLeftoverDish(r)).length
   const plannedCount = useData((d) => Object.keys(d.plan).length)
   const [member, setMember] = useState('')
   const [open, setOpen] = useState(false)
