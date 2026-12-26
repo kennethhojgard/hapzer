@@ -2,13 +2,16 @@ import type { MealPlan, PlanPrefs, Protein, Recipe } from '../types'
 import { seasonInfo } from './season'
 import { perServingOn, recipeCost } from './prices'
 import { usesTerm, type FreezerUse } from './fridge'
-import { cookMinutes, coversLeftover, isLeftoverDish, leftoverCovered } from './leftovers'
+import { cookMinutes, coversLeftover, isLeftoverDish, leftoverCovered, leftoverSource } from './leftovers'
 import { fromKey } from './dates'
 import { packLeft, packNeed } from './buyable'
 import { shopName } from './ingredients'
 import type { Taste } from './taste'
 import { holidayName } from './holidays'
 import { fitsTheme } from './themes'
+
+/** Antal dage fra grundrettens dag til dagens dato */
+const dayGap = (from: string | undefined, to: string) => (from ? Math.round((fromKey(to).getTime() - fromKey(from).getTime()) / 86400000) : 4)
 
 export const defaultPrefs: PlanPrefs = {
   weeklyBudget: 600,
@@ -260,7 +263,11 @@ export function planWeek(input: PlanInput): PlanPick[] {
       const season = seasonInfo(r, month)
       let s = 0
       // Rester: brug dem dagene efter grundretten, og vælg gerne grundretter der giver rester
-      if (usesLeftovers) s -= leftoverDays < 2 ? 14 : 1
+      if (usesLeftovers) {
+        // Kød holder bedst kort tid: dagen efter grundretten er bedst, 3-4 dage efter mindst godt
+        const gap = Math.max(...covered.map((i) => dayGap(leftoverSource(i, key, vplan, byId), key)))
+        s -= leftoverDays < 2 ? (gap <= 1 ? 18 : gap === 2 ? 14 : 9) : 1
+      }
       else if (rest.length) s += 3
       if (givesLeftovers.has(r.id) && remainingFill > 1 && leftoverDays < 2) s -= 5
       // Fryseren er et venteværelse: brug det der ligger der, og det ældste først

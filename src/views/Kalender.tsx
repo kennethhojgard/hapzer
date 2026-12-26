@@ -3,6 +3,7 @@ import { askConfirm, showAlert } from '../components/Dialog'
 import { PriceChip } from '../components/PriceChip'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CuisineIcon } from '../components/CuisineIcon'
+import { offerLeftoverFollowUp } from '../components/leftoverFollowUp'
 import { useData, useRecipes, useRemoteLoaded, useSuitable, setMeal, suggestWeek, clearWeek, generateShopping, rerollDay, autofillUpcoming } from '../store'
 import { useSync } from '../sync/sync'
 import { holidayOf, prefsOf, summarizeWeek } from '../lib/planner'
@@ -536,6 +537,8 @@ function MealPicker({
   const choose = (meal: PlannedMeal | null) => {
     setMeal(dateKey, meal)
     onClose()
+    const r = meal?.recipeId && meal.recipeId !== current?.recipeId ? recipes.find((x) => x.id === meal.recipeId) : undefined
+    if (r) void offerLeftoverFollowUp(dateKey, r)
   }
 
   return (
