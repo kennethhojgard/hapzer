@@ -165,3 +165,11 @@
 .nutri-bar span { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
 .nutri-macro .unit { font-size: 12px; font-weight: 600; color: var(--muted); }
 .ing-tabs + .shelf-life, .ing-tabs + .ing-dishes-intro { margin-top: 0; }
+
+/* Rettens oprindelse (tryk på landet) */
+.origin-head { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+.origin-head strong { font-size: 15px; line-height: 1.3; }
+.origin-flag { flex: none; display: inline-flex; transform: scale(1.6); transform-origin: left center; margin-right: 14px; }
+.origin-region { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
+.origin-region strong { color: var(--heading); }
+.origin-text { margin: 0; font-size: 15px; line-height: 1.5; }

@@ -14,6 +14,7 @@ const flags: Record<string, string> = {
   "thailandsk": "th",
   "kinesisk": "cn",
   "amerikansk": "us",
+  "tex-mex": "us",
   "vietnamesisk": "vn",
   "tyrkisk": "tr",
   "russisk": "ru",
