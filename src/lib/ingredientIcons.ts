@@ -163,6 +163,7 @@ const drawn: [string, string[]][] = [
   ['skalotteloeg', ['skalotte']],
   ['roedloeg', ['rødløg']],
   ['hvidloeg', ['hvidløg']],
+  ['ristede-loeg', ['ristede løg', 'ristet løg']],
   ['loeg', ['løg']],
   ['nudler', ['nudl', 'ramen', 'udon', 'soba']],
   ['kikaerter', ['kikært']],
@@ -171,9 +172,12 @@ const drawn: [string, string[]][] = [
   ['kidneyboenner', ['kidney']],
   ['hvide-boenner', ['hvide bønner', 'cannellini', 'butterbønner', 'smørbønner', 'borlotti']],
   ['boenner', ['bønne']],
+  ['beluga-linser', ['beluga']],
   ['linser', ['linse']],
   ['kantareller', ['kantarel']],
+  ['enoki', ['enoki']],
   ['svampe', ['svamp', 'champignon', 'kantarel', 'portobello', 'shiitake', 'karl johan']],
+  ['hvide-asparges', ['hvide asparges', 'asparges, hvide']],
   ['asparges', ['asparges']],
   ['spinat', ['spinat']],
   ['roedbeder', ['rødbede']],
@@ -265,6 +269,7 @@ const drawn: [string, string[]][] = [
   ['chokolade', ['chokolade', 'kakao']],
   ['paere', ['pære']],
   ['aeble', ['æble']],
+  ['aeggeblommer', ['æggeblomme']],
   ['aeg', ['æg']],
   // Smagsgivere, krydderier og basisvarer. Står efter hovedvarerne, så "tun i olie" stadig er tun
   ['asiatiske-saucer', ['østerssauce']],
@@ -292,6 +297,7 @@ const drawn: [string, string[]][] = [
   ['tamarind', ['tamarind']],
   ['misopasta', ['miso', 'bønnepasta', 'chilipasta', 'gochujang', 'doubanjiang', 'karrypasta', 'currypasta', 'curry paste', 'krydderpasta', 'karry pasta']],
   ['soyamaelk', ['soyamælk', 'sojamælk', 'sojadrik', 'soyadrik']],
+  ['kecap-manis', ['kecap', 'ketjap']],
   ['soja', ['soja', 'soya', 'kecap', 'shoyu', 'tamari', 'ketjap']],
   ['balsamico', ['balsamico', 'balsamic']],
   ['riseddike', ['riseddike']],
@@ -303,6 +309,7 @@ const drawn: [string, string[]][] = [
   ['bearnaise', ['bearnaise', 'béarnaise']],
   ['mayonnaise', ['mayonnaise', 'mayo', 'aioli']],
   ['sennep', ['sennep', 'dijon']],
+  ['passata', ['passata']],
   ['daasetomater', ['hakkede tomater', 'flåede', 'passata', 'tomatpuré', 'tomatpure', 'tomatsauce', 'dåsetomat', 'tomater, dåse']],
   ['tahin', ['tahin', 'sesampasta']],
   ['sesamolie', ['sesamolie']],
@@ -311,6 +318,7 @@ const drawn: [string, string[]][] = [
   ['kokosmaelk', ['kokos']],
   ['peanutbutter', ['peanutbutter', 'peanut butter', 'jordnøddesmør']],
   ['mandler', ['mandel', 'mandler']],
+  ['jordnoeddeolie', ['jordnøddeolie', 'peanutolie', 'peanut olie']],
   ['peanuts', ['peanut', 'jordnød']],
   ['hasselnoedder', ['hasselnød']],
   ['valnoedder', ['valnød', 'pekan']],
@@ -325,8 +333,11 @@ const drawn: [string, string[]][] = [
   ['poblano', ['poblano']],
   ['groen-chili', ['grøn chili', 'grønne chili', 'grøn chilipeber']],
   ['chili', ['chili', 'jalapeño', 'jalapeno', 'sambal', 'habanero', 'peperoncino', 'gochugaru']],
+  ['ingefaer-stoedt', ['stødt ingefær', 'ingefær, stødt', 'ingefærpulver', 'tørret ingefær']],
   ['ingefaer', ['ingefær']],
+  ['havsalt', ['havsalt', 'flagesalt', 'maldon', 'saltflager']],
   ['salt', ['salt']],
+  ['enebaer', ['enebær']],
   ['peber', ['peber ', 'peber,', 'peberkorn', 'peber)']],
   ['gaer', ['gær']],
   ['bagepulver', ['bagepulver', 'natron', 'hjortetaksalt']],
@@ -357,6 +368,7 @@ const drawn: [string, string[]][] = [
   ['hvidvin', ['hvidvin']],
   ['roedvin', ['rødvin']],
   ['portvin', ['portvin', 'madeira', 'marsala']],
+  ['oel', [' øl ', ' øl,', ' øl)', 'mørk øl', 'lys øl', 'pilsner', 'hvede øl', 'hvedeøl', 'porter', 'stout', 'pale ale']],
   ['cognac', ['cognac', 'brandy', 'calvados', 'armagnac', 'whisky']],
   ['vin', [ 'sherry', ' vin ', ' vin,', 'risvin', 'shaoxing']],
   ['creme-fraiche', ['creme fraiche', 'crème fraîche', 'cremefraiche', 'creme fraîche', 'smetana', 'sour cream']],
@@ -510,7 +522,7 @@ const match = (n: string, words: string[]) => words.some((w) => n.includes(w))
 
 const CONDIMENT = /eddike|sauce|karrypasta|misopasta|bønnepasta|mirin|pulver/
 
-const CONDIMENT_ICONS = ['riseddike', 'roedvinseddike', 'hvidvinseddike', 'aebleeddike', 'garam-masala', 'sumak', 'zaatar', 'sriracha', 'dijonsennep', 'tomatpure', 'asiatiske-saucer', 'fiskesauce', 'hoisin', 'worcestershire', 'chilisauce', 'karrypasta', 'soja', 'eddike', 'mayonnaise', 'remoulade', 'bearnaise', 'sennep', 'daasetomater', 'krydderier', 'ketchup', 'pesto', 'misopasta', 'mirin', 'pastasauce', 'brun-sovs', 'kaffe', 'balsamico', 'bagepulver', 'spidskommen', 'gurkemeje', 'kanel', 'karry', 'paprikapulver', 'cayennepeber', 'hvidloegspulver', 'chiliflager', 'muskat', 'allehaande', 'nelliker', 'kardemomme', 'korianderfroe', 'safran', 'vanilje', 'brun-farin', 'syltede-agurker']
+const CONDIMENT_ICONS = ['kecap-manis', 'ingefaer-stoedt', 'riseddike', 'roedvinseddike', 'hvidvinseddike', 'aebleeddike', 'garam-masala', 'sumak', 'zaatar', 'sriracha', 'dijonsennep', 'tomatpure', 'asiatiske-saucer', 'fiskesauce', 'hoisin', 'worcestershire', 'chilisauce', 'karrypasta', 'soja', 'eddike', 'mayonnaise', 'remoulade', 'bearnaise', 'sennep', 'daasetomater', 'krydderier', 'ketchup', 'pesto', 'misopasta', 'mirin', 'pastasauce', 'brun-sovs', 'kaffe', 'balsamico', 'bagepulver', 'spidskommen', 'gurkemeje', 'kanel', 'karry', 'paprikapulver', 'cayennepeber', 'hvidloegspulver', 'chiliflager', 'muskat', 'allehaande', 'nelliker', 'kardemomme', 'korianderfroe', 'safran', 'vanilje', 'brun-farin', 'syltede-agurker']
 
 /** Hele retter (fx "rester af butter chicken") får ikonet for rettens hovedråvare, når intet andet passer */
 const DISH_ICONS: [string, string[]][] = [
@@ -589,7 +601,7 @@ export const recipeIcon = (r: Recipe): string | undefined => {
   const preferred = proteinWords[p] ?? []
   const withIcon = r.ingredients.map((i, idx) => ({ idx, name: i.name, slug: ingredientIconSlug(i.name) })).filter((x) => x.slug)
   // Fond, sukker, fløde og pynt er sjældent det, retten handler om
-  const minor = ['hoensefond', 'bouillon', 'fiskefond', 'oksebouillon', 'groentsagsbouillon', 'sukker', 'floede', 'frisk-koriander', 'lime', 'parmesan', 'revet-mozzarella', 'loeg', 'hvidloeg', 'citron', ...FLAVOR]
+  const minor = ['ristede-loeg', 'aeggeblommer', 'hoensefond', 'bouillon', 'fiskefond', 'oksebouillon', 'groentsagsbouillon', 'sukker', 'floede', 'frisk-koriander', 'lime', 'parmesan', 'revet-mozzarella', 'loeg', 'hvidloeg', 'citron', ...FLAVOR]
   const main =
     withIcon.find((x) => preferred.some((w) => x.name.toLowerCase().includes(w))) ??
     withIcon.find((x) => x.idx < 2 && !minor.includes(x.slug!)) ??
