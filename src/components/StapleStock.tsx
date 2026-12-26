@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useData, addShoppingItem, removeShoppingItem } from '../store'
 import { cap, parseIngredientLine } from '../lib/ingredients'
 import { foodStaples, placeOf, stapleAisle, stapleIcon, stapleName, type HomePlace } from '../lib/staples'
@@ -29,11 +30,11 @@ export async function askToBuy(name: string, add: () => void) {
  * Basisvarerne i Derhjemme. Står en basisvare ikke på indkøbslisten, har I den.
  * Tryk på den, når den slipper op, så kan den komme på listen. Det er de samme varer som under Basisvarer.
  */
-export function StapleStock({ place, skip = [] }: { place: HomePlace; skip?: string[] }) {
+export function StapleStock({ place, skip = [], lead, onClear }: { place: HomePlace; skip?: string[]; lead?: ReactNode[]; onClear?: () => void }) {
   const settings = useData((d) => d.settings)
   const listed = useListedStaples()
   const mine = foodStaples(settings).filter((x) => placeOf(x) === place && !skip.includes(stapleName(x.line)))
-  if (!mine.length) return null
+  if (!mine.length && !lead?.length) return null
   const have = mine.filter((x) => !listed.has(stapleName(x.line)))
   const out = mine.filter((x) => listed.has(stapleName(x.line)))
 
@@ -44,9 +45,10 @@ export function StapleStock({ place, skip = [] }: { place: HomePlace; skip?: str
 
   return (
     <>
-      <p className="fridge-sub">Basisvarer I har · tryk, når noget slipper op</p>
-      {have.length > 0 ? (
+      {lead ? <p className="fridge-sub">Det har I · tryk, når noget slipper op</p> : <p className="fridge-sub">Basisvarer I har · tryk, når noget slipper op</p>}
+      {have.length > 0 || lead?.length ? (
         <div className="fridge-items">
+          {lead}
           {have.map((st) => {
             const n = stapleName(st.line)
             return (
@@ -56,6 +58,11 @@ export function StapleStock({ place, skip = [] }: { place: HomePlace; skip?: str
               </button>
             )
           })}
+          {onClear && !!lead?.length && (
+            <button className="text-btn small" onClick={onClear}>
+              Ryd det tilføjede
+            </button>
+          )}
         </div>
       ) : (
         <p className="hint">Alle basisvarerne her står på indkøbslisten.</p>

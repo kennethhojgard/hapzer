@@ -165,21 +165,18 @@ function WordPanel(props: { emoji: string; title: string; hint: string; placehol
           <Icon name="plus" />
         </button>
       </form>
-      {items.length > 0 && (
-        <div className="fridge-items">
-          {items.map((w) => (
-            <button key={w} className="fridge-item" onClick={() => remove(w)} aria-label={`Fjern ${w}`}>
-              <IngredientIcon name={w} size="small" />
-              <span>{cap(w)}</span>
-              <Icon name="close" size={14} />
-            </button>
-          ))}
-          <button className="text-btn small" onClick={() => save([])}>
-            Ryd alt
+      {/* Én liste: det I selv har skrevet og jeres basisvarer. Tryk, når noget slipper op */}
+      <StapleStock
+        place={props.place}
+        skip={items}
+        onClear={() => save([])}
+        lead={items.map((w) => (
+          <button key={w} className="fridge-item" onClick={() => remove(w)} aria-label={`${w} er sluppet op`}>
+            <IngredientIcon name={w} size="small" />
+            <span>{cap(w)}</span>
           </button>
-        </div>
-      )}
-      <StapleStock place={props.place} skip={items} />
+        ))}
+      />
       {suggestions.length > 0 && (
         <>
           <p className="fridge-sub">{items.length ? 'Har I også' : 'Hurtigt valg'}</p>
