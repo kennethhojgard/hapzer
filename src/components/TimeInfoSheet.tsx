@@ -43,7 +43,7 @@ export function TimeInfoSheet({ recipe, all, onClose }: { recipe: Recipe; all: R
         )}
         {slowest > 0 && (
           <p className="hint">
-            Har I rester fra en ret dagene før, tager den kun {timeLabel(recipe.timeMinutes)}. Det regner madplanen selv ud, når grundretten står i planen 1-4 dage før.
+            Har I rester fra dagen før, tager den kun {timeLabel(recipe.timeMinutes)}. Det regner madplanen selv ud, når grundretten står i planen dagen før.
           </p>
         )}
 

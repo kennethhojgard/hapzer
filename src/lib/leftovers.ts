@@ -8,6 +8,12 @@ import { priceKeys } from './prices'
  * De giver kun mening dagen efter grundretten, så de står i madplanen, men vises ikke
  * under Opskrifter og foreslås ikke af sig selv.
  */
+/**
+ * Rester gemmes kun til dagen efter (Kenneth): tilberedt kød må ikke stå længe
+ * eller varmes op mere end én gang.
+ */
+export const LEFTOVER_DAYS = 1
+
 export const isLeftoverDish = (r: Recipe) => /rester/i.test(r.title)
 
 /**
@@ -37,7 +43,7 @@ const words = (s: string) =>
  * Er der lavet en ret dagene før, som resterne kan komme fra? Fx "kylling"
  * dækkes af "Hel kylling med kartofler" i går.
  */
-export function leftoverCovered(ing: Ingredient, dateKey: string, plan: MealPlan, byId: Map<string, Recipe>, days = 4): boolean {
+export function leftoverCovered(ing: Ingredient, dateKey: string, plan: MealPlan, byId: Map<string, Recipe>, days = LEFTOVER_DAYS): boolean {
   return leftoverSource(ing, dateKey, plan, byId, days) != null
 }
 
@@ -58,7 +64,7 @@ export function coversLeftover(base: Recipe, ing: Ingredient): boolean {
 }
 
 /** Datoen for den nærmeste ret dagene før, som resterne kan komme fra */
-export function leftoverSource(ing: Ingredient, dateKey: string, plan: MealPlan, byId: Map<string, Recipe>, days = 4): string | undefined {
+export function leftoverSource(ing: Ingredient, dateKey: string, plan: MealPlan, byId: Map<string, Recipe>, days = LEFTOVER_DAYS): string | undefined {
   if (!ing.leftover) return undefined
   for (let i = 1; i <= days; i++) {
     const k = toKey(addDays(fromKey(dateKey), -i))
@@ -97,7 +103,7 @@ export interface LeftoverTip {
  * Hvad skal gemmes fra dagens ret til de kommende dage? Fx "Gem ca. 300 g
  * kylling til torsdag (Albansk suppe)".
  */
-export function leftoverTips(dateKey: string, plan: MealPlan, byId: Map<string, Recipe>, days = 4): LeftoverTip[] {
+export function leftoverTips(dateKey: string, plan: MealPlan, byId: Map<string, Recipe>, days = LEFTOVER_DAYS): LeftoverTip[] {
   const out: LeftoverTip[] = []
   const todayId = plan[dateKey]?.recipeId
   const base = todayId ? byId.get(todayId) : undefined
