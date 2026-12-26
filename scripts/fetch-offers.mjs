@@ -1,7 +1,7 @@
 /**
  * Henter ugens tilbud fra kædernes egne hjemmesider og gemmer dem i public/offers.json.
  * Køres af GitHub Actions hver morgen før appen bygges, så telefonerne bare henter en fil.
- * Lige nu: Rema 1000 (avisvarer på shop.rema1000.dk) og Nemlig.com (/tilbud). robots.txt tillader begge.
+ * Lige nu: Rema 1000 (avisvarer på shop.rema1000.dk) Nemlig.com (/tilbud) og Lidl (ugens temasider). robots.txt tillader dem.
  * Fejler en kæde, gemmes de andre alligevel.
  */
 import { writeFileSync, mkdirSync } from 'node:fs'
@@ -130,7 +130,60 @@ async function nemlig() {
   return out
 }
 
-const chains = { rema1000: rema, nemlig }
+/** Lidl: ugens temasider (/c/store/…) fra forsiden har varerne som data i siden */
+async function lidl() {
+  const base = 'https://www.lidl.dk'
+  const front = await get(base + '/')
+  const pages = [...new Set([...front.matchAll(/href="(?:https:\/\/www\.lidl\.dk)?(\/c\/store\/[a-z0-9-]+\/a\d+)"/g)].map((m) => m[1]))]
+  const unesc = (t) => t.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+  const day = (sec) => (sec ? new Date(sec * 1000 + 3600 * 1000).toISOString().slice(0, 10) : undefined)
+  const unitOf = (txt) => {
+    const m = String(txt ?? '').match(/pr\.?\s*(kg|l|stk)\.?\s*([\d.]+,\d{2}|\d+)/i)
+    return m ? { value: parseFloat(m[2].replace(/\./g, '').replace(',', '.')), per: m[1].toLowerCase() } : undefined
+  }
+  const byId = new Map()
+  for (const path of pages) {
+    await sleep(800)
+    let html
+    try {
+      html = await get(base + path)
+    } catch (e) {
+      console.warn('lidl', path, e.message)
+      continue
+    }
+    for (const m of html.matchAll(/data-grid-data="([^"]+)"/g)) {
+      let it
+      try {
+        it = JSON.parse(unesc(m[1]))
+      } catch {
+        continue
+      }
+      if (!['Food', 'F+V'].includes(it.category)) continue
+      const std = it.price ?? {}
+      const plus = it.lidlPlus?.[0]?.price ?? {}
+      const usePlus = !(std.price > 0) && plus.price > 0
+      const p = usePlus ? plus : std
+      if (!(p.price > 0)) continue
+      const pack = p.packaging?.text ?? std.packaging?.text ?? ''
+      const unit = unitOf(p.basePrice?.text) ?? (/^stk\.?$/i.test(pack) ? { value: p.price, per: 'stk' } : undefined)
+      const period = it.stockAvailability?.badgeInfoV2?.[0] ?? {}
+      byId.set(it.productId ?? it.erpNumber ?? it.fullTitle, {
+        id: `lidl-${it.productId ?? it.erpNumber}`,
+        chain: 'lidl',
+        title: nice(it.fullTitle) + (usePlus ? ' (Lidl Plus)' : ''),
+        description: pack.toLowerCase(),
+        price: p.price,
+        before: p.oldPrice > p.price ? p.oldPrice : undefined,
+        validFrom: day(period.validFrom ?? it.storeStartDate),
+        validTo: day(period.validUntil ?? it.storeEndDate),
+        unitPrice: unit,
+      })
+    }
+  }
+  return [...byId.values()]
+}
+
+const chains = { rema1000: rema, nemlig, lidl }
 const out = { fetchedAt: new Date().toISOString(), offers: [], chains: {} }
 for (const [id, fn] of Object.entries(chains)) {
   try {
