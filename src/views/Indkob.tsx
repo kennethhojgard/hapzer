@@ -10,6 +10,7 @@ import { restIdea } from '../lib/restIdea'
 import { toKey } from '../lib/dates'
 import { shopTripKeys } from '../lib/shopDays'
 import { ShopDaysPanel } from '../components/ShopDaysPanel'
+import { MyStoresPanel } from '../components/MyStoresPanel'
 import { Sheet } from '../components/Sheet'
 import { ReceiptSheet } from '../components/ReceiptSheet'
 import { Icon } from '../components/Icon'
@@ -286,6 +287,7 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
       )}
       {settings && (
         <Sheet title="Indstillinger for indkøb" onClose={() => setSettings(false)}>
+          <MyStoresPanel />
           <ShopDaysPanel />
         </Sheet>
       )}

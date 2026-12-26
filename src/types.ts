@@ -171,6 +171,8 @@ export interface Settings {
   equipment?: EquipmentId[]
   /** Faste indkøbsdage */
   shopDays?: ShopDays
+  /** Mine butikker: kæde-id'er man handler i fysisk, og nethandler (chains.ts) */
+  stores?: { physical?: string[]; online?: string[] }
   /** Fødselsdage fundet i Google Kalender: "MM-DD" → navne. Vises som flag i madplanen */
   birthdays?: Record<string, string[]>
   /** Dage hvor en automatisk "ude"-markering fra kalenderen er fortrudt */

@@ -62,3 +62,7 @@
 .week-history-bars .lbl { color: var(--muted); }
 .week-history-bars .num { text-align: right; font-variant-numeric: tabular-nums; min-width: 64px; }
 .week-history-bars .budget-bar { margin: 0; }
+
+/* Mine butikker */
+.store-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.store-chips .chip { white-space: nowrap; }
