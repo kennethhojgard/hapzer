@@ -10,6 +10,46 @@ import { proteinOf } from './planner'
 
 /** [slug, ord i ingrediensnavnet]. De mest specifikke først */
 const drawn: [string, string[]][] = [
+  ['entrecote', ['entrecote']],
+  ['ribeye', ['ribeye', 'rib eye']],
+  ['flanksteak', ['flanksteak', 'flankesteg', 'flank steak']],
+  ['oksemoerbrad', ['oksemørbrad']],
+  ['oksesteg', ['oksesteg', 'tyndsteg']],
+  ['kalvefilet', ['kalvefilet']],
+  ['lammefilet', ['lammefilet']],
+  ['hjortefilet', ['hjortefilet']],
+  ['stegeflaesk', ['stegeflæsk']],
+  ['pancetta', ['pancetta']],
+  ['sej', [' sej ', ' sej,', 'sejfilet']],
+  ['kulmule', ['kulmule']],
+  ['pighvar', ['pighvar']],
+  ['helleflynder', ['helleflynder']],
+  ['tigerrejer', ['tigerreje', 'kæmperejer']],
+  ['rucola', ['rucola']],
+  ['hjertesalat', ['hjertesalat', 'romaine']],
+  ['champignon', ['champignon']],
+  ['thaibasilikum', ['thaibasilikum', 'thai-basilikum', 'thai basilikum']],
+  ['tomatillos', ['tomatillo']],
+  ['blommetomater', ['blommetomat', 'san marzano']],
+  ['skyr', ['skyr']],
+  ['kvark', ['kvark']],
+  ['kaernemaelk', ['kærnemælk']],
+  ['ghee', ['ghee']],
+  ['risnudler', ['risnudl', 'rice noodle']],
+  ['sobanudler', ['soba']],
+  ['aegnudler', ['ægnudl']],
+  ['orzo', ['orzo']],
+  ['makaroni', ['makaroni', 'macaroni']],
+  ['fusilli', ['fusilli']],
+  ['tagliatelle', ['tagliatelle']],
+  ['rugmel', ['rugmel']],
+  ['panko', ['panko']],
+  ['naan', ['naan']],
+  ['pitabroed', ['pitabrød', ' pita ']],
+  ['toastbroed', ['toastbrød', 'toast ']],
+  ['tomatpure', ['tomatpur', 'tomatkoncentrat']],
+  ['sriracha', ['sriracha']],
+  ['dijonsennep', ['dijon']],
   ['kammerjunkere', ['kammerjunker']],
   ['wontonark', ['wonton', 'dumplingplade', 'gyozaplade']],
   ['blaaskimmelost', ['blåskimmel', 'gorgonzola', 'danablu', 'roquefort', 'stilton', 'blå ost']],
@@ -340,6 +380,8 @@ const drawn: [string, string[]][] = [
 
 // Ord der ligner, men ikke er ingrediensen (fx "ris" i "rismel" er fint, men ikke i "gris")
 const notIcon: Record<string, string[]> = {
+  sej: ['torsk'],
+  naan: ['ris eller'],
   melon: ['vandmelon'],
   vildt: ['hjortetaksalt', 'vildtfond', 'vildtbouillon'],
   blommer: ['æggeblomme', 'blommetomat'],
@@ -453,7 +495,7 @@ const match = (n: string, words: string[]) => words.some((w) => n.includes(w))
 
 const CONDIMENT = /eddike|sauce|karrypasta|misopasta|bønnepasta|mirin|pulver/
 
-const CONDIMENT_ICONS = ['asiatiske-saucer', 'fiskesauce', 'hoisin', 'worcestershire', 'chilisauce', 'karrypasta', 'soja', 'eddike', 'mayonnaise', 'remoulade', 'bearnaise', 'sennep', 'daasetomater', 'krydderier', 'ketchup', 'pesto', 'misopasta', 'mirin', 'pastasauce', 'brun-sovs', 'kaffe', 'balsamico', 'bagepulver', 'spidskommen', 'gurkemeje', 'kanel', 'karry', 'paprikapulver', 'cayennepeber', 'hvidloegspulver', 'chiliflager', 'muskat', 'allehaande', 'nelliker', 'kardemomme', 'korianderfroe', 'safran', 'vanilje', 'brun-farin', 'syltede-agurker']
+const CONDIMENT_ICONS = ['sriracha', 'dijonsennep', 'tomatpure', 'asiatiske-saucer', 'fiskesauce', 'hoisin', 'worcestershire', 'chilisauce', 'karrypasta', 'soja', 'eddike', 'mayonnaise', 'remoulade', 'bearnaise', 'sennep', 'daasetomater', 'krydderier', 'ketchup', 'pesto', 'misopasta', 'mirin', 'pastasauce', 'brun-sovs', 'kaffe', 'balsamico', 'bagepulver', 'spidskommen', 'gurkemeje', 'kanel', 'karry', 'paprikapulver', 'cayennepeber', 'hvidloegspulver', 'chiliflager', 'muskat', 'allehaande', 'nelliker', 'kardemomme', 'korianderfroe', 'safran', 'vanilje', 'brun-farin', 'syltede-agurker']
 
 /** Hele retter (fx "rester af butter chicken") får ikonet for rettens hovedråvare, når intet andet passer */
 const DISH_ICONS: [string, string[]][] = [
