@@ -5,7 +5,7 @@ export const chains = [
   { id: 'lidl', name: 'Lidl' },
   { id: 'foetex', name: 'Føtex' },
   { id: 'bilka', name: 'Bilka' },
-  { id: '365discount', name: '365discount' },
+  { id: '365discount', name: 'Coop 365' },
   { id: 'loevbjerg', name: 'Løvbjerg' },
   { id: 'meny', name: 'Meny' },
   { id: 'superbrugsen', name: 'SuperBrugsen' },
@@ -17,3 +17,13 @@ export const chains = [
 ]
 
 export const chainName = (id?: string) => (id ? (chains.find((c) => c.id === id)?.name ?? id) : '')
+
+/** Nethandler med dagligvarer, som husstanden kan vælge under Mine butikker */
+export const onlineShops = [
+  { id: 'nemlig', name: 'Nemlig.com' },
+  { id: 'bilkatogo', name: 'Bilka To Go' },
+  { id: 'rema1000-online', name: 'Rema 1000 online' },
+]
+
+/** Kæder hvor vi kan hente madspild-tilbud (Salling Group) */
+export const foodWasteChains = ['netto', 'foetex', 'bilka']
