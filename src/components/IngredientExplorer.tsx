@@ -2,48 +2,17 @@ import { useMemo, useState } from 'react'
 import type { Recipe } from '../types'
 import { useData, useRecipes, useSuitable, pantryOf } from '../store'
 import { isLeftoverDish } from '../lib/leftovers'
-import { cap, guessAisle, inPantry } from '../lib/ingredients'
+import { cap, inPantry } from '../lib/ingredients'
 import { ingredientIconSlug } from '../lib/ingredientIcons'
 import { IngredientIcon } from './IngredientIcon'
 import { Sheet } from './Sheet'
 import { IngredientInfoSheet } from './IngredientInfoSheet'
 import { Icon } from './Icon'
 import { ingredientSeason } from '../lib/season'
-
-type Group = 'koed' | 'fjerkrae' | 'fisk' | 'groent' | 'frugt' | 'mejeri' | 'kolonial' | 'broed'
-
-const GROUPS: { id: Group; label: string; chip: string; icon: string }[] = [
-  { id: 'koed', label: 'Kød', chip: 'Kød', icon: 'oksebov' },
-  { id: 'fjerkrae', label: 'Fjerkræ', chip: 'Fjerkræ', icon: 'kyllingebryst' },
-  { id: 'fisk', label: 'Fisk og skaldyr', chip: 'Fisk', icon: 'laks' },
-  { id: 'groent', label: 'Grøntsager og krydderurter', chip: 'Grønt', icon: 'broccoli' },
-  { id: 'frugt', label: 'Frugt og bær', chip: 'Frugt', icon: 'aeble' },
-  { id: 'mejeri', label: 'Mejeri og æg', chip: 'Mejeri', icon: 'maelk' },
-  { id: 'kolonial', label: 'Pasta, ris, bønner og nødder', chip: 'Kolonial', icon: 'pasta' },
-  { id: 'broed', label: 'Brød', chip: 'Brød', icon: 'rugbroed' },
-]
-
-const FOWL = /kylling|kalkun|(^|\s)and(\s|$)|(^|\s)ande(bryst|lår|fedt|steg|kølle)?(\s|$)|perlehøne/
-// Ikke \b: ø og æ tæller ikke som bogstaver for \b, så \børred ville ramme "tørrede"
-const SEA =
-  /laks|torsk|(^|\s)sej(\s|$)|rødspætte|helleflynder|pighvar|makrel|sild|(^|\s)tun(\s|$)|tunfisk|tunbøf|rejer|muslinger|kammusling|hummer|krabbe|fisk|kulmule|(^|\s)ørred|blæksprutte|ansjos|rogn/
-const FRUIT = /mango|æble|pære|citron|lime|appelsin|banan|bær|mango|ananas|melon|granatæble|kiwi|blomme|fersken|abrikos|vindrue|rabarber|dadler|rosiner|svesker|figner/
-
-function groupOf(name: string): Group | null {
-  if (FOWL.test(name)) return 'fjerkrae'
-  if (SEA.test(name) && !/sauce/.test(name)) return 'fisk'
-  if (/frø$|pulver|majsmel|stivelse|laurbær/.test(name)) return 'kolonial'
-  if (/brød$/.test(name)) return 'broed'
-  const aisle = guessAisle(name)
-  if (aisle === 'koed-fisk') return 'koed'
-  if (aisle === 'frugt-groent' || FRUIT.test(name)) return FRUIT.test(name) && !/græs|blade/.test(name) ? 'frugt' : 'groent'
-  if (aisle === 'mejeri') return 'mejeri'
-  if (aisle === 'broed') return 'broed'
-  if (aisle === 'kolonial' || aisle === 'frost') return 'kolonial'
-  return null
-}
+import { GROUPS, cleanLabel, groupOf, sameThing, type Group } from '../lib/ingredientGroups'
 
 interface Item {
+  key: string
   slug: string
   label: string
   group: Group
@@ -82,17 +51,21 @@ export function IngredientExplorer({ onOpenRecipe }: { onOpenRecipe: (id: string
     }
     const out: Item[] = []
     for (const [slug, e] of bySlug) {
-      if (e.recipes.size < 2) continue
-      // Navnet de fleste retter bruger, fx "kyllingebryst" frem for "kyllingebryst uden skind"
-      const label = [...e.names].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0][0]
-      const group = groupOf(label)
-      if (!group) continue
-      out.push({
-        slug,
-        label: cap(label),
-        group,
-        recipes: [...e.recipes.values()],
-      })
+      // Flere råvarer kan dele et ikon (entrecote og flanksteak, sej og kulmule). De skal hver have deres egen plads.
+      // Navnet de fleste retter bruger bliver navnet, fx "kyllingebryst" frem for "kyllingebryst uden skind"
+      const clusters: { label: string; names: string[] }[] = []
+      for (const [name] of [...e.names].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)) {
+        const c = clusters.find((c) => sameThing(c.label, name))
+        if (c) c.names.push(name)
+        else clusters.push({ label: cleanLabel(name), names: [name] })
+      }
+      for (const c of clusters) {
+        const group = groupOf(c.label)
+        if (!group) continue
+        const list = [...e.recipes.values()].filter((r) => r.ingredients.some((i) => c.names.includes(i.name.toLowerCase().split(',')[0].trim())))
+        if (!list.length) continue
+        out.push({ key: `${slug}:${c.label}`, slug, label: cap(c.label), group, recipes: list })
+      }
     }
     return out.sort((a, b) => b.recipes.length - a.recipes.length)
   }, [recipes, suitable, pantry])
@@ -151,7 +124,7 @@ export function IngredientExplorer({ onOpenRecipe }: { onOpenRecipe: (id: string
             <h3>{g.label}</h3>
             <div className="ing-grid">
               {list.map((i) => (
-                <button key={i.slug} className="ing-tile" onClick={() => setPick(i)}>
+                <button key={i.key} className="ing-tile" onClick={() => setPick(i)}>
                   <IngredientIcon name={i.label} size="large" />
                   <strong>{i.label}</strong>
                   <small>
