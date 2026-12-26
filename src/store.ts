@@ -11,6 +11,7 @@ import { setPriceOrganic, setPricePantry } from './lib/prices'
 import { stapleAisle, stapleEdits, staplesFor } from './lib/staples'
 import { freezerUses } from './lib/fridge'
 import { applyCustomOffers } from './offers/offers'
+import { storeChains } from './offers/chains'
 import { buildTaste } from './lib/taste'
 import { canonicalId } from './data/duplicates'
 import { everyone, householdPortions, portionsFor } from './lib/portions'
@@ -45,7 +46,7 @@ const load = (): AppData => {
 
 let state: AppData = load()
 // Husstandens egne tilbud bruges af madplanen og indkøbslisten
-applyCustomOffers(state.settings.customOffers, state.settings.stores?.physical)
+applyCustomOffers(state.settings.customOffers, storeChains(state.settings.stores))
 applyReceiptPrices(state.receipts, toKey(new Date()))
 setPricePantry(state.settings.pantry ?? DEFAULT_PANTRY)
 setPriceOrganic(state.settings.planPrefs?.organic)
@@ -61,7 +62,7 @@ export const setCommitHook = (h: CommitHook | null) => {
 const commit = (next: AppData, origin: 'local' | 'remote' = 'local') => {
   const prev = state
   state = next
-  applyCustomOffers(state.settings.customOffers, state.settings.stores?.physical)
+  applyCustomOffers(state.settings.customOffers, storeChains(state.settings.stores))
   applyReceiptPrices(state.receipts, toKey(new Date()))
   setPricePantry(state.settings.pantry ?? DEFAULT_PANTRY)
   setPriceOrganic(state.settings.planPrefs?.organic)
@@ -84,7 +85,7 @@ export const applyRemote = (next: AppData) => {
 window.addEventListener('storage', (e) => {
   if (e.key === KEY) {
     state = load()
-    applyCustomOffers(state.settings.customOffers, state.settings.stores?.physical)
+    applyCustomOffers(state.settings.customOffers, storeChains(state.settings.stores))
     applyReceiptPrices(state.receipts, toKey(new Date()))
   setPricePantry(state.settings.pantry ?? DEFAULT_PANTRY)
   setPriceOrganic(state.settings.planPrefs?.organic)

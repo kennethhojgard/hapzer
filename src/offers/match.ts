@@ -13,7 +13,7 @@ const notIngredient = [
   'færdigret', 'dressing', 'smoothie', 'proteinbar', 'müsli', 'cornflakes', 'is ', 'flødeis', 'yoghurtdrik', 'kakao',
   'bolsjer', 'lakrids', 'vingummi', 'tærte ', 'sandwich', 'wrap ', 'pizza ', 'frikadeller', 'postej', 'spegepølse',
   'rullepølse', 'babymad', 'grød', 'cider', 'kaffe', 'creme brulee', 'dessert', 'paneret', 'panerede',
-  'coca cola', 'karry sild', 'jordbær i vin', 'cola zero', 'pepsi', 'faxe kondi', 'gravad', 'koldrøget', 'varmrøget', 'halehængt', 'indbagt', 'confiteret', 'farseret', 'stegt ', 'coca-cola', 'fanta', 'schweppes', 'tuborg squash', 'marked', 'risalamande',
+  'coca cola', 'strepsils', 'grissini', 'crunch', 'marmelade', 'mysli', 'müsli', '(i skiver)', 'karry sild', 'jordbær i vin', 'cola zero', 'pepsi', 'faxe kondi', 'gravad', 'koldrøget', 'varmrøget', 'halehængt', 'indbagt', 'confiteret', 'farseret', 'stegt ', 'coca-cola', 'fanta', 'schweppes', 'tuborg squash', 'marked', 'risalamande',
 ]
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -36,7 +36,7 @@ const re = (key: string) => {
 /** Nøgleordet i pristabellen som avisens vare svarer til, eller undefined */
 export function keyFor(title: string): string | undefined {
   // "Tarteletter med høns i asparges": kun det før "med" og "i" er selve varen
-  const head = ` ${title.toLowerCase().split(/\s(?:med|i|til|à)\s/)[0]} `
+  const head = ` ${title.toLowerCase().split(/\s(?:med|m\.|i|til|à)\s/)[0]} `
   if (notIngredient.some((w) => head.includes(w))) return undefined
   const key = priceKeys().find((k) => re(k).test(head))
   // Røget laks er ikke laks til aftensmaden
