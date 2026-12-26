@@ -9,28 +9,27 @@ export function OriginSheet({ recipe, onClose }: { recipe: Recipe; onClose: () =
   const origin = originFor(recipe.title)
   const about = CUISINES[recipe.cuisine]
   return (
-    <Sheet title={recipe.cuisine} onClose={onClose}>
-      <div className="origin-head">
+    <Sheet title="Rettens oprindelse" onClose={onClose}>
+      <div className="origin-hero">
         <span className="origin-flag">
           <CuisineIcon cuisine={recipe.cuisine} />
         </span>
-        <strong>{recipe.title}</strong>
+        <span className="origin-hero-text">
+          <span className="origin-kicker">{recipe.cuisine} køkken</span>
+          <strong className="origin-where">{origin?.region ?? recipe.cuisine}</strong>
+          <span className="origin-dish">{recipe.title}</span>
+        </span>
       </div>
       {origin && (
-        <section className="shelf-life">
-          <h3>Rettens historie</h3>
-          {origin.region && (
-            <p className="origin-region">
-              Fra <strong>{origin.region}</strong>
-            </p>
-          )}
-          <p className="origin-text">{origin.text}</p>
+        <section className="origin-card">
+          <h3>Historien bag retten</h3>
+          <p>{origin.text}</p>
         </section>
       )}
       {about && (
-        <section className="shelf-life">
+        <section className="origin-card soft">
           <h3>Om {recipe.cuisine.toLowerCase()} mad</h3>
-          <p className="origin-text">{about}</p>
+          <p>{about}</p>
         </section>
       )}
       {!origin && !about && <p className="subtle">Vi har ingen beskrivelse af denne ret endnu.</p>}

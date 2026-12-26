@@ -10,6 +10,19 @@ export interface Origin {
 
 export const ORIGINS: [RegExp, Origin][] = [
   // Først: retter hvis navn ellers rammer en anden regel
+  // Fusion og rester-retter, der blander to køkkener: regionen nævner rettens eget køkken først
+  [/pulled pork tacos/, { region: 'Mexico og USA', text: 'Tacos er mexicanske, og pulled pork er barbecue fra de amerikanske sydstater. Pulled pork i tortillas med kålslaw og syltede løg er moderne fusion. Den minder om mexicanske carnitas, svinekød der koges mørt og trækkes fra hinanden.' }],
+  [/gullasch-pie/, { region: 'Storbritannien og Ungarn', text: 'En britisk pie med fyld af ungarsk gullasch. Kødfyld under et låg af kartoffelmos er klassisk britisk husmandskost, ligesom cottage pie, mens gullasch med paprika kommer fra Ungarn.' }],
+  [/braiserede svinekæber/, { region: 'Danmark', text: 'Svinekæber er en billig og mør udskæring, som danske køkkener har genopdaget. De braiseres i timer, til de falder fra hinanden. Hasselbackkartoflerne til er opkaldt efter restaurant Hasselbacken i Stockholm.' }],
+  [/kartoffelsuppe med frikadelle/, { region: 'Danmark', text: 'Kartoffelsuppe med porrer er dansk hverdagsmad og en god måde at bruge kartofler og rester på. Små frikadeller ovenpå gør den til et helt måltid.' }],
+  [/butter chicken nachos/, { region: 'Indien og Mexico', text: 'Rester af butter chicken, den cremede tomatkarry fra Delhi, brugt som fyld på nachos. Nachos blev opfundet i Piedras Negras i Mexico i 1943. En hjemmelavet fusion, der bruger resterne.' }],
+  [/dhal-wraps|dhal-quesadillas/, { region: 'Indien og Mexico', text: 'Dhal, krydrede linser, er hverdagsmad i hele Indien. Her bruges resterne som fyld i quesadillas, mexicanske tortillas med smeltet ost, eller i naan.' }],
+  [/tikka masala-naanpizza/, { region: 'Indien og Italien', text: 'Tikka masala-rester på naanbrød med ost, bagt som en pizza. Naan og karry er indisk, og pizzaen kommer fra Napoli. En hjemmelavet fusion, der bruger resterne.' }],
+  [/zighini-tacos/, { region: 'Etiopien og Mexico', text: 'Zighinì er en krydret oksegryde fra Eritrea og Etiopien med berbere. Her bruges resterne i mexicanske tacos med sprødt grønt. En hjemmelavet fusion.' }],
+  [/tortilla beef kebab/, { region: 'Grækenland og Tyrkiet', text: 'Peinirli er en bådformet brødret fra grækerne ved Sortehavet. Her bruges fyldet i en tortilla som en kebab, som kommer fra Tyrkiet. En hurtig hverdagsfusion.' }],
+  [/okonomiyaki-sauce/, { region: 'Japan og Kina', text: 'Stegte ris er kinesisk restemad, og okonomiyaki-sauce er den søde, krydrede sauce fra de japanske kålpandekager i Osaka. Sammen giver de japansk smag til gårsdagens ris.' }],
+  [/chimichurri, guacamole/, { region: 'Mexico og Argentina', text: 'Guacamole er mexicansk og kendt helt tilbage fra aztekerne. Chimichurri er Argentinas grønne sauce til grillet oksekød. Her mødes de to latinamerikanske klassikere om en grillet flanksteak.' }],
+  [/pasta med mørbradgryde/, { region: 'Italien og Danmark', text: 'Mørbradgryde er dansk festmad fra 1970erne. Resterne vendes med pasta, som italienerne gør med deres ragù. En god hverdagsret, der bruger resterne.' }],
   [/kimchi/, { region: 'Korea', text: 'Kimchi er fermenteret kål med chili og hvidløg og spises til næsten alle koreanske måltider. Stegte ris med kimchi er en klassiker.' }],
   [/fried rice|stegte ris/, { region: 'Kina', text: 'Stegte ris er lavet for at bruge gårsdagens ris. Kendt fra Yangzhou i Østkina, og findes i dag i hele Asien.' }],
 
@@ -18,7 +31,7 @@ export const ORIGINS: [RegExp, Origin][] = [
   [/cremet pasta med kylling og soltørrede/, { region: 'USA', text: 'Kendt i USA som "Tuscan chicken pasta". Den bruger toscanske smage som soltørrede tomater, spinat og parmesan i en flødesauce, men flødesaucer med kylling over pasta er en amerikansk opfindelse, ikke italiensk.' }],
   [/chili con carne|chili sin carne/, { region: 'Texas, USA', text: 'Chili con carne er Texas-mad, ikke mexicansk. Den kendes fra San Antonio i 1800-tallet, hvor "chili queens" solgte den fra boder på torvet. Chili sin carne er den moderne udgave uden kød.' }],
   [/fajitas/, { region: 'Texas, USA', text: 'Fajitas kommer fra mexicanske kvægarbejdere i det sydlige Texas, som fik det billige mellemgulv (fajita betyder "lille bælte") som løn. Grillet i strimler med løg og peberfrugt blev det populært på restauranter i 1970erne.' }],
-  [/nachos/, { region: 'Piedras Negras, Mexico', text: 'Nachos blev opfundet i 1943 af Ignacio "Nacho" Anaya, der var tjener i Piedras Negras lige ved grænsen til Texas. Han lavede en hurtig snack til nogle amerikanske gæster med tortillachips, ost og jalapeños.' }],
+  [/nachos/, { region: 'Piedras Negras, ved grænsen til Texas', text: 'Nachos blev opfundet i 1943 af Ignacio "Nacho" Anaya, der var tjener i Piedras Negras lige ved grænsen til Texas. Han lavede en hurtig snack til nogle amerikanske gæster med tortillachips, ost og jalapeños.' }],
   [/burrito bowl/, { region: 'USA', text: 'Burrito bowl er en burrito uden tortilla, gjort kendt af amerikanske fastfood-kæder i 2000erne. Ris, bønner, kød, majs og salsa i en skål.' }],
   [/burrito/, { region: 'Nordmexico og Californien', text: 'Burritoen kommer fra det nordlige Mexico, hvor man bruger hvede-tortillas. Den store, fyldte udgave med ris og bønner er fra San Francisco (Mission-burrito) i 1960erne.' }],
   [/tex mex/, { region: 'Texas, USA', text: 'Tex-Mex er det køkken, der opstod blandt mexicanske amerikanere i Texas. Hvede-tortillas, spidskommen, oksekød og ost er typisk.' }],
@@ -157,7 +170,7 @@ export const ORIGINS: [RegExp, Origin][] = [
   [/teriyaki/, { region: 'Japan', text: 'Teriyaki betyder "glans-grill": kød eller fisk glaseret med soja, mirin og sukker.' }],
   [/okonomiyaki/, { region: 'Osaka og Hiroshima', text: 'Okonomiyaki betyder "grillet, som du vil have det". En pandekage med kål og fyld fra Osaka og Hiroshima.' }],
   [/yakitori/, { region: 'Japan', text: 'Yakitori er kyllingespyd grillet over trækul, spist med øl i små barer i Japan.' }],
-  [/pok[eé]bowl|poke bowl/, { region: 'Hawaii', text: 'Poke er fra Hawaii: rå fisk i tern med soja og sesam. Japanske indvandrere satte den på ris, og den blev en trend i 2010erne.' }],
+  [/pok[eé]bowl|poke bowl/, { region: 'Hawaii, med japanske rødder', text: 'Poke er fra Hawaii: rå fisk i tern med soja og sesam. Japanske indvandrere satte den på ris, og den blev en trend i 2010erne.' }],
   [/sushi/, { text: 'Inspireret af japansk sushi, men en moderne fusionsret. Ris og fyld presses sprøde i et vaffeljern.' }],
   [/tataki/, { region: 'Kochi, Japan', text: 'Tataki er kød eller fisk svitset hurtigt udenpå og rå indeni, skåret i tynde skiver med ponzu. Fra Kochi på Shikoku.' }],
   [/miso/, { region: 'Japan', text: 'Miso er fermenteret sojabønnepasta og har været en del af japansk mad i over tusind år.' }],

@@ -23,16 +23,20 @@ const GROUPS: { id: Group; label: string; chip: string; icon: string }[] = [
   { id: 'broed', label: 'Brød', chip: 'Brød', icon: 'rugbroed' },
 ]
 
-const FOWL = /kylling|kalkun|^and\b|ande|perlehøne/
-const SEA = /laks|torsk|sej|rødspætte|helleflynder|pighvar|makrel|sild|tun|rejer|muslinger|kammusling|hummer|krabbe|fisk|kulmule|ørred|blæksprutte|ansjos/
-const FRUIT = /æble|pære|citron|lime|appelsin|banan|bær|mango|ananas|melon|granatæble|kiwi|blomme|fersken|abrikos|vindrue|rabarber|dadler|rosiner|svesker|figner/
+const FOWL = /kylling|kalkun|(^|\s)and(\s|$)|(^|\s)ande(bryst|lår|fedt|steg|kølle)?(\s|$)|perlehøne/
+// Ikke \b: ø og æ tæller ikke som bogstaver for \b, så \børred ville ramme "tørrede"
+const SEA =
+  /laks|torsk|(^|\s)sej(\s|$)|rødspætte|helleflynder|pighvar|makrel|sild|(^|\s)tun(\s|$)|tunfisk|tunbøf|rejer|muslinger|kammusling|hummer|krabbe|fisk|kulmule|(^|\s)ørred|blæksprutte|ansjos|rogn/
+const FRUIT = /mango|æble|pære|citron|lime|appelsin|banan|bær|mango|ananas|melon|granatæble|kiwi|blomme|fersken|abrikos|vindrue|rabarber|dadler|rosiner|svesker|figner/
 
 function groupOf(name: string): Group | null {
   if (FOWL.test(name)) return 'fjerkrae'
-  if (SEA.test(name)) return 'fisk'
+  if (SEA.test(name) && !/sauce/.test(name)) return 'fisk'
+  if (/frø$|pulver|majsmel|stivelse|laurbær/.test(name)) return 'kolonial'
+  if (/brød$/.test(name)) return 'broed'
   const aisle = guessAisle(name)
   if (aisle === 'koed-fisk') return 'koed'
-  if (aisle === 'frugt-groent') return FRUIT.test(name) ? 'frugt' : 'groent'
+  if (aisle === 'frugt-groent' || FRUIT.test(name)) return FRUIT.test(name) && !/græs|blade/.test(name) ? 'frugt' : 'groent'
   if (aisle === 'mejeri') return 'mejeri'
   if (aisle === 'broed') return 'broed'
   if (aisle === 'kolonial' || aisle === 'frost') return 'kolonial'
