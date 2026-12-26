@@ -1,7 +1,22 @@
 import { DateField } from './Pickers'
 import { useEffect, useMemo, useState } from 'react'
-import { addCustomOffer, addShoppingItem, defaultPortions, pruneCustomOffers, removeCustomOffer, setMeal, updateSettings, useData, useRecipes, useSuitable } from '../store'
+import {
+  addCustomOffer,
+  addShoppingItem,
+  defaultPortions,
+  generateShopping,
+  getData,
+  pruneCustomOffers,
+  removeCustomOffer,
+  setMeal,
+  updateSettings,
+  useData,
+  useRecipes,
+  useSuitable,
+} from '../store'
 import { dealDay, type DealDay } from '../lib/dealDay'
+import { hasShopDays, shopTripKeys } from '../lib/shopDays'
+import { askConfirm } from './Dialog'
 import { isLeftoverDish } from '../lib/leftovers'
 import type { Recipe } from '../types'
 import { useOffers } from '../offers/offers'
@@ -58,7 +73,7 @@ export function OffersView({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
         .map((r) => ({ r, c: recipeCost(r) }))
         .filter((x) => x.c.saved >= 5)
         .map((x) => ({ ...x, d: dealDay(x.r, plan, settings, byId) }))
-        .filter((x) => !x.d.expired)
+        .filter((x) => !x.d.expired && !x.d.noTrip)
         .sort((a, b) => b.c.saved / b.c.total - a.c.saved / a.c.total)
         .slice(0, 5),
     // recipeCost ændrer sig, når tilbuddene gør
@@ -391,17 +406,37 @@ function AutoOffers() {
 function DealCard({ recipe, saved, day, servings, onOpen }: { recipe: Recipe; saved: number; day: DealDay; servings: number; onOpen: () => void }) {
   const plan = useData((d) => d.plan)
   const [done, setDone] = useState<string>()
+  const [listed, setListed] = useState(false)
+  const settingsShop = useData((d) => hasShopDays(d.settings.shopDays))
   const stores = [...new Set(day.offers.map((o) => o.store).filter((x): x is string => !!x))]
   const names = day.names.map(cap)
   const label = (k: string) => {
     const d = fromKey(k)
     return `${dayName(d).toLowerCase()} ${shortDate(d)}`
   }
-  const add = () => {
-    if (!day.key) return
-    const old = plan[day.key]
-    setMeal(day.key, { recipeId: recipe.id, servings: old?.servings ?? servings, eaters: old?.eaters, guests: old?.guests })
-    setDone(day.key)
+  const short = (k: string) => {
+    const d = fromKey(k)
+    return `${dayName(d).slice(0, 3).toLowerCase()}. ${shortDate(d)}`
+  }
+  const add = async () => {
+    const key = day.key
+    if (!key) return
+    const old = plan[key]
+    setMeal(key, { recipeId: recipe.id, servings: old?.servings ?? servings, eaters: old?.eaters, guests: old?.guests })
+    setDone(key)
+    const ok = await askConfirm(`${recipe.title} er lagt i madplanen ${label(key)} Skal varerne på indkøbslisten?`, { ok: 'Ja tak', cancel: 'Nej tak', danger: false })
+    if (!ok) return
+    const st = getData()
+    const hasPlanItems = st.shopping.some((i) => i.source === 'plan')
+    const base = st.settings.shopFor?.length ? st.settings.shopFor : hasPlanItems ? shopTripKeys(st.settings.shopDays) : []
+    generateShopping([...new Set([...base, key])].sort())
+    setListed(true)
+  }
+  const buyText = () => {
+    if (!day.buy || !day.key) return ''
+    const b = fromKey(day.buy)
+    const when = day.buy === toKey(new Date()) ? 'i dag' : `${dayName(b).toLowerCase()} ${shortDate(b)}`
+    return day.online ? `Bestil ${when}, så det er leveret til tiden` : `Køb ${when}${settingsShop ? ' på jeres indkøbsdag' : ''}`
   }
   return (
     <div className="deal-card">
@@ -425,13 +460,15 @@ function DealCard({ recipe, saved, day, servings, onOpen }: { recipe: Recipe; sa
             </span>
           </span>
         )}
+        {!done && !day.planned && day.key && buyText() && <span className="hint">{buyText()}</span>}
         {done || day.planned ? (
           <span className="deal-planned">
             <Icon name="check" size={16} /> I madplanen {label(done ?? day.planned!)}
+            {listed ? ' og på indkøbslisten' : ''}
           </span>
         ) : day.key ? (
           <button className="btn secondary deal-add" onClick={add}>
-            <Icon name="kalender" size={16} /> Læg i madplanen {label(day.key)}
+            <Icon name="kalender" size={16} /> Læg i madplanen {short(day.key)}
           </button>
         ) : (
           <span className="hint">Ingen ledig dag, før tilbuddet slutter</span>
