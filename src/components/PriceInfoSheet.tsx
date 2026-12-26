@@ -55,7 +55,7 @@ export function PriceInfoSheet({ recipe, onClose }: { recipe: Recipe; onClose: (
           <>
             <h3>Tæller ikke med</h3>
             <p className="hint">
-              {home.map((l) => l.ing.name).join(', ')}. Det er basisvarer, I altid har hjemme. I kan rette listen under Indkøb → Basisvarer.
+              {home.map((l) => l.ing.name).join(', ')}. Det er basisvarer, I altid har hjemme. I kan rette listen under Indkøb → Derhjemme.
             </p>
           </>
         )}

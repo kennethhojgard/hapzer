@@ -6,31 +6,25 @@ import { startOfWeek, toKey, weekDays, weekNumber } from '../lib/dates'
 import { weeklySpend } from '../receipts/learned'
 import { TopBanner } from '../components/TopBanner'
 import { BudgetHistory, ReceiptsPanel } from '../components/ReceiptsPanel'
-import { OffersView } from '../components/OffersView'
 import type { Receipt } from '../types'
 
 const noReceipts: Receipt[] = []
 
-/** Budget-fanen: ugens budget mod plan og forbrug, kvitteringer og prisudvikling, og ugens tilbud */
-export function Budget({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
-  const [mode, setMode] = useState<'overblik' | 'tilbud' | 'historik'>(() => (location.hash === '#tilbud' ? 'tilbud' : 'overblik'))
+/** Budget-fanen: ugens budget mod plan og forbrug, kvitteringer og prisudvikling */
+export function Budget() {
+  const [mode, setMode] = useState<'overblik' | 'historik'>('overblik')
   return (
     <section className="view">
-      <TopBanner image="budget" eyebrow="Økonomi" title="Budget" subtitle="Forbrug, tilbud og historik" />
+      <TopBanner image="budget" eyebrow="Økonomi" title="Budget" subtitle="Forbrug og historik" />
       <div className="segmented">
         <button className={mode === 'overblik' ? 'on' : ''} onClick={() => setMode('overblik')}>
           Overblik
-        </button>
-        <button className={mode === 'tilbud' ? 'on' : ''} onClick={() => setMode('tilbud')}>
-          Ugens tilbud
         </button>
         <button className={mode === 'historik' ? 'on' : ''} onClick={() => setMode('historik')}>
           Historik
         </button>
       </div>
-      {mode === 'tilbud' ? (
-        <OffersView onOpenRecipe={onOpenRecipe} />
-      ) : mode === 'historik' ? (
+      {mode === 'historik' ? (
         <BudgetHistory />
       ) : (
         <>

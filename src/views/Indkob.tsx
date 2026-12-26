@@ -19,7 +19,7 @@ import { offerFor } from '../lib/prices'
 import { wantsOrganic } from '../lib/organic'
 import { useOffers } from '../offers/offers'
 import { TopBanner } from '../components/TopBanner'
-import { StaplesCard } from '../components/StaplesCard'
+import { OffersView } from '../components/OffersView'
 import { ShopMode } from '../components/ShopMode'
 import { ShopForCard } from '../components/ShopForCard'
 import { BestStoreCard } from '../components/BestStoreCard'
@@ -51,7 +51,9 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
   const [receipt, setReceipt] = useState(false)
   const [shopping, setShopping] = useState(() => location.hash === '#indkob/handler')
   const [settings, setSettings] = useState(false)
-  const [tab, setTab] = useState<'indkob' | 'basis' | 'koel'>(['#indkob/koel', '#indkob/fryser'].includes(location.hash) ? 'koel' : 'indkob')
+  const [tab, setTab] = useState<'indkob' | 'tilbud' | 'koel'>(() =>
+    ['#indkob/koel', '#indkob/fryser', '#indkob/basis'].includes(location.hash) ? 'koel' : ['#tilbud', '#indkob/tilbud'].includes(location.hash) ? 'tilbud' : 'indkob',
+  )
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
   const [skipped, setSkipped] = useState<string[]>([])
@@ -152,16 +154,16 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
         <button className={tab === 'indkob' ? 'on' : ''} onClick={() => setTab('indkob')}>
           Indkøb
         </button>
-        <button className={tab === 'basis' ? 'on' : ''} onClick={() => setTab('basis')}>
-          Basisvarer
+        <button className={tab === 'tilbud' ? 'on' : ''} onClick={() => setTab('tilbud')}>
+          Tilbud
         </button>
         <button className={tab === 'koel' ? 'on' : ''} onClick={() => setTab('koel')}>
           Derhjemme
         </button>
       </div>
 
-      {tab === 'basis' ? (
-        <StaplesCard />
+      {tab === 'tilbud' ? (
+        <OffersView onOpenRecipe={onOpenRecipe} />
       ) : tab === 'koel' ? (
         <FridgeFinder onOpenRecipe={onOpenRecipe} />
       ) : (

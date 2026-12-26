@@ -9,6 +9,7 @@ import { CUPBOARD_KEY, FRIDGE_KEY, freezerTerm, ingredientHas as has, loadCupboa
 import { Icon } from './Icon'
 import { RecipeCard } from './RecipeCard'
 import { Sheet } from './Sheet'
+import { StaplesCard } from './StaplesCard'
 import { StapleStock, askToBuy, useListedStaples, useStaplesAtHome } from './StapleStock'
 import { foodStaples, stapleName, type HomePlace } from '../lib/staples'
 
@@ -40,6 +41,7 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
   const [sub, setSub] = useState<Sub>(() => (location.hash === '#indkob/fryser' ? 'frys' : 'koel'))
   const [fridge, saveFridge] = useWordList(FRIDGE_KEY, loadFridge)
   const [cupboard, saveCupboard] = useWordList(CUPBOARD_KEY, loadCupboard)
+  const [staples, setStaples] = useState(() => location.hash === '#indkob/basis')
   const [search, setSearch] = useState<{ title: string; terms: string[]; stock: string[] } | null>(null)
   const freezer = useData((d) => d.settings.freezer)
   const home = [...new Set([...fridge, ...cupboard, ...(freezer ?? []).map((it) => freezerTerm(it.line)).filter(Boolean)])]
@@ -63,6 +65,7 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
         <button className={sub === 'skab' ? 'on' : ''} onClick={() => setSub('skab')}>
           Skabet{cupboard.length ? ` (${cupboard.length})` : ''}
         </button>
+
       </div>
 
       {sub === 'koel' && (
@@ -90,6 +93,15 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
         />
       )}
       {sub === 'frys' && <FreezerCard />}
+
+      <button className="btn secondary full staples-edit-btn" onClick={() => setStaples(true)}>
+        <Icon name="edit" size={18} /> Ret jeres basisvarer
+      </button>
+      {staples && (
+        <Sheet title="Basisvarer" onClose={() => setStaples(false)}>
+          <StaplesCard />
+        </Sheet>
+      )}
 
 
       {search && (
