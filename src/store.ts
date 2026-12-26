@@ -45,7 +45,7 @@ const load = (): AppData => {
 
 let state: AppData = load()
 // Husstandens egne tilbud bruges af madplanen og indkøbslisten
-applyCustomOffers(state.settings.customOffers)
+applyCustomOffers(state.settings.customOffers, state.settings.stores?.physical)
 applyReceiptPrices(state.receipts, toKey(new Date()))
 setPricePantry(state.settings.pantry ?? DEFAULT_PANTRY)
 setPriceOrganic(state.settings.planPrefs?.organic)
@@ -61,7 +61,7 @@ export const setCommitHook = (h: CommitHook | null) => {
 const commit = (next: AppData, origin: 'local' | 'remote' = 'local') => {
   const prev = state
   state = next
-  applyCustomOffers(state.settings.customOffers)
+  applyCustomOffers(state.settings.customOffers, state.settings.stores?.physical)
   applyReceiptPrices(state.receipts, toKey(new Date()))
   setPricePantry(state.settings.pantry ?? DEFAULT_PANTRY)
   setPriceOrganic(state.settings.planPrefs?.organic)
@@ -84,7 +84,7 @@ export const applyRemote = (next: AppData) => {
 window.addEventListener('storage', (e) => {
   if (e.key === KEY) {
     state = load()
-    applyCustomOffers(state.settings.customOffers)
+    applyCustomOffers(state.settings.customOffers, state.settings.stores?.physical)
     applyReceiptPrices(state.receipts, toKey(new Date()))
   setPricePantry(state.settings.pantry ?? DEFAULT_PANTRY)
   setPriceOrganic(state.settings.planPrefs?.organic)

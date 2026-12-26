@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Hver morgen: hent ugens tilbud fra kæderne og byg appen igen (kl. 5.15 dansk vintertid)
+  schedule:
+    - cron: '15 4 * * *'
 
 permissions:
   contents: read
@@ -24,6 +27,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Hent ugens tilbud
+        run: node scripts/fetch-offers.mjs
+        continue-on-error: true
+        timeout-minutes: 5
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/

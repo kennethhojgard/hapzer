@@ -22,6 +22,7 @@ import { TopBanner } from '../components/TopBanner'
 import { StaplesCard } from '../components/StaplesCard'
 import { ShopMode } from '../components/ShopMode'
 import { ShopForCard } from '../components/ShopForCard'
+import { BestStoreCard } from '../components/BestStoreCard'
 
 const kr = (n: number) =>
   n.toLocaleString('da-DK', {
@@ -194,6 +195,7 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
           )}
 
           {items.some((i) => i.source === 'plan') && <ShopForCard onOpenRecipe={onOpenRecipe} />}
+          <BestStoreCard />
 
           {skipped.length > 0 && <p className="hint pantry-hint">Ikke med, fordi I altid har det hjemme: {skipped.join(', ')}.</p>}
 

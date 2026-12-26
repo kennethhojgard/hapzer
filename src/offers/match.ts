@@ -13,7 +13,7 @@ const notIngredient = [
   'færdigret', 'dressing', 'smoothie', 'proteinbar', 'müsli', 'cornflakes', 'is ', 'flødeis', 'yoghurtdrik', 'kakao',
   'bolsjer', 'lakrids', 'vingummi', 'tærte ', 'sandwich', 'wrap ', 'pizza ', 'frikadeller', 'postej', 'spegepølse',
   'rullepølse', 'babymad', 'grød', 'cider', 'kaffe', 'creme brulee', 'dessert', 'paneret', 'panerede',
-  'gravad', 'koldrøget', 'varmrøget', 'halehængt', 'indbagt', 'confiteret', 'farseret', 'stegt ', 'coca-cola', 'fanta', 'schweppes', 'tuborg squash', 'marked', 'risalamande',
+  'coca cola', 'karry sild', 'jordbær i vin', 'cola zero', 'pepsi', 'faxe kondi', 'gravad', 'koldrøget', 'varmrøget', 'halehængt', 'indbagt', 'confiteret', 'farseret', 'stegt ', 'coca-cola', 'fanta', 'schweppes', 'tuborg squash', 'marked', 'risalamande',
 ]
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
