@@ -192,3 +192,10 @@
 .offer-info .meta.offer-store { flex-wrap: nowrap; align-items: flex-start; gap: 6px; }
 .offer-store > span:last-child { min-width: 0; }
 .store-chips .chip { display: inline-flex; align-items: center; gap: 6px; }
+.panel.best-store { flex-direction: row; align-items: center; padding: 12px 14px; gap: 12px; }
+.best-store-body strong { font-size: 15px; line-height: 1.3; }
+.best-store-body .subtle { font-size: 13px; }
+.shop-actions > .btn { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
+.shop-actions > .shop-now-btn { min-height: 0; font-size: inherit; }
+.shop-actions > .btn svg { flex: none; }
+@media (max-width: 359px) { .shop-actions > .btn svg { display: none; } }

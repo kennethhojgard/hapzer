@@ -181,20 +181,16 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
             </button>
           </form>
 
-          <div className="action-row">
+          <div className="action-row shop-actions">
             <button className="btn secondary" onClick={fromPlan}>
               <Icon name="refresh" size={18} /> Fra madplan
             </button>
-            <button className="btn secondary" onClick={copy} disabled={!items.length}>
-              <Icon name={copied ? 'check' : 'list'} size={18} /> {copied ? 'Kopieret' : 'Kopiér liste'}
-            </button>
+            {items.length - done > 0 && (
+              <button className="btn primary shop-now-btn" onClick={() => setShopping(true)}>
+                <Icon name="indkob" size={18} /> Jeg handler nu
+              </button>
+            )}
           </div>
-
-          {items.length - done > 0 && (
-            <button className="btn primary full shop-now-btn" onClick={() => setShopping(true)}>
-              <Icon name="indkob" size={20} /> Jeg handler nu
-            </button>
-          )}
 
           {items.some((i) => i.source === 'plan') && <ShopForCard onOpenRecipe={onOpenRecipe} />}
           <BestStoreCard />
@@ -207,6 +203,9 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
               <div className="progress" aria-hidden="true">
                 <span style={{ width: `${(done / items.length) * 100}%` }} />
               </div>
+              <button className="text-btn" onClick={copy}>
+                <Icon name={copied ? 'check' : 'list'} size={16} /> {copied ? 'Kopieret' : 'Kopiér'}
+              </button>
               <button
                 className="text-btn danger"
                 onClick={() =>
