@@ -1,16 +1,19 @@
 import { DateField } from './Pickers'
 import { useEffect, useMemo, useState } from 'react'
-import { addCustomOffer, addShoppingItem, pruneCustomOffers, removeCustomOffer, updateSettings, useData, useRecipes } from '../store'
+import { addCustomOffer, addShoppingItem, defaultPortions, pruneCustomOffers, removeCustomOffer, setMeal, updateSettings, useData, useRecipes, useSuitable } from '../store'
+import { dealDay, type DealDay } from '../lib/dealDay'
+import { isLeftoverDish } from '../lib/leftovers'
+import type { Recipe } from '../types'
 import { useOffers } from '../offers/offers'
 import { AUTO_CHAINS, loadAutoOffers, useAutoOffers } from '../offers/auto'
 import { normalUnitPrice } from '../lib/prices'
-import { chainName, chains, foodWasteChains, storeChains } from '../offers/chains'
+import { chainName, chains, foodWasteChains, onlineShops, storeChains } from '../offers/chains'
 import { keyFor } from '../offers/match'
 import { loadFoodWaste, useFoodWaste, type FoodWasteItem } from '../offers/foodWaste'
 import type { RawOffer } from '../offers/types'
 import { recipeCost, formatKr } from '../lib/prices'
 import { guessAisle } from '../lib/ingredients'
-import { addDays, fromKey, shortDate, toKey } from '../lib/dates'
+import { addDays, dayName, fromKey, shortDate, toKey } from '../lib/dates'
 import { useSync } from '../sync/sync'
 import { Icon } from './Icon'
 import { IngredientIcon } from './IngredientIcon'
@@ -42,17 +45,25 @@ export function OffersView({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
 
   useEffect(pruneCustomOffers, [])
 
-  // Retter der er billigst i forhold til normalt lige nu
+  const plan = useData((d) => d.plan)
+  const settings = useData((d) => d.settings)
+  const byId = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes])
+  const suitable = useSuitable()
+
+  // Retter der er billigst i forhold til normalt lige nu, og som kan nås, mens tilbuddet gælder
   const deals = useMemo(
     () =>
       recipes
+        .filter((r) => suitable(r) && !isLeftoverDish(r))
         .map((r) => ({ r, c: recipeCost(r) }))
         .filter((x) => x.c.saved >= 5)
+        .map((x) => ({ ...x, d: dealDay(x.r, plan, settings, byId) }))
+        .filter((x) => !x.d.expired)
         .sort((a, b) => b.c.saved / b.c.total - a.c.saved / a.c.total)
         .slice(0, 5),
     // recipeCost ændrer sig, når tilbuddene gør
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [recipes, s.matched],
+    [recipes, s.matched, plan, settings, byId, suitable],
   )
 
   return (
@@ -61,11 +72,8 @@ export function OffersView({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
         <>
           <p className="filter-label">Retter der er billige denne uge</p>
           <div className="card-list">
-            {deals.map(({ r, c }) => (
-              <div key={r.id} className="deal">
-                <RecipeCard recipe={r} onClick={() => onOpenRecipe(r.id)} />
-                <span className="chip small offer">Spar {formatKr(c.saved)}</span>
-              </div>
+            {deals.map(({ r, c, d }) => (
+              <DealCard key={r.id} recipe={r} saved={c.saved} day={d} servings={defaultPortions(settings)} onOpen={() => onOpenRecipe(r.id)} />
             ))}
           </div>
         </>
@@ -378,3 +386,59 @@ function AutoOffers() {
     </>
   )
 }
+
+/** En billig ret: hvor tilbuddene er, hvad I sparer, og en knap der lægger den på den dag, hvor det giver mening */
+function DealCard({ recipe, saved, day, servings, onOpen }: { recipe: Recipe; saved: number; day: DealDay; servings: number; onOpen: () => void }) {
+  const plan = useData((d) => d.plan)
+  const [done, setDone] = useState<string>()
+  const stores = [...new Set(day.offers.map((o) => o.store).filter((x): x is string => !!x))]
+  const names = day.names.map(cap)
+  const label = (k: string) => {
+    const d = fromKey(k)
+    return `${dayName(d).toLowerCase()} ${shortDate(d)}`
+  }
+  const add = () => {
+    if (!day.key) return
+    const old = plan[day.key]
+    setMeal(day.key, { recipeId: recipe.id, servings: old?.servings ?? servings, eaters: old?.eaters, guests: old?.guests })
+    setDone(day.key)
+  }
+  return (
+    <div className="deal-card">
+      <RecipeCard recipe={recipe} onClick={onOpen} />
+      <div className="deal-foot">
+        <span className="deal-save">
+          <span className="chip small offer">Spar {formatKr(saved)}</span>
+          <span className="deal-what">
+            {names.slice(0, 3).join(', ')}
+            {names.length > 3 ? ' m.fl.' : ''}
+          </span>
+        </span>
+        {stores.length > 0 && (
+          <span className="meta offer-store">
+            {stores.map((n) => (
+              <StoreBadge key={n} id={chainIdOf(n)} />
+            ))}
+            <span>
+              {andList(stores)}
+              {day.until ? ` · til ${shortDate(fromKey(day.until))}` : ''}
+            </span>
+          </span>
+        )}
+        {done || day.planned ? (
+          <span className="deal-planned">
+            <Icon name="check" size={16} /> I madplanen {label(done ?? day.planned!)}
+          </span>
+        ) : day.key ? (
+          <button className="btn secondary deal-add" onClick={add}>
+            <Icon name="kalender" size={16} /> Læg i madplanen {label(day.key)}
+          </button>
+        ) : (
+          <span className="hint">Ingen ledig dag, før tilbuddet slutter</span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+const chainIdOf = (name: string) => [...chains, ...onlineShops].find((c) => c.name === name)?.id ?? name

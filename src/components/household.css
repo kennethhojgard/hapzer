@@ -200,3 +200,11 @@
 .shop-actions > .btn svg { flex: none; }
 @media (max-width: 359px) { .shop-actions > .btn svg { display: none; } }
 .offer-link { color: inherit; text-decoration: none; } .offer-link svg { display: inline; vertical-align: -1px; color: var(--muted); }
+.deal-card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.deal-card > .recipe-card { box-shadow: none; border-radius: 0; }
+.deal-foot { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--line); }
+.deal-save { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--muted); }
+.deal-save .chip { flex: none; }
+.deal-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deal-add { width: 100%; }
+.deal-planned { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--primary); }
