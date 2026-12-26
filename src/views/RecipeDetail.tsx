@@ -82,8 +82,9 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
   const link = visibleUrl(recipe.url, tm)
   const portionText = hasPeople ? `${formatPortions(s)} portioner` : `${s} personer`
 
-  const addToList = () => {
-    recipe.ingredients.filter(buyableLeftover).forEach((ing) => {
+  const addToList = async () => {
+    const list = recipe.ingredients.filter(buyableLeftover)
+    list.forEach((ing) => {
       const sc = scaleIngredient(ing, factor)
       const b = buyable(sc.amount, sc.unit)
       addShoppingItem({
@@ -93,7 +94,11 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
         aisle: guessAisle(sc.name),
       })
     })
-    setPlanned('Ingredienserne er lagt på indkøbslisten.')
+    const go = await askConfirm(`${list.length} ingredienser er lagt på indkøbslisten.`, { ok: 'Gå til indkøbslisten', cancel: 'Bliv her', danger: false })
+    if (go) {
+      onClose()
+      location.hash = 'indkob'
+    }
   }
 
   return (
