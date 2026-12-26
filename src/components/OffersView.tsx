@@ -13,6 +13,7 @@ import { guessAisle } from '../lib/ingredients'
 import { addDays, fromKey, shortDate, toKey } from '../lib/dates'
 import { useSync } from '../sync/sync'
 import { Icon } from './Icon'
+import { IngredientIcon } from './IngredientIcon'
 import './household.css'
 import { RecipeCard } from './RecipeCard'
 
@@ -84,6 +85,9 @@ export function OffersView({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
             const m = s.matched.find((x) => x.id === o.id)
             return (
               <li key={o.id}>
+                <span className="offer-icon">
+                  <IngredientIcon name={o.title} />
+                </span>
                 <span className="offer-info">
                   <span className="offer-title">{o.title}</span>
                   <span className="meta">{[chainName(o.chain), o.validTo && `til ${shortDate(fromKey(o.validTo))}`].filter(Boolean).join(' · ')}</span>
@@ -328,6 +332,9 @@ function AutoOffers() {
             const normal = o.unitPrice && o.unitPrice.per !== 'pak' ? normalUnitPrice(o.key, o.unitPrice.per) : undefined
             return (
               <li key={o.id}>
+                <span className="offer-icon">
+                  <IngredientIcon name={o.title} />
+                </span>
                 <span className="offer-info">
                   <span className="offer-title">{o.title}</span>
                   <span className="meta">{[chainName(o.chain), o.description, o.validTo && `til ${shortDate(fromKey(o.validTo))}`].filter(Boolean).join(' · ')}</span>
