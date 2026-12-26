@@ -3,74 +3,77 @@
  * Opskriften står stadig med den autentiske råvare; alternativet vises under den i ingredienslisten.
  * Første regel, der passer, vinder, så specifikke ord står før brede.
  */
-const SUBSTITUTES: [RegExp, string][] = [
+type Kind = 'asia' | 'hard'
+
+/** asia = fås i asiatiske butikker som Pandasia; hard = svær at finde; ingen = almindelig udskæring, der kan byttes */
+const SUBSTITUTES: [RegExp, string, Kind?][] = [
   // Asiatisk
-  [/kecap manis|ketjap manis/, 'sojasauce med lidt brun farin (2 dele soja, 1 del farin)'],
-  [/laksapasta/, 'rød karrypasta med et skvæt fiskesauce'],
-  [/indonesisk (gul|hvid|rød) krydderpasta/, 'thailandsk karrypasta i samme farve'],
-  [/chili-bønnepasta|doubanjiang/, 'gochujang eller sambal oelek med lidt sojasauce'],
-  [/tikka karry ?pasta/, 'garam masala, tomatpuré og lidt chili'],
-  [/tamarind/, 'limesaft med lidt brun farin'],
-  [/kaffirlime/, 'revet limeskal'],
-  [/citrongræs/, 'revet citronskal'],
-  [/pandan/, 'et par dråber vanilje (smagen bliver lidt anderledes)'],
-  [/karryblade/, 'udelad dem, eller brug 1 laurbærblad'],
-  [/thai-?basilikum/, 'almindelig basilikum og et par mynteblade'],
-  [/^mirin$/, 'tør hvidvin med 1 tsk sukker pr. spsk'],
-  [/dashi/, 'fiskebouillon'],
-  [/bonitoflager/, 'et skvæt fiskesauce'],
-  [/shiitake/, 'brune champignoner'],
-  [/enoki/, 'champignoner i tynde skiver'],
-  [/karl johan/, 'andre tørrede svampe'],
-  [/japansk mayonnaise|kewpie/, 'mayonnaise med lidt riseddike og sukker'],
-  [/panko/, 'rasp'],
-  [/soba ?nudler/, 'fuldkornsspaghetti'],
-  [/udon|tykke hvedenudler/, 'ægnudler'],
-  [/glasnudler/, 'tynde risnudler'],
-  [/sushiris/, 'grødris'],
-  [/edamame/, 'frosne ærter'],
-  [/palmesukker/, 'brun farin'],
-  [/kinesisk 5-spice|5-krydderi|femkrydderi/, 'kanel, stjerneanis og fennikelfrø'],
+  [/kecap manis|ketjap manis/, 'sojasauce med lidt brun farin (2 dele soja, 1 del farin)', 'asia'],
+  [/laksapasta/, 'rød karrypasta med et skvæt fiskesauce', 'asia'],
+  [/indonesisk (gul|hvid|rød) krydderpasta/, 'thailandsk karrypasta i samme farve', 'asia'],
+  [/chili-bønnepasta|doubanjiang/, 'gochujang eller sambal oelek med lidt sojasauce', 'asia'],
+  [/tikka karry ?pasta/, 'garam masala, tomatpuré og lidt chili', 'asia'],
+  [/tamarind/, 'limesaft med lidt brun farin', 'asia'],
+  [/kaffirlime/, 'revet limeskal', 'asia'],
+  [/citrongræs/, 'revet citronskal', 'asia'],
+  [/pandan/, 'et par dråber vanilje (smagen bliver lidt anderledes)', 'asia'],
+  [/karryblade/, 'udelad dem, eller brug 1 laurbærblad', 'asia'],
+  [/thai-?basilikum/, 'almindelig basilikum og et par mynteblade', 'asia'],
+  [/^mirin$/, 'tør hvidvin med 1 tsk sukker pr. spsk', 'asia'],
+  [/dashi/, 'fiskebouillon', 'asia'],
+  [/bonitoflager/, 'et skvæt fiskesauce', 'asia'],
+  [/shiitake/, 'brune champignoner', 'asia'],
+  [/enoki/, 'champignoner i tynde skiver', 'asia'],
+  [/karl johan/, 'andre tørrede svampe', 'asia'],
+  [/japansk mayonnaise|kewpie/, 'mayonnaise med lidt riseddike og sukker', 'asia'],
+  [/panko/, 'rasp', 'asia'],
+  [/soba ?nudler/, 'fuldkornsspaghetti', 'asia'],
+  [/udon|tykke hvedenudler/, 'ægnudler', 'asia'],
+  [/glasnudler/, 'tynde risnudler', 'asia'],
+  [/sushiris/, 'grødris', 'asia'],
+  [/edamame/, 'frosne ærter', 'asia'],
+  [/palmesukker/, 'brun farin', 'asia'],
+  [/kinesisk 5-spice|5-krydderi|femkrydderi/, 'kanel, stjerneanis og fennikelfrø', 'asia'],
   // Mexicansk
-  [/chipotle/, 'røget paprika og lidt chili'],
-  [/poblano/, 'grøn peberfrugt og en jalapeño'],
-  [/^tomatillos$/, 'grønne tomater med et skvæt limesaft'],
-  [/chili, serrano/, 'jalapeño'],
-  [/piri piri/, 'cayennepeber'],
+  [/chipotle/, 'røget paprika og lidt chili', 'hard'],
+  [/poblano/, 'grøn peberfrugt og en jalapeño', 'hard'],
+  [/^tomatillos$/, 'grønne tomater med et skvæt limesaft', 'hard'],
+  [/chili, serrano/, 'jalapeño', 'hard'],
+  [/piri piri/, 'cayennepeber', 'hard'],
   // Mellemøsten, Nordafrika og Indien
-  [/sumak/, 'revet citronskal'],
-  [/za'atar/, 'tørret timian, sesamfrø og revet citronskal'],
-  [/berbere/, 'paprika, cayennepeber, spidskommen og kardemomme'],
-  [/ras el hanout/, 'spidskommen, koriander, kanel og ingefær'],
-  [/granatæblesirup/, 'balsamico med lidt honning'],
-  [/bukkehorn/, 'udelad det, eller brug lidt sennepsfrø'],
-  [/kikærtemel/, 'hvedemel (så er retten ikke glutenfri)'],
-  [/^ghee$/, 'smør'],
-  [/safran/, 'en knivspids gurkemeje (giver farven, ikke smagen)'],
-  [/vaniljestang/, '1 tsk vaniljesukker'],
+  [/sumak/, 'revet citronskal', 'hard'],
+  [/za'atar/, 'tørret timian, sesamfrø og revet citronskal', 'hard'],
+  [/berbere/, 'paprika, cayennepeber, spidskommen og kardemomme', 'hard'],
+  [/ras el hanout/, 'spidskommen, koriander, kanel og ingefær', 'hard'],
+  [/granatæblesirup/, 'balsamico med lidt honning', 'hard'],
+  [/bukkehorn/, 'udelad det, eller brug lidt sennepsfrø', 'hard'],
+  [/kikærtemel/, 'hvedemel (så er retten ikke glutenfri)', 'hard'],
+  [/^ghee$/, 'smør', 'hard'],
+  [/safran/, 'en knivspids gurkemeje (giver farven, ikke smagen)', 'hard'],
+  [/vaniljestang/, '1 tsk vaniljesukker', 'hard'],
   // Europæisk
-  [/manchego/, 'pecorino eller lagret gouda'],
-  [/serranoskinke/, 'parmaskinke'],
-  [/pancetta/, 'bacon i tern'],
-  [/gruy[eè]re/, 'lagret emmentaler'],
-  [/^kvark$/, 'skyr'],
-  [/marsala/, 'portvin eller sød sherry'],
-  [/vermouth/, 'tør hvidvin'],
-  [/kalvefond/, 'oksefond'],
-  [/vildtfond/, 'oksefond'],
-  [/ramsløg/, 'hvidløg og lidt purløg'],
-  [/brændenælder/, 'spinat'],
-  [/bladbede/, 'spinat'],
+  [/manchego/, 'pecorino eller lagret gouda', 'hard'],
+  [/serranoskinke/, 'parmaskinke', 'hard'],
+  [/pancetta/, 'bacon i tern', 'hard'],
+  [/gruy[eè]re/, 'lagret emmentaler', 'hard'],
+  [/^kvark$/, 'skyr', 'hard'],
+  [/marsala/, 'portvin eller sød sherry', 'hard'],
+  [/vermouth/, 'tør hvidvin', 'hard'],
+  [/kalvefond/, 'oksefond', 'hard'],
+  [/vildtfond/, 'oksefond', 'hard'],
+  [/ramsløg/, 'hvidløg og lidt purløg', 'hard'],
+  [/brændenælder/, 'spinat', 'hard'],
+  [/bladbede/, 'spinat', 'hard'],
   // Kød og fisk, som ikke altid ligger i køledisken
-  [/kalveskank/, 'okseskank eller oksebov'],
-  [/svinekæber/, 'svinebov i tern'],
-  [/lammekrone/, 'lammekoteletter'],
-  [/rådyrkølle/, 'lammekølle'],
-  [/hjortefilet|rådyrfilet/, 'oksemørbrad'],
-  [/jomfruhummer/, 'tigerrejer'],
-  [/pighvar|helleflynder/, 'torsk eller anden fast, hvid fisk'],
-  [/hornfisk/, 'makrel'],
-  [/kammuslinger/, 'store rejer'],
+  [/kalveskank/, 'okseskank eller oksebov', 'hard'],
+  [/svinekæber/, 'svinebov i tern', 'hard'],
+  [/lammekrone/, 'lammekoteletter', 'hard'],
+  [/rådyrkølle/, 'lammekølle', 'hard'],
+  [/hjortefilet|rådyrfilet/, 'oksemørbrad', 'hard'],
+  [/jomfruhummer/, 'tigerrejer', 'hard'],
+  [/pighvar|helleflynder/, 'torsk eller anden fast, hvid fisk', 'hard'],
+  [/hornfisk/, 'makrel', 'hard'],
+  [/kammuslinger/, 'store rejer', 'hard'],
   // Almindelige udskæringer, der kan byttes, hvis butikken ikke har dem
   [/kyllingeoverlår|kyllingelår uden ben/, 'kyllingebryst (steg det lidt kortere)'],
   [/kyllingelår/, 'kyllingeoverlår eller kyllingebryst'],
@@ -107,3 +110,15 @@ export function substituteFor(name: string): string | undefined {
   if (/\beller\b/.test(n)) return undefined
   return SUBSTITUTES.find(([re]) => re.test(n))?.[1]
 }
+
+/** Råvarer, der kan være svære at finde i et almindeligt supermarked, med alternativ (til indkøbslisten) */
+export function hardToFind(name: string): { alt: string; asia: boolean } | undefined {
+  const n = name.toLowerCase().trim()
+  if (/\beller\b/.test(n)) return undefined
+  const hit = SUBSTITUTES.find(([re]) => re.test(n))
+  return hit?.[2] ? { alt: hit[1], asia: hit[2] === 'asia' } : undefined
+}
+
+/** Søgelink hos Pandasia (asiatisk webshop). Brugeren trykker selv; vi henter intet fra siden */
+export const pandasiaSearch = (name: string) =>
+  `https://pandasia.dk/?s=${encodeURIComponent(name.split(',')[0].trim())}&post_type=product`

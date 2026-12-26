@@ -15,6 +15,7 @@ import { Sheet } from '../components/Sheet'
 import { ReceiptSheet } from '../components/ReceiptSheet'
 import { Icon } from '../components/Icon'
 import { IngredientIcon } from '../components/IngredientIcon'
+import { hardToFind, pandasiaSearch } from '../data/substitutes'
 import { offerFor } from '../lib/prices'
 import { wantsOrganic } from '../lib/organic'
 import { useOffers } from '../offers/offers'
@@ -51,6 +52,8 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
   const [receipt, setReceipt] = useState(false)
   const [shopping, setShopping] = useState(() => location.hash === '#indkob/handler')
   const [settings, setSettings] = useState(false)
+  const [altFor, setAltFor] = useState<string | null>(null)
+  const usesPandasia = useData((d) => d.settings.stores?.online?.includes('pandasia'))
   const [tab, setTab] = useState<'indkob' | 'tilbud' | 'koel'>(() =>
     ['#indkob/koel', '#indkob/fryser', '#indkob/basis'].includes(location.hash) ? 'koel' : ['#tilbud', '#indkob/tilbud'].includes(location.hash) ? 'tilbud' : 'indkob',
   )
@@ -247,6 +250,11 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
                         </span>
                         {i.amount != null || i.unit ? <span className="shop-amount">{formatBuyAmount(i.amount, i.unit, i.name)}</span> : null}
                       </span>
+                      {!i.checked && hardToFind(i.name) && (
+                        <button className="alt-btn" onClick={() => setAltFor(i.name)} aria-label={`Svær at finde? Se alternativ til ${i.name}`}>
+                          ?
+                        </button>
+                      )}
                       <button className="icon-btn small subtle" onClick={() => removeShoppingItem(i.id)} aria-label={`Fjern ${i.name}`}>
                         <Icon name="close" size={16} />
                       </button>
@@ -288,6 +296,22 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
           </button>
         </>
       )}
+      {altFor && (() => {
+        const h = hardToFind(altFor)!
+        return (
+          <Sheet title={cap(altFor)} onClose={() => setAltFor(null)}>
+            <p>Kan den være svær at finde i jeres butik, kan I bruge <strong>{h.alt}</strong> i stedet.</p>
+            {h.asia &&
+              (usesPandasia ? (
+                <a className="btn primary" href={pandasiaSearch(altFor)} target="_blank" rel="noopener">
+                  Søg efter den hos Pandasia
+                </a>
+              ) : (
+                <p className="hint">Den fås i asiatiske butikker. Vælg Pandasia under Mine butikker, så kan du søge efter den derfra.</p>
+              ))}
+          </Sheet>
+        )
+      })()}
       {settings && (
         <Sheet title="Indstillinger for indkøb" onClose={() => setSettings(false)}>
           <MyStoresPanel />
