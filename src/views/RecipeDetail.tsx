@@ -21,6 +21,7 @@ import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
 import { useRater } from '../components/RatingButtons'
 import { IngredientIcon } from '../components/IngredientIcon'
 import { IngredientInfoSheet } from '../components/IngredientInfoSheet'
+import { substituteFor } from '../data/substitutes'
 import { allergenLabel, ingredientAllergens, recipeAllergens, recipeConflicts } from '../lib/allergens'
 import { equipmentLabel, missingEquipment } from '../lib/equipment'
 import { recipeNutrients } from '../lib/foodNutrition'
@@ -198,6 +199,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
               <span>
                 {cap(ing.name)}
                 {ing.leftover && <span className="leftover-note">eller rester af {ing.leftover}</span>}
+                {!ing.leftover && substituteFor(ing.name) && <span className="leftover-note">Alternativ: {substituteFor(ing.name)}</span>}
               </span>
               {bad.length ? <span className="warn">{bad.map(allergenLabel).join(', ')}</span> : <span className="info-dot">ⓘ</span>}
             </li>

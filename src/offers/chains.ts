@@ -23,6 +23,7 @@ export const onlineShops = [
   { id: 'nemlig', name: 'Nemlig.com' },
   { id: 'bilkatogo', name: 'Bilka To Go' },
   { id: 'rema1000-online', name: 'Rema 1000 online' },
+  { id: 'pandasia', name: 'Pandasia (asiatisk)' },
 ]
 
 /** Kæder hvor vi kan hente madspild-tilbud (Salling Group) */
