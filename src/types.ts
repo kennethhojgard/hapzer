@@ -159,6 +159,8 @@ export interface Settings {
   filledWeeks?: string[]
   /** Mandage for uger, som husstanden har godkendt i søndagsoverblikket */
   approvedWeeks?: string[]
+  /** Indstillinger for én uge (mandag → ændringer i forhold til planPrefs), fra "Tilpas ugen" */
+  weekPrefs?: Record<string, Partial<PlanPrefs>>
   /** Tilbud husstanden selv har tastet ind fra ugens aviser */
   customOffers?: CustomOffer[]
   /** Postnummer til madspild-tilbud fra Netto, Føtex og Bilka */

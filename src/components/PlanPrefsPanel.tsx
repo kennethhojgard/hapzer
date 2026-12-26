@@ -20,11 +20,11 @@ const DAYS: [number, string][] = [
 
 const healthLabels = ['Ligeglad', 'Lidt', 'Meget']
 
-/** Indstillinger der styrer hvordan madplanen præudfyldes */
-export function PlanPrefsPanel() {
-  const stored = useData((d) => d.settings.planPrefs)
-  const hidden = useData((d) => d.settings.hiddenRecipes?.length ?? 0)
-  const prefs = prefsOf(stored)
+/**
+ * Felterne, der styrer madplanen. Bruges både af de faste indstillinger i Profil og af "Tilpas ugen",
+ * der kun gælder én uge (week: med budget, uden de faste temadage-ord)
+ */
+export function PrefsFields({ prefs, set, week }: { prefs: PlanPrefs; set: (patch: Partial<PlanPrefs>) => void; week?: boolean }) {
   const [pickDay, setPickDay] = useState<number | null>(null)
   const themeDays = prefs.themeDays ?? {}
   const setTheme = (dow: number, id: ThemeId | undefined) => {
@@ -34,8 +34,6 @@ export function PlanPrefsPanel() {
     set({ themeDays: next })
     setPickDay(null)
   }
-  const set = (patch: Partial<PlanPrefs>) => updateSettings({ planPrefs: { ...stored, ...patch } })
-
   const stepper = (label: string, key: 'fishDays' | 'veggieDays' | 'maxRedMeatDays' | 'newPerWeek', max = 7) => (
     <div className="field-row">
       <span>{label}</span>
@@ -50,14 +48,23 @@ export function PlanPrefsPanel() {
       </div>
     </div>
   )
-
   return (
-    <div className="panel">
-      <h3>Madplanen</h3>
-      <p className="subtle">
-        Forslag ud fra årstid, budget og jeres bedømmelser. Retter, I selv vælger, bliver ikke skiftet ud.
-      </p>
-      <p className="group-title">Pr. uge</p>
+    <>
+      <p className="group-title">{week ? 'Denne uge' : 'Pr. uge'}</p>
+      {week && (
+        <div className="field-row">
+          <span>Budget</span>
+          <div className="stepper">
+            <button onClick={() => set({ weeklyBudget: Math.max(100, prefs.weeklyBudget - 25) })} aria-label="Lavere budget">
+              −
+            </button>
+            <span>{prefs.weeklyBudget.toLocaleString('da-DK')} kr.</span>
+            <button onClick={() => set({ weeklyBudget: prefs.weeklyBudget + 25 })} aria-label="Højere budget">
+              +
+            </button>
+          </div>
+        </div>
+      )}
       {stepper('Fiskedage', 'fishDays')}
       {stepper('Vegetardage', 'veggieDays')}
       {stepper('Højst rødt kød', 'maxRedMeatDays')}
@@ -74,8 +81,8 @@ export function PlanPrefsPanel() {
           </button>
         </div>
       </div>
-      <p className="group-title">Faste temadage</p>
-      <p className="hint">Fx fisk om fredagen eller kødløs mandag. Madplanen vælger en ret, der passer, når den fylder ugen ud.</p>
+      <p className="group-title">{week ? 'Temadage denne uge' : 'Faste temadage'}</p>
+      {!week && <p className="hint">Fx fisk om fredagen eller kødløs mandag. Madplanen vælger en ret, der passer, når den fylder ugen ud.</p>}
       <div className="theme-days">
         {DAYS.map(([dow, label]) => {
           const t = themeOf(themeDays[dow])
@@ -118,12 +125,30 @@ export function PlanPrefsPanel() {
         <span>Fokus på sundhed</span>
         <div className="segmented">
           {healthLabels.map((l, i) => (
-            <button key={l} className={prefs.healthFocus === i ? 'on' : ''} onClick={() => set({ healthFocus: i as 0 | 1 | 2 })}>
+            <button key={l} className={Math.min(2, prefs.healthFocus) === i ? 'on' : ''} onClick={() => set({ healthFocus: i })}>
               {l}
             </button>
           ))}
         </div>
       </div>
+    </>
+  )
+}
+
+/** Indstillinger der styrer hvordan madplanen præudfyldes */
+export function PlanPrefsPanel() {
+  const stored = useData((d) => d.settings.planPrefs)
+  const hidden = useData((d) => d.settings.hiddenRecipes?.length ?? 0)
+  const prefs = prefsOf(stored)
+  const set = (patch: Partial<PlanPrefs>) => updateSettings({ planPrefs: { ...stored, ...patch } })
+
+  return (
+    <div className="panel">
+      <h3>Madplanen</h3>
+      <p className="subtle">
+        Forslag ud fra årstid, budget og jeres bedømmelser. Retter, I selv vælger, bliver ikke skiftet ud.
+      </p>
+      <PrefsFields prefs={prefs} set={set} />
       <div className="field-stack">
         <span>Økologi</span>
         <div className="segmented">
