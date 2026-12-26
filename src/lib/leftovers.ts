@@ -1,3 +1,4 @@
+import { guessAisle } from './ingredients'
 import type { Ingredient, MealPlan, Recipe } from '../types'
 import { addDays, fromKey, toKey } from './dates'
 import { priceKeys } from './prices'
@@ -47,6 +48,11 @@ export function coversLeftover(base: Recipe, ing: Ingredient): boolean {
   const want = words(ing.leftover.split(/\s+og\s+/i)[0])
   if (!want.length) return false
   const have = words(base.title)
+  // En ret, der selv laves af resterne (tarteletter med hamburgerryg), giver ikke nye rester af det samme
+  if (base.ingredients.some((i) => i.leftover && words(i.leftover).some((w) => want.includes(w)))) return false
+  // Kun lidt kød i retten (fx 300 g hamburgerryg i en suppe) giver ingen rester
+  const main = base.ingredients.find((i) => !i.leftover && want.every((w) => i.name.toLowerCase().includes(w)))
+  if (main?.amount != null && guessAisle(main.name) === 'koed-fisk' && ((main.unit === 'g' && main.amount < 350) || (main.unit === 'kg' && main.amount < 0.35))) return false
   return want.every((w) => have.some((t) => t.startsWith(w) || (t.length >= 6 && w.startsWith(t.slice(0, -1)))))
 }
 

@@ -458,6 +458,7 @@ const CONDIMENT_ICONS = ['asiatiske-saucer', 'fiskesauce', 'hoisin', 'worcesters
 /** Hele retter (fx "rester af butter chicken") får ikonet for rettens hovedråvare, når intet andet passer */
 const DISH_ICONS: [string, string[]][] = [
   ['hvid-fisk', ['fisk og veracruz']],
+  ['svinebov', ['carnitas']],
   ['hakket-oksekoed', ['cottage pie']],
   ['lasagneplader', ['lasagne']],
   ['pasta', ['pastitsio']],

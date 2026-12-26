@@ -3,6 +3,12 @@
  * Nøgle = opskriftens id uden 'hz-'. Retter uden tekst får en automatisk indledning.
  */
 export const STORIES: Readonly<Record<string, string>> = {
+  "hamburgerryg-floedekartofler": "Saftig hamburgerryg med sprød sennepsglasur og cremede flødekartofler. Søndagsmad, der giver rester til et par hverdage.",
+  "hamburgerryg-stuvet-hvidkaal": "Kogt hamburgerryg med stuvet hvidkål, sennep og rødbeder. Billig vintermad som hos mormor, og resten bliver til tarteletter.",
+  "tarteletter-hamburgerryg": "Sprøde tarteletter med hamburgerryg og asparges i hvid sovs. Festmad på en hverdag, lavet af gårsdagens skinke.",
+  "aeggekage-hamburgerryg": "Blød æggekage med tern af hamburgerryg, tomat og purløg. Klar på 20 minutter, og resterne fra i går bliver brugt.",
+  "pita-lammekoelle": "Sprøde skiver lam i pita med kold tzatziki og frisk grønt. Græsk gademad lavet af resten fra lammekøllen.",
+  "quesadillas-carnitas": "Gyldne quesadillas med mørt carnitas-kød, bønner og smeltet ost. Den bedste måde at bruge resten af carnitas på.",
   "aebleflaesk": "Sprødt flæsk med søde, bløde æbler på rugbrød. Sødt og salt på én gang.",
   "aeggekage": "Blød æggekage med sprød bacon, tomat og purløg. Klar på panden på få minutter.",
   "andesteg": "Andesteg fyldt med æbler og svesker, der langsomt bliver sprød i ovnen. Til de store dage.",
