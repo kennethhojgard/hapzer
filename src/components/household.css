@@ -181,3 +181,4 @@
 .best-store-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); }
 .best-store-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .best-store-body .subtle { margin: 0; }
+.staples-edit-btn { margin-top: 18px; }

@@ -19,7 +19,7 @@ import { useFriendPull } from './sync/friends'
 
 const tabFromHash = (): Tab => {
   const h = location.hash.replace('#', '') as Tab
-  if ((h as string) === 'tilbud') return 'budget'
+  if ((h as string) === 'tilbud' || (h as string) === 'indkob/tilbud' || (h as string) === 'indkob/basis') return 'indkob'
   if ((h as string) === 'sog') return 'opskrifter'
   if ((h as string) === 'naesteuge') return 'kalender'
   if ((h as string) === 'indkob/handler') return 'indkob'
@@ -122,7 +122,7 @@ function MainApp() {
         {tab === 'kalender' && <Kalender onOpenRecipe={openRecipe} onGoShopping={() => go('indkob')} />}
         {tab === 'opskrifter' && <Opskrifter onOpenRecipe={openRecipe} onNewRecipe={() => setEditing({})} />}
         {tab === 'indkob' && <Indkob onOpenRecipe={openRecipe} />}
-        {tab === 'budget' && <Budget onOpenRecipe={openRecipe} />}
+        {tab === 'budget' && <Budget />}
         {tab === 'profil' && <Profil />}
       </main>
 
