@@ -17,7 +17,7 @@ export const GROUPS: { id: Group; label: string; chip: string; icon: string }[] 
 const FOWL = /kylling|kalkun|(^|\s)and(\s|$)|(^|\s)ande(bryst|lår|fedt|steg|kølle)?(\s|$)|perlehøne/
 // Ikke \b: ø og æ tæller ikke som bogstaver for \b, så \børred ville ramme "tørrede"
 const SEA =
-  /laks|torsk|(^|\s)sej(\s|$)|rødspætte|helleflynder|pighvar|makrel|sild|(^|\s)tun(\s|$)|tunfisk|tunbøf|tunsteak|rejer|muslinger|kammusling|hummer|krabbe|fisk|kulmule|(^|\s)ørred|blæksprutte|ansjos|rogn/
+  /laks(?!a)|torsk|(^|\s)sej(\s|$)|rødspætte|helleflynder|pighvar|makrel|sild|(^|\s)tun(\s|$)|tunfisk|tunbøf|tunsteak|rejer|muslinger|kammusling|hummer|krabbe|fisk|kulmule|(^|\s)ørred|blæksprutte|ansjos|rogn/
 const FRUIT = /mango|æble|pære|citron|lime|appelsin|banan|bær|ananas|melon|granatæble|kiwi|(^|\s)blommer?(\s|$)|fersken|abrikos|vindrue|rabarber|dadler|rosiner|svesker|figner/
 // Det guessAisle ikke kender (giver "andet")
 const MEAT = /pancetta|kalvefilet|flanksteg|flankesteg|ribeye|entrecote|hjort|rådyr|vildsvin|nakkesteg|pepperoni|salami|schnitzel|schnitzl|chorizo|spegepølse/

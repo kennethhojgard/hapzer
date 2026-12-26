@@ -30,7 +30,7 @@ export interface DealDay {
   online?: boolean
 }
 
-const FRESH = /fisk|rødspætte|torsk|laks|sej|kuller|rejer|hummer|muslinger|kylling|hakket|kød|steak|filet|mørbrad|bryst|lår/i
+const FRESH = /fisk|rødspætte|torsk|laks(?!a)|sej|kuller|rejer|hummer|muslinger|kylling|hakket|kød|steak|filet|mørbrad|bryst|lår/i
 
 /**
  * Hvornår en billig ret giver mening i madplanen: tilbuddet skal kunne købes,

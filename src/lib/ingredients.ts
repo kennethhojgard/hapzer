@@ -38,7 +38,7 @@ export const aisleOrder: Aisle[] = [
 const overrides: [Aisle, string[]][] = [
   ['husholdning', ['tandpasta', 'tandbørste', 'shampoo', 'hårbalsam', 'sæbe', 'deodorant', 'bleer', 'vatpinde', 'barberblade']],
   ['frugt-groent', ['peberfrugt', 'peberrod']],
-  ['kolonial', ['kikærter', 'flåede tomater', 'tomatpuré', 'hakkede tomater', 'soltørrede', 'ægnudler', 'kokosmælk', 'karrypasta', 'kidneybønner', 'sorte bønner', 'majs (dåse)']],
+  ['kolonial', ['laksapasta', 'kikærter', 'flåede tomater', 'tomatpuré', 'hakkede tomater', 'soltørrede', 'ægnudler', 'kokosmælk', 'karrypasta', 'kidneybønner', 'sorte bønner', 'majs (dåse)']],
   ['krydderier', ['chiliflager', 'chilipulver', 'bouillon']],
 ]
 
