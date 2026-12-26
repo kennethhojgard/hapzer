@@ -13,6 +13,7 @@ import { addDays, dayName, shortDate, toKey } from '../lib/dates'
 import { formatKr, recipeCost } from '../lib/prices'
 import { buyableLeftover, cookMinutes } from '../lib/leftovers'
 import { prepAhead } from '../lib/prepAhead'
+import { LeftoverLinks } from '../components/LeftoverLinks'
 import { LeftoverTip } from '../components/LeftoverTip'
 import { SeasonCard } from '../components/SeasonCard'
 import { healthOf, proteinLabels, proteinOf } from '../lib/planner'
@@ -227,6 +228,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
         </>
       )}
       <LeftoverTip recipeId={recipe.id} prefix />
+      {!shared && <LeftoverLinks recipe={recipe} onOpen={onOpenRecipe} />}
       <SeasonCard recipe={recipe} />
 
       {!shared && (
