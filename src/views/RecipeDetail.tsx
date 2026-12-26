@@ -4,11 +4,11 @@ import { PriceChip } from '../components/PriceChip'
 import { useState } from 'react'
 import { CuisineIcon } from '../components/CuisineIcon'
 import { offerLeftoverFollowUp } from '../components/leftoverFollowUp'
-import { useData, useRecipe, useRecipes, setLoved, deleteRecipe, setMeal, addShoppingItem, addShopRecipe } from '../store'
+import { useData, useRecipe, useRecipes, setLoved, deleteRecipe, setMeal, addShoppingItem, addShopRecipe, homeChecker, pantryOf, settingsNow } from '../store'
 import { Sheet } from '../components/Sheet'
 import { Icon } from '../components/Icon'
 import { ThermomixBadge, recipeLinkLabel, useHasThermomix, visibleUrl } from '../components/ThermomixBadge'
-import { cap, formatAmount, guessAisle, scaleIngredient } from '../lib/ingredients'
+import { inPantry, cap, formatAmount, guessAisle, scaleIngredient } from '../lib/ingredients'
 import { buyable } from '../lib/buyable'
 import { addDays, dayName, shortDate, toKey } from '../lib/dates'
 import { formatKr, recipeCost } from '../lib/prices'
@@ -83,7 +83,12 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
   const portionText = hasPeople ? `${formatPortions(s)} portioner` : `${s} personer`
 
   const addToList = async () => {
-    const list = recipe.ingredients.filter(buyableLeftover)
+    // Det, I har derhjemme eller altid har i skabet, kommer ikke på listen
+    const home = homeChecker()
+    const pantry = pantryOf(settingsNow())
+    const all = recipe.ingredients.filter(buyableLeftover)
+    const have = all.filter((ing) => inPantry(ing.name.toLowerCase(), pantry) || home(ing.name))
+    const list = all.filter((ing) => !have.includes(ing))
     list.forEach((ing) => {
       const sc = scaleIngredient(ing, factor)
       const b = buyable(sc.amount, sc.unit)
@@ -95,7 +100,8 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
       })
     })
     addShopRecipe(recipe.id)
-    const go = await askConfirm(`${list.length} ingredienser er lagt på indkøbslisten.`, { ok: 'Gå til indkøbslisten', cancel: 'Bliv her', danger: false })
+    const msg = `${list.length} ${list.length === 1 ? 'ingrediens er' : 'ingredienser er'} lagt på indkøbslisten.` + (have.length ? ` Det har I derhjemme: ${have.map((i) => i.name.toLowerCase()).join(', ')}.` : '')
+    const go = await askConfirm(msg, { ok: 'Gå til indkøbslisten', cancel: 'Bliv her', danger: false })
     if (go) {
       onClose()
       location.hash = 'indkob'

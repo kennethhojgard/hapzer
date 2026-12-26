@@ -225,7 +225,7 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
           {(items.some((i) => i.source === 'plan') || !!shopRecipes?.length) && items.length > 0 && <ShopForCard onOpenRecipe={onOpenRecipe} />}
           <BestStoreCard />
 
-          {skipped.length > 0 && <p className="hint pantry-hint">Ikke med, fordi I altid har det hjemme: {skipped.join(', ')}.</p>}
+          {skipped.length > 0 && <p className="hint pantry-hint">Ikke med, fordi I har det derhjemme: {skipped.join(', ')}.</p>}
 
 
           {items.length > 0 && (

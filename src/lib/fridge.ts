@@ -14,6 +14,14 @@ export const ingredientHas = (ingredient: string, term: string) => {
   })
 }
 
+/** Strengere: hele ord (også flertal), så "ris" ikke passer på "risnudler" og "mælk" ikke på "kokosmælk". Bruges når noget springes over på indkøbslisten */
+export const homeHas = (ingredient: string, term: string) => {
+  const parts = split(shopName(ingredient).name || ingredient)
+  const same = (x: string, w: string) => x === w || stem(x) === stem(w) || x === w + 'e' || x === w + 'er' || x === w + 'r' || w === x + 'e' || w === x + 'er' || w === x + 'r'
+  const words = split(term)
+  return words.length > 0 && words.every((w) => parts.some((x) => same(x, w)))
+}
+
 /** Navnet man søger på: "500 g hakket oksekød" → "hakket oksekød" */
 export const freezerTerm = (line: string) => shopName(parseIngredientLine(line).name).name.toLowerCase()
 

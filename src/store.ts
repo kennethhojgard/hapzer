@@ -9,7 +9,7 @@ import { buildPlanItems, DEFAULT_PANTRY, guessAisle, parseIngredientLine } from 
 import { lunchboxItems } from './lib/lunchbox'
 import { setPriceOrganic, setPricePantry } from './lib/prices'
 import { stapleAisle, stapleEdits, staplesFor } from './lib/staples'
-import { freezerUses } from './lib/fridge'
+import { freezerTerm, freezerUses, homeHas, loadHome } from './lib/fridge'
 import { applyCustomOffers } from './offers/offers'
 import { storeChains } from './offers/chains'
 import { buildTaste } from './lib/taste'
@@ -435,7 +435,13 @@ export const useTaste = () =>
 /** Erstatter varer fra madplanen, men beholder manuelle varer og afkrydsninger */
 export const generateShopping = (dateKeys: string[]): { added: number; skipped: string[] } => {
   const skipped = new Set<string>()
-  const fresh = buildPlanItems(state.plan, allRecipes(state), dateKeys, pantryOf(state.settings), skipped)
+  // Det, I har derhjemme (køleskab, skab, fryser, basisvarer), kommer ikke med
+  const atHomeNow = homeChecker()
+  const fresh = buildPlanItems(state.plan, allRecipes(state), dateKeys, pantryOf(state.settings), skipped).filter((i) => {
+    if (!atHomeNow(i.name)) return true
+    skipped.add(i.name.toLowerCase())
+    return false
+  })
   const checkedNames = new Set(
     state.shopping.filter((i) => i.source === 'plan' && i.checked).map((i) => i.name.toLowerCase()),
   )
@@ -462,7 +468,21 @@ export const generateShopping = (dateKeys: string[]): { added: number; skipped: 
   return { added: planItems.length, skipped: [...skipped].filter((n) => !listed.has(n)).sort() }
 }
 
+export const settingsNow = () => state.settings
 export const pantryOf = (s: Settings): string[] => s.pantry ?? DEFAULT_PANTRY
+/**
+ * Har I det derhjemme? Køleskab, skabet, fryseren og basisvarer, der ikke står på indkøbslisten.
+ * Så kommer det ikke på listen, når en ret lægges på (Kenneth 27/12)
+ */
+export const homeChecker = (s: Settings = state.settings, shopping = state.shopping) => {
+  const listed = new Set(shopping.filter((i) => !i.checked).map((i) => i.name.toLowerCase()))
+  const words = [
+    ...loadHome(),
+    ...staplesFor(s).filter((x) => x.group === 'mad').map((x) => parseIngredientLine(x.line).name.toLowerCase()).filter((n) => !listed.has(n)),
+    ...(s.freezer ?? []).map((it) => freezerTerm(it.line)).filter((t): t is string => !!t),
+  ]
+  return (name: string) => words.find((w) => homeHas(name, w))
+}
 export const setPantry = (pantry: string[] | undefined) => updateSettings({ pantry })
 
 export const setFreezer = (freezer: FreezerItem[]) => updateSettings({ freezer })
