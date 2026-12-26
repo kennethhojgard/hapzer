@@ -20,6 +20,8 @@ export interface Ingredient {
    * indkøbslisten, medmindre en ret med det navn står i madplanen dagene før.
    */
   leftover?: string
+  /** Resten skal gemmes rå, fx köftefars til arayes, der steges i brødet */
+  leftoverRaw?: boolean
 }
 
 /** Hovedingrediens, bruges til variation og sundhed i madplanen */

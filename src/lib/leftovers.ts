@@ -8,6 +8,12 @@ import { priceKeys } from './prices'
  * De giver kun mening dagen efter grundretten, så de står i madplanen, men vises ikke
  * under Opskrifter og foreslås ikke af sig selv.
  */
+/**
+ * Rester gemmes kun til dagen efter (Kenneth): tilberedt kød må ikke stå længe
+ * eller varmes op mere end én gang.
+ */
+export const LEFTOVER_DAYS = 1
+
 export const isLeftoverDish = (r: Recipe) => /rester/i.test(r.title)
 
 /**
@@ -21,9 +27,19 @@ export function leftoverIngredient(line: string, parse: (l: string) => Ingredien
   const instead = body.match(/\(i stedet for (?:frisk\s+)?([^)]+)\)/i)?.[1]
   const grams = Number(body.match(/ca\.\s*(\d+)\s*g/i)?.[1] ?? 400)
   const label = what.replace(/\s*\([^)]*\)/g, '').trim()
-  if (alt && /\d/.test(alt)) return { ...parse(alt), leftover: label }
-  return { name: instead ? instead.trim() : label, amount: grams, unit: 'g', leftover: label }
+  const raw = /\(rå( fars)?\)/i.test(what) ? { leftoverRaw: true } : {}
+  if (alt && /\d/.test(alt)) return { ...parse(alt), leftover: label, ...raw }
+  return { name: instead ? instead.trim() : label, amount: grams, unit: 'g', leftover: label, ...raw }
 }
+
+/** Fried rice og stegte ris er bedst med kolde ris fra dagen før: "kogte ris" bliver en rest af ris */
+const FRIED_RICE = /fried rice|stegte? ris|nasi goreng|kimchi-?ris/i
+export function withRiceLeftover(title: string, ings: Ingredient[]): Ingredient[] {
+  if (!FRIED_RICE.test(title)) return ings
+  return ings.map((i) => (!i.leftover && /^kogte ris\b/i.test(i.name) ? { ...i, name: 'kogte ris', leftover: 'ris' } : i))
+}
+/** Kog ris i en ret dagen før (ikke de kogte ris i en anden fried rice) */
+const cooksRice = (base: Recipe) => !FRIED_RICE.test(base.title) && base.ingredients.some((i) => !i.leftover && /^(ris|jasminris|basmatiris|brune ris|sushiris)$/i.test(i.name.trim()))
 
 const STOP = new Set(['rester', 'eller', 'med', 'og', 'ris', 'fyld', 'sauce', 'den', 'det', 'til', 'fra', 'hel', 'evt'])
 const words = (s: string) =>
@@ -36,13 +52,14 @@ const words = (s: string) =>
  * Er der lavet en ret dagene før, som resterne kan komme fra? Fx "kylling"
  * dækkes af "Hel kylling med kartofler" i går.
  */
-export function leftoverCovered(ing: Ingredient, dateKey: string, plan: MealPlan, byId: Map<string, Recipe>, days = 4): boolean {
+export function leftoverCovered(ing: Ingredient, dateKey: string, plan: MealPlan, byId: Map<string, Recipe>, days = LEFTOVER_DAYS): boolean {
   return leftoverSource(ing, dateKey, plan, byId, days) != null
 }
 
 /** Kan retten give rester til ingrediensen? Fx "Hel kylling med rodfrugter" giver rester af kylling */
 export function coversLeftover(base: Recipe, ing: Ingredient): boolean {
   if (!ing.leftover || isLeftoverDish(base)) return false
+  if (ing.leftover === 'ris') return cooksRice(base)
   // Det før "og" er hovedsagen: "gullasch og kartoffelmos" kommer fra en gullasch.
   // Alle ordene skal passe, så "pulled pork" ikke dækkes af "pulled chicken"
   const want = words(ing.leftover.split(/\s+og\s+/i)[0])
@@ -57,7 +74,7 @@ export function coversLeftover(base: Recipe, ing: Ingredient): boolean {
 }
 
 /** Datoen for den nærmeste ret dagene før, som resterne kan komme fra */
-export function leftoverSource(ing: Ingredient, dateKey: string, plan: MealPlan, byId: Map<string, Recipe>, days = 4): string | undefined {
+export function leftoverSource(ing: Ingredient, dateKey: string, plan: MealPlan, byId: Map<string, Recipe>, days = LEFTOVER_DAYS): string | undefined {
   if (!ing.leftover) return undefined
   for (let i = 1; i <= days; i++) {
     const k = toKey(addDays(fromKey(dateKey), -i))
@@ -96,7 +113,7 @@ export interface LeftoverTip {
  * Hvad skal gemmes fra dagens ret til de kommende dage? Fx "Gem ca. 300 g
  * kylling til torsdag (Albansk suppe)".
  */
-export function leftoverTips(dateKey: string, plan: MealPlan, byId: Map<string, Recipe>, days = 4): LeftoverTip[] {
+export function leftoverTips(dateKey: string, plan: MealPlan, byId: Map<string, Recipe>, days = LEFTOVER_DAYS): LeftoverTip[] {
   const out: LeftoverTip[] = []
   const todayId = plan[dateKey]?.recipeId
   const base = todayId ? byId.get(todayId) : undefined
@@ -110,7 +127,9 @@ export function leftoverTips(dateKey: string, plan: MealPlan, byId: Map<string, 
       const factor = (m!.servings || r.servings) / (r.servings || 1)
       const amt = ing.amount != null ? ing.amount * factor : undefined
       const label = base ? fromBase(base, ing.leftover) : ing.leftover
-      const what = ing.unit === 'g' && amt != null ? `ca. ${Math.max(50, Math.round(amt / 50) * 50)} g ${label}` : label
+      const g = ing.unit === 'g' && amt != null ? `ca. ${Math.max(50, Math.round(amt / 50) * 50)} g ` : ''
+      // Rå fars gemmes, før retten formes og steges (arayes steger kødet inde i brødet)
+      const what = ing.leftover === 'ris' ? `${g}kogte ris ekstra (kolde ris er bedst til fried rice),` : ing.leftoverRaw ? `${g}af den rå ${label}fars, før du former og steger,` : `${g}${label}`
       out.push({ what, key: k, recipe: r })
     }
   }
@@ -145,6 +164,7 @@ const QUICK: [RegExp, number][] = [
   [/^(en hel and|and|andebryst)\b/, 25],
   [/^frikadeller\b/, 30],
   [/^pastasauce\b/, 15],
+  [/^(kogte )?ris$/, 15],
 ]
 
 const baseTimeCache = new WeakMap<Recipe[], Map<string, number | null>>()
@@ -188,3 +208,36 @@ export function cookMinutes(r: Recipe, all: Recipe[], covered?: (ing: Ingredient
 /** Tiden på en bestemt dag i madplanen: med rester, hvis grundretten er lavet dagene før */
 export const cookMinutesOn = (r: Recipe, dateKey: string, plan: MealPlan, byId: Map<string, Recipe>) =>
   cookMinutes(r, [...byId.values()], (ing) => leftoverCovered(ing, dateKey, plan, byId))
+
+/** Et stort stykke (hel kylling, steg, hamburgerryg på 1 kg eller mere), som man sjældent spiser op på én dag */
+function bigPiece(base: Recipe, ing: Ingredient): boolean {
+  const want = words((ing.leftover ?? '').split(/\s+og\s+/i)[0])
+  const main = base.ingredients.find((i) => !i.leftover && want.every((w) => i.name.toLowerCase().includes(w)))
+  if (!main) return false
+  if (/(^|\s)hel(e)?\s/i.test(main.name)) return true
+  const g = main.unit === 'kg' ? (main.amount ?? 0) * 1000 : main.unit === 'g' ? (main.amount ?? 0) : 0
+  return g >= 1000
+}
+
+const restCache = new WeakMap<Recipe[], Set<string>>()
+/**
+ * Retter, der hører til et rester-par: grundretter, der giver rester (glaseret hamburgerryg),
+ * og retter, der laves af dem (tarteletter med hamburgerryg). Til filteret "Bedst med rester".
+ */
+export function restIds(all: Recipe[]): Set<string> {
+  const hit = restCache.get(all)
+  if (hit) return hit
+  const out = new Set<string>()
+  for (const u of all) {
+    const rest = u.ingredients.filter((i) => i.leftover)
+    if (!rest.length || isLeftoverDish(u)) continue
+    if (rest.some((i) => i.leftover === 'ris')) out.add(u.id)
+    for (const b of all) {
+      if (b.id === u.id || !rest.some((i) => coversLeftover(b, i) && bigPiece(b, i))) continue
+      out.add(u.id)
+      out.add(b.id)
+    }
+  }
+  restCache.set(all, out)
+  return out
+}

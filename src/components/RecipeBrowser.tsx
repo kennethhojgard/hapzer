@@ -26,22 +26,25 @@ interface Filters {
 const empty: Filters = { cuisines: [], maxTime: null, types: [], season: null, equipment: [] }
 
 const quickLabels: Record<Quick, string> = { alle: 'Alle', favoritter: 'Favoritter' }
-const times = [20, 30, 45, 60]
+const times = [20, 30, 45, 60, -60]
 // Kød, der ikke har sit eget tema. Fisk, kylling og kødløs ligger under Type (samme liste som temadagene)
 const seasonIcons: Record<Season, string> = { nu: '🌱', saesonret: '🎄' }
 const seasonLabels: Record<Season, string> = { nu: 'I sæson nu', saesonret: 'Sæsonretter (fx jul)' }
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
+const timeLabelOf = (t: number) => (t > 0 ? `Under ${t} min` : 'Over 1 time')
+
 const countActive = (f: Filters) =>
   f.cuisines.length + f.types.length + (f.maxTime ? 1 : 0) + (f.season ? 1 : 0) + f.equipment.length
 
 function matches(r: Recipe, f: Filters, month: number, all: Recipe[]) {
   if (f.cuisines.length && !f.cuisines.includes(r.cuisine)) return false
-  if (f.maxTime && cookMinutes(r, all) > f.maxTime) return false
+  // Negativ = over, fx -60 er retter over 1 time
+  if (f.maxTime && (f.maxTime > 0 ? cookMinutes(r, all) > f.maxTime : cookMinutes(r, all) <= -f.maxTime)) return false
   // Flere typer = én af dem skal passe
   for (const g of THEME_GROUPS) {
     const picked = f.types.filter((t) => themeOf(t)?.group === g.id)
-    if (picked.length && !picked.some((t) => fitsTheme(r, t, cookMinutes(r, all)))) return false
+    if (picked.length && !picked.some((t) => fitsTheme(r, t, cookMinutes(r, all), all))) return false
   }
   if (f.equipment.length && !f.equipment.some((e) => recipeEquipment(r).includes(e))) return false
   if (f.season) {
@@ -90,7 +93,7 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
   // De valgte filtre som små chips, man kan fjerne enkeltvis
   const active: { label: string; cuisine?: string; clear: () => void }[] = [
     ...filters.cuisines.map((c) => ({ label: c, cuisine: c, clear: () => setFilters({ ...filters, cuisines: toggle(filters.cuisines, c) }) })),
-    ...(filters.maxTime ? [{ label: `Under ${filters.maxTime} min`, clear: () => setFilters({ ...filters, maxTime: null }) }] : []),
+    ...(filters.maxTime ? [{ label: timeLabelOf(filters.maxTime), clear: () => setFilters({ ...filters, maxTime: null }) }] : []),
     ...filters.types.map((t) => ({ label: themeOf(t)?.label ?? t, clear: () => setFilters({ ...filters, types: toggle(filters.types, t) }) })),
     ...(filters.season ? [{ label: seasonLabels[filters.season], clear: () => setFilters({ ...filters, season: null }) }] : []),
     ...filters.equipment.map((e) => ({ label: EQUIPMENT.find((x) => x.id === e)?.label ?? e, clear: () => setFilters({ ...filters, equipment: toggle(filters.equipment, e) }) })),
@@ -169,10 +172,10 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
             <div className="chip-row">
               {times.map((t) => (
                 <button key={t} className={`chip${filters.maxTime === t ? ' on' : ''}`} onClick={() => setFilters({ ...filters, maxTime: filters.maxTime === t ? null : t })}>
-                  <span className="filter-clock" style={{ color: filters.maxTime === t ? undefined : timeColor(t).color }}>
+                  <span className="filter-clock" style={{ color: filters.maxTime === t ? undefined : timeColor(t > 0 ? t : 120).color }}>
                     <Icon name="clock" size={16} />
                   </span>
-                  Under {t} min
+                  {timeLabelOf(t)}
                 </button>
               ))}
             </div>

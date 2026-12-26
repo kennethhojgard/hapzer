@@ -3,7 +3,7 @@ import type { Protein, Recipe } from '../types'
 import { liquidToMl, parseIngredientLine } from '../lib/ingredients'
 import { householdRecipes } from './household'
 import { CATALOG_STEPS } from './catalogSteps'
-import { leftoverIngredient } from '../lib/leftovers'
+import { leftoverIngredient, withRiceLeftover } from '../lib/leftovers'
 
 /**
  * Hapzers egen kogebog. Opskrifterne ligger i koden (ikke i husstandens data),
@@ -811,7 +811,10 @@ export const catalog = (): Recipe[] =>
     health,
     tags,
     months,
-    ingredients: ingredients.map((l) => (/^rester\s/i.test(l) ? leftoverIngredient(l, parseIngredientLine) : parseIngredientLine(l))),
+    ingredients: withRiceLeftover(
+      title,
+      ingredients.map((l) => (/^rester\s/i.test(l) ? leftoverIngredient(l, parseIngredientLine) : parseIngredientLine(l))),
+    ),
     steps: CATALOG_STEPS[id] ?? steps,
     favorite: false,
     builtin: true,

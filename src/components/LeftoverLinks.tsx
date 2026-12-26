@@ -5,7 +5,7 @@ import { coversLeftover, isLeftoverDish } from '../lib/leftovers'
 import { Icon } from './Icon'
 
 /**
- * "God til rester": en ret, der giver rester (fx en hel hamburgerryg), viser retterne, resterne kan blive til,
+ * "Bedst med rester": en ret, der giver rester (fx en hel hamburgerryg), viser retterne, resterne kan blive til,
  * og en ret, der bruger rester, viser hvilke retter de kan komme fra.
  */
 export function LeftoverLinks({ recipe, onOpen }: { recipe: Recipe; onOpen?: (id: string) => void }) {
@@ -49,7 +49,7 @@ export function LeftoverLinks({ recipe, onOpen }: { recipe: Recipe; onOpen?: (id
   return (
     <section className="leftover-links">
       <h3>
-        <Icon name="refresh" size={18} /> God til rester
+        <Icon name="refresh" size={18} /> Bedst med rester
       </h3>
       {gives.length > 0 && (
         <>

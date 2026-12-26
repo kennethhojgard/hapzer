@@ -1,6 +1,6 @@
 import type { Recipe } from '../types'
 import { allRecipes, generateShopping, getData, isSuitable, setMeal } from '../store'
-import { coversLeftover, cookMinutes } from '../lib/leftovers'
+import { coversLeftover, cookMinutes, LEFTOVER_DAYS } from '../lib/leftovers'
 import { prefsOf } from '../lib/planner'
 import { isFavorite } from '../lib/taste'
 import { addDays, dayName, fromKey, shortDate, toKey } from '../lib/dates'
@@ -29,13 +29,13 @@ export async function offerLeftoverFollowUp(dateKey: string, base: Recipe): Prom
   const ids = new Set(options.map((u) => u.id))
   const day = (n: number) => toKey(addDays(fromKey(dateKey), n))
   // Står der allerede en ret af resterne de næste dage, er der ikke mere at gøre
-  for (let n = 1; n <= 4; n++) if (ids.has(st.plan[day(n)]?.recipeId ?? '')) return
-  // Dagen efter er bedst, ellers dagen efter igen. Kun tomme dage eller dage madplanen selv har fyldt
+  for (let n = 1; n <= LEFTOVER_DAYS; n++) if (ids.has(st.plan[day(n)]?.recipeId ?? '')) return
+  // Kun dagen efter, og kun en tom dag eller en dag madplanen selv har fyldt
   const free = (k: string) => {
     const m = st.plan[k]
     return !m || (!m.note && (!m.recipeId || m.auto))
   }
-  const target = [day(1), day(2)].find(free)
+  const target = [day(1)].find(free)
   if (!target) return
   // Vælg den, I bedst kan lide, som ikke har været på madplanen for nylig, og som er hurtig
   const recent = new Set([...Array(14)].map((_, i) => st.plan[day(-i)]?.recipeId).filter(Boolean))
@@ -48,7 +48,7 @@ export async function offerLeftoverFollowUp(dateKey: string, base: Recipe): Prom
     cookMinutes(u, all, () => true) / 30
   const pick = [...options].sort((a, b) => rank(a) - rank(b))[0]
   const d = fromKey(target)
-  const when = `${target === day(1) ? 'dagen efter' : 'to dage efter'}, ${dayName(d).toLowerCase()} ${shortDate(d)}`
+  const when = `dagen efter, ${dayName(d).toLowerCase()} ${shortDate(d)}`
   const ok = await askConfirm(`${base.title} giver rester. Skal de blive til ${pick.title.charAt(0).toLowerCase() + pick.title.slice(1)} ${when}?`, {
     ok: 'Ja tak',
     cancel: 'Nej tak',
