@@ -338,7 +338,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .detail-chips::-webkit-scrollbar { display: none; }
 .detail-chips > * { flex: none; }
 .detail-chips .chip { min-height: 34px; height: 34px; padding: 0 8px; font-size: 12.5px; gap: 4px; }
-.detail-chips > .cuisine-chip { flex: 0 1 auto; min-width: 0; }
+.detail-chips > .cuisine-chip, .detail-chips > .cuisine-btn { flex: 0 1 auto; min-width: 0; }
+.cuisine-btn .cuisine-chip { min-width: 0; max-width: 100%; }
 .detail-chips .cuisine-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .detail-actions { display: flex; gap: 10px; }
 .detail-actions .btn { flex: 1; }

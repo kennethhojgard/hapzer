@@ -29,6 +29,7 @@ import { CookMode } from '../components/CookMode'
 import { PortionInfoSheet } from '../components/PortionInfoSheet'
 import { TimeInfoSheet } from '../components/TimeInfoSheet'
 import { PriceInfoSheet } from '../components/PriceInfoSheet'
+import { OriginSheet } from '../components/OriginSheet'
 import { ShareRecipeSheet, recipeText } from '../components/ShareRecipeSheet'
 import { shortStory } from '../lib/summary'
 
@@ -54,6 +55,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
   const [sharing, setSharing] = useState(false)
   const [timeInfo, setTimeInfo] = useState(false)
   const [priceInfo, setPriceInfo] = useState(false)
+  const [originInfo, setOriginInfo] = useState(false)
   const me = useRater()
   const tm = useHasThermomix()
   const all = useRecipes()
@@ -114,10 +116,12 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
       </div>
       <div className="detail-meta detail-chips">
         {recipe.thermomix && tm && <ThermomixBadge large />}
-        <span className="chip cuisine-chip">
-          <CuisineIcon cuisine={recipe.cuisine} />
-          <span className="cuisine-name">{recipe.cuisine}</span>
-        </span>
+        <button className="chip-btn cuisine-btn" onClick={() => setOriginInfo(true)} aria-label={`Om retten og ${recipe.cuisine.toLowerCase()} mad`}>
+          <span className="chip cuisine-chip">
+            <CuisineIcon cuisine={recipe.cuisine} />
+            <span className="cuisine-name">{recipe.cuisine}</span>
+          </span>
+        </button>
         <button className="chip-btn" onClick={() => setTimeInfo(true)} aria-label="Se hvordan tiden er regnet ud">
           <TimeChip minutes={fresh} ahead={!!ahead} />
         </button>
@@ -201,6 +205,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
       <p className="hint">Tryk på en ingrediens for at se kalorier, vitaminer og mineraler.</p>
       {cooking && <CookMode recipe={recipe} factor={factor} portions={portionText} onClose={() => setCooking(false)} />}
       {priceInfo && <PriceInfoSheet recipe={recipe} onClose={() => setPriceInfo(false)} />}
+      {originInfo && <OriginSheet recipe={recipe} onClose={() => setOriginInfo(false)} />}
       {timeInfo && <TimeInfoSheet recipe={recipe} all={all} onClose={() => setTimeInfo(false)} />}
       {sharing && <ShareRecipeSheet recipe={recipe} text={recipeText(recipe, factor, portionText, story)} onClose={() => setSharing(false)} />}
       {portionInfo && <PortionInfoSheet recipe={recipe} onClose={() => setPortionInfo(false)} />}
