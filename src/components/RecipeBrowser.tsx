@@ -41,7 +41,7 @@ function matches(r: Recipe, f: Filters, month: number, all: Recipe[]) {
   // Flere typer = én af dem skal passe
   for (const g of THEME_GROUPS) {
     const picked = f.types.filter((t) => themeOf(t)?.group === g.id)
-    if (picked.length && !picked.some((t) => fitsTheme(r, t, cookMinutes(r, all)))) return false
+    if (picked.length && !picked.some((t) => fitsTheme(r, t, cookMinutes(r, all), all))) return false
   }
   if (f.equipment.length && !f.equipment.some((e) => recipeEquipment(r).includes(e))) return false
   if (f.season) {
