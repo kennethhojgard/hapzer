@@ -100,7 +100,7 @@ const wordsOf = (s: string) =>
  */
 const SYNONYMS: [string, string[]][] = [
   ['savojkål', ['savoykål']],
-  ['sojasauce', ['soja', 'soyasauce', 'shoyu']],
+  ['sojasauce', ['soja', 'soya', 'soyasauce', 'shoyu']],
   ['peanuts', ['jordnødder']],
   ['bouillon', ['fond']],
   ['hønsefond', ['hønsebouillon']],
