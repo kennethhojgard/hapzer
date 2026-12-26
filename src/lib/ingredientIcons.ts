@@ -39,8 +39,8 @@ const drawn: [string, string[]][] = [
   ['sobanudler', ['soba']],
   ['aegnudler', ['ægnudl']],
   ['orzo', ['orzo']],
-  ['makaroni', ['makaroni', 'macaroni']],
-  ['fusilli', ['fusilli']],
+  ['makaroni', ['makaroni', 'macaroni', 'pastarør']],
+  ['fusilli', ['fusilli', 'pastaskruer']],
   ['tagliatelle', ['tagliatelle']],
   ['rugmel', ['rugmel']],
   ['panko', ['panko']],
@@ -407,6 +407,7 @@ const drawn: [string, string[]][] = [
 
 // Ord der ligner, men ikke er ingrediensen (fx "ris" i "rismel" er fint, men ikke i "gris")
 const notIcon: Record<string, string[]> = {
+  sukker: ['sukkerært'],
   laks: ['laksa'],
   sej: ['torsk'],
   naan: ['ris eller'],

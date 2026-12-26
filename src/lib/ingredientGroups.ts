@@ -94,8 +94,36 @@ const wordsOf = (s: string) =>
   plain(s)
     .split(/[^a-z]+/)
     .filter((w) => w.length >= 2 && !FILLER.has(w))
+/**
+ * Kun forskellige navne for præcis samme vare (stavemåder, dansk/engelsk).
+ * Ægte varianter som piskefløde og madlavningsfløde får hver sit ikon (Kenneth 26/12)
+ */
+const SYNONYMS: [string, string[]][] = [
+  ['savojkål', ['savoykål']],
+  ['sojasauce', ['soja', 'soyasauce', 'shoyu']],
+  ['peanuts', ['jordnødder']],
+  ['bouillon', ['fond']],
+  ['hønsefond', ['hønsebouillon']],
+  ['fiskefond', ['fiskebouillon']],
+  ['oksefond', ['oksebouillon']],
+  ['muslinger', ['blåmuslinger']],
+  ['flanksteak', ['flankesteg']],
+  ['svinenakke', ['nakkesteg']],
+  ['bladselleri', ['selleristilk', 'selleristilke']],
+  ['salat', ['salathoved', 'salatblade']],
+  ['tun', ['tunsteak', 'tunbøffer']],
+  ['æbleeddike', ['æblecidereddike']],
+  ['prosciutto', ['parmaskinke']],
+  ['mælk', ['sødmælk']],
+  ['hvedemel', ['bagehvedemel']],
+]
+const canonOf = new Map(SYNONYMS.flatMap(([c, names]) => [[c, c] as const, ...names.map((n) => [n, c] as const)]))
+const canon = (s: string) => canonOf.get(s.toLowerCase().trim())
+
 /** Er det samme råvare? "rød peberfrugt" og "peberfrugter" ja, "entrecote" og "oksemørbrad" nej */
 export function sameThing(a: string, b: string): boolean {
+  const ca = canon(cleanLabel(a))
+  if (ca && ca === canon(cleanLabel(b))) return true
   const wa = wordsOf(plain(a))
   const wb = wordsOf(plain(b))
   return wa.some((x) => wb.some((y) => x.startsWith(y.slice(0, 6)) || y.startsWith(x.slice(0, 6))))
@@ -109,5 +137,5 @@ export function cleanLabel(name: string): string {
     .replace(/\s+eller\s.*$/, '')
     .replace(/^(\d+-\d+\s+)?((kviste?|stilke?|stængler|bundter|bundt|med top|ark|cm|tørret|frisk|friske|små|stor|store|lille|blade)\s+)+/, '')
     .trim()
-  return s || name
+  return canon(s) ?? (s || name)
 }

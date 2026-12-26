@@ -37,7 +37,7 @@ export const aisleOrder: Aisle[] = [
 // Særtilfælde der ellers ville ramme et forkert nøgleord (fx "peber" i peberfrugt)
 const overrides: [Aisle, string[]][] = [
   ['husholdning', ['tandpasta', 'tandbørste', 'shampoo', 'hårbalsam', 'sæbe', 'deodorant', 'bleer', 'vatpinde', 'barberblade']],
-  ['frugt-groent', ['peberfrugt', 'peberrod']],
+  ['frugt-groent', ['peberfrugt', 'peberrod', 'sukkerært', 'sneært']],
   ['kolonial', ['laksapasta', 'kikærter', 'flåede tomater', 'tomatpuré', 'hakkede tomater', 'soltørrede', 'ægnudler', 'kokosmælk', 'karrypasta', 'kidneybønner', 'sorte bønner', 'majs (dåse)']],
   ['krydderier', ['chiliflager', 'chilipulver', 'bouillon']],
 ]
