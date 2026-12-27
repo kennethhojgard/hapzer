@@ -674,16 +674,19 @@ export const markAway = (dateKey: string, title?: string, from: 'calendar' | 'ma
  * Fortryd "ude". En markering fra kalenderen huskes som fortrudt, så den ikke kommer igen,
  * og dagen får et nyt forslag.
  */
-export const clearAway = (dateKey: string) => {
-  const meal = state.plan[dateKey]
-  if (meal?.away?.from === 'calendar') {
+export const clearAway = (dateKey: string, meal?: PlannedMeal) => {
+  const cur = state.plan[dateKey]
+  if (cur?.away?.from === 'calendar') {
     const dismissed = new Set(state.settings.awayDismissed ?? [])
     dismissed.add(dateKey)
     const today = todayKey()
     updateSettings({ awayDismissed: [...dismissed].filter((k) => k >= today).sort() })
   }
-  setMeal(dateKey, null)
+  if (meal) return setMeal(dateKey, meal)
+  // Behold hvem der spiser med, og find en ret til dem
+  setMeal(dateKey, cur ? { servings: cur.servings, eaters: cur.eaters, guests: cur.guests, auto: true } : null)
   if (dateKey >= todayKey()) rerollDay(dateKey)
+  else setMeal(dateKey, null)
 }
 
 /**
