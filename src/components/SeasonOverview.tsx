@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { setRecipeList } from '../lib/recipeNav'
 import type { Recipe } from '../types'
 import { useRecipes, useSuitable } from '../store'
 import { isLeftoverDish } from '../lib/leftovers'
@@ -22,7 +23,7 @@ function HitList({ hits, onOpen }: { hits: Hit[]; onOpen: (id: string) => void }
     <div className="card-list">
       {hits.map((h) => (
         <div key={h.recipe.id} className="fridge-hit">
-          <RecipeCard recipe={h.recipe} onClick={() => onOpen(h.recipe.id)} />
+          <RecipeCard recipe={h.recipe} onClick={() => (setRecipeList(hits.map((x) => x.recipe.id)), onOpen(h.recipe.id))} />
           {h.inNow.length > 0 && (
             <p className="fridge-line ready">
               <Icon name="check" size={14} /> {cap(joinList(h.inNow))} i sæson
