@@ -22,11 +22,11 @@
 .chip.warn { border-color: var(--danger); color: var(--danger); background: transparent; }
 .chip.small.warn { background: #FDECEC; color: var(--danger); }
 
-.equip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
-.equip-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; min-width: 0; min-height: 72px; padding: 8px 4px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); font-weight: 600; font-size: 14px; }
+.equip-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.equip-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; min-width: 0; min-height: 0; padding: 6px 2px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); font-weight: 600; font-size: 14px; }
 .equip-btn.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
 .equip-btn .e { font-size: 18px; flex: none; }
-.equip-label { min-width: 0; line-height: 1.2; font-size: 13px; }
+.equip-label { min-width: 0; max-width: 100%; line-height: 1.15; font-size: clamp(10.5px, 3.1vw, 12px); hyphens: manual; overflow-wrap: normal; }
 
 .conflict-box { background: #FDECEC; color: #7A1E1E; border-radius: var(--radius-md); padding: 10px 12px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
 .allergen-line { font-size: 14px; color: var(--muted); }
@@ -115,9 +115,9 @@
 .day-chips .chip { justify-content: center; text-align: center; padding-left: 0; padding-right: 0; }
 .lunch-off { display: flex; flex-direction: column; gap: 8px; }
 .lunch-off .picker { align-items: stretch; }
-.equip-img { width: 44px; height: 44px; object-fit: contain; }
+.equip-img { width: 36px; height: 36px; object-fit: contain; }
 .equip-btn:not(.on) .equip-img { opacity: .55; filter: grayscale(.6); }
-.equip-label { font-size: 12px; hyphens: manual; }
+.equip-label { hyphens: manual; }
 
 .shelf-life { margin: 4px 0 18px; padding: 14px; border-radius: 16px; background: var(--primary-soft); }
 .shelf-life h3 { margin: 0 0 10px; font-size: 16px; }

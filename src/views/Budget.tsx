@@ -29,7 +29,6 @@ export function Budget() {
       ) : (
         <>
           <WeekBudget />
-          <ReceiptsPanel />
         </>
       )}
     </section>
@@ -70,7 +69,7 @@ function WeekBudget() {
       </div>
 
       <div className="field-row">
-        <span>Budget til aftensmad pr. uge</span>
+        <span>Budget pr. uge</span>
         <div className="stepper">
           <button onClick={() => setBudget(budget - 50)} aria-label="Mindre budget">
             −
@@ -98,9 +97,10 @@ function WeekBudget() {
         </div>
         {bar(spent, ' spent')}
         <span className="hint">
-          {receipts.length ? `Snit de sidste 4 uger: ${formatKr(avg)} pr. uge.` : 'Gem kvitteringer herunder, så ser I hvad I faktisk bruger.'}
+          {receipts.length ? `Snit de sidste 4 uger: ${formatKr(avg)} pr. uge.` : 'Gem kvitteringen efter indkøb, så ser I, hvad I faktisk bruger.'}
         </span>
       </div>
+      <ReceiptsPanel compact />
     </div>
   )
 }
