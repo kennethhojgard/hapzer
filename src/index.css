@@ -1012,3 +1012,6 @@ span.chip-equip-img { width: auto; height: auto; font-size: 16px; }
 .week-fresh small { font-size: 13px; color: var(--muted); font-weight: 400; }
 .week-apply { width: 100%; margin-top: 18px; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .week-reset { display: block; margin: 10px auto 0; }
+.theme-day-name small { display: block; font-size: 12px; color: var(--muted); }
+.theme-day.blocked { cursor: default; opacity: 0.6; border-style: dashed; }
+.theme-day.blocked .theme-day-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }

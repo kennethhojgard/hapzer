@@ -24,7 +24,7 @@ const healthLabels = ['Ligeglad', 'Lidt', 'Meget']
  * Felterne, der styrer madplanen. Bruges både af de faste indstillinger i Profil og af "Tilpas ugen",
  * der kun gælder én uge (week: med budget, uden de faste temadage-ord)
  */
-export function PrefsFields({ prefs, set, week }: { prefs: PlanPrefs; set: (patch: Partial<PlanPrefs>) => void; week?: boolean }) {
+export function PrefsFields({ prefs, set, week, dayNotes, blocked }: { prefs: PlanPrefs; set: (patch: Partial<PlanPrefs>) => void; week?: boolean; dayNotes?: Partial<Record<number, string>>; blocked?: Partial<Record<number, string>> }) {
   const [pickDay, setPickDay] = useState<number | null>(null)
   const themeDays = prefs.themeDays ?? {}
   const setTheme = (dow: number, id: ThemeId | undefined) => {
@@ -86,9 +86,20 @@ export function PrefsFields({ prefs, set, week }: { prefs: PlanPrefs; set: (patc
       <div className="theme-days">
         {DAYS.map(([dow, label]) => {
           const t = themeOf(themeDays[dow])
+          // En dag, hvor I spiser ude (eller har en note), kan ikke få et tema
+          if (blocked?.[dow])
+            return (
+              <div key={dow} className="theme-day blocked" aria-disabled="true">
+                <span className="theme-day-name">{label}</span>
+                <span className="theme-day-value">{blocked[dow]}</span>
+              </div>
+            )
           return (
             <button key={dow} className={`theme-day${t ? ' on' : ''}`} onClick={() => setPickDay(dow)}>
-              <span className="theme-day-name">{label}</span>
+              <span className="theme-day-name">
+                {label}
+                {dayNotes?.[dow] && <small>{dayNotes[dow]}</small>}
+              </span>
               <span className="theme-day-value">{t ? <><ThemeIcon id={t.id} className="theme-icon small" />{t.label}</> : 'Intet tema'}</span>
             </button>
           )
