@@ -1010,23 +1010,33 @@ span.chip-equip-img { width: auto; height: auto; font-size: 16px; }
 .theme-day.blocked .theme-day-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .stepper button:disabled { opacity: 0.3; cursor: default; }
 /* Madplanens indstillinger i kort (Kenneth 27/12: strammere design) */
-.prefs-section { margin-top: 16px; }
+.prefs-section { margin-top: 12px; }
 .prefs-section:first-child { margin-top: 4px; }
-.prefs-section-title { margin: 0 0 6px 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
-.prefs-section-hint { margin: -2px 0 6px 4px; }
-.prefs-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 0 14px; }
-.prefs-card > .field-row, .prefs-card > .theme-day { min-height: 52px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.prefs-section-title { margin: 0 0 4px 2px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.prefs-section-hint { margin: 0 0 6px 2px; font-size: 12px; }
+.prefs-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0 12px; }
+.prefs-card > .field-row, .prefs-card > .theme-day { min-height: 46px; padding: 4px 0; border-bottom: 1px solid var(--border); }
 .prefs-card > :last-child { border-bottom: 0; }
 .prefs-card .stepper button { width: 38px; height: 36px; }
 .prefs-card .stepper span { min-width: 64px; text-align: center; }
-.prefs-card > .theme-day { width: 100%; border-radius: 0; border-top: 0; border-left: 0; border-right: 0; background: none; padding: 8px 0; }
+.prefs-card > .theme-day { width: 100%; border-radius: 0; border-top: 0; border-left: 0; border-right: 0; background: none; padding: 6px 0; }
 .prefs-card > .theme-day.on { background: none; border-color: var(--border); }
 .prefs-card > .theme-day:last-child { border-bottom: 0; }
-.prefs-card .theme-day-value { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.prefs-card .theme-day-value { display: inline-flex; align-items: center; gap: 4px; min-width: 0; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .prefs-card .theme-day.on .theme-day-value { color: var(--primary); font-weight: 600; }
-.prefs-card > .segmented { margin: 10px 0; }
+.prefs-card > .segmented { margin: 8px 0; }
 .week-prefs-intro { margin: 0 0 4px; }
 .prefs-after { margin: 6px 0 0 4px; }
 .prefs-card .field-row > span:first-child { min-width: 0; overflow-wrap: normal; hyphens: none; }
 .panel .prefs-card { padding: 0 12px; }
 @media (max-width: 360px) { .prefs-card .stepper button { width: 32px; } .prefs-card .stepper span { min-width: 52px; } }
+/* Proteiner som 3 kolonner: ikon og navn over en lille stepper (Kenneth 27/12) */
+.protein-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 0; }
+.protein-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.protein-name { display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.protein-name .theme-icon.small { width: 24px; height: 24px; margin-right: 4px; vertical-align: 0; }
+.protein-cell .stepper { width: 100%; justify-content: space-between; }
+.protein-cell .stepper button { width: 30px; height: 32px; }
+.prefs-card .protein-cell .stepper span { min-width: 0; flex: 1; }
+.prefs-card .theme-day-name { font-size: 15px; }
+.prefs-card .theme-day-value .theme-icon.small { flex: none; margin-right: 2px; }

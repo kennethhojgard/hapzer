@@ -18,6 +18,13 @@ const DAYS: [number, string][] = [
   [0, 'Søndag'],
 ]
 
+/** Proteinerne i ugen: felt, navn og ikon (fra typerne) */
+const PROTEINS: ['fishDays' | 'veggieDays' | 'maxRedMeatDays', string, string][] = [
+  ['fishDays', 'Fisk', 'fisk'],
+  ['veggieDays', 'Vegetar', 'vegetar'],
+  ['maxRedMeatDays', 'Kød', 'okse'],
+]
+
 const healthLabels = ['Ligeglad', 'Lidt', 'Meget']
 
 /**
@@ -89,12 +96,30 @@ export function PrefsFields({
           </div>,
         )}
       {section(
-        'Proteiner',
-        <>
-          {stepper('Fiskedage', 'fishDays')}
-          {stepper('Vegetardage', 'veggieDays')}
-          {stepper('Højst rødt kød', 'maxRedMeatDays')}
-        </>,
+        'Hvordan skal ugen se ud?',
+        <div className="protein-grid">
+          {PROTEINS.map(([key, label, icon]) => {
+            const max = proteinMax(key)
+            return (
+              <div key={key} className="protein-cell">
+                <span className="protein-name">
+                  <ThemeIcon id={icon} className="theme-icon small" />
+                  {label}
+                </span>
+                <div className="stepper">
+                  <button onClick={() => set({ [key]: Math.max(0, prefs[key] - 1) })} aria-label={`Færre: ${label}`}>
+                    −
+                  </button>
+                  <span>{prefs[key]}</span>
+                  <button onClick={() => set({ [key]: Math.min(max, prefs[key] + 1) })} disabled={prefs[key] >= max} aria-label={`Flere: ${label}`}>
+                    +
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+        </div>,
+        'Antal dage. For rødt kød er tallet et loft.',
       )}
       {!week &&
         section(
