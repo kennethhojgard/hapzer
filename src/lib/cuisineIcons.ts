@@ -58,7 +58,22 @@ const flags: Record<string, string> = {
   "venezuelansk": "ve",
   "albansk": "al",
   "sydafrikansk": "za",
-  "srilankansk": "lk"
+  "srilankansk": "lk",
+  "senegalesisk": "sn",
+  "nigeriansk": "ng",
+  "ghanesisk": "gh",
+  "egyptisk": "eg",
+  "tunesisk": "tn",
+  "kenyansk": "ke",
+  "tanzaniansk": "tz",
+  "mozambikisk": "mz",
+  "somalisk": "so",
+  "pakistansk": "pk",
+  "nepalesisk": "np",
+  "burmesisk": "mm",
+  "cambodjansk": "kh",
+  "taiwanesisk": "tw",
+  "afghansk": "af"
 }
 
 /** Køkken (små bogstaver) → område */

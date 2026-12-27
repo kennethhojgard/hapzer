@@ -213,6 +213,10 @@ const base: Record<string, BasePrice> = {
   bønnespirer: { pak: 12 },
   majs: { pak: 8, stk: 6 },
   avocado: { stk: 8, w: 180 },
+  banan: { stk: 2.5, w: 120 },
+  plantain: { stk: 10, w: 250 },
+  okra: { kg: 80 },
+  habanero: { stk: 4, w: 15 },
   avokado: { stk: 8, w: 180 },
   jalapeñ: { stk: 2, pak: 15, w: 20 },
   jalapen: { stk: 2, pak: 15, w: 20 },
@@ -357,6 +361,7 @@ const base: Record<string, BasePrice> = {
   vinseddike: { pantry: 0.5 },
   hvidvin: { l: 60 },
   rødvin: { l: 60 },
+  sherry: { l: 110 },
   // Sammensatte ord, der ellers ikke blev fundet eller blev læst som noget andet
   'soltørrede tomater': { kg: 100, pak: 25 },
   'tørrede tomater': { kg: 100, pak: 25 },
