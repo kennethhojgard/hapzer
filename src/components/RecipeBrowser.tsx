@@ -13,18 +13,20 @@ import { RecipeCard } from './RecipeCard'
 import { Icon } from './Icon'
 import { Sheet } from './Sheet'
 import { timeColor } from './TimeChip'
+import { REGIONS, OTHER, regionOf } from '../lib/regions'
 
 type Quick = 'alle' | 'favoritter'
 type Season = 'nu' | 'saesonret'
 
 interface Filters {
+  regions: string[]
   cuisines: string[]
   maxTime: number | null
   types: ThemeId[]
   season: Season | null
   equipment: EquipmentId[]
 }
-const empty: Filters = { cuisines: [], maxTime: null, types: [], season: null, equipment: [] }
+const empty: Filters = { regions: [], cuisines: [], maxTime: null, types: [], season: null, equipment: [] }
 
 const quickLabels: Record<Quick, string> = { alle: 'Alle', favoritter: 'Favoritter' }
 const times = [20, 30, 45, 60, -60]
@@ -36,10 +38,16 @@ const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x
 const timeLabelOf = (t: number) => (t > 0 ? `Under ${t} min` : 'Over 1 time')
 
 const countActive = (f: Filters) =>
-  f.cuisines.length + f.types.length + (f.maxTime ? 1 : 0) + (f.season ? 1 : 0) + f.equipment.length
+  f.regions.length + f.cuisines.length + f.types.length + (f.maxTime ? 1 : 0) + (f.season ? 1 : 0) + f.equipment.length
 
 function matches(r: Recipe, f: Filters, month: number, all: Recipe[]) {
-  if (f.cuisines.length && !f.cuisines.includes(r.cuisine)) return false
+  // Område og land: et valgt land snævrer sit område ind, ellers tæller hele området
+  if (f.regions.length || f.cuisines.length) {
+    const reg = regionOf(r.cuisine)
+    const narrowed = f.cuisines.some((c) => regionOf(c).id === reg.id)
+    const ok = narrowed ? f.cuisines.includes(r.cuisine) : f.regions.includes(reg.id)
+    if (!ok) return false
+  }
   // Negativ = over, fx -60 er retter over 1 time
   if (f.maxTime && (f.maxTime > 0 ? cookMinutes(r, all) > f.maxTime : cookMinutes(r, all) <= -f.maxTime)) return false
   // Flere typer = én af dem skal passe
@@ -63,7 +71,7 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
   const ratings = useData((d) => d.settings.ratings)
   const [q, setQ] = useState('')
   const [quick, setQuick] = useState<Quick>('alle')
-  const [filters, setFilters] = useState<Filters>(() => (cuisine ? { ...empty, cuisines: [cuisine] } : empty))
+  const [filters, setFilters] = useState<Filters>(() => (cuisine ? { ...empty, regions: [regionOf(cuisine).id], cuisines: [cuisine] } : empty))
   const [open, setOpen] = useState(false)
   const month = new Date().getMonth() + 1
   // Retter husstanden ikke kan lave (udstyr) eller som nogen ikke tåler eller har fravalgt, skjules som standard
@@ -75,7 +83,22 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
     const used = new Set(recipes.flatMap(recipeEquipment))
     return EQUIPMENT.filter((e) => used.has(e.id))
   }, [recipes])
-  const cuisines = useMemo(() => [...new Set(recipes.map((r) => r.cuisine))].sort((a, b) => a.localeCompare(b, 'da')), [recipes])
+  // Områder med antal retter, og landene i hvert område (flest retter først)
+  const regions = useMemo(() => {
+    const count = new Map<string, number>()
+    for (const r of recipes) count.set(r.cuisine, (count.get(r.cuisine) ?? 0) + 1)
+    return [...REGIONS, OTHER]
+      .map((reg) => {
+        const cs = [...count.keys()].filter((c) => regionOf(c).id === reg.id).sort((a, b) => count.get(b)! - count.get(a)! || a.localeCompare(b, 'da'))
+        return { ...reg, list: cs, n: cs.reduce((t, c) => t + count.get(c)!, 0) }
+      })
+      .filter((reg) => reg.n > 0)
+  }, [recipes])
+  const toggleRegion = (id: string) => {
+    const on = filters.regions.includes(id)
+    // Slås et område fra, forsvinder dets lande også
+    setFilters({ ...filters, regions: toggle(filters.regions, id), cuisines: on ? filters.cuisines.filter((c) => regionOf(c).id !== id) : filters.cuisines })
+  }
   // Flere ord = alle skal matche (titel, køkken, mærker eller ingredienser)
   const words = q.toLowerCase().split(/[\s,]+/).filter(Boolean)
   const list = recipes
@@ -93,6 +116,9 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
 
   // De valgte filtre som små chips, man kan fjerne enkeltvis
   const active: { label: string; cuisine?: string; clear: () => void }[] = [
+    ...filters.regions
+      .filter((id) => !filters.cuisines.some((c) => regionOf(c).id === id))
+      .map((id) => ({ label: regions.find((x) => x.id === id)?.label ?? id, clear: () => toggleRegion(id) })),
     ...filters.cuisines.map((c) => ({ label: c, cuisine: c, clear: () => setFilters({ ...filters, cuisines: toggle(filters.cuisines, c) }) })),
     ...(filters.maxTime ? [{ label: timeLabelOf(filters.maxTime), clear: () => setFilters({ ...filters, maxTime: null }) }] : []),
     ...filters.types.map((t) => ({ label: themeOf(t)?.label ?? t, clear: () => setFilters({ ...filters, types: toggle(filters.types, t) }) })),
@@ -214,14 +240,29 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
             </div>
           </fieldset>
           <fieldset className="filter-group">
-            <legend>Køkken</legend>
+            <legend>Område</legend>
             <div className="chip-row">
-              {cuisines.map((c) => (
-                <button key={c} className={`chip${filters.cuisines.includes(c) ? ' on' : ''}`} onClick={() => setFilters({ ...filters, cuisines: toggle(filters.cuisines, c) })}>
-                  <CuisineLabel cuisine={c} />
+              {regions.map((reg) => (
+                <button key={reg.id} className={`chip region-chip${filters.regions.includes(reg.id) ? ' on' : ''}`} onClick={() => toggleRegion(reg.id)}>
+                  {reg.label}
+                  <span className="chip-count">{reg.n}</span>
                 </button>
               ))}
             </div>
+            {regions
+              .filter((reg) => filters.regions.includes(reg.id) && reg.list.length > 1)
+              .map((reg) => (
+                <div key={reg.id} className="region-sub">
+                  <p className="muted small">Vælg lande i {reg.label} (valgfrit)</p>
+                  <div className="chip-row">
+                    {reg.list.map((c) => (
+                      <button key={c} className={`chip small${filters.cuisines.includes(c) ? ' on' : ''}`} onClick={() => setFilters({ ...filters, cuisines: toggle(filters.cuisines, c) })}>
+                        <CuisineLabel cuisine={c} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
           </fieldset>
           <div className="sheet-footer">
             <button className="btn ghost" onClick={() => setFilters(empty)} disabled={!n}>
