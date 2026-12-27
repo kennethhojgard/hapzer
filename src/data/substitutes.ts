@@ -130,10 +130,20 @@ const SUBSTITUTES: [RegExp, string, Kind?][] = [
   [/tunsteak|tunbøffer/, 'laks'],
 ]
 
-/** Alternativ til en svær råvare, eller undefined. Linjer med "eller" har allerede et alternativ. */
-export function substituteFor(name: string): string | undefined {
+/** Alternativer der kun gælder i bestemte retter (fx tilbehør): [rettens titel, råvare, alternativ] */
+const DISH_ALTS: [RegExp, RegExp, string][] = [
+  [/^chili (con|sin) carne/i, /^ris$/, 'tortillachips (nachos)'],
+]
+
+/** Alternativ til en svær råvare, eller undefined. Linjer med "eller" har allerede et alternativ.
+ *  dish: rettens titel, så alternativer der kun passer til én ret (DISH_ALTS) også kommer med */
+export function substituteFor(name: string, dish?: string): string | undefined {
   const n = name.toLowerCase().trim()
   if (/\beller\b/.test(n)) return undefined
+  if (dish) {
+    const hit = DISH_ALTS.find(([d, re]) => d.test(dish) && re.test(n))
+    if (hit) return hit[2]
+  }
   return SUBSTITUTES.find(([re]) => re.test(n))?.[1]
 }
 
