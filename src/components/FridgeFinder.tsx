@@ -4,6 +4,7 @@ import { useData, useRecipes, useSuitable, pantryOf, addShoppingItem } from '../
 import { FreezerCard } from './FreezerCard'
 import { cap, guessAisle, inPantry, shopName } from '../lib/ingredients'
 import { IngredientIcon } from './IngredientIcon'
+import { groupOf } from '../lib/ingredientGroups'
 import { isLeftoverDish } from '../lib/leftovers'
 import { CUPBOARD_KEY, FRIDGE_KEY, freezerTerm, ingredientHas as has, loadCupboard, loadFridge } from '../lib/fridge'
 import { Icon } from './Icon'
@@ -87,7 +88,8 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
         <WordPanel
           emoji="🫙"
           title="I skabet"
-          hint="Ris, pasta, dåser og det tørre. Salt, olie og krydderier behøver I ikke skrive."
+          hint="Det tørre, dåser, krydderier og drikkevarer. Tryk på en vare, når den slipper op."
+          split
           placeholder="Fx ris, linser, kokosmælk"
           place="skab"
           quick={QUICK_CUPBOARD}
@@ -123,7 +125,16 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
   )
 }
 
-function WordPanel(props: { emoji: string; title: string; hint: string; placeholder: string; place: HomePlace; quick: string[]; items: string[]; save: (next: string[]) => void }) {
+/** Skabet deles op: det tørre og dåserne, krydderier og smagsgivere, drikkevarer */
+const SPICE_SUBS = ['smag', 'krydderier']
+const isSpice = (w: string) => guessAisle(w) === 'krydderier' || groupOf(w) === 'smag'
+const CUPBOARD_SECTIONS: { title: string; subs: (sub: string) => boolean; word: (w: string) => boolean }[] = [
+  { title: 'Tørvarer og dåser', subs: (x) => !SPICE_SUBS.includes(x) && x !== 'drikke', word: (w) => !isSpice(w) && guessAisle(w) !== 'drikke' },
+  { title: 'Krydderier og smag', subs: (x) => SPICE_SUBS.includes(x), word: isSpice },
+  { title: 'Drikkevarer', subs: (x) => x === 'drikke', word: (w) => guessAisle(w) === 'drikke' },
+]
+
+function WordPanel(props: { emoji: string; title: string; hint: string; placeholder: string; place: HomePlace; quick: string[]; items: string[]; save: (next: string[]) => void; split?: boolean }) {
   const { items, save } = props
   const listed = useListedStaples()
   const settings = useData((d) => d.settings)
@@ -147,6 +158,12 @@ function WordPanel(props: { emoji: string; title: string; hint: string; placehol
     if (words.length) save([...items, ...words])
     setText('')
   }
+  const chip = (w: string) => (
+    <button key={w} className="fridge-item" onClick={() => remove(w)} aria-label={`${w} er sluppet op`}>
+      <IngredientIcon name={w} size="small" />
+      <span>{cap(w)}</span>
+    </button>
+  )
   const suggestions = props.quick.filter((w) => !items.includes(w) && !stapleNames.includes(w)).slice(0, items.length ? 6 : 12)
 
   return (
@@ -168,17 +185,24 @@ function WordPanel(props: { emoji: string; title: string; hint: string; placehol
         </button>
       </form>
       {/* Én liste: det I selv har skrevet og jeres basisvarer. Tryk, når noget slipper op */}
-      <StapleStock
-        place={props.place}
-        skip={items}
-        onClear={() => save([])}
-        lead={items.map((w) => (
-          <button key={w} className="fridge-item" onClick={() => remove(w)} aria-label={`${w} er sluppet op`}>
-            <IngredientIcon name={w} size="small" />
-            <span>{cap(w)}</span>
-          </button>
-        ))}
-      />
+      {props.split ? (
+        CUPBOARD_SECTIONS.map((sec, i) => {
+          const words = items.filter(sec.word)
+          return (
+            <StapleStock
+              key={sec.title}
+              place={props.place}
+              skip={items}
+              subs={sec.subs}
+              heading={sec.title}
+              onClear={i === 0 ? () => save([]) : undefined}
+              lead={words.map(chip)}
+            />
+          )
+        })
+      ) : (
+        <StapleStock place={props.place} skip={items} onClear={() => save([])} lead={items.map(chip)} />
+      )}
       {suggestions.length > 0 && (
         <>
           <p className="fridge-sub">{items.length ? 'Har I også' : 'Hurtigt valg'}</p>

@@ -44,7 +44,7 @@ const overrides: [Aisle, string[]][] = [
 
 const keywords: [Aisle, string[]][] = [
   ...overrides,
-  ['krydderier', ['salt', 'peber', 'olie', 'eddike', 'karry', 'paprika', 'spidskommen', 'kanel', 'oregano', 'timian', 'bouillon', 'chiliflager', 'garam masala', 'gurkemeje', 'soja', 'fiskesauce', 'sriracha', 'laurbær']],
+  ['krydderier', ['salt', 'peber', 'muskat', 'olie', 'eddike', 'karry', 'paprika', 'spidskommen', 'kanel', 'oregano', 'timian', 'bouillon', 'chiliflager', 'garam masala', 'gurkemeje', 'soja', 'fiskesauce', 'sriracha', 'laurbær']],
   ['frost', ['frost', 'frosne', ' is ', 'ærter']],
   ['koed-fisk', ['rødspætte', 'hakket', 'kylling', 'oksekød', 'svinekød', 'svine', 'okse', 'lamme', 'kalveskank', 'kalvekød', 'inderlår', 'tyndsteg', 'entrecote', 'flanksteak', 'roastbeef', 'andebryst', 'andelår', ' sej', 'rogn', 'muslinger', 'bacon', 'pølse', 'laks', 'torsk', 'fisk', 'rejer', 'skinke', 'kalkun', 'lam', 'mørbrad', 'kotelet', 'tun', 'chorizo', 'flæsk', 'medister', 'hamburgerryg']],
   ['mejeri', ['mælk', 'fløde', 'smør', 'ost', 'yoghurt', 'skyr', 'æg', 'creme fraiche', 'cremefraiche', 'parmesan', 'mozzarella', 'feta', 'kokosmælk', 'mascarpone', 'ricotta']],
