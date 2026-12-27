@@ -252,7 +252,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
                     Inkl. {formatAmount(ex.amount, ex.unit)} ekstra til {dayName(fromKey(ex.key)).toLowerCase()}
                   </span>
                 )}
-                {!ing.leftover && substituteFor(ing.name) && <span className="leftover-note">Alternativ: {substituteFor(ing.name)}</span>}
+                {!ing.leftover && substituteFor(ing.name, recipe.title) && <span className="leftover-note">Alternativ: {substituteFor(ing.name, recipe.title)}</span>}
               </span>
               {bad.length ? <span className="warn">{bad.map(allergenLabel).join(', ')}</span> : <span className="info-dot">ⓘ</span>}
             </li>
