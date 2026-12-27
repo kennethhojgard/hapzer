@@ -334,10 +334,11 @@ textarea.input { resize: vertical; line-height: 1.45; }
 @keyframes slide { from { transform: translateY(40px); opacity: .6 } }
 /* Swipe mellem opskrifter: arket glider ind fra siden, baggrunden blinker ikke */
 .sheet-backdrop.instant { animation: none; }
-.sheet.enter-next { animation: sheet-next .24s var(--ease); }
-.sheet.enter-prev { animation: sheet-prev .24s var(--ease); }
-@keyframes sheet-next { from { transform: translateX(60px); opacity: 0 } }
-@keyframes sheet-prev { from { transform: translateX(-60px); opacity: 0 } }
+.sheet.swipeable { touch-action: pan-y; will-change: transform; }
+.sheet.enter-next { animation: sheet-next .28s cubic-bezier(.2, .8, .2, 1); }
+.sheet.enter-prev { animation: sheet-prev .28s cubic-bezier(.2, .8, .2, 1); }
+@keyframes sheet-next { from { transform: translateX(100%); opacity: .5 } }
+@keyframes sheet-prev { from { transform: translateX(-100%); opacity: .5 } }
 
 .detail-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .detail-chips { flex-wrap: nowrap; gap: 5px; overflow-x: auto; scrollbar-width: none; }
