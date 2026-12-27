@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { setRecipeList } from '../lib/recipeNav'
 import type { Ingredient, Recipe } from '../types'
 import { Sheet } from './Sheet'
 import { IngredientIcon } from './IngredientIcon'
@@ -353,7 +354,7 @@ function DishesTab({
       </p>
       <div className="card-list">
         {shown.map((r) => (
-          <RecipeCard key={r.id} recipe={r} onClick={() => onOpen?.(r.id)} />
+          <RecipeCard key={r.id} recipe={r} onClick={() => (setRecipeList(list.map((x) => x.id)), onOpen?.(r.id))} />
         ))}
       </div>
       {list.length > shown.length && (

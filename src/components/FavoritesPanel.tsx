@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { setRecipeList } from '../lib/recipeNav'
 import { useData, useRecipes } from '../store'
 import { averageRating, isFavorite } from '../lib/taste'
 import { isLeftoverDish } from '../lib/leftovers'
@@ -25,7 +26,7 @@ export function FavoritesPanel({ onOpenRecipe }: { onOpenRecipe: (id: string) =>
         <>
           <div className="card-list">
             {shown.map((r) => (
-              <RecipeCard key={r.id} recipe={r} onClick={() => onOpenRecipe(r.id)} />
+              <RecipeCard key={r.id} recipe={r} onClick={() => (setRecipeList(favs.map((x) => x.id)), onOpenRecipe(r.id))} />
             ))}
           </div>
           {favs.length > SHOW && (
