@@ -23,6 +23,7 @@ import { holidayOf, prefsOf, summarizeWeek } from '../lib/planner'
 import { holidayName } from '../lib/holidays'
 import { formatKr, perServingOn } from '../lib/prices'
 import { WeekStatsBoxes } from '../components/WeekStatsBoxes'
+import { FindHomeRecipesButton } from '../components/FridgeFinder'
 import { inSeasonNow, monthNamesLong } from '../lib/season'
 import { CookidooWeek } from '../components/CookidooWeek'
 import { addDays, dayName, isSameDay, shortDate, startOfWeek, toKey, weekDays, weekNumber } from '../lib/dates'
@@ -505,6 +506,7 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
             <BirthdayLine dateKey={key} />
             <BusyLine dateKey={key} />
             <AbsenceBadge dateKey={key} />
+            {outNote === 'Rester' && <FindHomeRecipesButton onOpenRecipe={(id) => onOpenRecipe(id, meal?.servings, key)} />}
             <div className="action-row">
               <button className="btn primary" onClick={() => onPick(key)}>
                 <Icon name="edit" size={18} /> Skift

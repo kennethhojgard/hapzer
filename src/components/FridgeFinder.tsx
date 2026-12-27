@@ -125,6 +125,37 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
   )
 }
 
+/**
+ * Samme knap som øverst i Derhjemme, til brug andre steder, fx på en Rester-dag i Kalender (Kenneth 27/12).
+ * Vises kun, når der står noget i køleskab, skab eller fryser.
+ */
+export function FindHomeRecipesButton({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const freezer = useData((d) => d.settings.freezer)
+  const stock = useStaplesAtHome()
+  const home = [...new Set([...loadFridge(), ...loadCupboard(), ...(freezer ?? []).map((it) => freezerTerm(it.line)).filter((x): x is string => !!x)])]
+  if (!home.length) return null
+  return (
+    <>
+      <button className="btn secondary full" onClick={() => setOpen(true)}>
+        <Icon name="sog" size={18} /> Find retter med det, I har
+      </button>
+      {open && (
+        <Sheet title="Retter med det, I har" onClose={() => setOpen(false)}>
+          <HomeRecipes
+            terms={home}
+            stock={stock}
+            onOpen={(id) => {
+              setOpen(false)
+              onOpenRecipe(id)
+            }}
+          />
+        </Sheet>
+      )}
+    </>
+  )
+}
+
 /** Skabet deles op: det tørre og dåserne, krydderier og smagsgivere, drikkevarer */
 const SPICE_SUBS = ['smag', 'krydderier']
 const isSpice = (w: string) => guessAisle(w) === 'krydderier' || groupOf(w) === 'smag'
