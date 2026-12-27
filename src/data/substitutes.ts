@@ -81,6 +81,7 @@ const SUBSTITUTES: [RegExp, string, Kind?][] = [
   [/sortøjede bønner/, 'kidneybønner', 'hard'],
   [/limeblade/, 'revet limeskal', 'asia'],
   [/boerewors/, 'grove grillpølser', 'hard'],
+  [/brøndkarse/, 'spinat eller rucola', 'hard'],
   [/burrata/, 'frisk mozzarella', 'hard'],
   [/harissa/, 'chilipasta eller sambal oelek med lidt spidskommen', 'hard'],
   [/pecorino/, 'parmesan', 'hard'],

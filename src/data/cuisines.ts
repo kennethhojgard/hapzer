@@ -123,4 +123,14 @@ export const CUISINES: Record<string, string> = {
     'Det taiwanesiske køkken er kinesisk med egne traditioner og et stort natmarkedskøkken. Soja, stjerneanis, risvin, sprøde skalotteløg og svinekød går igen, og lu rou fan og beef noodle soup er klassikere.',
   Afghansk:
     'Det afghanske køkken ligger mellem Persien, Indien og Centralasien. Ris (pulao), lam, yoghurt, kardemomme, rosiner og nødder er typiske, og dumplings som mantu og ashak er festmad.',
+  Australsk:
+    'Det australske køkken bygger på britisk arv med pies, lam og søndagssteg, blandet med italiensk, græsk og asiatisk indvandrermad. Grill (barbie), lam, oksekød, græskar og skaldyr er typiske.',
+  'New Zealandsk':
+    'Det newzealandske køkken blander maoriernes mad, som hāngī og boil-up med kumara (søde kartofler), med britisk tradition. Lam, skaldyr, græskar og kumara er grundlaget.',
+  Hawaiiansk:
+    'Det hawaiianske køkken blander polynesisk mad med japansk, kinesisk, filippinsk, portugisisk og amerikansk. Ris er til alt, og poke, loco moco og kalua-svin er klassikere.',
+  Fijiansk:
+    'Det fijianske køkken bruger kokos, rodfrugter som taro og søde kartofler, fisk og lime. Indiske indvandrere har gjort karry til hverdagsmad, og kokoda er nationalretten.',
+  Samoansk:
+    'Det samoanske køkken er polynesisk med kokos, taro, brødfrugt, fisk og svin bagt i jordovnen umu. Kinesisk inspireret sapasui og rå fisk i kokos (oka) hører til fester.',
 }

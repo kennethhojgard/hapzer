@@ -707,4 +707,12 @@ export const STORIES: Readonly<Record<string, string>> = {
   "amok-trey": "Fløjlsblød fisk dampet i kokos og citrongræs. Cambodjas nationalret.",
   "lu-rou-fan": "Mørt svinebryst braiseret i soja og stjerneanis over ris. Taiwans trøstemad.",
   "kabuli-pulao": "Krydret ris med mørt lam og søde gulerødder, rosiner og mandler. Afghanistans nationalret.",
+  "aussie-meat-pie": "Butterdejstærte fyldt med oksekød i mørk sovs, serveret med mos og ærter. Australiens nationalret.",
+  "chicken-parma": "Sprød paneret kylling med tomatsauce, skinke og smeltet ost. Hver australsk pubs klassiker.",
+  "aussie-lamb-roast": "Langtidsstegt lammekølle med hvidløg, ovngrøntsager og frisk myntesauce. Australsk søndagsmiddag.",
+  "hangi": "Kød og grøntsager dampbagt i lag, til alt er mørt og røget i smagen. Maorienes festmåltid.",
+  "boil-up": "Mørt svinekød kogt med kartofler, grønt og luftige dumplings. Maorienes hjemmemad.",
+  "loco-moco": "Ris med bøf, spejlæg og brun sovs. Hawaiis svar på trøstemad.",
+  "kokoda": "Rå fisk \"kogt\" i lime og vendt med kokosmælk og sprødt grønt. Fijis frisk sommerret.",
+  "sapasui": "Glasnudler stegt med kylling og soja. Samoas festmad, kinesisk inspireret.",
 }
