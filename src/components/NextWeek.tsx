@@ -93,7 +93,7 @@ export function NextWeekSheet({ onClose, onOpenRecipe }: { onClose: () => void; 
         </span>
         <span className="week-adjust-text">
           <strong>Tilpas ugen</strong>
-          <span>{own ? 'Ugen har sine egne indstillinger' : 'Budget, tid, proteiner og type'}</span>
+          <span>{own ? 'Ugen har sine egne indstillinger' : 'Budget, proteiner, type og sundhed'}</span>
         </span>
         <Icon name="chevronRight" size={18} />
       </button>
