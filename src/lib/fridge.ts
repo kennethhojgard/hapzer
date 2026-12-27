@@ -2,7 +2,9 @@ import type { FreezerItem, Recipe } from '../types'
 import { parseIngredientLine, shopName } from './ingredients'
 
 /** "gulerødder" finder også "gulerod" i en opskrift: sammenlign på ordets stamme */
-const stem = (w: string) => (w.length >= 5 ? w.replace(/(erne|ene|er|e|r)$/, '') : w)
+/** Uregelmæssige flertal: gulerod/gulerødder */
+const IRREGULAR: Record<string, string> = { gulerødder: 'gulerod', gulerødderne: 'gulerod', guleroden: 'gulerod' }
+const stem = (w: string) => IRREGULAR[w] ?? (w.length >= 5 ? w.replace(/(erne|ene|er|e|r)$/, '') : w)
 const split = (t: string) => t.toLowerCase().split(/[\s,()/-]+/).filter(Boolean)
 
 /** Alle ord i søgningen skal passe på starten af et ord, så "hakket oksekød" finder "oksekød, hakket", og "ris" ikke finder "frisk" */
