@@ -20,6 +20,7 @@ export const REGIONS: Region[] = [
   { id: 'oestasien', label: 'Østasien', cuisines: ['Japansk', 'Kinesisk', 'Koreansk', 'Taiwanesisk'] },
   { id: 'sydoestasien', label: 'Sydøstasien', cuisines: ['Thai', 'Thailandsk', 'Vietnamesisk', 'Indonesisk', 'Filippinsk', 'Malaysisk', 'Burmesisk', 'Cambodjansk'] },
   { id: 'nordamerika', label: 'Nordamerika', cuisines: ['Amerikansk', 'Tex-Mex'] },
+  { id: 'oceanien', label: 'Oceanien', cuisines: ['Australsk', 'New Zealandsk', 'Hawaiiansk', 'Fijiansk', 'Samoansk'] },
   { id: 'latinamerika', label: 'Latinamerika og Caribien', cuisines: ['Mexicansk', 'Peruviansk', 'Argentinsk', 'Brasiliansk', 'Cubansk', 'Jamaicansk', 'Chilensk', 'Colombiansk', 'Venezuelansk', 'Sydamerikansk', 'Latinamerikansk'] },
 ]
 

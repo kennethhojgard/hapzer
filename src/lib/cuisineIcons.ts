@@ -73,7 +73,12 @@ const flags: Record<string, string> = {
   "burmesisk": "mm",
   "cambodjansk": "kh",
   "taiwanesisk": "tw",
-  "afghansk": "af"
+  "afghansk": "af",
+  "australsk": "au",
+  "new zealandsk": "nz",
+  "hawaiiansk": "us-hi",
+  "fijiansk": "fj",
+  "samoansk": "ws"
 }
 
 /** Køkken (små bogstaver) → område */
