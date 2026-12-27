@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Sheet } from './Sheet'
+import { Icon } from './Icon'
 import { formatKr } from '../lib/prices'
 import { shortDate } from '../lib/dates'
 import {
@@ -62,7 +63,7 @@ export function WalletSettings() {
       <h3>Wallet-køb</h3>
       {enabled === null ? null : enabled ? (
         <p className="wallet-on">
-          <span className="wallet-dot" /> Køb med Google Wallet i dagligvarebutikker gemmes automatisk i Overblik.
+          <span className="wallet-badge" aria-hidden="true"><Icon name="budget" /></span> Køb med Google Wallet i dagligvarebutikker gemmes automatisk i Overblik.
         </p>
       ) : (
         <>
