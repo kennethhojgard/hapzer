@@ -3,7 +3,7 @@ import { Sheet } from './Sheet'
 import { Icon } from './Icon'
 import { PrefsFields } from './PlanPrefsPanel'
 import { prefsOf } from '../lib/planner'
-import { busyAmong, replanWeek, useData, weekPrefsOf } from '../store'
+import { busyAmong, replanWeek, useData, useRecipes, weekPrefsOf } from '../store'
 import { fromKey } from '../lib/dates'
 import type { MealPlan, PlanPrefs } from '../types'
 
@@ -20,6 +20,13 @@ export function WeekPrefsSheet({ keys, week, onClose, onDone }: { keys: string[]
   // Dage, hvor I spiser ude eller har en note, laves ikke om og kan ikke få et tema
   const blocked: Partial<Record<number, string>> = {}
   for (const k of keys) if (plan[k]?.away || plan[k]?.note) blocked[fromKey(k).getDay()] = plan[k].note || 'Ude at spise'
+  const recipes = useRecipes()
+  const dishes: Partial<Record<number, string>> = {}
+  for (const k of keys) {
+    const id = plan[k]?.recipeId
+    const r = id ? recipes.find((x) => x.id === id) : undefined
+    if (r && !blocked[fromKey(k).getDay()]) dishes[fromKey(k).getDay()] = r.title
+  }
   const busy = busyAmong(keys).map((k) => fromKey(k).getDay()).filter((d) => !blocked[d])
   const withBusy = (p: PlanPrefs): PlanPrefs => {
     const themeDays = { ...p.themeDays }
@@ -35,7 +42,7 @@ export function WeekPrefsSheet({ keys, week, onClose, onDone }: { keys: string[]
   return (
     <Sheet title={`Tilpas uge ${week}`} onClose={onClose}>
       <p className="hint week-prefs-intro">Gælder kun uge {week}. Dage ude og fødselsdage røres ikke.</p>
-      <PrefsFields prefs={prefs} set={(p) => setManual((m) => ({ ...m, ...p }))} week dayNotes={Object.fromEntries(busy.map((d) => [d, 'Travl aften i kalenderen']))} blocked={blocked} />
+      <PrefsFields prefs={prefs} set={(p) => setManual((m) => ({ ...m, ...p }))} week dayDishes={dishes} dayNotes={Object.fromEntries(busy.map((d) => [d, 'Travl aften i kalenderen']))} blocked={blocked} />
       <section className="prefs-section">
         <div className="prefs-card">
           <label className="field-row week-fresh">
