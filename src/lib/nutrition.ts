@@ -78,7 +78,10 @@ export const gramsOf = (ing: Ingredient, pieceWeight: number): number => {
   if (!u && /^ark\b/.test(n)) return a * 15
   if (!u && /^(kvist|kviste|blad|blade)\b|blade?\b/.test(n)) return a * 1
   if (!u && /^cm\b/.test(n)) return a * 5
+  if (!u && /^(stilk|stilke)\b/.test(n)) return a * 40
   if (u === 'bundt') return Math.min(pieceWeight, 100) * a
+  // Små dåser (ansjoser 50 g) vejer det, varen gør. Ellers en almindelig dåse eller glas
+  if ((u === 'dåse' || u === 'dåser') && pieceWeight < 100) return a * pieceWeight
   if (['dåse', 'dåser', 'glas'].includes(u)) return a * 250
   if (['pose', 'pakke', 'pk', 'bakke'].includes(u)) return a * Math.max(200, Math.min(pieceWeight, 400))
   return a * pieceWeight
