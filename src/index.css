@@ -577,7 +577,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .month-cell .recipe-img.xs { width: 32px; height: 32px; border-radius: 10px; font-size: 16px; }
 .month-note { font-size: 10px; font-weight: 600; color: var(--muted); line-height: 32px; }
 .month-empty { width: 6px; height: 6px; margin-top: 13px; border-radius: 50%; background: var(--line); }
-.overview { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+.overview { display: flex; flex-direction: column; gap: 12px; }
 .overview .calendar-bar { margin: 0; }
 
 /* ---------- Opskriftsbilleder ---------- */
