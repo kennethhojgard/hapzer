@@ -1069,3 +1069,4 @@ span.chip-equip-img { width: auto; height: auto; font-size: 16px; }
 .week-day.blocked { cursor: default; }
 .week-day.blocked .week-day-text strong { color: var(--muted); font-weight: 500; }
 .week-day.blocked .week-day-thumb { background: none; border: 1px dashed var(--border); }
+.week-day-date { text-transform: none; letter-spacing: 0; font-weight: 500; }
