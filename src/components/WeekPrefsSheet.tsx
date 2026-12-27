@@ -4,7 +4,7 @@ import { Icon } from './Icon'
 import { showAlert } from './Dialog'
 import { PrefsFields } from './PlanPrefsPanel'
 import { prefsOf } from '../lib/planner'
-import { busyAmong, optimizeWeek, replanWeek, useData, useRecipes, weekPrefsOf } from '../store'
+import { type WeekStats, busyAmong, optimizeWeek, replanWeek, useData, useRecipes, weekPrefsOf } from '../store'
 import { fromKey, shortDate } from '../lib/dates'
 import type { MealPlan, PlanPrefs, Recipe } from '../types'
 
@@ -12,7 +12,28 @@ import type { MealPlan, PlanPrefs, Recipe } from '../types'
  * "Tilpas ugen" (Kenneth 27/12): de samme valg som madplanens indstillinger i Profil, men kun for én uge.
  * Intet ændres, før man trykker "Lav ugen om"
  */
-export function WeekPrefsSheet({ keys, week, onClose, onDone }: { keys: string[]; week: number; onClose: () => void; onDone: (before: MealPlan, text: string) => void }) {
+type Props = { keys: string[]; week: number; onClose: () => void; onDone: (before: MealPlan, text: string, stats?: OptimizeStats) => void }
+export type OptimizeStats = { from: WeekStats; to: WeekStats; created: boolean }
+
+/**
+ * Arket bliver stående, når man swiper til en anden uge (Kenneth 27/12). Kun indholdet skiftes,
+ * og det glider ind fra den side, man swiper mod. Indholdet starter forfra for hver uge
+ */
+export function WeekPrefsSheet(props: Props) {
+  const monday = props.keys[0]
+  const [seen, setSeen] = useState({ monday, dir: '' })
+  if (seen.monday !== monday) setSeen({ monday, dir: monday > seen.monday ? 'next' : 'prev' })
+  const dir = seen.monday === monday ? seen.dir : ''
+  return (
+    <Sheet title={`Tilpas uge ${props.week}`} onClose={props.onClose}>
+      <div key={monday} className={`week-prefs-page ${dir}`}>
+        <WeekPrefsBody {...props} />
+      </div>
+    </Sheet>
+  )
+}
+
+function WeekPrefsBody({ keys, week, onDone }: Props) {
   const monday = keys[0]
   const base = prefsOf(useData((d) => d.settings.planPrefs))
   const hadOwn = !!Object.keys(useData((d) => d.settings.weekPrefs?.[monday]) ?? {}).length
@@ -40,22 +61,28 @@ export function WeekPrefsSheet({ keys, week, onClose, onDone }: { keys: string[]
   const prefs: PlanPrefs = { ...start, ...manual }
   const apply = () => onDone(replanWeek(keys, prefs, fresh), fresh ? 'Her er en helt ny uge' : 'Ugen er lavet om')
   // Tryllestaven (Kenneth 27/12): mest for pengene, flere sæsonvarer og rester. Kan fortrydes
+  // En uge uden retter: knappen laver madplanen i stedet (Kenneth 27/12)
+  const empty = !keys.some((k) => plan[k]?.recipeId)
   const magic = () => {
-    const res = optimizeWeek(keys)
-    if (res) onDone(res.before, res.text)
+    const res = optimizeWeek(keys, prefs)
+    if (res) onDone(res.before, res.text, res.stats)
     else void showAlert('Ugen er allerede godt skruet sammen. Retter, I selv har valgt, bliver altid stående.')
   }
   const isBase = JSON.stringify(prefs) === JSON.stringify(withBusy(base))
   return (
-    <Sheet title={`Tilpas uge ${week}`} onClose={onClose}>
+    <>
       <p className="hint week-prefs-intro">Gælder kun uge {week}. Dage ude og fødselsdage røres ikke.</p>
       <button className="week-magic" onClick={magic}>
         <span className="week-magic-icon" aria-hidden="true">
           <Icon name="wand" />
         </span>
         <span className="week-magic-text">
-          <strong>Optimér ugen</strong>
-          <small>Mest for pengene, flere sæsonvarer og brug af rester. Retter, I selv har valgt, bliver stående.</small>
+          <strong>{empty ? 'Opret madplan for ugen' : 'Optimér ugen'}</strong>
+          <small>
+            {empty
+              ? 'Efter jeres valg herunder, med mest for pengene, sæsonvarer og brug af rester.'
+              : 'Mest for pengene, flere sæsonvarer og brug af rester. Retter, I selv har valgt, bliver stående.'}
+          </small>
         </span>
         <Icon name="chevronRight" size={16} />
       </button>
@@ -85,6 +112,6 @@ export function WeekPrefsSheet({ keys, week, onClose, onDone }: { keys: string[]
           Start fra jeres faste indstillinger
         </button>
       )}
-    </Sheet>
+    </>
   )
 }
