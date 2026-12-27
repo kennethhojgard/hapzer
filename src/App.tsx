@@ -125,7 +125,7 @@ function MainApp() {
         {tab === 'opskrifter' && <Opskrifter onOpenRecipe={openRecipe} onNewRecipe={() => setEditing({})} />}
         {tab === 'indkob' && <Indkob onOpenRecipe={openRecipe} />}
         {tab === 'budget' && <Budget />}
-        {tab === 'profil' && <Profil />}
+        {tab === 'profil' && <Profil onOpenRecipe={openRecipe} />}
       </main>
 
       <BottomNav active={tab} onChange={go} badge={remaining} />

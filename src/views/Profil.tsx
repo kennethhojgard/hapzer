@@ -12,16 +12,17 @@ import { Sheet } from '../components/Sheet'
 import { useSync } from '../sync/sync'
 import { FriendsPanel, PeoplePanel } from '../components/PeoplePanel'
 import { EquipmentPanel } from '../components/EquipmentPanel'
+import { FavoritesPanel } from '../components/FavoritesPanel'
 
 
-export function Profil() {
+export function Profil({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
   const settings = useData((d) => d.settings)
   const recipeCount = useRecipes().filter((r) => !isLeftoverDish(r)).length
   const plannedCount = useData((d) => Object.keys(d.plan).length)
   const [member, setMember] = useState('')
   const [open, setOpen] = useState(false)
-  const [tab, setTab] = useState<'personer' | 'koekken' | 'madplan'>(
-    location.hash === '#profil/koekken' ? 'koekken' : location.hash === '#profil/madplan' ? 'madplan' : 'personer',
+  const [tab, setTab] = useState<'hjem' | 'koekken' | 'madplan'>(
+    location.hash === '#profil/koekken' ? 'koekken' : location.hash === '#profil/madplan' ? 'madplan' : 'hjem',
   )
   const shared = useSync().phase === 'ready'
   const fileRef = useRef<HTMLInputElement>(null)
@@ -59,8 +60,8 @@ export function Profil() {
       />
 
       <div className="segmented">
-        <button className={tab === 'personer' ? 'on' : ''} onClick={() => setTab('personer')}>
-          Personer
+        <button className={tab === 'hjem' ? 'on' : ''} onClick={() => setTab('hjem')}>
+          Hjem
         </button>
         <button className={tab === 'koekken' ? 'on' : ''} onClick={() => setTab('koekken')}>
           Mit køkken
@@ -70,9 +71,11 @@ export function Profil() {
         </button>
       </div>
 
-      {tab === 'personer' && (
+      {/* Fanen hedder Hjem og har Favoritretter som modul (Kenneth 27/12) */}
+      {tab === 'hjem' && (
         <>
           <PeoplePanel />
+          <FavoritesPanel onOpenRecipe={onOpenRecipe} />
           <FriendsPanel />
         </>
       )}
