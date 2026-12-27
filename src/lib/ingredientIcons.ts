@@ -10,6 +10,13 @@ import { proteinOf } from './planner'
 
 /** [slug, ord i ingrediensnavnet]. De mest specifikke først */
 const drawn: [string, string[]][] = [
+  // Runde 11 (Kenneth 27/12)
+  ['guanciale', ['guanciale']],
+  ['provolone', ['provolone']],
+  ['spaek', ['spæk']],
+  ['klaebris', ['klæbris', 'glutinøs ris', 'sticky rice']],
+  ['surkaal', ['surkål', 'sauerkraut']],
+  ['galanga', ['galanga']],
   ['entrecote', ['entrecote']],
   ['ribeye', ['ribeye', 'rib eye']],
   ['flanksteak', ['flanksteak', 'flankesteg', 'flank steak']],
@@ -462,6 +469,11 @@ const drawn: [string, string[]][] = [
   ['boller', ['boller', 'bolle ']],
   ['broed', ['brød', 'boller', 'baguette', 'pita', 'naan', 'flute', 'rasp', 'ciabatta', 'toast', 'focaccia']],
   ['vand-is', [' vand ', ' vand,', 'isterning', 'isvand', 'danskvand', 'mineralvand', 'koldt vand', 'kogende vand', 'lunkent vand']],
+  ['hot-sauce', ['hot sauce', 'tabasco']],
+  ['doenjang', ['doenjang']],
+  ['sake', [' sake ', ' sake,']],
+  ['vodka', ['vodka']],
+  ['andefedt', ['andefedt', 'gåsefedt']],
 ]
 
 // Ord der ligner, men ikke er ingrediensen (fx "ris" i "rismel" er fint, men ikke i "gris")
@@ -585,7 +597,7 @@ const match = (n: string, words: string[]) => words.some((w) => n.includes(w))
 
 const CONDIMENT = /eddike|sauce|karrypasta|misopasta|bønnepasta|mirin|pulver/
 
-const CONDIMENT_ICONS = ['sherryeddike', 'chilipulver', 'dashipulver', 'tandoori', 'femkrydderi', 'ras-el-hanout', 'tacokrydderi', 'italienske-krydderurter', 'bouquet-garni', 'bukkehornfroe', 'kakao', 'tomatsauce', 'chili-boennepasta', 'loegpulver', 'sambal-oelek', 'laksapasta', 'krydderpasta', 'kecap-manis', 'ingefaer-stoedt', 'riseddike', 'roedvinseddike', 'hvidvinseddike', 'aebleeddike', 'garam-masala', 'sumak', 'zaatar', 'sriracha', 'dijonsennep', 'tomatpure', 'asiatiske-saucer', 'fiskesauce', 'hoisin', 'worcestershire', 'chilisauce', 'karrypasta', 'soja', 'eddike', 'mayonnaise', 'remoulade', 'bearnaise', 'sennep', 'daasetomater', 'krydderier', 'ketchup', 'pesto', 'misopasta', 'mirin', 'pastasauce', 'brun-sovs', 'kaffe', 'balsamico', 'bagepulver', 'spidskommen', 'gurkemeje', 'kanel', 'karry', 'paprikapulver', 'cayennepeber', 'hvidloegspulver', 'chiliflager', 'muskat', 'allehaande', 'nelliker', 'kardemomme', 'korianderfroe', 'safran', 'vanilje', 'brun-farin', 'syltede-agurker']
+const CONDIMENT_ICONS = ['hot-sauce', 'doenjang', 'sherryeddike', 'chilipulver', 'dashipulver', 'tandoori', 'femkrydderi', 'ras-el-hanout', 'tacokrydderi', 'italienske-krydderurter', 'bouquet-garni', 'bukkehornfroe', 'kakao', 'tomatsauce', 'chili-boennepasta', 'loegpulver', 'sambal-oelek', 'laksapasta', 'krydderpasta', 'kecap-manis', 'ingefaer-stoedt', 'riseddike', 'roedvinseddike', 'hvidvinseddike', 'aebleeddike', 'garam-masala', 'sumak', 'zaatar', 'sriracha', 'dijonsennep', 'tomatpure', 'asiatiske-saucer', 'fiskesauce', 'hoisin', 'worcestershire', 'chilisauce', 'karrypasta', 'soja', 'eddike', 'mayonnaise', 'remoulade', 'bearnaise', 'sennep', 'daasetomater', 'krydderier', 'ketchup', 'pesto', 'misopasta', 'mirin', 'pastasauce', 'brun-sovs', 'kaffe', 'balsamico', 'bagepulver', 'spidskommen', 'gurkemeje', 'kanel', 'karry', 'paprikapulver', 'cayennepeber', 'hvidloegspulver', 'chiliflager', 'muskat', 'allehaande', 'nelliker', 'kardemomme', 'korianderfroe', 'safran', 'vanilje', 'brun-farin', 'syltede-agurker']
 
 /** Hele retter (fx "rester af butter chicken") får ikonet for rettens hovedråvare, når intet andet passer */
 const DISH_ICONS: [string, string[]][] = [
