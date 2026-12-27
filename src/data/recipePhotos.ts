@@ -23,6 +23,21 @@ export interface CommonsPhoto {
  * De går forud for Wikimedia-fotoene.
  */
 export const LOCAL_PHOTOS: readonly string[] = [
+  'hz-filippinsk-adobo',
+  'hz-v-fergese-med-spinat-burek-og-kylling',
+  'hz-fegatini-salvia',
+  'hz-fattoush-halloumi',
+  'hz-libanesisk-fattoush',
+  'hz-fasolada',
+  'hz-v-falafler-af-roede-linser-og-blomkaal-med-raita-c',
+  'hz-v-etiopisk-gryderet-med-oksekoed-linser-og-ris',
+  'hz-falafel',
+  'hz-v-entrecote-med-svampe-risotto',
+  'hz-entrecote-sauce-vierge',
+  'hz-enchiladas-verdes',
+  'hz-enchiladas-groent',
+  'hz-v-dhal-wraps-eller-quesadillas-med-ris-ost-kaal-og',
+  'hz-v-dhal-makhani-med-ris-yoghurt-og-sproed-kaal',
   'hz-dan-dan-nudler',
   'hz-dal',
   'hz-dakgalbi',
