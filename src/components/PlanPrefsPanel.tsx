@@ -96,8 +96,9 @@ export function PrefsFields({
           {stepper('Højst rødt kød', 'maxRedMeatDays')}
         </>,
       )}
-      {section(
-        'Tid',
+      {!week &&
+        section(
+          'Tid',
         <div className="field-row">
           <span>Hverdage</span>
           <div className="stepper">
@@ -125,7 +126,7 @@ export function PrefsFields({
           </div>
         </div>,
       )}
-      {section('Variation', stepper('Nye retter', 'newPerWeek'))}
+      {!week && section('Variation', stepper('Nye retter', 'newPerWeek'))}
       {section(
         week ? 'Type denne uge' : 'Fast type pr. dag',
         DAYS.map(([dow, label]) => {
