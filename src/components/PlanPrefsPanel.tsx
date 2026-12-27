@@ -4,9 +4,9 @@ import { prefsOf } from '../lib/planner'
 import type { PlanPrefs } from '../types'
 import { Icon } from './Icon'
 import { organicLabels } from '../lib/organic'
-import { THEMES, THEME_GROUPS, themeOf, type ThemeId } from '../lib/themes'
+import { THEMES, themeOf, type ThemeId } from '../lib/themes'
 import { Sheet } from './Sheet'
-import { Fragment, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 const DAYS: [number, string][] = [
   [1, 'Mandag'],
@@ -159,7 +159,7 @@ export function PrefsFields({
             </button>
           )
         }),
-        week ? undefined : 'Fx fisk om fredagen eller kødløs mandag.',
+        week ? undefined : 'Fx suppe om mandagen eller hyggemad om fredagen.',
       )}
       {pickDay != null && (
         <Sheet title={`Type om ${DAYS.find(([d]) => d === pickDay)![1].toLowerCase()}en`} onClose={() => setPickDay(null)}>
@@ -171,21 +171,17 @@ export function PrefsFields({
                 <small>Madplanen vælger frit</small>
               </span>
             </button>
-            {THEME_GROUPS.map((g) => (
-              <Fragment key={g.id}>
-                <h3 className="theme-group-title">{g.label}</h3>
-                {THEMES.filter((t) => t.group === g.id).map((t) => (
-                  <button key={t.id} className={`theme-option${themeDays[pickDay] === t.id ? ' on' : ''}`} onClick={() => setTheme(pickDay, t.id)}>
-                    <span className="theme-option-emoji">
-                      <ThemeIcon id={t.id} />
-                    </span>
-                    <span>
-                      <strong>{t.label}</strong>
-                      <small>{t.hint}</small>
-                    </span>
-                  </button>
-                ))}
-              </Fragment>
+            {/* Kun typer: proteinerne styres af Proteiner-afsnittet (Kenneth 27/12) */}
+            {THEMES.filter((t) => t.group === 'type').map((t) => (
+              <button key={t.id} className={`theme-option${themeDays[pickDay] === t.id ? ' on' : ''}`} onClick={() => setTheme(pickDay, t.id)}>
+                <span className="theme-option-emoji">
+                  <ThemeIcon id={t.id} />
+                </span>
+                <span>
+                  <strong>{t.label}</strong>
+                  <small>{t.hint}</small>
+                </span>
+              </button>
             ))}
           </div>
         </Sheet>
