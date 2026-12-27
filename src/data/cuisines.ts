@@ -93,4 +93,34 @@ export const CUISINES: Record<string, string> = {
     'Det sydafrikanske køkken blander afrikansk, hollandsk, britisk, indisk og malajisk mad. Braai (grill), bobotie og bredie (gryderet) er klassikere, og karry og chutney bruges meget.',
   Vestafrikansk:
     'Det vestafrikanske køkken bruger ris, yams, maniok, jordnødder, tomat, løg, chili og palmeolie. Jollof-ris og jordnøddegryder findes i mange lande, og hvert land mener, deres udgave er den rigtige.',
+  Senegalesisk:
+    'Det senegalesiske køkken er Vestafrikas mest kendte. Ris, fisk fra Atlanterhavet, løg, citron, tomat og chili går igen. Thiéboudienne og yassa er nationalretter, og man spiser fra et stort fælles fad.',
+  Nigeriansk:
+    'Det nigerianske køkken er stærkt og mættende: jollof-ris, gryderetter med palmeolie, yams og maniok, og grillet suya. Chili, jordnødder, løg og tomat er grundsmagene.',
+  Ghanesisk:
+    'Det ghanesiske køkken bruger plantains, bønner, maniok, jordnødder, tomat og palmeolie. Red red, jollof og jordnøddesuppe er hverdagsmad, og meget spises med hænderne.',
+  Egyptisk:
+    'Det egyptiske køkken er billigt og mættende: favabønner, linser, ris, pasta, tahin, hvidløg og spidskommen. Ful medames og koshari er nationalretter, og gadekøkkenet er stort.',
+  Tunesisk:
+    'Det tunesiske køkken er det stærkeste i Nordafrika takket være harissa. Kikærter, couscous, tomat, peberfrugt, kapers, oliven og olivenolie går igen, og æg bages gerne direkte i saucen.',
+  Kenyansk:
+    'Det kenyanske køkken er enkelt: ugali (fast majsgrød), sukuma wiki (grønkål) og grillet kød, nyama choma. Langs kysten bruges kokos og krydderier fra handlen med Indien og Arabien.',
+  Tanzaniansk:
+    'Det tanzanianske køkken, især fra Zanzibar, er krydret med nelliker, kanel, kardemomme og kokos. Pilau, fiskekarry og ugali er hverdag, påvirket af Indien, Oman og swahilikysten.',
+  Mozambikisk:
+    'Det mozambikiske køkken blander afrikansk og portugisisk mad. Kokos, rejer, piri-piri-chili, lime og hvidløg er typiske, og kylling og skaldyr grilles over trækul.',
+  Somalisk:
+    'Det somaliske køkken ligger ved handelsruterne over Det Indiske Ocean og bruger krydderiblandingen xawaash med spidskommen, kardemomme og kanel. Ris, ged, lam og okse er almindeligt, og italiensk pasta kom med kolonitiden.',
+  Pakistansk:
+    'Det pakistanske køkken er kødrigt og kraftigt: karahi, biryani, nihari og grillet kebab. Ingefær, hvidløg, grøn chili, garam masala og yoghurt går igen, og naan bages i tandoor.',
+  Nepalesisk:
+    'Det nepalesiske køkken bygger på dal bhat, linsesuppe med ris, spist to gange dagligt med grøntsagskarry og achar. Momo-dumplings er populære, og påvirkningen kommer fra både Indien og Tibet.',
+  Burmesisk:
+    'Det burmesiske køkken ligger mellem Indien, Kina og Thailand. Karry, fiskesauce, rejepasta, kikærtemel, gurkemeje og friske salater er typiske, og mohinga og khao swè er morgenmad.',
+  Cambodjansk:
+    'Det cambodjanske (khmer) køkken bruger krydderipastaen kroeung med citrongræs, galanga og gurkemeje. Fisk fra Mekong og søen Tonlé Sap, kokos, ris og fermenteret fiskepasta er grundlaget.',
+  Taiwanesisk:
+    'Det taiwanesiske køkken er kinesisk med egne traditioner og et stort natmarkedskøkken. Soja, stjerneanis, risvin, sprøde skalotteløg og svinekød går igen, og lu rou fan og beef noodle soup er klassikere.',
+  Afghansk:
+    'Det afghanske køkken ligger mellem Persien, Indien og Centralasien. Ris (pulao), lam, yoghurt, kardemomme, rosiner og nødder er typiske, og dumplings som mantu og ashak er festmad.',
 }
