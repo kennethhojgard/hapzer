@@ -740,4 +740,11 @@ export const STORIES: Readonly<Record<string, string>> = {
   "mansaf": "Lam kogt i syrlig yoghurtsauce på ris med ristede nødder. Jordans nationalret.",
   "kibbeh-bil-sanieh": "Bulgur og lam bagt i lag med krydret fyld af pinjekerner. Aleppos søndagsmad.",
   "tepsi-baytinijan": "Stegt aubergine, kødboller og kartofler bagt i tomat. Bagdads fredagsmiddag.",
+  "borsjtj-ukrainsk": "Dyb rød suppe med oksekød, kål og rødbeder, med hvidløgsboller og creme fraiche. Ukraines nationalret.",
+  "varenyky": "Bløde halvmåner fyldt med kartoffelmos, toppet med sprøde løg og creme fraiche. Ukrainsk familiemad.",
+  "cepelinai": "Store kartoffelboller formet som zeppelinere, fyldt med kød og toppet med flæsk og creme fraiche.",
+  "saltibarsciai": "Knaldpink kold suppe af rødbeder og kærnemælk med varme kartofler ved siden af. Litauens sommerret.",
+  "skabu-kapostu-zupa": "Syrlig surkålssuppe med mørt svinebryst og byg. Lettisk vintermad med rugbrød.",
+  "mulgipuder": "Kartofler og byg moset sammen og toppet med sprødt flæsk og løg. Estisk bondemad.",
+  "mandi": "Hawaij-krydret kylling på ris, der fanger alt stegesaften, med stærk grøn zhug. Yemens festmad.",
 }
