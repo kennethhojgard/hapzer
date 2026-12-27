@@ -121,24 +121,39 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
     }
   }
 
+  // Autentisk navn stort, den danske forklaring i parentesen mindre under
+  const m = recipe.title.match(/^(.+?) \((.+)\)$/)
+  const heroTitle = m ? { main: m[1], sub: m[2] } : { main: recipe.title, sub: '' }
+
   return (
-    <Sheet title={recipe.title} onClose={onClose}>
+    <Sheet title={recipe.title} onClose={onClose} bare>
       <div className="detail-hero">
         <div className="hero-wrap">
           <RecipeImage recipe={recipe} size="hero" />
-          <button className="hero-share" aria-label="Del opskriften" onClick={() => setSharing(true)}>
-            <Icon name="share" size={22} />
-          </button>
-          {!shared && (
-            <button
-              className={`hero-heart${loved ? ' on' : ''}`}
-              aria-pressed={loved}
-              aria-label={loved ? 'Fjern fra favoritter' : 'Gør til favorit'}
-              onClick={() => setLoved(recipe.id, me, !loved)}
-            >
-              <Icon name="heart" size={24} filled={loved} />
+          <div className="hero-shade" />
+          <div className="hero-handle" />
+          <div className="hero-actions">
+            <button className="hero-btn" aria-label="Del opskriften" onClick={() => setSharing(true)}>
+              <Icon name="share" size={22} />
             </button>
-          )}
+            {!shared && (
+              <button
+                className={`hero-btn hero-heart${loved ? ' on' : ''}`}
+                aria-pressed={loved}
+                aria-label={loved ? 'Fjern fra favoritter' : 'Gør til favorit'}
+                onClick={() => setLoved(recipe.id, me, !loved)}
+              >
+                <Icon name="heart" size={24} filled={loved} />
+              </button>
+            )}
+          </div>
+          <button className="hero-btn hero-close" aria-label="Luk" onClick={onClose}>
+            <Icon name="close" size={22} />
+          </button>
+          <h2 className="hero-title">
+            {heroTitle.main}
+            {heroTitle.sub && <span className="hero-sub">{heroTitle.sub}</span>}
+          </h2>
         </div>
         <PhotoCredit recipe={recipe} />
       </div>
