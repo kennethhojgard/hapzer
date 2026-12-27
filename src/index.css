@@ -554,7 +554,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .day-hero-img .recipe-img.hero { border-radius: 0; aspect-ratio: auto; height: clamp(96px, 20vh, 220px); }
 .day-hero-img .recipe-img.hero .recipe-img-emoji { font-size: clamp(40px, 9vh, 72px); }
 .day-hero-img .recipe-img.hero img.recipe-img-icon { width: auto; height: 80%; }
-.out-banner img { display: block; width: 100%; height: clamp(96px, 20vh, 220px); object-fit: cover; }
+.out-banner img { display: block; width: 100%; height: clamp(120px, 24vh, 240px); object-fit: cover; object-position: center 62%; }
 .day-hero-tag { position: absolute; left: 12px; top: 12px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--surface); color: var(--heading); box-shadow: var(--elev-1); }
 .day-hero-body { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
 /* Kortets dele står med samme afstand (gap), uden egne marginer oveni */
@@ -1100,3 +1100,17 @@ span.chip-equip-img { width: auto; height: auto; font-size: 16px; }
 .opt-stat small.good { color: var(--primary); }
 .opt-stat small.bad { color: var(--danger, #b3261e); }
 .opt-result > .text-btn { margin-top: 8px; }
+
+/* Hurtige valg i "Hvad skal I spise": ikon over tekst, fire på række */
+.note-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.note-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0;
+  padding: 8px 4px 6px; border-radius: 14px; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--text);
+  font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.15; text-align: center; cursor: pointer;
+}
+.note-tile img { width: 44px; height: 44px; object-fit: contain; }
+.note-tile span { overflow-wrap: normal; word-break: keep-all; hyphens: none; }
+.note-tile.on { border-color: var(--primary); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--primary); }
+.wp-day.blocked .wp-day-thumb.note { border: 0; background: var(--surface-2); }
+.wp-day-thumb.note img { width: 38px; height: 38px; object-fit: contain; }
