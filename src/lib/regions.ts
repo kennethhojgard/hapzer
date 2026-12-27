@@ -10,8 +10,9 @@ export const REGIONS: Region[] = [
   { id: 'norden', label: 'Norden', cuisines: ['Dansk', 'Nordisk', 'Svensk', 'Norsk', 'Finsk', 'Islandsk', 'Skandinavisk'] },
   { id: 'vesteuropa', label: 'Vesteuropa', cuisines: ['Fransk', 'Britisk', 'Engelsk', 'Irsk', 'Tysk', 'Østrigsk', 'Hollandsk', 'Belgisk', 'Schweizisk'] },
   { id: 'sydeuropa', label: 'Sydeuropa', cuisines: ['Italiensk', 'Spansk', 'Portugisisk', 'Græsk'] },
-  { id: 'oesteuropa', label: 'Østeuropa og Balkan', cuisines: ['Polsk', 'Russisk', 'Ungarsk', 'Ukrainsk', 'Tjekkisk', 'Østeuropæisk', 'Østeuropa', 'Balkan', 'Albansk', 'Georgisk'] },
-  { id: 'mellemoesten', label: 'Mellemøsten', cuisines: ['Tyrkisk', 'Libanesisk', 'Persisk', 'Iransk', 'Mellemøstlig', 'Mellemøstligt', 'Arabisk', 'Levantinsk'] },
+  { id: 'oesteuropa', label: 'Østeuropa og Balkan', cuisines: ['Polsk', 'Russisk', 'Ungarsk', 'Ukrainsk', 'Tjekkisk', 'Østeuropæisk', 'Østeuropa', 'Balkan', 'Albansk'] },
+  { id: 'kaukasus', label: 'Kaukasus og Centralasien', cuisines: ['Georgisk', 'Armensk', 'Aserbajdsjansk', 'Usbekisk'] },
+  { id: 'mellemoesten', label: 'Mellemøsten', cuisines: ['Tyrkisk', 'Libanesisk', 'Persisk', 'Iransk', 'Mellemøstlig', 'Mellemøstligt', 'Arabisk', 'Levantinsk', 'Israelsk', 'Palæstinensisk', 'Jordansk', 'Syrisk', 'Irakisk'] },
   { id: 'nordafrika', label: 'Nordafrika', cuisines: ['Marokkansk', 'Egyptisk', 'Tunesisk', 'Nordafrikansk'] },
   { id: 'vestafrika', label: 'Vestafrika', cuisines: ['Vestafrikansk', 'Senegalesisk', 'Nigeriansk', 'Ghanesisk'] },
   { id: 'oestafrika', label: 'Østafrika', cuisines: ['Etiopisk', 'Kenyansk', 'Tanzaniansk', 'Somalisk'] },
@@ -21,7 +22,7 @@ export const REGIONS: Region[] = [
   { id: 'sydoestasien', label: 'Sydøstasien', cuisines: ['Thai', 'Thailandsk', 'Vietnamesisk', 'Indonesisk', 'Filippinsk', 'Malaysisk', 'Burmesisk', 'Cambodjansk'] },
   { id: 'nordamerika', label: 'Nordamerika', cuisines: ['Amerikansk', 'Tex-Mex'] },
   { id: 'oceanien', label: 'Oceanien', cuisines: ['Australsk', 'New Zealandsk', 'Hawaiiansk', 'Fijiansk', 'Samoansk'] },
-  { id: 'latinamerika', label: 'Latinamerika og Caribien', cuisines: ['Mexicansk', 'Peruviansk', 'Argentinsk', 'Brasiliansk', 'Cubansk', 'Jamaicansk', 'Chilensk', 'Colombiansk', 'Venezuelansk', 'Sydamerikansk', 'Latinamerikansk'] },
+  { id: 'latinamerika', label: 'Latinamerika og Caribien', cuisines: ['Mexicansk', 'Peruviansk', 'Argentinsk', 'Brasiliansk', 'Cubansk', 'Jamaicansk', 'Chilensk', 'Colombiansk', 'Venezuelansk', 'Ecuadoriansk', 'Guatemalansk', 'Puertoricansk', 'Dominikansk', 'Haitisk', 'Trinidadisk', 'Sydamerikansk', 'Latinamerikansk'] },
 ]
 
 const byCuisine = new Map(REGIONS.flatMap((r) => r.cuisines.map((c) => [c.toLowerCase(), r] as const)))
