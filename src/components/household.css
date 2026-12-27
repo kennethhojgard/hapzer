@@ -220,3 +220,6 @@
 .leftover-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--surface); font: inherit; font-size: 14px; font-weight: 600; color: var(--text); text-align: left; cursor: pointer; }
 .leftover-link span { min-width: 0; }
 .leftover-link svg { flex: none; color: var(--muted); }
+/* Ikoner på allergi- og fravalgsknapper */
+.person-card .chip .ing-icon.small { width: 26px; height: 26px; margin-left: -6px; background: none; }
+.person-card .chip .ing-icon img { width: 100%; height: 100%; object-fit: contain; }

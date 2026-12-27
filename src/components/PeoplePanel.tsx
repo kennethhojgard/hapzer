@@ -13,6 +13,7 @@ import { uid } from '../lib/id'
 import { RELATIONS, relationLabel } from '../lib/relations'
 import { Sheet } from './Sheet'
 import { Icon } from './Icon'
+import { IngredientIcon } from './IngredientIcon'
 import { canShareFriends, pushFriend, shareFriend, unshareFriend } from '../sync/friends'
 import { useSync } from '../sync/sync'
 import './household.css'
@@ -231,6 +232,7 @@ export function PersonFields({ p, set, isNew, relation, friend }: { p: Person; s
               title={a.hint}
               onClick={() => set({ allergens: toggle<Allergen>(p.allergens, a.id) })}
             >
+              {a.icon && <IngredientIcon name={a.icon} size="small" />}
               {a.label}
             </button>
           ))}
@@ -246,6 +248,7 @@ export function PersonFields({ p, set, isNew, relation, friend }: { p: Person; s
             <div className="chip-row">
               {g.items.map((d) => (
                 <button key={d.id} className={`chip${p.dislikes?.includes(d.id) ? ' on' : ''}`} onClick={() => set({ dislikes: toggle(p.dislikes, d.id) })}>
+                  {d.icon && <IngredientIcon name={d.icon} size="small" />}
                   {d.label}
                 </button>
               ))}
