@@ -1,7 +1,7 @@
 // Android-appen (Capacitor) læser Google Wallet-notifikationer og lægger betalingerne i kø.
 // Her hentes køen: køb i dagligvarebutikker gemmes automatisk som et beløb i Budget,
 // andre køb venter, til I selv vælger, om de var madindkøb.
-import { Capacitor, registerPlugin } from '@capacitor/core'
+import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle, SystemBarType } from '@capacitor/core'
 import { saveReceipt } from '../store'
 import { toKey } from './dates'
 
@@ -120,6 +120,8 @@ let started = false
 export function startWalletSync() {
   if (started || !isNativeApp()) return
   started = true
+  // Lyse ikoner (ur, batteri) på den mørkegrønne stribe øverst
+  void SystemBars.setStyle({ style: SystemBarsStyle.Dark, bar: SystemBarType.StatusBar }).catch(() => {})
   const run = () => void syncWalletPayments().catch(() => {})
   run()
   document.addEventListener('visibilitychange', () => {
