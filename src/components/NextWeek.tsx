@@ -101,7 +101,6 @@ export function NextWeekSheet({ onClose, onOpenRecipe }: { onClose: () => void; 
         <WeekPrefsSheet
           keys={w.keys}
           week={weekNumber(w.monday)}
-          cost={w.total}
           onClose={() => setAdjusting(false)}
           onDone={(before, text) => {
             setUndo({ before, text, from: w.total })
