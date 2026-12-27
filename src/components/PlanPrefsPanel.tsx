@@ -152,44 +152,52 @@ export function PrefsFields({
           if (week) {
             const dish = dayDishes?.[dow]
             const note = blocked?.[dow]
+            const type = (
+              <span className={`wp-day-type${t ? ' on' : ''}`}>
+                {t ? (
+                  <>
+                    <ThemeIcon id={t.id} className="theme-icon small" />
+                    <span>{t.label}</span>
+                  </>
+                ) : (
+                  'Vælg type'
+                )}
+              </span>
+            )
             const body = (
               <>
                 {dish && !note ? (
                   <RecipeImage recipe={dish} size="xs" />
                 ) : (
-                  <span className="week-day-thumb" aria-hidden="true">
+                  <span className="wp-day-thumb" aria-hidden="true">
                     {label.slice(0, 3)}
                   </span>
                 )}
-                <span className="week-day-text">
+                <span className="wp-day-text">
                   <small>
                     {label}
-                    {dayDates?.[dow] && <span className="week-day-date"> {dayDates[dow]}</span>}
-                    {dayNotes?.[dow] && !note ? ` · ${dayNotes[dow]}` : ''}
+                    {dayDates?.[dow] && <span className="wp-day-date"> {dayDates[dow]}</span>}
                   </small>
                   <strong>{note ?? dish?.title ?? 'Ingen ret endnu'}</strong>
+                  {/* Typen og en evt. travl aften står under retten, så titlen har hele bredden (Kenneth 27/12) */}
+                  {!note && (
+                    <span className="wp-day-meta">
+                      {type}
+                      {dayNotes?.[dow] && <span className="wp-day-note">{dayNotes[dow]}</span>}
+                    </span>
+                  )}
                 </span>
               </>
             )
             if (note)
               return (
-                <div key={dow} className="week-day blocked" aria-disabled="true">
+                <div key={dow} className="wp-day blocked" aria-disabled="true">
                   {body}
                 </div>
               )
             return (
-              <button key={dow} className="week-day" onClick={() => setPickDay(dow)} aria-label={`${label}: vælg type`}>
+              <button key={dow} className="wp-day" onClick={() => setPickDay(dow)} aria-label={`${label}: vælg type`}>
                 {body}
-                <span className={`week-day-type${t ? ' on' : ''}`}>
-                  {t ? (
-                    <>
-                      <ThemeIcon id={t.id} className="theme-icon small" />
-                      {t.label}
-                    </>
-                  ) : (
-                    'Type'
-                  )}
-                </span>
                 <Icon name="chevronRight" size={16} />
               </button>
             )
