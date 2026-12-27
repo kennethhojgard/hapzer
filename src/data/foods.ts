@@ -37,7 +37,7 @@ const rows: Row[] = [
   ['Rosenkål', ['rosenkål'], 400, 53, 4.5, 0.52, 5.5, 4.1, 119, 0, 0, 130, 0.9, 22, 41],  // Rosenkål, uspec., rå
   ['Rødkål', ['rødkål'], 1000, 32, 1.5, 0.2, 4.9, 2, 60, 0, 0, 46, 0.45, 44, 44],  // Rødkål, rå
   ['Grønkål', ['grønkål'], 300, 60, 4.7, 1.1, 4.7, 6.2, 169, 0, 0, 60, 2, 219, 23],  // Grønkål, rå
-  ['Hvidkål og spidskål', ['hvidkål', 'spidskål', 'kål'], 800, 32, 1.2, 0.2, 5.1, 2.3, 46, 0, 0, 77, 0.3, 51, 26],  // Hvidkål, rå
+  ['Hvidkål og spidskål', ['hvidkål', 'spidskål', 'kinakål', 'kål'], 800, 32, 1.2, 0.2, 5.1, 2.3, 46, 0, 0, 77, 0.3, 51, 26],  // Hvidkål, rå
   ['Squash', ['squash', 'courgette'], 300, 16.6, 1.6, 0.2, 1.5, 1.2, 17, 0, 0, 48, 0.61, 29, 614],  // Squash, alle typer, rå
   ['Aubergine', ['aubergine'], 300, 17.3, 0.88, 0, 2.3, 2.2, 1.3, 0, 0, 6.1, 0.17, 10.5, 69],  // Aubergine, rå
   ['Champignon', ['champignon', 'svampe'], 250, 23, 2.3, 0.12, 2.7, 0.8, 0, 0, 0, 23, 0.15, 3.1, 961],  // Champignon, rå
@@ -78,7 +78,7 @@ const rows: Row[] = [
   ['Tofu', ['tofu'], 400, 126, 13.3, 7.5, 0, 2.5, 0, 0, 0, 8.2, 1.9, 195, 272],  // Tofu, sojabønneost
   // ---------- Korn og brød ----------
   ['Tamarindpasta', ['tamarindpasta', 'tamarind'], 50, 240, 2.8, 0.6, 57, 5, 3, 0, 0, 14, 2.8, 74, 0],  // skøn, ikke i databasen
-  ['Pasta (tør)', ['pasta', 'spaghetti', 'penne', 'fusilli', 'tagliatelle', 'makaroni', 'lasagneplader', 'rigatoni', 'orzo', 'pappardelle', 'linguine', 'sobanudler'], 500, 361, 12.3, 1.8, 72, 3.2, 0, 0, 0, 29, 1.7, 20, 305],  // Pasta, rå
+  ['Pasta (tør)', ['pasta', 'spaghetti', 'penne', 'fusilli', 'tagliatelle', 'makaroni', 'lasagneplader', 'rigatoni', 'orzo', 'pappardelle', 'linguine', 'sobanudler', 'ditalini'], 500, 361, 12.3, 1.8, 72, 3.2, 0, 0, 0, 29, 1.7, 20, 305],  // Pasta, rå
   ['Tortellini (frisk)', ['tortellini', 'ravioli'], 250, 280, 11, 8, 40, 2.5, 0, 0.2, 0.3, 25, 1.2, 120, 0],
   ['Gnocchi', ['gnocchi'], 500, 150, 3.5, 0.3, 33, 1.5, 0, 0, 0, 10, 0.5, 15, 0],
   ['Rispapir', ['rispapir'], 8, 330, 6, 0.5, 80, 1, 0, 0, 0, 3, 1, 20, 0],
@@ -107,7 +107,7 @@ const rows: Row[] = [
   ['Kyllingelår', ['kyllingelår', 'overlår', 'kyllingeoverlår'], 150, 155, 18.7, 8.9, 0, 0, 2, 1.5, 0.3, 7, 1.8, 9, 886],  // Kylling, lår, kød og skind, rå
   ['Kyllingebryst', ['kylling'], 150, 128, 19.3, 5.6, 0, 0, 2.3, 0.2, 0.42, 21, 0.58, 11, 795],  // Kylling, kød, rå
   ['And', ['and ', 'andebryst', 'andelår', 'hel and'], 2500, 240, 6.9, 24, 0, 0, 1.7, 0.6, 0.15, 29, 0.72, 6.6, 101],  // And, kød og skind, rå ×0.6
-  ['Bacon', ['bacon', 'pancetta'], 150, 263, 15.9, 22, 0.57, 0, 8.3, 0.27, 0.68, 1.3, 0.52, 5.9, 1137],  // Bacon i skiver, rå
+  ['Bacon', ['bacon', 'pancetta', 'guanciale'], 150, 263, 15.9, 22, 0.57, 0, 8.3, 0.27, 0.68, 1.3, 0.52, 5.9, 1137],  // Bacon i skiver, rå
   ['Stegeflæsk', ['flæsk'], 400, 358, 15, 33, 0, 0, 0, 0.56, 0.88, 5.1, 0.47, 7.1, 1249],  // Grisekød, stegestykke af bryst med svær, rå
   ['Skinke (kogt)', ['skinke', 'hamburgerryg'], 150, 109, 17.9, 4.1, 0.22, 0, 29, 0.21, 0.54, 1.3, 0.69, 6.3, 693],  // Skinke, kogt, skiveskåret
   ['Pølser', ['pølse', 'medister', 'chorizo', 'salami', 'merguez'], 100, 219, 12.2, 17.4, 3.2, 0.2, 0, 0.41, 0.75, 3.7, 1.6, 41, 982],  // Medisterpølse, rå
