@@ -1137,3 +1137,11 @@ span.chip-equip-img { width: auto; height: auto; font-size: 16px; }
 .chip-count { font-size: 12px; opacity: 0.6; font-variant-numeric: tabular-nums; }
 .region-sub { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: var(--primary-soft); }
 .region-sub p { margin: 0 0 8px; }
+
+/* Android-appen tegner helt op under statuslinjen: en fast stribe i baggrundsfarven bag uret og batteriet,
+   så indhold, der scrolles op, ikke ligger under ikonerne. I Chrome er højden 0. */
+body::before {
+  content: ''; position: fixed; top: 0; left: 0; right: 0; z-index: 60; pointer-events: none;
+  height: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  background: var(--bg);
+}
