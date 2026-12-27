@@ -3,7 +3,8 @@ import { Sheet } from './Sheet'
 import { Icon } from './Icon'
 import { PrefsFields } from './PlanPrefsPanel'
 import { prefsOf } from '../lib/planner'
-import { replanWeek, useData, weekPrefsOf } from '../store'
+import { busyAmong, replanWeek, useData, weekPrefsOf } from '../store'
+import { fromKey } from '../lib/dates'
 import type { MealPlan, PlanPrefs } from '../types'
 
 type Quick = 'billigere' | 'sundere' | 'hurtigere'
@@ -29,7 +30,18 @@ export function WeekPrefsSheet({ keys, week, cost, onClose, onDone }: { keys: st
   const monday = keys[0]
   const base = prefsOf(useData((d) => d.settings.planPrefs))
   const hadOwn = !!Object.keys(useData((d) => d.settings.weekPrefs?.[monday]) ?? {}).length
-  const [start, setStart] = useState(() => weekPrefsOf(monday))
+  // Travle aftener i Google Kalender bliver til Hurtig mad, hvis dagen ikke allerede har et tema
+  const plan = useData((d) => d.plan)
+  // Dage, hvor I spiser ude eller har en note, laves ikke om og kan ikke få et tema
+  const blocked: Partial<Record<number, string>> = {}
+  for (const k of keys) if (plan[k]?.away || plan[k]?.note) blocked[fromKey(k).getDay()] = plan[k].note || 'Ude at spise'
+  const busy = busyAmong(keys).map((k) => fromKey(k).getDay()).filter((d) => !blocked[d])
+  const withBusy = (p: PlanPrefs): PlanPrefs => {
+    const themeDays = { ...p.themeDays }
+    for (const dow of busy) if (!themeDays[dow]) themeDays[dow] = 'hurtig'
+    return { ...p, themeDays }
+  }
+  const [start, setStart] = useState(() => withBusy(weekPrefsOf(monday)))
   const [manual, setManual] = useState<Partial<PlanPrefs>>({})
   const [quick, setQuick] = useState<Quick[]>([])
   const [fresh, setFresh] = useState(false)
@@ -45,10 +57,10 @@ export function WeekPrefsSheet({ keys, week, cost, onClose, onDone }: { keys: st
     const what = quick.map((q) => QUICK.find((x) => x.id === q)!.label.toLowerCase())
     onDone(before, what.length ? `Ugen er lavet om: ${what.join(', ')}` : fresh ? 'Her er en helt ny uge' : 'Ugen er lavet om')
   }
-  const isBase = JSON.stringify(prefs) === JSON.stringify(base)
+  const isBase = JSON.stringify(prefs) === JSON.stringify(withBusy(base))
   return (
     <Sheet title={`Tilpas uge ${week}`} onClose={onClose}>
-      <p className="hint week-prefs-intro">Gælder kun denne uge. Jeres faste indstillinger i Profil bliver, som de er. Dage med en note og fødselsdage røres ikke.</p>
+      <p className="hint week-prefs-intro">Gælder kun denne uge. Jeres faste indstillinger i Profil bliver, som de er. Dage, hvor I spiser ude, og fødselsdage røres ikke.</p>
       <div className="week-quick">
         {QUICK.map((q) => (
           <button key={q.id} className={`week-quick-btn${quick.includes(q.id) ? ' on' : ''}`} aria-pressed={quick.includes(q.id)} onClick={() => toggle(q.id)}>
@@ -60,7 +72,7 @@ export function WeekPrefsSheet({ keys, week, cost, onClose, onDone }: { keys: st
           </button>
         ))}
       </div>
-      <PrefsFields prefs={prefs} set={(p) => setManual((m) => ({ ...m, ...p }))} week />
+      <PrefsFields prefs={prefs} set={(p) => setManual((m) => ({ ...m, ...p }))} week dayNotes={Object.fromEntries(busy.map((d) => [d, 'Travl aften i kalenderen']))} blocked={blocked} />
       <label className="field-row week-fresh">
         <span>
           Skift alle retter ud
@@ -75,7 +87,7 @@ export function WeekPrefsSheet({ keys, week, cost, onClose, onDone }: { keys: st
         <button
           className="text-btn week-reset"
           onClick={() => {
-            setStart(base)
+            setStart(withBusy(base))
             setManual({})
             setQuick([])
           }}

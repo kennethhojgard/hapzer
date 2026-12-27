@@ -304,6 +304,8 @@ const todayKey = () => toKey(new Date())
 export const setBusyDays = (keys: Iterable<string>) => {
   busyDays = new Set(keys)
 }
+/** Travle aftener fra Google Kalender blandt dagene (ikke weekend) */
+export const busyAmong = (dateKeys: string[]) => dateKeys.filter((k) => busyDays.has(k) && ![0, 6].includes(fromKey(k).getDay()))
 
 /**
  * Fyld ugen med forslag: tomme dage, og hvis replaceAuto også dage der selv blev foreslået.
