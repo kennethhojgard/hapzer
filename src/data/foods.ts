@@ -170,6 +170,12 @@ const rows: Row[] = [
   ['Ansjoser', ['ansjos'], 50, 210, 29, 10, 0, 0, 0, 1.7, 0.6, 12, 4.6, 230, 0],  // Skøn: ansjoser i olie, drænet
   ['Haricots verts', ['haricots verts', 'grønne bønner'], 300, 31, 1.8, 0.2, 4.5, 3.4, 12, 0, 0, 33, 1, 37, 0],  // Skøn: grønne bønner, rå
   ['Marsala', ['marsala'], 100, 160, 0, 0, 12, 0, 0, 0, 0, 0, 0.2, 5, 0],  // Skøn: hedvin
+  ['Pak choi', ['pak choi', 'pak-choi', 'bok choy'], 250, 13, 1.5, 0.2, 1.2, 1, 45, 0, 0, 66, 0.8, 105, 0],  // Skøn: pak choi, rå
+  ['Wontonark', ['wontonark', 'wonton'], 250, 290, 9.5, 1.5, 58, 2, 0, 0, 0, 20, 1.5, 30, 0],  // Skøn: varedeklaration
+  ['Leverpostej', ['leverpostej'], 250, 280, 11, 23, 6, 0.5, 2, 0.5, 15, 60, 5, 20, 0],  // Skøn: leverpostej, varedeklaration
+  ['Tørrede tranebær', ['tranebær'], 75, 325, 0.1, 1.4, 76, 5.7, 0.2, 0, 0, 0, 0.5, 10, 0],  // Skøn: tørrede tranebær
+  ['Ahornsirup', ['ahornsirup'], 15, 260, 0, 0.1, 67, 0, 0, 0, 0, 0, 0.1, 100, 0],  // Skøn: ahornsirup
+  ['Calvados', ['calvados'], 30, 230, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],  // Skøn: spiritus 40 %
   ['Sake', ['sake'], 30, 134, 0.5, 0, 5, 0, 0, 0, 0, 0, 0, 3, 0],  // Skøn: risvin
   ['Hot sauce', ['hot sauce'], 15, 20, 1, 0.5, 2, 0.5, 5, 0, 0, 5, 0.5, 8, 0],  // Skøn: chilisauce, varedeklaration
   // ---------- Tilføjet 24/12: varer der manglede næringsdata ----------
@@ -264,7 +270,7 @@ const skip: [string, string[]][] = [
   ['Æg', ['ægnudler']],
   ['Ost (skæreost 45+)', ['frost', 'hytteost', 'flødeost']],
   ['Tomat', ['tomatpuré', 'flåede', 'passata', 'ketchup', 'soltørrede', 'hakkede tomater', 'tomatsauce']],
-  ['Ris (tør)', ['gris', 'pris', 'rispapir', 'risnudler', 'ristede', 'ristet']],
+  ['Ris (tør)', ['gris', 'pris', 'riseddike', 'rispapir', 'risnudler', 'ristede', 'ristet']],
   ['Krydderier', ['peberfrugt', 'peberrod', 'pebermynte']],
   ['Hakket oksekød (8-12 %)', ['bouillon', 'fond']],
   ['Kyllingebryst', ['bouillon', 'fond']],
