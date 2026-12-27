@@ -994,3 +994,21 @@ span.chip-equip-img { width: auto; height: auto; font-size: 16px; }
 .next-week-undo .text-btn { flex: none; }
 .next-week-sub + .chip-row { margin-bottom: 14px; }
 .next-week-undo + .next-week-list, .next-week-undo { margin-bottom: 14px; }
+/* Tilpas ugen (Kenneth 27/12): én knap i Næste uge, der åbner et ark med ugens egne indstillinger */
+.week-adjust { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; margin-bottom: 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.week-adjust-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--primary-soft, #e3f1e6); color: var(--primary); }
+.week-adjust-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.week-adjust-text span { font-size: 13px; color: var(--muted); }
+.week-prefs-intro { margin: 0 0 14px; }
+.week-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+.week-quick-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border: 1.5px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); font: inherit; text-align: center; cursor: pointer; min-width: 0; }
+.week-quick-btn strong { font-size: 15px; }
+.week-quick-btn small { font-size: 12px; line-height: 1.25; color: var(--muted); hyphens: none; overflow-wrap: normal; }
+.week-quick-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--surface-2); color: var(--primary); }
+.week-quick-btn.on { border-color: var(--primary); background: var(--primary-soft, #e3f1e6); }
+.week-quick-btn.on .week-quick-icon { background: var(--primary); color: #fff; }
+.week-fresh { margin-top: 18px; }
+.week-fresh span { display: flex; flex-direction: column; gap: 2px; }
+.week-fresh small { font-size: 13px; color: var(--muted); font-weight: 400; }
+.week-apply { width: 100%; margin-top: 18px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.week-reset { display: block; margin: 10px auto 0; }

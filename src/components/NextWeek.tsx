@@ -2,19 +2,13 @@ import { useMemo, useState } from 'react'
 import { Sheet } from './Sheet'
 import { Icon } from './Icon'
 import { RecipeImage } from './RecipeImage'
-import { approveWeek, rerollDay, restoreDays, tweakWeek, useData, useRecipes, type WeekTweak } from '../store'
+import { approveWeek, rerollDay, restoreDays, useData, useRecipes } from '../store'
+import { WeekPrefsSheet } from './WeekPrefsSheet'
 import { addDays, dayName, shortDate, startOfWeek, toKey, weekDays, weekNumber } from '../lib/dates'
 import { perServingOn } from '../lib/prices'
 import { leftoverCovered } from '../lib/leftovers'
 import { prefsOf } from '../lib/planner'
 import type { MealPlan, Recipe } from '../types'
-
-const TWEAKS: { id: WeekTweak; label: string; done: string }[] = [
-  { id: 'billigere', label: 'Billigere', done: 'Ugen er gjort billigere' },
-  { id: 'sundere', label: 'Sundere', done: 'Ugen er gjort sundere' },
-  { id: 'hurtigere', label: 'Hurtigere', done: 'Hverdagene er gjort hurtigere' },
-  { id: 'ny', label: 'Helt ny uge', done: 'Her er en helt ny uge' },
-]
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -89,20 +83,32 @@ export function NextWeekSheet({ onClose, onOpenRecipe }: { onClose: () => void; 
   const w = useNextWeek()
   const over = w.total > w.budget
   const [undo, setUndo] = useState<{ before: MealPlan; text: string; from: number } | null>(null)
-  const tweak = (t: (typeof TWEAKS)[number]) => {
-    const from = w.total
-    setUndo({ before: tweakWeek(w.keys, t.id), text: t.done, from })
-  }
+  const [adjusting, setAdjusting] = useState(false)
+  const own = useData((d) => Object.keys(d.settings.weekPrefs?.[w.keys[0]] ?? {}).length > 0)
   return (
     <Sheet title={`Næste uge · uge ${weekNumber(w.monday)}`} onClose={onClose}>
-      <p className="next-week-sub">Juster hele ugen</p>
-      <div className="chip-row">
-        {TWEAKS.map((t) => (
-          <button key={t.id} className="chip" onClick={() => tweak(t)}>
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <button className="week-adjust" onClick={() => setAdjusting(true)}>
+        <span className="week-adjust-icon" aria-hidden="true">
+          <Icon name="filter" size={20} />
+        </span>
+        <span className="week-adjust-text">
+          <strong>Tilpas ugen</strong>
+          <span>{own ? 'Ugen har sine egne indstillinger' : 'Pris, sundhed, tid og temadage'}</span>
+        </span>
+        <Icon name="chevronRight" size={18} />
+      </button>
+      {adjusting && (
+        <WeekPrefsSheet
+          keys={w.keys}
+          week={weekNumber(w.monday)}
+          cost={w.total}
+          onClose={() => setAdjusting(false)}
+          onDone={(before, text) => {
+            setUndo({ before, text, from: w.total })
+            setAdjusting(false)
+          }}
+        />
+      )}
       {undo && (
         <p className="next-week-undo">
           <span>
