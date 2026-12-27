@@ -2,9 +2,10 @@ import { TimeChip } from '../components/TimeChip'
 import { askConfirm, showAlert } from '../components/Dialog'
 import { PriceChip } from '../components/PriceChip'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { WeekPrefsSheet } from '../components/WeekPrefsSheet'
 import { CuisineIcon } from '../components/CuisineIcon'
 import { offerLeftoverFollowUp } from '../components/leftoverFollowUp'
-import { useData, useRecipes, useRemoteLoaded, useSuitable, setMeal, suggestWeek, clearWeek, generateShopping, rerollDay, autofillUpcoming } from '../store'
+import { useData, useRecipes, useRemoteLoaded, useSuitable, setMeal, restoreDays, clearWeek, generateShopping, rerollDay, autofillUpcoming } from '../store'
 import { useSync } from '../sync/sync'
 import { holidayOf, prefsOf, summarizeWeek } from '../lib/planner'
 import { holidayName } from '../lib/holidays'
@@ -19,7 +20,7 @@ import { BusyLine, CalendarWeekBar } from '../components/CalendarWeek'
 import { WeekHealth } from '../components/WeekHealth'
 import { WeekShareSheet } from '../components/WeekShareSheet'
 import { RatingButtons } from '../components/RatingButtons'
-import type { Ingredient, PlannedMeal, Recipe } from '../types'
+import type { Ingredient, MealPlan, PlannedMeal, Recipe } from '../types'
 import { TopBanner } from '../components/TopBanner'
 import { formatPortions } from '../lib/portions'
 import { RecipeImage } from '../components/RecipeImage'
@@ -48,6 +49,9 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
   const [mode, setMode] = useState<Mode>('uge')
   const [anchor, setAnchor] = useState(() => new Date())
   const [picking, setPicking] = useState<string | null>(null)
+  // Tilpas ugen (Kenneth 27/12: erstatter "Nye forslag")
+  const [adjusting, setAdjusting] = useState(false)
+  const [undo, setUndo] = useState<{ before: MealPlan; text: string; keys: string[] } | null>(null)
   const [sharing, setSharing] = useState(false)
   // Søndagsoverblikket åbnes fra kortet eller fra påmindelsen (#naesteuge)
   const [nextWeek, setNextWeek] = useState(() => location.hash === '#naesteuge')
@@ -78,7 +82,7 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
     return t > 0 ? [...idx.slice(t), ...idx.slice(0, t)] : idx
   }, [days, todayKey])
   const plannedCount = keys.filter((k) => plan[k]?.recipeId).length
-  const autoCount = keys.filter((k) => k >= todayKey && (!plan[k] || plan[k].auto)).length
+  const futureDays = keys.filter((k) => k >= todayKey).length
   const budget = prefsOf(planPrefs).weeklyBudget
   const summary = useMemo(() => summarizeWeek(recipes, plan, keys, defaultServings), [recipes, plan, keys, defaultServings])
   const month = days[3].getMonth() + 1
@@ -226,14 +230,39 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
                 )
               })}
             </ol>
+            {undo && undo.keys[0] === keys[0] && (
+              <p className="next-week-undo">
+                <span>{undo.text}</span>
+                <button
+                  className="text-btn small"
+                  onClick={() => {
+                    restoreDays(undo.keys, undo.before)
+                    setUndo(null)
+                  }}
+                >
+                  Fortryd
+                </button>
+              </p>
+            )}
             <div className="action-row week-actions">
-              <button className="btn secondary" onClick={() => suggestWeek(keys, { replaceAuto: true })} disabled={!autoCount}>
-                <Icon name="sparkle" size={18} /> Nye forslag
+              <button className="btn secondary" onClick={() => setAdjusting(true)} disabled={!futureDays}>
+                <Icon name="filter" size={18} /> Tilpas ugen
               </button>
               <button className="btn primary" onClick={makeList} disabled={!plannedCount}>
                 <Icon name="indkob" size={18} /> Indkøbsliste
               </button>
             </div>
+            {adjusting && (
+              <WeekPrefsSheet
+                keys={keys}
+                week={weekNumber(startOfWeek(new Date(keys[0] + 'T12:00')))}
+                onClose={() => setAdjusting(false)}
+                onDone={(before, text) => {
+                  setUndo({ before, text, keys })
+                  setAdjusting(false)
+                }}
+              />
+            )}
           </>
         )}
 

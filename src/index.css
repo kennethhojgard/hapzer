@@ -1040,3 +1040,5 @@ span.chip-equip-img { width: auto; height: auto; font-size: 16px; }
 .prefs-card .protein-cell .stepper span { min-width: 0; flex: 1; }
 .prefs-card .theme-day-name { font-size: 15px; }
 .prefs-card .theme-day-value .theme-icon.small { flex: none; margin-right: 2px; }
+.week-actions .btn { white-space: nowrap; gap: 6px; padding-left: 10px; padding-right: 10px; }
+@media (max-width: 360px) { .week-actions .btn { font-size: 15px; } }
