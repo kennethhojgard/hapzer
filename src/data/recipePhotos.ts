@@ -23,6 +23,21 @@ export interface CommonsPhoto {
  * De går forud for Wikimedia-fotoene.
  */
 export const LOCAL_PHOTOS: readonly string[] = [
+  'hz-dan-dan-nudler',
+  'hz-dal',
+  'hz-dakgalbi',
+  'hz-v-cubanske-rice-bowls-med-mojo-pork-boenner-majs-l',
+  'hz-v-cubansk-tortilla-soup-med-mojo-pork-boenner-majs',
+  'hz-v-cuban-mojo-pork-med-ris-boenner-og-citrus-kaal',
+  'hz-csirkepaprikas',
+  'hz-croque-monsieur',
+  'hz-v-cremet-aertesuppe-med-nye-kartofler-urter-og-fri',
+  'hz-v-cremet-tomatsuppe-med-kylling-og-ris',
+  'hz-v-cremet-pasta-med-kylling-og-soltoerrede-tomater',
+  'hz-v-cremet-lakse-og-aspargessuppe-med-kartofler-og-d',
+  'hz-rodfrugtsuppe',
+  'hz-champignonsuppe-croutoner',
+  'hz-v-cremet-asparges-og-kyllingesuppe-med-ris-og-mole',
   'hz-v-cottage-pie-med-colcannon-og-groent',
   'hz-crab-louie',
   'hz-v-creamy-mustard-chicken-stew-med-kartofler-og-vin',
