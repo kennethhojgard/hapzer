@@ -143,7 +143,6 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
         <PhotoCredit recipe={recipe} />
       </div>
       <div className="detail-meta detail-chips">
-        {recipe.thermomix && tm && <ThermomixBadge large />}
         <button className="chip-btn cuisine-btn" onClick={() => setOriginInfo(true)} aria-label={`Om retten og ${recipe.cuisine.toLowerCase()} mad`}>
           <span className="chip cuisine-chip">
             <CuisineIcon cuisine={recipe.cuisine} />
@@ -196,6 +195,8 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
       )}
       {link && (
         <a className={`btn ${recipe.steps.length ? 'secondary' : 'primary'} full recipe-link`} href={link} target="_blank" rel="noopener noreferrer">
+          {/* Thermomix-mærket står i knappen i stedet for som et tag (Kenneth 27/12) */}
+          {(link.includes('cookidoo') || (recipe.thermomix && tm)) && <ThermomixBadge />}
           {recipeLinkLabel(link)}
         </a>
       )}
