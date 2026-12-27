@@ -368,7 +368,9 @@ export const replanWeek = (dateKeys: string[], prefs: PlanPrefs, fresh: boolean)
   const without = { ...state.plan }
   for (const k of fillKeys) delete without[k]
   const current = new Set(fillKeys.map((k) => state.plan[k]?.recipeId).filter(Boolean))
-  const recipes = fresh ? ctx.recipes.filter((r) => !current.has(r.id)) : ctx.recipes
+  // Retter, der er skiftet ud den uge, kommer heller ikke igen her
+  const skipped = new Set(state.settings.skippedRecipes?.[monday] ?? [])
+  const recipes = ctx.recipes.filter((r) => !skipped.has(r.id) && !(fresh && current.has(r.id)))
   // Budgettet er kun en vægt i planlæggeren. Er det sat ned, prøves et par forslag, og det første, der holder budgettet, vælges (ellers det billigste)
   const tries = prefs.weeklyBudget < weekPrefsOf(monday).weeklyBudget || prefs.weeklyBudget < prefsOf(state.settings.planPrefs).weeklyBudget ? 5 : 1
   const kr = (ps: { key: string; recipeId: string }[]) =>
@@ -409,14 +411,25 @@ export const rerollDay = (dateKey: string) => {
   const dateKeys = weekDays(monday).map(toKey)
   const current = state.plan[dateKey]?.recipeId
   const ctx = planContext(dateKeys[0])
-  const recipes = ctx.recipes.filter((r) => r.id !== current)
+  // Retter, der er skiftet ud i ugen, kommer ikke igen den uge (Kenneth 27/12)
+  const week = dateKeys[0]
+  const skipped = [...new Set([...(state.settings.skippedRecipes?.[week] ?? []), ...(current ? [current] : [])])]
   const without = { ...state.plan }
   delete without[dateKey]
   const eaters = state.plan[dateKey]?.eaters
   const allowed = (r: Recipe) => isSuitable(r, state.settings, eaters)
-  const [pick] = planWeek({ ...ctx, allowed, recipes, plan: without, dateKeys, fillKeys: [dateKey], seed: `${dateKey}:${Date.now()}`, busyDays })
+  const pickFrom = (recipes: Recipe[]) => planWeek({ ...ctx, allowed, recipes, plan: without, dateKeys, fillKeys: [dateKey], seed: `${dateKey}:${Date.now()}`, busyDays })[0]
+  // Er alle passende retter skiftet ud, må de komme igen (dog ikke den, der står der nu)
+  const pick = pickFrom(ctx.recipes.filter((r) => !skipped.includes(r.id))) ?? pickFrom(ctx.recipes.filter((r) => r.id !== current))
   const cur = state.plan[dateKey]
-  if (pick) setMeal(dateKey, { recipeId: pick.recipeId, servings: cur?.eaters || cur?.guests ? cur.servings : ctx.servings, eaters: cur?.eaters, guests: cur?.guests, auto: true })
+  if (!pick) return
+  const since = toKey(addDays(new Date(), -14))
+  const skippedRecipes = Object.fromEntries(Object.entries({ ...state.settings.skippedRecipes, [week]: skipped }).filter(([m]) => m >= since))
+  commit({
+    ...state,
+    plan: { ...state.plan, [dateKey]: { recipeId: pick.recipeId, servings: cur?.eaters || cur?.guests ? cur.servings : ctx.servings, eaters: cur?.eaters, guests: cur?.guests, auto: true } },
+    settings: { ...state.settings, skippedRecipes },
+  })
 }
 
 /**
