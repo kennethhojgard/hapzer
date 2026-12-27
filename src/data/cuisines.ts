@@ -133,4 +133,48 @@ export const CUISINES: Record<string, string> = {
     'Det fijianske køkken bruger kokos, rodfrugter som taro og søde kartofler, fisk og lime. Indiske indvandrere har gjort karry til hverdagsmad, og kokoda er nationalretten.',
   Samoansk:
     'Det samoanske køkken er polynesisk med kokos, taro, brødfrugt, fisk og svin bagt i jordovnen umu. Kinesisk inspireret sapasui og rå fisk i kokos (oka) hører til fester.',
+  Østrigsk:
+    'Det østrigske køkken er Habsburgrigets arv med påvirkning fra Ungarn, Bøhmen og Italien. Schnitzel, gulasch, tafelspitz og knödel er klassikere, og wienerkonditoriet med strudel og sachertorte er verdensberømt.',
+  Schweizisk:
+    'Det schweiziske køkken blander tysk, fransk og italiensk mad. Ost, kartofler, mælk og smør fra alperne er grundlaget, og fondue, raclette, rösti og Zürcher Geschnetzeltes er klassikere.',
+  Hollandsk:
+    'Det hollandske køkken er enkel og mættende hverdagsmad. Kartofler, kål, røget pølse, sild og ost som gouda er typiske, og stamppot er vinterens nationalret. Handelen med Indonesien satte også spor.',
+  Belgisk:
+    'Det belgiske køkken kombinerer fransk finesse med flamsk solid mad. Øl bruges i gryder, pommes frites er nationalstolthed, og moules frites, stoofvlees og vafler er klassikere.',
+  Tjekkisk:
+    'Det tjekkiske køkken er centraleuropæisk med svinekød, and, kål, kartofler og knödel (knedlíky) til næsten alt. Flødesaucer og gulasch er typiske, og pilsnerøl kommer herfra.',
+  Guatemalansk:
+    'Det guatemalanske køkken bygger på mayaernes majs, bønner, chili, tomater og græskarkerner, blandet med spansk mad. Ristede saucer (recados) som pepián og jocón er typiske, og tortillas er til alt.',
+  Venezuelansk:
+    'Det venezuelanske køkken bygger på majs, bønner, plantain og oksekød. Arepas spises til alle måltider, og pabellón criollo med ris, sorte bønner, revet oksekød og plantain er nationalretten.',
+  Colombiansk:
+    'Det colombianske køkken skifter fra kyst til bjerge. Majs, kartofler, plantain, bønner og avocado er grundlaget, og arepas, ajiaco og bandeja paisa er klassikere.',
+  Chilensk:
+    'Det chilenske køkken blander spansk og mapuche-mad. Majs, bønner, græskar, skaldyr fra den lange kyst og oksekød er typiske, og empanadas, pastel de choclo og cazuela er klassikere.',
+  Ecuadoriansk:
+    'Det ecuadorianske køkken spænder fra Andesbjergene til kysten. Kartofler, majs, plantain, ris, fisk og jordnødder er typiske, og ceviche, locro de papa og seco er klassikere.',
+  Puertoricansk:
+    'Det puertoricanske køkken (cocina criolla) blander taíno, spansk og afrikansk mad. Sofrito, adobo, ris med bønner, plantain og svinekød er typiske, og mofongo og pernil er klassikere.',
+  Trinidadisk:
+    'Det trinidadiske køkken blander afrikansk, indisk, kinesisk og kreolsk mad. Grønne krydderurter (green seasoning), karry, roti og scotch bonnet-chili er typiske, og pelau er hverdagsmad.',
+  Dominikansk:
+    'Det dominikanske køkken er kreolsk med spanske, afrikanske og taíno-rødder. Ris, bønner, plantain og kød i gryde er typiske, og la bandera og sancocho er nationalretterne.',
+  Haitisk:
+    'Det haitiske køkken er kreolsk med fransk og afrikansk arv. Epis (krydderurtemarinade), scotch bonnet-chili, ris med bønner og pikliz (stærk syltet kål) er typiske, og griot er festretten.',
+  Usbekisk:
+    'Det usbekiske køkken er Silkevejens mad. Lam, ris, gulerødder, spidskommen, nudler og brød (non) er grundlaget, og plov, lagman, samsa og shashlik er klassikere.',
+  Armensk:
+    'Det armenske køkken er et af verdens ældste. Lam, bulgur, yoghurt, abrikoser, krydderurter og lavash-brød er typiske, og tolma, khorovats (grillspyd) og harissa-grød er klassikere.',
+  Aserbajdsjansk:
+    'Det aserbajdsjanske køkken ligger mellem Persien, Tyrkiet og Kaukasus. Lam, safranris (plov), krydderurter, kastanjer og granatæble er typiske, og kebab grilles over trækul.',
+  Israelsk:
+    'Det israelske køkken blander jødisk mad fra hele verden med arabisk og middelhavsmad. Hummus, tahin, falafel, salater af tomat og agurk, aubergine og æg er typiske, og shakshuka og sabich er klassikere.',
+  Palæstinensisk:
+    "Det palæstinensiske køkken er levantinsk med olivenolie, sumak, za'atar, kylling, lam, ris og brød. Musakhan, maqluba og hummus er klassikere, og måltiderne deles fra store fade.",
+  Jordansk:
+    'Det jordanske køkken er beduin- og levantinsk mad. Lam, yoghurt, ris, bulgur og flade brød er typiske, og mansaf med lam i yoghurt er nationalretten, spist fra et fælles fad.',
+  Syrisk:
+    'Det syriske køkken er levantinsk med særlig stolthed i Aleppo og Damaskus. Bulgur, lam, granatæblesirup, pinjekerner, allehånde og mezze er typiske, og kibbeh findes i dusinvis af udgaver.',
+  Irakisk:
+    'Det irakiske køkken stammer fra Mesopotamien. Ris, lam, aubergine, tomat, tørret lime, dadler og baharat er typiske, og masgouf (grillet karpe), dolma og tepsi er klassikere.',
 }

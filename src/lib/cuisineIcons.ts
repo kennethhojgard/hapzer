@@ -78,6 +78,20 @@ const flags: Record<string, string> = {
   "new zealandsk": "nz",
   "hawaiiansk": "us-hi",
   "fijiansk": "fj",
+  "guatemalansk": "gt",
+  "ecuadoriansk": "ec",
+  "puertoricansk": "pr",
+  "trinidadisk": "tt",
+  "dominikansk": "do",
+  "haitisk": "ht",
+  "usbekisk": "uz",
+  "armensk": "am",
+  "aserbajdsjansk": "az",
+  "israelsk": "il",
+  "palæstinensisk": "ps",
+  "jordansk": "jo",
+  "syrisk": "sy",
+  "irakisk": "iq",
   "samoansk": "ws"
 }
 
