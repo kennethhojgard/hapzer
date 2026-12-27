@@ -83,6 +83,7 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
   }, [days, todayKey])
   const plannedCount = keys.filter((k) => plan[k]?.recipeId).length
   const futureDays = keys.filter((k) => k >= todayKey).length
+  const emptyWeek = !plannedCount && futureDays > 0
   const budget = prefsOf(planPrefs).weeklyBudget
   const summary = useMemo(() => summarizeWeek(recipes, plan, keys, defaultServings), [recipes, plan, keys, defaultServings])
   const month = days[3].getMonth() + 1
@@ -208,6 +209,21 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
         {mode === 'uge' && (
           <>
             <WeekJump days={days} keys={keys} todayKey={todayKey} />
+            {/* En tom uge: Tilpas ugen øverst, så den er nem at planlægge (Kenneth 27/12) */}
+            {emptyWeek && (
+              <div className="empty-week">
+                <span className="empty-week-icon" aria-hidden="true">
+                  <Icon name="kalender" size={22} />
+                </span>
+                <span className="empty-week-text">
+                  <strong>Ingen retter i uge {weekNumber(days[0])} endnu</strong>
+                  <span>Vælg budget, proteiner og typer, så laver madplanen ugen.</span>
+                </span>
+                <button className="btn primary" onClick={() => setAdjusting(true)}>
+                  <Icon name="filter" size={18} /> Planlæg ugen
+                </button>
+              </div>
+            )}
             <ol className="day-list">
               {weekOrder.map((i) => {
                 const d = days[i]
@@ -244,6 +260,7 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
                 </button>
               </p>
             )}
+            {!emptyWeek && (
             <div className="action-row week-actions">
               <button className="btn secondary" onClick={() => setAdjusting(true)} disabled={!futureDays}>
                 <Icon name="filter" size={18} /> Tilpas ugen
@@ -252,6 +269,7 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
                 <Icon name="indkob" size={18} /> Indkøbsliste
               </button>
             </div>
+            )}
             {adjusting && (
               <WeekPrefsSheet
                 keys={keys}
