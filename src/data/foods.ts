@@ -97,7 +97,7 @@ const rows: Row[] = [
   ['Rugbrød', ['rugbrød'], 1000, 199, 5.1, 1.5, 37, 8.5, 0, 0, 0, 24, 1.6, 26, 1671],  // Rugbrød, fuldkorn, industrifremstillet
   ['Tortillas', ['tortilla', 'wraps'], 60, 300, 8.5, 7, 49, 3, 0, 0, 0, 60, 3.3, 130, 0],
   ['Pitabrød og boller', ['pitabrød', 'pita', 'boller', 'naan', 'fladbrød', 'bao', 'toastbrød', 'hotdogbrød', 'pølsebrød'], 70, 250, 7.6, 1.6, 50, 2.5, 0, 0, 0, 20, 0.87, 15.9, 1704],  // Hvedebrød, pitabrød, fint
-  ['Brød', ['brød', 'baguette', 'flute', 'toast'], 500, 271, 8.8, 3.9, 48, 3.6, 0, 0, 0, 40, 1.1, 39, 861],  // Franskbrød
+  ['Brød', ['brød', 'baguette', 'flute', 'toast', 'ciabatta'], 500, 271, 8.8, 3.9, 48, 3.6, 0, 0, 0, 40, 1.1, 39, 861],  // Franskbrød
   ['Sukker', ['sukker', 'farin', 'flormelis'], 10, 400, 0, 0, 100, 0, 0, 0, 0, 0, 0.06, 0.4, 77],  // Sukker, stødt melis (sakkarose)
   ['Honning', ['honning'], 20, 327, 0.3, 0, 82, 0, 1.1, 0, 0, 0, 0.4, 5, 1176],  // Honning
   // ---------- Kød ----------
@@ -109,7 +109,7 @@ const rows: Row[] = [
   ['Bacon', ['bacon', 'pancetta'], 150, 263, 15.9, 22, 0.57, 0, 8.3, 0.27, 0.68, 1.3, 0.52, 5.9, 1137],  // Bacon i skiver, rå
   ['Stegeflæsk', ['flæsk'], 400, 358, 15, 33, 0, 0, 0, 0.56, 0.88, 5.1, 0.47, 7.1, 1249],  // Grisekød, stegestykke af bryst med svær, rå
   ['Skinke (kogt)', ['skinke', 'hamburgerryg'], 150, 109, 17.9, 4.1, 0.22, 0, 29, 0.21, 0.54, 1.3, 0.69, 6.3, 693],  // Skinke, kogt, skiveskåret
-  ['Pølser', ['pølse', 'medister', 'chorizo', 'salami'], 100, 219, 12.2, 17.4, 3.2, 0.2, 0, 0.41, 0.75, 3.7, 1.6, 41, 982],  // Medisterpølse, rå
+  ['Pølser', ['pølse', 'medister', 'chorizo', 'salami', 'merguez'], 100, 219, 12.2, 17.4, 3.2, 0.2, 0, 0.41, 0.75, 3.7, 1.6, 41, 982],  // Medisterpølse, rå
   ['Svinekød (magert)', ['mørbrad', 'svinekam', 'kotelet', 'schnitzel', 'strimler af svin'], 500, 115, 21, 3.3, 0.08, 0, 0, 0.29, 0.6, 2.3, 1, 8, 771],  // Grisekød, mørbrad, afpudset, rå
   ['Hakket svinekød (8-12 %)', ['hakket svin', 'svinekød', 'svinenakke', 'nakkefilet'], 500, 169, 18.9, 10.4, 0, 0, -1, 0.59, 0.72, 4.3, 0.88, 7.7, 1612],  // Grisekød, hakket, 10-15% fedt, råt
   ['Oksekød (magert)', ['oksebov', 'strimler', 'bøf', 'entrecote', 'roastbeef', 'culotte', 'tykkam', 'flanksteak', 'mørbrad af okse', 'højreb', 'inderlår', 'tyndsteg', 'oksesteg', 'oksemørbrad', 'ribeye', 'rådyr', 'hjortekølle'], 500, 125, 22, 4.3, 0, 0, 0, 0.4, 1.4, 7, 2.1, 5, 818],  // Oksekød, uspec., helt magert, råt
