@@ -152,6 +152,19 @@ export function Kalender({
         image="kalender"
         title={title}
         subtitle={subtitle}
+        topActions={
+          /* Tilpas ugen og Indkøbsliste som firkantede knapper i billedet (Kenneth 27/12) */
+          mode === 'uge' && !emptyWeek ? (
+            <>
+              <button className="banner-btn primary" aria-label="Tilpas ugen" title="Tilpas ugen" onClick={() => setAdjusting(true)} disabled={!futureDays}>
+                <Icon name="filter" />
+              </button>
+              <button className="banner-btn primary" aria-label="Lav indkøbsliste" title="Indkøbsliste" onClick={makeList} disabled={!plannedCount}>
+                <Icon name="indkob" />
+              </button>
+            </>
+          ) : undefined
+        }
         actions={
           <>
             <button className="banner-btn" aria-label={`Forrige ${periodLabel}`} onClick={() => shift(-1)}>
@@ -255,16 +268,6 @@ export function Kalender({
                   Fortryd
                 </button>
               </p>
-            )}
-            {!emptyWeek && (
-              <div className="action-row week-actions">
-                <button className="btn secondary" onClick={() => setAdjusting(true)} disabled={!futureDays}>
-                  <Icon name="filter" size={18} /> Tilpas ugen
-                </button>
-                <button className="btn primary" onClick={makeList} disabled={!plannedCount}>
-                  <Icon name="indkob" size={18} /> Indkøbsliste
-                </button>
-              </div>
             )}
             {adjusting && (
               <WeekPrefsSheet
