@@ -3,7 +3,7 @@ import { dislikeHit } from './dislikes'
 
 /** De 14 allergener, i den rækkefølge de vises */
 export const ALLERGENS: { id: Allergen; label: string; hint: string; icon?: string }[] = [
-  { id: 'gluten', label: 'Gluten', hint: 'hvede, rug, byg, spelt, havre' },
+  { id: 'gluten', icon: 'hvedeaks', label: 'Gluten', hint: 'hvede, rug, byg, spelt, havre' },
   { id: 'maelk', icon: 'mælk', label: 'Mælk', hint: 'også laktose, ost, smør og fløde' },
   { id: 'aeg', icon: 'æg', label: 'Æg', hint: '' },
   { id: 'fisk', icon: 'torsk', label: 'Fisk', hint: '' },
@@ -16,7 +16,7 @@ export const ALLERGENS: { id: Allergen; label: string; hint: string; icon?: stri
   { id: 'sennep', icon: 'sennep', label: 'Sennep', hint: '' },
   { id: 'sesam', icon: 'sesamfrø', label: 'Sesam', hint: '' },
   { id: 'sulfit', icon: 'rødvin', label: 'Svovldioxid og sulfit', hint: 'vin, tørret frugt' },
-  { id: 'lupin', label: 'Lupin', hint: '' },
+  { id: 'lupin', icon: 'lupin', label: 'Lupin', hint: '' },
 ]
 
 export const allergenLabel = (a: Allergen) => ALLERGENS.find((x) => x.id === a)?.label ?? a

@@ -39,8 +39,8 @@ export const DISLIKE_GROUPS: { group: string; items: Dislike[] }[] = [
   {
     group: 'Kød',
     items: [
-      { id: 'lever', label: 'Lever og leverpostej', match: ['lever', 'leverpostej', 'paté'] },
-      { id: 'indmad', label: 'Indmad (hjerte, nyre, tunge)', match: ['hjerte', 'nyre', 'tunge', 'indmad', 'kalvebrisle'] },
+      { id: 'lever', icon: 'leverpostej', label: 'Lever og leverpostej', match: ['lever', 'leverpostej', 'paté'] },
+      { id: 'indmad', icon: 'oksehjerte', label: 'Indmad (hjerte, nyre, tunge)', match: ['hjerte', 'nyre', 'tunge', 'indmad', 'kalvebrisle'] },
       { id: 'svin', icon: 'svinekam', label: 'Svinekød', match: ['svin', 'flæsk', 'bacon', 'skinke', 'medister', 'kotelet', 'mørbrad', 'hamburgerryg', 'chorizo', 'pølse', 'spareribs', 'pancetta', 'serrano', 'prosciutto', 'nakke'] },
       { id: 'okse', icon: 'oksebov', label: 'Oksekød', match: ['okse', 'bøf', 'entrecote', 'tykkam', 'culotte', 'hakket kalv', 'kalv', 'roastbeef', 'tatar'] },
       { id: 'lam', icon: 'lammeskulder', label: 'Lam', match: ['lam'], except: ['salami', 'lampe'] },
@@ -57,7 +57,7 @@ export const DISLIKE_GROUPS: { group: string; items: Dislike[] }[] = [
       { id: 'laks', icon: 'laks', label: 'Laks', match: ['laks'], except: ['laksa'] },
       { id: 'tun', icon: 'tun', label: 'Tun', match: ['tun'], except: ['tunge'] },
       { id: 'sild', icon: 'makrel', label: 'Sild og makrel', match: ['sild', 'makrel'] },
-      { id: 'roeget-fisk', label: 'Røget fisk', match: ['røget laks', 'røget makrel', 'røget sild', 'røget ål', 'røget fisk'] },
+      { id: 'roeget-fisk', icon: 'røget makrel', label: 'Røget fisk', match: ['røget laks', 'røget makrel', 'røget sild', 'røget ål', 'røget fisk'] },
     ],
   },
   {
@@ -73,12 +73,12 @@ export const DISLIKE_GROUPS: { group: string; items: Dislike[] }[] = [
   {
     group: 'Andet',
     items: [
-      { id: 'kokos', label: 'Kokos', match: ['kokos'] },
+      { id: 'kokos', icon: 'kokosnød', label: 'Kokos', match: ['kokos'] },
       { id: 'rosiner', icon: 'rosiner', label: 'Rosiner og tørret frugt', match: ['rosiner', 'svesker', 'tørrede abrikoser', 'dadler', 'tranebær (tørrede)'] },
       { id: 'kapers', icon: 'kapers', label: 'Kapers', match: ['kapers'] },
       { id: 'ansjoser', icon: 'ansjoser', label: 'Ansjoser', match: ['ansjos'] },
       { id: 'kanel', icon: 'kanel', label: 'Kanel', match: ['kanel'] },
-      { id: 'lakrids', label: 'Lakrids og anis', match: ['lakrids', 'anis', 'fennikel'] },
+      { id: 'lakrids', icon: 'lakrids', label: 'Lakrids og anis', match: ['lakrids', 'anis', 'fennikel'] },
     ],
   },
 ]

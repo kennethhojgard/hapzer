@@ -12,6 +12,13 @@ import { proteinOf } from './planner'
 const drawn: [string, string[]][] = [
   // Runde 11 (Kenneth 27/12)
   ['guanciale', ['guanciale']],
+  ['leverpostej', ['leverpostej', 'postej']],
+  ['hjerte', ['oksehjerte', 'kalvehjerte', 'svinehjerte', 'kyllingehjerte']],
+  ['roeget-makrel', ['røget makrel', 'røgede makrel', 'røget fisk']],
+  ['kokosnoed', ['kokosnød', 'kokosmel', 'kokosflager', 'revet kokos']],
+  ['lakrids', ['lakrids']],
+  ['lupin', ['lupin']],
+  ['hvedeaks', ['hvedeaks', 'hvedekerner']],
   ['provolone', ['provolone']],
   ['spaek', ['spæk']],
   ['klaebris', ['klæbris', 'glutinøs ris', 'sticky rice']],
