@@ -7,7 +7,7 @@ import { formatKr } from '../lib/prices'
 import { prefsOf, summarizeWeek } from '../lib/planner'
 import { addDays, fromKey, shortDate, startOfWeek, toKey, weekDays, weekNumber } from '../lib/dates'
 import { ReceiptSheet } from './ReceiptSheet'
-import { WalletCard } from './WalletCard'
+import { WalletWaiting } from './WalletCard'
 import type { Receipt } from '../types'
 import { sortReceipts } from '../sync/entries'
 import './shopping-extras.css'
@@ -37,7 +37,7 @@ export function ReceiptsPanel({ compact }: { compact?: boolean } = {}) {
         <p className="status-msg error-msg">Kvitteringerne er kun gemt på denne telefon, indtil 004_kvitteringer.sql er kørt i Supabase.</p>
       )}
       {adding && <ReceiptSheet startManual={adding === 'manual'} onClose={() => setAdding(null)} />}
-      <WalletCard />
+      <WalletWaiting />
     </>
   )
   // Kompakt: kun knapperne, inde i ugens budgetkort, så Overblik fylder én skærm (Kenneth 27/12)
