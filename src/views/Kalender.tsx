@@ -506,7 +506,7 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
             <BirthdayLine dateKey={key} />
             <BusyLine dateKey={key} />
             <AbsenceBadge dateKey={key} />
-            {outNote === 'Rester' && <FindHomeRecipesButton onOpenRecipe={(id) => onOpenRecipe(id, meal?.servings, key)} />}
+            {outNote === 'Rester' && <FindHomeRecipesButton withFreezer={key > todayKey} onOpenRecipe={(id) => onOpenRecipe(id, meal?.servings, key)} />}
             <div className="action-row">
               <button className="btn primary" onClick={() => onPick(key)}>
                 <Icon name="edit" size={18} /> Skift

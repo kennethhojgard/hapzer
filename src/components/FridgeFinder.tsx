@@ -129,11 +129,13 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
  * Samme knap som øverst i Derhjemme, til brug andre steder, fx på en Rester-dag i Kalender (Kenneth 27/12).
  * Vises kun, når der står noget i køleskab, skab eller fryser.
  */
-export function FindHomeRecipesButton({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
+export function FindHomeRecipesButton({ onOpenRecipe, withFreezer = true }: { onOpenRecipe: (id: string) => void; withFreezer?: boolean }) {
   const [open, setOpen] = useState(false)
   const freezer = useData((d) => d.settings.freezer)
   const stock = useStaplesAtHome()
-  const home = [...new Set([...loadFridge(), ...loadCupboard(), ...(freezer ?? []).map((it) => freezerTerm(it.line)).filter((x): x is string => !!x)])]
+  // Frosset kød kan ikke bruges samme dag (Kenneth 27/12), så fryseren tæller kun, når der er tid til at tø op
+  const frozen = withFreezer ? (freezer ?? []).map((it) => freezerTerm(it.line)).filter((x): x is string => !!x) : []
+  const home = [...new Set([...loadFridge(), ...loadCupboard(), ...frozen])]
   if (!home.length) return null
   return (
     <>
