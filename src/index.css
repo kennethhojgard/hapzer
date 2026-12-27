@@ -671,7 +671,6 @@ textarea.input { resize: vertical; line-height: 1.45; }
 }
 @media (prefers-color-scheme: dark) { .birthday-line { background: #3B1E22; color: #F4C7CC; } }
 .day-hero .birthday-line { order: 0; }
-.detail-hero .recipe-img.hero { aspect-ratio: auto; height: clamp(110px, 18vh, 170px); }
 .birthday-line span { overflow-wrap: anywhere; }
 .month-cell { position: relative; }
 .birthday-mini { position: absolute; top: 2px; right: 2px; line-height: 0; }
@@ -822,18 +821,28 @@ button.freezer-tip { width: 100%; border: 0; text-align: left; font: inherit; fo
 
 /* Hjerte på opskriftsbilledet */
 .hero-wrap { position: relative; }
-.hero-heart { position: absolute; top: 10px; right: 10px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: var(--muted); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.15); cursor: pointer; }
+/* Opskriftens top: billedet går helt ud til kanterne, titlen står i billedet */
+.sheet.bare { overflow: hidden; }
+.sheet.bare > .sheet-body { padding-top: 0; }
+.sheet.bare .detail-hero { margin: 0 -18px; }
+.detail-hero .recipe-img.hero { aspect-ratio: auto; height: clamp(250px, 40vh, 380px); border-radius: 0; }
+.detail-hero .recipe-img.hero img.recipe-img-icon { width: auto; height: 45%; margin-bottom: 18%; }
+.hero-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgb(0 0 0 / 30%) 0%, transparent 26%, transparent 42%, rgb(10 20 12 / 78%) 100%); }
+.hero-handle { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 40px; height: 5px; border-radius: 3px; background: rgb(255 255 255 / 70%); }
+.hero-actions { position: absolute; top: 18px; left: 14px; display: flex; gap: 10px; }
+.hero-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: var(--text); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.18); cursor: pointer; }
+.hero-btn:active { transform: scale(.92); }
+.hero-heart { color: var(--muted); }
+.hero-close { position: absolute; top: 18px; right: 14px; }
+.hero-title { position: absolute; left: 18px; right: 18px; bottom: 16px; margin: 0; color: #fff; font-size: clamp(22px, 6.6vw, 28px); line-height: 1.15; text-transform: none; text-shadow: 0 1px 10px rgb(0 0 0 / 45%); overflow-wrap: anywhere; }
+.hero-sub { display: block; margin-top: 6px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: clamp(14px, 4vw, 16px); font-weight: 500; line-height: 1.3; opacity: .92; }
 .hero-heart.on { color: #D93A3A; }
-.hero-heart:active { transform: scale(.92); }
 
 /* "+" ved tiden: retten kræver forarbejde dagen før */
 .time-ahead { margin-left: -2px; font-weight: 800; font-size: 1.1em; line-height: 1; }
 .facts > .fact-btn { background: var(--surface-2); border-radius: var(--radius-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 
 /* Del-knap på opskriftens billede, til venstre for hjertet */
-.hero-share { position: absolute; top: 10px; right: 68px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: var(--text); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.15); cursor: pointer; }
-.hero-share:active { transform: scale(.92); }
-.hero-wrap:not(:has(.hero-heart)) .hero-share { right: 10px; }
 /* Kort fortalt */
 .short-story { background: var(--surface); border-radius: var(--radius-md); padding: 12px 14px; margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .short-story p { margin: 0; line-height: 1.45; }
