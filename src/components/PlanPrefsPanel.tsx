@@ -36,12 +36,15 @@ export function PrefsFields({
   set,
   week,
   dayNotes,
+  dayDishes,
   blocked,
 }: {
   prefs: PlanPrefs
   set: (patch: Partial<PlanPrefs>) => void
   week?: boolean
   dayNotes?: Partial<Record<number, string>>
+  /** Retter, der allerede står på dagen i ugen (vises under dagen, Kenneth 27/12) */
+  dayDishes?: Partial<Record<number, string>>
   blocked?: Partial<Record<number, string>>
 }) {
   const [pickDay, setPickDay] = useState<number | null>(null)
@@ -77,26 +80,8 @@ export function PrefsFields({
       <div className="prefs-card">{children}</div>
     </section>
   )
-  return (
-    <>
-      {week &&
-        section(
-          'Budget',
-          <div className="field-row">
-            <span>Hele ugen</span>
-            <div className="stepper">
-              <button onClick={() => set({ weeklyBudget: Math.max(100, prefs.weeklyBudget - 25) })} aria-label="Lavere budget">
-                −
-              </button>
-              <span>{prefs.weeklyBudget.toLocaleString('da-DK')} kr.</span>
-              <button onClick={() => set({ weeklyBudget: prefs.weeklyBudget + 25 })} aria-label="Højere budget">
-                +
-              </button>
-            </div>
-          </div>,
-        )}
-      {section(
-        'Hvordan skal ugen se ud?',
+  const proteins = section(
+        'Sådan bygges madplanen op',
         <div className="protein-grid">
           {PROTEINS.map(([key, label, icon]) => {
             const max = proteinMax(key)
@@ -120,7 +105,10 @@ export function PrefsFields({
           })}
         </div>,
         'Antal dage. For rødt kød er tallet et loft.',
-      )}
+      )
+  return (
+    <>
+      {!week && proteins}
       {!week &&
         section(
           'Tid',
@@ -153,7 +141,7 @@ export function PrefsFields({
       )}
       {!week && section('Variation', stepper('Nye retter', 'newPerWeek'))}
       {section(
-        week ? 'Type denne uge' : 'Fast type pr. dag',
+        week ? 'Madplan' : 'Fast type pr. dag',
         DAYS.map(([dow, label]) => {
           const t = themeOf(themeDays[dow])
           // En dag, hvor I spiser ude (eller har en note), kan ikke få en type
@@ -168,6 +156,7 @@ export function PrefsFields({
             <button key={dow} className={`theme-day${t ? ' on' : ''}`} onClick={() => setPickDay(dow)}>
               <span className="theme-day-name">
                 {label}
+                {dayDishes?.[dow] && <small className="theme-day-dish">{dayDishes[dow]}</small>}
                 {dayNotes?.[dow] && <small>{dayNotes[dow]}</small>}
               </span>
               <span className="theme-day-value">
@@ -211,6 +200,24 @@ export function PrefsFields({
           </div>
         </Sheet>
       )}
+      {/* I Tilpas ugen kommer dagene først, så budget og proteiner (Kenneth 27/12) */}
+      {week &&
+        section(
+          'Budget',
+          <div className="field-row">
+            <span>Hele ugen</span>
+            <div className="stepper">
+              <button onClick={() => set({ weeklyBudget: Math.max(100, prefs.weeklyBudget - 25) })} aria-label="Lavere budget">
+                −
+              </button>
+              <span>{prefs.weeklyBudget.toLocaleString('da-DK')} kr.</span>
+              <button onClick={() => set({ weeklyBudget: prefs.weeklyBudget + 25 })} aria-label="Højere budget">
+                +
+              </button>
+            </div>
+          </div>,
+        )}
+      {week && proteins}
       {section(
         'Sundhed',
         <div className="segmented">
