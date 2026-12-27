@@ -446,7 +446,9 @@ export const optimizeWeek = (dateKeys: string[], prefs?: PlanPrefs): { before: M
   for (const k of fillKeys) delete without[k]
   const value = (plan: MealPlan) => {
     const s = summarizeWeek(ctx.recipes, plan, dateKeys, ctx.servings)
-    return { s, score: s.cost - 8 * s.inSeason.length }
+    // Flere fiske-, vegetar- eller køddage end valgt er en dårlig uge, uanset prisen (Kenneth 27/12)
+    const over = Math.max(0, s.fish - ctx.prefs.fishDays) + Math.max(0, s.veg - ctx.prefs.veggieDays) + Math.max(0, s.red - ctx.prefs.maxRedMeatDays)
+    return { s, over, score: s.cost - 8 * s.inSeason.length + 150 * over }
   }
   const now = value(state.plan)
   const stats = (plan: MealPlan, v: ReturnType<typeof value>): WeekStats => statsOf(plan, v.s, dateKeys, ctx.recipes)
@@ -469,7 +471,8 @@ export const optimizeWeek = (dateKeys: string[], prefs?: PlanPrefs): { before: M
   if (empty) return { before, text: 'Madplanen for ugen er lavet', stats: st }
   const kr = Math.round(now.s.cost - best.v.s.cost)
   const season = best.v.s.inSeason.length - now.s.inSeason.length
-  const parts = [kr >= 5 ? `ca. ${kr} kr billigere` : '', season > 0 ? `${season} flere sæsonvarer` : ''].filter(Boolean)
+  const fixedDays = now.over - best.v.over
+  const parts = [fixedDays > 0 ? 'passer nu med jeres antal fiske-, vegetar- og køddage' : '', kr >= 5 ? `ca. ${kr} kr billigere` : '', season > 0 ? `${season} flere sæsonvarer` : ''].filter(Boolean)
   return { before, text: parts.length ? `Ugen er optimeret: ${parts.join(' og ')}` : 'Ugen er optimeret', stats: st }
 }
 
