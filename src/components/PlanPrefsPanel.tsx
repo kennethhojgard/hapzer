@@ -6,7 +6,7 @@ import { Icon } from './Icon'
 import { organicLabels } from '../lib/organic'
 import { THEMES, THEME_GROUPS, themeOf, type ThemeId } from '../lib/themes'
 import { Sheet } from './Sheet'
-import { Fragment, useState } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 
 const DAYS: [number, string][] = [
   [1, 'Mandag'],
@@ -24,7 +24,19 @@ const healthLabels = ['Ligeglad', 'Lidt', 'Meget']
  * Felterne, der styrer madplanen. Bruges både af de faste indstillinger i Profil og af "Tilpas ugen",
  * der kun gælder én uge (week: med budget, uden de faste temadage-ord)
  */
-export function PrefsFields({ prefs, set, week, dayNotes, blocked }: { prefs: PlanPrefs; set: (patch: Partial<PlanPrefs>) => void; week?: boolean; dayNotes?: Partial<Record<number, string>>; blocked?: Partial<Record<number, string>> }) {
+export function PrefsFields({
+  prefs,
+  set,
+  week,
+  dayNotes,
+  blocked,
+}: {
+  prefs: PlanPrefs
+  set: (patch: Partial<PlanPrefs>) => void
+  week?: boolean
+  dayNotes?: Partial<Record<number, string>>
+  blocked?: Partial<Record<number, string>>
+}) {
   const [pickDay, setPickDay] = useState<number | null>(null)
   const themeDays = prefs.themeDays ?? {}
   const setTheme = (dow: number, id: ThemeId | undefined) => {
@@ -51,48 +63,74 @@ export function PrefsFields({ prefs, set, week, dayNotes, blocked }: { prefs: Pl
       </div>
     </div>
   )
+  const section = (title: string, children: ReactNode, hint?: string) => (
+    <section className="prefs-section">
+      <h4 className="prefs-section-title">{title}</h4>
+      {hint && <p className="hint prefs-section-hint">{hint}</p>}
+      <div className="prefs-card">{children}</div>
+    </section>
+  )
   return (
     <>
-      {week && <p className="group-title">Budget</p>}
-      {week && (
+      {week &&
+        section(
+          'Budget',
+          <div className="field-row">
+            <span>Hele ugen</span>
+            <div className="stepper">
+              <button onClick={() => set({ weeklyBudget: Math.max(100, prefs.weeklyBudget - 25) })} aria-label="Lavere budget">
+                −
+              </button>
+              <span>{prefs.weeklyBudget.toLocaleString('da-DK')} kr.</span>
+              <button onClick={() => set({ weeklyBudget: prefs.weeklyBudget + 25 })} aria-label="Højere budget">
+                +
+              </button>
+            </div>
+          </div>,
+        )}
+      {section(
+        'Proteiner',
+        <>
+          {stepper('Fiskedage', 'fishDays')}
+          {stepper('Vegetardage', 'veggieDays')}
+          {stepper('Højst rødt kød', 'maxRedMeatDays')}
+        </>,
+      )}
+      {section(
+        'Tid',
         <div className="field-row">
-          <span>Hele ugen</span>
+          <span>Hverdage</span>
           <div className="stepper">
-            <button onClick={() => set({ weeklyBudget: Math.max(100, prefs.weeklyBudget - 25) })} aria-label="Lavere budget">
+            <button
+              onClick={() =>
+                set({
+                  weekdayMaxMinutes: Math.max(15, prefs.weekdayMaxMinutes - 5),
+                })
+              }
+              aria-label="Kortere tid"
+            >
               −
             </button>
-            <span>{prefs.weeklyBudget.toLocaleString('da-DK')} kr.</span>
-            <button onClick={() => set({ weeklyBudget: prefs.weeklyBudget + 25 })} aria-label="Højere budget">
+            <span>{prefs.weekdayMaxMinutes} min</span>
+            <button
+              onClick={() =>
+                set({
+                  weekdayMaxMinutes: Math.min(120, prefs.weekdayMaxMinutes + 5),
+                })
+              }
+              aria-label="Længere tid"
+            >
               +
             </button>
           </div>
-        </div>
+        </div>,
       )}
-      <p className="group-title">Proteiner</p>
-      {stepper('Fiskedage', 'fishDays')}
-      {stepper('Vegetardage', 'veggieDays')}
-      {stepper('Højst rødt kød', 'maxRedMeatDays')}
-      <p className="group-title">Tid</p>
-      <div className="field-row">
-        <span>Tid på hverdage</span>
-        <div className="stepper">
-          <button onClick={() => set({ weekdayMaxMinutes: Math.max(15, prefs.weekdayMaxMinutes - 5) })} aria-label="Kortere tid">
-            −
-          </button>
-          <span>{prefs.weekdayMaxMinutes} min</span>
-          <button onClick={() => set({ weekdayMaxMinutes: Math.min(120, prefs.weekdayMaxMinutes + 5) })} aria-label="Længere tid">
-            +
-          </button>
-        </div>
-      </div>
-      <p className="group-title">Variation</p>
-      {stepper('Nye retter', 'newPerWeek')}
-      <p className="group-title">{week ? 'Type denne uge' : 'Fast type pr. dag'}</p>
-      {!week && <p className="hint">Fx fisk om fredagen eller kødløs mandag. Madplanen vælger en ret, der passer, når den fylder ugen ud.</p>}
-      <div className="theme-days">
-        {DAYS.map(([dow, label]) => {
+      {section('Variation', stepper('Nye retter', 'newPerWeek'))}
+      {section(
+        week ? 'Type denne uge' : 'Fast type pr. dag',
+        DAYS.map(([dow, label]) => {
           const t = themeOf(themeDays[dow])
-          // En dag, hvor I spiser ude (eller har en note), kan ikke få et tema
+          // En dag, hvor I spiser ude (eller har en note), kan ikke få en type
           if (blocked?.[dow])
             return (
               <div key={dow} className="theme-day blocked" aria-disabled="true">
@@ -106,11 +144,22 @@ export function PrefsFields({ prefs, set, week, dayNotes, blocked }: { prefs: Pl
                 {label}
                 {dayNotes?.[dow] && <small>{dayNotes[dow]}</small>}
               </span>
-              <span className="theme-day-value">{t ? <><ThemeIcon id={t.id} className="theme-icon small" />{t.label}</> : 'Ingen type'}</span>
+              <span className="theme-day-value">
+                {t ? (
+                  <>
+                    <ThemeIcon id={t.id} className="theme-icon small" />
+                    {t.label}
+                  </>
+                ) : (
+                  'Ingen type'
+                )}
+                <Icon name="chevronRight" size={16} />
+              </span>
             </button>
           )
-        })}
-      </div>
+        }),
+        week ? undefined : 'Fx fisk om fredagen eller kødløs mandag.',
+      )}
       {pickDay != null && (
         <Sheet title={`Type om ${DAYS.find(([d]) => d === pickDay)![1].toLowerCase()}en`} onClose={() => setPickDay(null)}>
           <div className="theme-options">
@@ -126,7 +175,9 @@ export function PrefsFields({ prefs, set, week, dayNotes, blocked }: { prefs: Pl
                 <h3 className="theme-group-title">{g.label}</h3>
                 {THEMES.filter((t) => t.group === g.id).map((t) => (
                   <button key={t.id} className={`theme-option${themeDays[pickDay] === t.id ? ' on' : ''}`} onClick={() => setTheme(pickDay, t.id)}>
-                    <span className="theme-option-emoji"><ThemeIcon id={t.id} /></span>
+                    <span className="theme-option-emoji">
+                      <ThemeIcon id={t.id} />
+                    </span>
                     <span>
                       <strong>{t.label}</strong>
                       <small>{t.hint}</small>
@@ -138,16 +189,16 @@ export function PrefsFields({ prefs, set, week, dayNotes, blocked }: { prefs: Pl
           </div>
         </Sheet>
       )}
-      <div className="field-stack">
-        <span>Fokus på sundhed</span>
+      {section(
+        'Sundhed',
         <div className="segmented">
           {healthLabels.map((l, i) => (
             <button key={l} className={Math.min(2, prefs.healthFocus) === i ? 'on' : ''} onClick={() => set({ healthFocus: i })}>
               {l}
             </button>
           ))}
-        </div>
-      </div>
+        </div>,
+      )}
     </>
   )
 }
@@ -162,27 +213,27 @@ export function PlanPrefsPanel() {
   return (
     <div className="panel">
       <h3>Madplanen</h3>
-      <p className="subtle">
-        Forslag ud fra årstid, budget og jeres bedømmelser. Retter, I selv vælger, bliver ikke skiftet ud.
-      </p>
+      <p className="subtle">Forslag ud fra årstid, budget og jeres bedømmelser. Retter, I selv vælger, bliver ikke skiftet ud.</p>
       <PrefsFields prefs={prefs} set={set} />
-      <div className="field-stack">
-        <span>Økologi</span>
-        <div className="segmented">
-          {organicLabels.map((l, i) => (
-            <button key={l} className={(prefs.organic ?? 0) === i ? 'on' : ''} onClick={() => set({ organic: i as 0 | 1 | 2 })}>
-              {l}
-            </button>
-          ))}
+      <section className="prefs-section">
+        <h4 className="prefs-section-title">Økologi</h4>
+        <div className="prefs-card">
+          <div className="segmented">
+            {organicLabels.map((l, i) => (
+              <button key={l} className={(prefs.organic ?? 0) === i ? 'on' : ''} onClick={() => set({ organic: i as 0 | 1 | 2 })}>
+                {l}
+              </button>
+            ))}
+          </div>
         </div>
-        <p className="hint">
+        <p className="hint prefs-section-hint prefs-after">
           {prefs.organic === 2
             ? 'Frugt, grønt, mejeri, kød og kolonial købes økologisk, hvor det findes. Priserne i appen regnes med økologisk merpris.'
             : prefs.organic === 1
               ? 'Mælk, æg, kød, kartofler, gulerødder, frugt og salat købes økologisk. Priserne i appen regnes med økologisk merpris.'
               : 'Varerne regnes med almindelige priser.'}
         </p>
-      </div>
+      </section>
       {prefs.avoid.length > 0 && (
         <div className="field-stack">
           <span>Fravalg for hele husstanden</span>
