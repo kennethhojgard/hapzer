@@ -17,7 +17,6 @@ import {
   rerollDay,
   autofillUpcoming,
   clearAway,
-  optimizeWeek,
 } from '../store'
 import { useSync } from '../sync/sync'
 import { holidayOf, prefsOf, summarizeWeek } from '../lib/planner'
@@ -123,12 +122,6 @@ export function Kalender({
   }, [canAutofill])
 
   const shopDays = useData((d) => d.settings.shopDays)
-  // Tryllestaven: mest for pengene, flere sæsonvarer og rester. Kan fortrydes (Kenneth 27/12)
-  const magic = () => {
-    const res = optimizeWeek(keys)
-    if (res) setUndo({ ...res, keys })
-    else void showAlert('Ugen er allerede godt skruet sammen. Retter, I selv har valgt, bliver altid stående.')
-  }
   const makeList = () => {
     // Med faste indkøbsdage dækker listen næste indkøbstur, ellers den viste uge
     const { added: n } = generateShopping(hasShopDays(shopDays) ? shopTripKeys(shopDays) : keys)
@@ -163,9 +156,6 @@ export function Kalender({
           /* Tilpas ugen og Indkøbsliste som firkantede knapper i billedet (Kenneth 27/12) */
           mode === 'uge' && !emptyWeek ? (
             <>
-              <button className="banner-btn primary" aria-label="Optimér ugen" title="Optimér ugen" onClick={magic} disabled={!futureDays}>
-                <Icon name="wand" />
-              </button>
               <button className="banner-btn primary" aria-label="Tilpas ugen" title="Tilpas ugen" onClick={() => setAdjusting(true)} disabled={!futureDays}>
                 <Icon name="filter" />
               </button>
