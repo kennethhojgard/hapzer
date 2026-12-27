@@ -71,7 +71,8 @@
 .wallet-box { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--primary-soft); }
 .wallet-box .text-btn { align-self: flex-start; text-align: left; white-space: normal; }
 .wallet-on { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; }
-.wallet-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+.wallet-badge { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); }
+.wallet-badge svg { width: 20px; height: 20px; }
 .wallet-waiting { display: flex; flex-direction: column; gap: 8px; }
 .wallet-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--surface); }
 .wallet-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
