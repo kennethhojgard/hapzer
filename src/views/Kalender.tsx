@@ -457,7 +457,7 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
     return [perServingOn(recipe, covered), cookMinutes(recipe, recipes, covered)]
   }, [recipe, recipes, plan, key])
   // Dage hvor I ikke spiser hjemme får et fælles billede i stedet for en ret
-  const outNote = meal?.away ? 'Ude at spise' : meal?.note && OUT_NOTES.includes(meal.note) ? meal.note : null
+  const outNote = meal?.away ? 'Ude at spise' : meal?.note && OUT_NOTES.includes(meal.note) ? meal.note : meal?.note === 'Rester' ? 'Rester' : null
   // I ugevisningen står dagen øverst på hvert kort
   const dateLabel = inWeek ? (
     <span className="day-hero-date">
@@ -517,7 +517,7 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
       ) : outNote ? (
         <>
           <div className="day-hero-img out-banner">
-            <img src={`${import.meta.env.BASE_URL}ude-at-spise.svg`} alt="" />
+            <img src={`${import.meta.env.BASE_URL}notes/${NOTE_ICONS[outNote] ?? 'ude-at-spise'}-banner.webp`} alt="" />
             {dateLabel}
             <span className="day-hero-tag">{holiday ? `${holiday.label} · ${outNote}` : outNote}</span>
           </div>

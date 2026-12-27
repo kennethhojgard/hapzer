@@ -9,6 +9,9 @@ import { THEMES, themeOf, type ThemeId } from '../lib/themes'
 import { Sheet } from './Sheet'
 import { useState, type ReactNode } from 'react'
 
+// Små billeder til dage hvor I ikke laver mad (samme som i "Hvad skal I spise")
+const NOTE_SLUGS: Record<string, string> = { Rester: 'rester', 'Ude at spise': 'ude-at-spise', Takeaway: 'takeaway', 'Hos familie': 'hos-familie' }
+
 const DAYS: [number, string][] = [
   [1, 'Mandag'],
   [2, 'Tirsdag'],
@@ -168,6 +171,10 @@ export function PrefsFields({
               <>
                 {dish && !note ? (
                   <RecipeImage recipe={dish} size="xs" />
+                ) : note && NOTE_SLUGS[note] ? (
+                  <span className="wp-day-thumb note" aria-hidden="true">
+                    <img src={`${import.meta.env.BASE_URL}notes/${NOTE_SLUGS[note]}.webp`} alt="" />
+                  </span>
                 ) : (
                   <span className="wp-day-thumb" aria-hidden="true">
                     {label.slice(0, 3)}
