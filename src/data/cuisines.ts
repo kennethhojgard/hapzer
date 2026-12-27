@@ -187,4 +187,24 @@ export const CUISINES: Record<string, string> = {
     'Det estiske køkken minder om det nordiske med rugbrød, kartofler, byg, sild, svinekød og kærnemælk. Mulgipuder og blodpølse er klassikere, og svampe og bær plukkes i skovene.',
   Yemenitisk:
     'Det yemenitiske køkken bruger krydderiblandingen hawaij (spidskommen, kardemomme, gurkemeje, peber) og den stærke grønne sauce zhug. Ris med lam eller kylling (mandi), bukkehorn og fladbrød er typiske.',
+  Finsk:
+    'Det finske køkken bygger på skov og søer: fisk som laks og sik, rug, kartofler, svampe, bær som tyttebær og blåbær samt mælkeprodukter. Lohikeitto, karelske piroger og karjalanpaisti er klassikere.',
+  Islandsk:
+    'Det islandske køkken er formet af kulde og hav: torsk, lam fra fjeldet, rug, kartofler og rodfrugter. Skyr, plokkfiskur og kjötsúpa er hverdagsmad, og fisk tørres og syrnes stadig.',
+  Canadisk:
+    'Det canadiske køkken blander fransk, britisk og oprindelige folks mad med indvandrernes. Ahornsirup, vildt, laks og svinekød er typiske, og Québec har givet verden poutine og tourtière.',
+  Rumænsk:
+    'Det rumænske køkken ligger mellem Balkan, Ungarn og Tyrkiet. Svinekød, kål, surkål, majsgrød (mămăligă), creme fraiche og dild er typiske, og sarmale og mici er nationalstolthed.',
+  Bulgarsk:
+    'Det bulgarske køkken bruger yoghurt, hvid fåreost (sirene), peberfrugt, tomat og svinekød. Gryder i lerkrukker som kavarma, shopskasalat og den kolde agurkesuppe tarator er klassikere.',
+  Serbisk:
+    'Det serbiske køkken er Balkans grillkøkken. Hakket kød grillet som ćevapi og pljeskavica, ajvar af ristet peberfrugt, kajmak (cremet frisk ost) og brød er typiske.',
+  Kroatisk:
+    'Det kroatiske køkken spænder fra middelhavsmad ved Dalmatiens kyst med fisk, olivenolie og vin til centraleuropæisk mad inde i landet. Pašticada, peka og trøffelpasta fra Istrien er klassikere.',
+  Slovakisk:
+    'Det slovakiske køkken er bjerg- og hyrdemad med kartofler, kål, fåreost (bryndza), svinekød og svampe. Bryndzové halušky er nationalretten, og supper som kapustnica spises til jul.',
+  Singaporeansk:
+    'Det singaporeanske køkken blander kinesisk, malajisk, indisk og peranakan mad og spises på hawker-markeder. Chicken rice, chilikrabbe, laksa og satay er klassikere.',
+  Uruguayansk:
+    'Det uruguayanske køkken er et kvægland med grill (asado) i centrum, påvirket af spanske og italienske indvandrere. Oksekød, chimichurri, empanadas, milanesa og chivito er typiske.',
 }
