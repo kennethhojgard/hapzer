@@ -2,6 +2,7 @@
 .tm-badge { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1px solid #D9DBD6; vertical-align: middle; margin-left: 6px; }
 .tm-badge img { width: 64%; height: 64%; display: block; }
 .tm-badge.large { width: 34px; height: 34px; margin-left: 0; }
+.recipe-link .tm-badge { width: 26px; height: 26px; margin-left: 0; }
 .recipe-link { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; margin: 4px 0 8px; }
 .cookidoo-week ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .cookidoo-week li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
