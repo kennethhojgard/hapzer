@@ -5,6 +5,10 @@ import { formatKr } from '../lib/prices'
 import { startOfWeek, toKey, weekDays, weekNumber } from '../lib/dates'
 import { weeklySpend } from '../receipts/learned'
 import { TopBanner } from '../components/TopBanner'
+import { Icon } from '../components/Icon'
+import { Sheet } from '../components/Sheet'
+import { WalletSettings } from '../components/WalletCard'
+import { isNativeApp } from '../lib/walletNative'
 import { BudgetHistory, ReceiptsPanel } from '../components/ReceiptsPanel'
 import type { Receipt } from '../types'
 
@@ -13,9 +17,28 @@ const noReceipts: Receipt[] = []
 /** Budget-fanen: ugens budget mod plan og forbrug, kvitteringer og prisudvikling */
 export function Budget() {
   const [mode, setMode] = useState<'overblik' | 'historik'>('overblik')
+  const [settings, setSettings] = useState(false)
   return (
     <section className="view">
-      <TopBanner image="budget" eyebrow="Økonomi" title="Budget" subtitle="Forbrug og historik" />
+      <TopBanner
+        image="budget"
+        eyebrow="Økonomi"
+        title="Budget"
+        subtitle="Forbrug og historik"
+        actions={
+          // Indstillingerne handler kun om Wallet, som kun findes i Android-appen
+          isNativeApp() ? (
+            <button className="banner-btn primary" onClick={() => setSettings(true)} aria-label="Indstillinger for budget">
+              <Icon name="settings" />
+            </button>
+          ) : undefined
+        }
+      />
+      {settings && (
+        <Sheet title="Indstillinger for budget" onClose={() => setSettings(false)}>
+          <WalletSettings />
+        </Sheet>
+      )}
       <div className="segmented">
         <button className={mode === 'overblik' ? 'on' : ''} onClick={() => setMode('overblik')}>
           Overblik
