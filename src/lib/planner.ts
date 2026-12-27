@@ -26,6 +26,8 @@ export const prefsOf = (p?: Partial<PlanPrefs>): PlanPrefs => ({ ...defaultPrefs
 
 const RED: Protein[] = ['okse', 'svin', 'lam']
 const SEA: Protein[] = ['fisk', 'skaldyr']
+/** Straf for en dag ud over ugens valgte antal fisk/vegetar/kød */
+const OVER = 30
 
 export const proteinLabels: Record<Protein, string> = {
   okse: 'Okse',
@@ -291,9 +293,11 @@ export function planWeek(input: PlanInput): PlanPick[] {
       s += st.proteins.filter((x) => x === p).length * 2
       // Sundhed og ugens mål
       const urgency = (n: number) => (n / Math.max(1, remainingFill)) * 10
-      if (isSea(p)) s -= urgency(needFish)
-      if (p === 'vegetar') s -= urgency(needVeg)
-      if (isRed(p)) s += redLeft <= 0 ? 14 : 0
+      // Antallet af fiske-, vegetar- og køddage er et loft, ikke kun et mål (Kenneth 27/12:
+      // to fiskedage selvom han valgte én). Straffen er stor nok til at slå tilbud og sæson i optimeringen
+      if (isSea(p)) s += needFish > 0 ? -urgency(needFish) : OVER
+      if (p === 'vegetar') s += needVeg > 0 ? -urgency(needVeg) : OVER
+      if (isRed(p)) s += redLeft <= 0 ? OVER : 0
       // Cheat day: sundheden holder fri den dag
       if (theme !== 'hygge') s -= (healthOf(r) - 2) * (1 + prefs.healthFocus * 1.5)
       // Årstid
