@@ -32,6 +32,9 @@ const FLAVOR =
   /sauce|soja|soya|kecap|ketjap|shoyu|sriracha|sambal|olie|eddike|balsamico|(^|\s)vin$|hvidvin|rødvin|marsala|portvin|brandy|cognac|(^|\s)rom$|vermouth|(^|\s)cola$|(^|\s)øl$|krydderi|peberkorn|anis|kanel|sumak|ras el|za'atar|safran|allehånde|mirin|kardemomme|nellike|garam|masala|biryani|tandoori|bouillon|fond$|remoulade|bearnaise|brun sovs|chipotle|karrypasta|krydderpasta|misopasta|miso|bønnepasta|tamarind|worcestershire|salamblade|limeblade|citrongræs|enebær|chiliflager|chilipulver|frø$|pulver|majsmel|stivelse|syltet ingefær|wasabi|harissa|pesto|salsa|ketchup|mayonnaise|sennep|kapers|honning|sirup|sukker$|farin|palmesukker/
 
 export function groupOf(name: string): Group | null {
+  // Krydderblade og tørre krydderier, der ellers ligner kød eller grønt (Kenneth 27/12: ryd op i Råvarer)
+  if (/salamblade|bouquet garni|pandanblade|stødt ingefær|ingefær, stødt/.test(name)) return 'smag'
+  if (/kartoffelmel|majsstivelse/.test(name)) return 'kolonial'
   if (FLAVOR.test(name) && !(guessAisle(name) === 'koed-fisk' && !/fond|bouillon|sauce/.test(name))) return 'smag'
   if (FOWL.test(name)) return 'fjerkrae'
   if (SEA.test(name)) return 'fisk'
@@ -136,7 +139,8 @@ export function cleanLabel(name: string): string {
     .replace(/\s*\(.*$/, '')
     .replace(/^\S+-\s+eller\s+/, '')
     .replace(/\s+eller\s.*$/, '')
-    .replace(/^(\d+-\d+\s+)?((kviste?|stilke?|stængler|bundter|bundt|med top|ark|cm|tørret|frisk|friske|små|stor|store|lille|blade)\s+)+/, '')
+    .replace(/\s+i (strimler|stykker|tern|skiver|både)$/, '')
+    .replace(/^(\d+-\d+\s+)?((kviste?|stilke?|stængler|bundter|bundt|med top|ark|cm|tørret|frisk|friske|små|stor|store|lille|blade|terning(?:er)?|skvæt)\s+)+/, '')
     .trim()
   return canon(s) ?? (s || name)
 }

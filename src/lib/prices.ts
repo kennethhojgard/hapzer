@@ -411,6 +411,8 @@ const base: Record<string, BasePrice> = {
   brandy: { l: 200, pantry: 5 },
   isterning: { pantry: 0 },
   vermouth: { l: 120, pantry: 4 },
+  marsala: { l: 130, pantry: 5 },
+  kartoffelmel: { kg: 25, pantry: 1 },
   rom: { l: 200, pantry: 5 },
   cognac: { l: 300, pantry: 6 },
   cola: { l: 12 },
