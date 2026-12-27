@@ -50,6 +50,7 @@ import { NextWeekCard, NextWeekSheet } from '../components/NextWeek'
 
 const quickNotes = ['Rester', 'Ude at spise', 'Takeaway', 'Hos familie']
 const OUT_NOTES = ['Ude at spise', 'Takeaway', 'Hos familie']
+const NOTE_ICONS: Record<string, string> = { Rester: 'rester', 'Ude at spise': 'ude-at-spise', Takeaway: 'takeaway', 'Hos familie': 'hos-familie' }
 
 // I dag vises allerede først i ugen, så den fane er erstattet af Overblik (Kenneth 27/12)
 type Mode = 'uge' | 'maaned' | 'overblik'
@@ -673,11 +674,11 @@ function MealPicker({ dateKey, current, defaultServings, onClose }: { dateKey: s
           <Icon name="check" size={18} /> {hasMeal ? 'Gem' : 'Gem og foreslå en ret'}
         </button>
       )}
-      <div className="chip-row">
+      <div className="note-tiles">
         {quickNotes.map((n) => (
           <button
             key={n}
-            className={`chip${current?.note === n && !current.recipeId ? ' on' : ''}`}
+            className={`note-tile${current?.note === n && !current.recipeId ? ' on' : ''}`}
             aria-pressed={current?.note === n && !current.recipeId}
             onClick={() => {
               // Tryk igen på den valgte = fortryd, og spis hjemme med et forslag
@@ -688,7 +689,8 @@ function MealPicker({ dateKey, current, defaultServings, onClose }: { dateKey: s
               } else choose({ note: n, ...eating })
             }}
           >
-            {n}
+            <img src={`${import.meta.env.BASE_URL}notes/${NOTE_ICONS[n]}.webp`} alt="" />
+            <span>{n}</span>
           </button>
         ))}
       </div>
