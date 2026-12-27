@@ -111,6 +111,8 @@ export interface PlanInput {
   freezer?: FreezerUse[]
   /** Faste retter på bestemte dage, fx en livret på en fødselsdag */
   fixed?: Record<string, string>
+  /** Tryllestaven (Kenneth 27/12): tilbud, sæson, rester og pris vejer meget mere, og der er mindre tilfældighed */
+  focus?: 'value'
 }
 
 interface WeekState {
@@ -152,7 +154,9 @@ export interface PlanPick {
 // Madspild: en hel pakke, der bliver til overs, giver 3 strafpoint (en brugt rest giver tilsvarende bonus)
 const WASTE_W = 3
 export function planWeek(input: PlanInput): PlanPick[] {
-  const { recipes, plan, dateKeys, fillKeys, servings, prefs, seed, busyDays, taste, allowed, freezer = [], fixed = {} } = input
+  const { recipes, plan, dateKeys, fillKeys, servings, prefs, seed, busyDays, taste, allowed, freezer = [], fixed = {}, focus } = input
+  // Vægt på værdi for pengene, sæson og rester
+  const V = focus === 'value' ? 2 : 1
   // Rester-retter foreslås kun, når grundretten er valgt dagene før
   const pool = recipes.filter((r) => !avoidHit(r, prefs.avoid) && (!allowed || allowed(r)))
   if (!pool.some((r) => !isLeftoverDish(r))) return []
@@ -260,9 +264,9 @@ export function planWeek(input: PlanInput): PlanPick[] {
       const season = seasonInfo(r, month)
       let s = 0
       // Rester: brug dem dagene efter grundretten, og vælg gerne grundretter der giver rester
-      if (usesLeftovers) s -= leftoverDays < 2 ? 18 : 1
+      if (usesLeftovers) s -= leftoverDays < 2 ? 18 * V : 1
       else if (rest.length) s += 3
-      if (givesLeftovers.has(r.id) && remainingFill > 1 && leftoverDays < 2) s -= 5
+      if (givesLeftovers.has(r.id) && remainingFill > 1 && leftoverDays < 2) s -= 5 * V
       // Fryseren er et venteværelse: brug det der ligger der, og det ældste først
       for (const f of frozenOf(r)) if (frozenLeft.has(f.term)) s -= 9 + Math.min(6, f.days / 15)
       // Madspild: brug gerne resten af en frisk pakke, der er åbnet få dage før eller efter,
@@ -275,7 +279,7 @@ export function planWeek(input: PlanInput): PlanPick[] {
         const after = packLeft(near + n.x, n.sizes)
         waste += (after - before) / n.sizes[0]
       }
-      s += Math.max(-8, Math.min(8, waste * WASTE_W))
+      s += Math.max(-8 * V, Math.min(8 * V, waste * WASTE_W * V))
       // Gentagelser
       if (st.ids.has(r.id)) s += 100
       const ago = recent.get(r.id)
@@ -293,8 +297,8 @@ export function planWeek(input: PlanInput): PlanPick[] {
       // Cheat day: sundheden holder fri den dag
       if (theme !== 'hygge') s -= (healthOf(r) - 2) * (1 + prefs.healthFocus * 1.5)
       // Årstid
-      s -= season.score * 4
-      if (season.seasonalDish) s -= 4
+      s -= season.score * 4 * V
+      if (season.seasonalDish) s -= 4 * V
       if (season.offSeasonDish) s += 30
       // Tid: med rester fra dagene før er det hurtigere end fra bunden
       const min = cookMinutes(r, pool, (i) => covered.includes(i))
@@ -309,11 +313,11 @@ export function planWeek(input: PlanInput): PlanPick[] {
       else if (budget > 0 && target > 0) {
         const over = (cost - target) / target
         // Luksusdag: budgettet må strækkes, så dyre retter straffes langt mindre
-        s += over > 0 ? over * (theme === 'weekend' ? 1.5 : 8) : over * 2
+        s += over > 0 ? over * (theme === 'weekend' ? 1.5 : 8) : over * 2 * V * V
       }
       // Tilbud: jo større en del af retten der er på tilbud, jo mere trækker den
       const c = recipeCost(r)
-      if (c.saved > 0) s -= Math.min(8, c.saved / 10 + (c.saved / Math.max(1, c.total)) * 10)
+      if (c.saved > 0) s -= Math.min(8 * V * V, (c.saved / 10 + (c.saved / Math.max(1, c.total)) * 10) * V)
       if (r.favorite) s -= 1.5
       // Smag: hvad husstanden har bedømt, og nye retter når ugen mangler dem
       if (taste) {
@@ -325,7 +329,7 @@ export function planWeek(input: PlanInput): PlanPick[] {
         } else if (isNew) s += 2
       }
       // Lidt tilfældighed, så ugerne ikke ligner hinanden
-      s += rand() * 3
+      s += rand() * (focus ? 1.5 : 3)
       return s
     }
 
