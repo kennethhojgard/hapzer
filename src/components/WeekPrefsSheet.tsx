@@ -34,15 +34,19 @@ export function WeekPrefsSheet({ keys, week, onClose, onDone }: { keys: string[]
   const isBase = JSON.stringify(prefs) === JSON.stringify(withBusy(base))
   return (
     <Sheet title={`Tilpas uge ${week}`} onClose={onClose}>
-      <p className="hint week-prefs-intro">Gælder kun denne uge. Jeres faste indstillinger i Profil bliver, som de er. Dage, hvor I spiser ude, og fødselsdage røres ikke.</p>
+      <p className="hint week-prefs-intro">Gælder kun uge {week}. Dage ude og fødselsdage røres ikke.</p>
       <PrefsFields prefs={prefs} set={(p) => setManual((m) => ({ ...m, ...p }))} week dayNotes={Object.fromEntries(busy.map((d) => [d, 'Travl aften i kalenderen']))} blocked={blocked} />
-      <label className="field-row week-fresh">
-        <span>
-          Skift alle retter ud
-          <small>Ingen af ugens retter nu kommer igen</small>
-        </span>
-        <input type="checkbox" checked={fresh} onChange={(e) => setFresh(e.target.checked)} />
-      </label>
+      <section className="prefs-section">
+        <div className="prefs-card">
+          <label className="field-row week-fresh">
+            <span>
+              Skift alle retter ud
+              <small>Ingen af ugens retter nu kommer igen</small>
+            </span>
+            <input type="checkbox" checked={fresh} onChange={(e) => setFresh(e.target.checked)} />
+          </label>
+        </div>
+      </section>
       <button className="btn primary week-apply" onClick={apply}>
         <Icon name="refresh" size={18} /> Lav ugen om
       </button>

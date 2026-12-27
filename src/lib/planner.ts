@@ -8,7 +8,7 @@ import { packLeft, packNeed } from './buyable'
 import { shopName } from './ingredients'
 import type { Taste } from './taste'
 import { holidayName } from './holidays'
-import { fitsTheme } from './themes'
+import { fitsTheme, themeOf } from './themes'
 
 export const defaultPrefs: PlanPrefs = {
   weeklyBudget: 600,
@@ -238,8 +238,8 @@ export function planWeek(input: PlanInput): PlanPick[] {
     const weekend = dow === 5 || dow === 6
     const holiday = holidayOf(key)
     const busy = !holiday && (busyDays?.has(key) ?? false)
-    const theme = holiday ? undefined : prefs.themeDays?.[dow]
-    const maxMin = holiday || theme === 'slow' ? 600 : busy ? Math.min(25, prefs.weekdayMaxMinutes) : weekend || dow === 0 || holidayName(key) ? 240 : prefs.weekdayMaxMinutes
+    const theme = holiday ? undefined : themeOf(prefs.themeDays?.[dow])?.id
+    const maxMin = holiday || theme === 'weekend' ? 600 : busy ? Math.min(25, prefs.weekdayMaxMinutes) : weekend || dow === 0 || holidayName(key) ? 240 : prefs.weekdayMaxMinutes
 
     // Hvad mangler vi stadig for at nå ugens mål
     const needFish = Math.max(0, prefs.fishDays - st.fish)
@@ -291,7 +291,7 @@ export function planWeek(input: PlanInput): PlanPick[] {
       if (p === 'vegetar') s -= urgency(needVeg)
       if (isRed(p)) s += redLeft <= 0 ? 14 : 0
       // Cheat day: sundheden holder fri den dag
-      if (theme !== 'cheat') s -= (healthOf(r) - 2) * (1 + prefs.healthFocus * 1.5)
+      if (theme !== 'hygge') s -= (healthOf(r) - 2) * (1 + prefs.healthFocus * 1.5)
       // Årstid
       s -= season.score * 4
       if (season.seasonalDish) s -= 4
@@ -309,7 +309,7 @@ export function planWeek(input: PlanInput): PlanPick[] {
       else if (budget > 0 && target > 0) {
         const over = (cost - target) / target
         // Luksusdag: budgettet må strækkes, så dyre retter straffes langt mindre
-        s += over > 0 ? over * (theme === 'luksus' ? 1.5 : 8) : over * 2
+        s += over > 0 ? over * (theme === 'weekend' ? 1.5 : 8) : over * 2
       }
       // Tilbud: jo større en del af retten der er på tilbud, jo mere trækker den
       const c = recipeCost(r)
