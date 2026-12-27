@@ -5,7 +5,7 @@ import { PrefsFields } from './PlanPrefsPanel'
 import { prefsOf } from '../lib/planner'
 import { busyAmong, replanWeek, useData, useRecipes, weekPrefsOf } from '../store'
 import { fromKey } from '../lib/dates'
-import type { MealPlan, PlanPrefs } from '../types'
+import type { MealPlan, PlanPrefs, Recipe } from '../types'
 
 /**
  * "Tilpas ugen" (Kenneth 27/12): de samme valg som madplanens indstillinger i Profil, men kun for én uge.
@@ -21,11 +21,11 @@ export function WeekPrefsSheet({ keys, week, onClose, onDone }: { keys: string[]
   const blocked: Partial<Record<number, string>> = {}
   for (const k of keys) if (plan[k]?.away || plan[k]?.note) blocked[fromKey(k).getDay()] = plan[k].note || 'Ude at spise'
   const recipes = useRecipes()
-  const dishes: Partial<Record<number, string>> = {}
+  const dishes: Partial<Record<number, Recipe>> = {}
   for (const k of keys) {
     const id = plan[k]?.recipeId
     const r = id ? recipes.find((x) => x.id === id) : undefined
-    if (r && !blocked[fromKey(k).getDay()]) dishes[fromKey(k).getDay()] = r.title
+    if (r && !blocked[fromKey(k).getDay()]) dishes[fromKey(k).getDay()] = r
   }
   const busy = busyAmong(keys).map((k) => fromKey(k).getDay()).filter((d) => !blocked[d])
   const withBusy = (p: PlanPrefs): PlanPrefs => {

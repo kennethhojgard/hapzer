@@ -1,7 +1,8 @@
 import { useData, updateSettings, restoreHiddenRecipes } from '../store'
 import { ThemeIcon } from './ThemeIcon'
 import { prefsOf } from '../lib/planner'
-import type { PlanPrefs } from '../types'
+import type { PlanPrefs, Recipe } from '../types'
+import { RecipeImage } from './RecipeImage'
 import { Icon } from './Icon'
 import { organicLabels } from '../lib/organic'
 import { THEMES, themeOf, type ThemeId } from '../lib/themes'
@@ -44,7 +45,7 @@ export function PrefsFields({
   week?: boolean
   dayNotes?: Partial<Record<number, string>>
   /** Retter, der allerede står på dagen i ugen (vises under dagen, Kenneth 27/12) */
-  dayDishes?: Partial<Record<number, string>>
+  dayDishes?: Partial<Record<number, Recipe>>
   blocked?: Partial<Record<number, string>>
 }) {
   const [pickDay, setPickDay] = useState<number | null>(null)
@@ -144,6 +145,51 @@ export function PrefsFields({
         week ? 'Madplan' : 'Fast type pr. dag',
         DAYS.map(([dow, label]) => {
           const t = themeOf(themeDays[dow])
+          // I ugen: lille billede af retten, dagen over retten og typen som en lille mærkat (Kenneth 27/12)
+          if (week) {
+            const dish = dayDishes?.[dow]
+            const note = blocked?.[dow]
+            const body = (
+              <>
+                {dish && !note ? (
+                  <RecipeImage recipe={dish} size="xs" />
+                ) : (
+                  <span className="week-day-thumb" aria-hidden="true">
+                    {label.slice(0, 3)}
+                  </span>
+                )}
+                <span className="week-day-text">
+                  <small>
+                    {label}
+                    {dayNotes?.[dow] && !note ? ` · ${dayNotes[dow]}` : ''}
+                  </small>
+                  <strong>{note ?? dish?.title ?? 'Ingen ret endnu'}</strong>
+                </span>
+              </>
+            )
+            if (note)
+              return (
+                <div key={dow} className="week-day blocked" aria-disabled="true">
+                  {body}
+                </div>
+              )
+            return (
+              <button key={dow} className="week-day" onClick={() => setPickDay(dow)} aria-label={`${label}: vælg type`}>
+                {body}
+                <span className={`week-day-type${t ? ' on' : ''}`}>
+                  {t ? (
+                    <>
+                      <ThemeIcon id={t.id} className="theme-icon small" />
+                      {t.label}
+                    </>
+                  ) : (
+                    'Type'
+                  )}
+                </span>
+                <Icon name="chevronRight" size={16} />
+              </button>
+            )
+          }
           // En dag, hvor I spiser ude (eller har en note), kan ikke få en type
           if (blocked?.[dow])
             return (
@@ -156,7 +202,6 @@ export function PrefsFields({
             <button key={dow} className={`theme-day${t ? ' on' : ''}`} onClick={() => setPickDay(dow)}>
               <span className="theme-day-name">
                 {label}
-                {dayDishes?.[dow] && <small className="theme-day-dish">{dayDishes[dow]}</small>}
                 {dayNotes?.[dow] && <small>{dayNotes[dow]}</small>}
               </span>
               <span className="theme-day-value">
