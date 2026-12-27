@@ -176,7 +176,9 @@ const rows: Row[] = [
   ['Leverpostej', ['leverpostej'], 250, 280, 11, 23, 6, 0.5, 2, 0.5, 15, 60, 5, 20, 0],  // Skøn: leverpostej, varedeklaration
   ['Tørrede tranebær', ['tranebær'], 75, 325, 0.1, 1.4, 76, 5.7, 0.2, 0, 0, 0, 0.5, 10, 0],  // Skøn: tørrede tranebær
   ['Ahornsirup', ['ahornsirup'], 15, 260, 0, 0.1, 67, 0, 0, 0, 0, 0, 0.1, 100, 0],  // Skøn: ahornsirup
-  ['Calvados', ['calvados'], 30, 230, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],  // Skøn: spiritus 40 %
+  ['Prosciutto', ['prosciutto', 'parmaskinke', 'serranoskinke'], 15, 250, 26, 16, 0, 0, 0, 0.5, 1, 3, 1, 10, 0],  // Skøn: lufttørret skinke
+  ['Artiskokhjerter', ['artiskok'], 250, 40, 2, 1, 4, 4, 5, 0, 0, 40, 0.8, 30, 0],  // Skøn: artiskokhjerter i lage
+  ['Calvados', ['calvados', 'vodka'], 30, 230, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],  // Skøn: spiritus 40 %
   ['Hørfrøolie', ['hørfrøolie', 'linolie'], 15, 884, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0],  // Skøn: olie
   ['Sherry', ['sherry'], 100, 120, 0, 0, 1.4, 0, 0, 0, 0, 0, 0.2, 8, 0],  // Skøn: tør sherry
   ['Sake', ['sake'], 30, 134, 0.5, 0, 5, 0, 0, 0, 0, 0, 0, 3, 0],  // Skøn: risvin
