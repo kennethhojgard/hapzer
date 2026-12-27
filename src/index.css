@@ -1008,3 +1008,4 @@ span.chip-equip-img { width: auto; height: auto; font-size: 16px; }
 .theme-day-name small { display: block; font-size: 12px; color: var(--muted); }
 .theme-day.blocked { cursor: default; opacity: 0.6; border-style: dashed; }
 .theme-day.blocked .theme-day-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.stepper button:disabled { opacity: 0.3; cursor: default; }

@@ -34,7 +34,10 @@ export function PrefsFields({ prefs, set, week, dayNotes, blocked }: { prefs: Pl
     set({ themeDays: next })
     setPickDay(null)
   }
-  const stepper = (label: string, key: 'fishDays' | 'veggieDays' | 'maxRedMeatDays' | 'newPerWeek', max = 7) => (
+  // Fisk, vegetar og rødt kød kan tilsammen højst fylde ugens 7 dage (Kenneth 27/12)
+  const room = 7 - prefs.fishDays - prefs.veggieDays - prefs.maxRedMeatDays
+  const proteinMax = (key: 'fishDays' | 'veggieDays' | 'maxRedMeatDays') => prefs[key] + Math.max(0, room)
+  const stepper = (label: string, key: 'fishDays' | 'veggieDays' | 'maxRedMeatDays' | 'newPerWeek', max = key === 'newPerWeek' ? 4 : proteinMax(key)) => (
     <div className="field-row">
       <span>{label}</span>
       <div className="stepper">
@@ -42,7 +45,7 @@ export function PrefsFields({ prefs, set, week, dayNotes, blocked }: { prefs: Pl
           −
         </button>
         <span>{prefs[key]}</span>
-        <button onClick={() => set({ [key]: Math.min(max, prefs[key] + 1) })} aria-label={`Flere: ${label}`}>
+        <button onClick={() => set({ [key]: Math.min(max, prefs[key] + 1) })} disabled={prefs[key] >= max} aria-label={`Flere: ${label}`}>
           +
         </button>
       </div>
@@ -50,10 +53,10 @@ export function PrefsFields({ prefs, set, week, dayNotes, blocked }: { prefs: Pl
   )
   return (
     <>
-      <p className="group-title">{week ? 'Denne uge' : 'Pr. uge'}</p>
+      {week && <p className="group-title">Budget</p>}
       {week && (
         <div className="field-row">
-          <span>Budget</span>
+          <span>Hele ugen</span>
           <div className="stepper">
             <button onClick={() => set({ weeklyBudget: Math.max(100, prefs.weeklyBudget - 25) })} aria-label="Lavere budget">
               −
@@ -65,10 +68,11 @@ export function PrefsFields({ prefs, set, week, dayNotes, blocked }: { prefs: Pl
           </div>
         </div>
       )}
+      <p className="group-title">Proteiner</p>
       {stepper('Fiskedage', 'fishDays')}
       {stepper('Vegetardage', 'veggieDays')}
       {stepper('Højst rødt kød', 'maxRedMeatDays')}
-      {stepper('Nye retter', 'newPerWeek', 4)}
+      <p className="group-title">Tid</p>
       <div className="field-row">
         <span>Tid på hverdage</span>
         <div className="stepper">
@@ -81,7 +85,9 @@ export function PrefsFields({ prefs, set, week, dayNotes, blocked }: { prefs: Pl
           </button>
         </div>
       </div>
-      <p className="group-title">{week ? 'Temadage denne uge' : 'Faste temadage'}</p>
+      <p className="group-title">Variation</p>
+      {stepper('Nye retter', 'newPerWeek')}
+      <p className="group-title">{week ? 'Type denne uge' : 'Fast type pr. dag'}</p>
       {!week && <p className="hint">Fx fisk om fredagen eller kødløs mandag. Madplanen vælger en ret, der passer, når den fylder ugen ud.</p>}
       <div className="theme-days">
         {DAYS.map(([dow, label]) => {
@@ -100,18 +106,18 @@ export function PrefsFields({ prefs, set, week, dayNotes, blocked }: { prefs: Pl
                 {label}
                 {dayNotes?.[dow] && <small>{dayNotes[dow]}</small>}
               </span>
-              <span className="theme-day-value">{t ? <><ThemeIcon id={t.id} className="theme-icon small" />{t.label}</> : 'Intet tema'}</span>
+              <span className="theme-day-value">{t ? <><ThemeIcon id={t.id} className="theme-icon small" />{t.label}</> : 'Ingen type'}</span>
             </button>
           )
         })}
       </div>
       {pickDay != null && (
-        <Sheet title={`Tema om ${DAYS.find(([d]) => d === pickDay)![1].toLowerCase()}en`} onClose={() => setPickDay(null)}>
+        <Sheet title={`Type om ${DAYS.find(([d]) => d === pickDay)![1].toLowerCase()}en`} onClose={() => setPickDay(null)}>
           <div className="theme-options">
             <button className={`theme-option${!themeDays[pickDay] ? ' on' : ''}`} onClick={() => setTheme(pickDay, undefined)}>
               <span className="theme-option-emoji">–</span>
               <span>
-                <strong>Intet tema</strong>
+                <strong>Ingen type</strong>
                 <small>Madplanen vælger frit</small>
               </span>
             </button>
