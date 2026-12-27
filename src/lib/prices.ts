@@ -426,6 +426,7 @@ const base: Record<string, BasePrice> = {
   'bbq-sauce': { l: 40 },
   spæk: { kg: 60 },
   penne: { kg: 15 },
+  västerbottenost: { kg: 220 },
   hjertesalat: { stk: 12 },
   rom: { l: 200, pantry: 5 },
   cognac: { l: 300, pantry: 6 },

@@ -122,6 +122,7 @@ const rows: Row[] = [
   ['Kalkun', ['kalkun'], 500, 105, 21, 2.2, 0, 0, 0, 0, 2, 15, 0.77, 10, 732],  // Kalkun, kød, rå
   ['Lam', ['lam'], 500, 330, 13.9, 30, 0, 0, 1, 0.4, 1.2, 2, 1.5, 20, 1234],  // Lammekød, uspec., råt
   // ---------- Fisk og skaldyr ----------
+  ['Hornfisk (med ben)', ['hornfisk'], 400, 80, 12, 3.5, 0, 0, 0, 5, 2, 5, 0.5, 20, 0],  // Skøn: hornfisk, rå ×0.6 spiselig andel
   ['Laks', ['laks'], 150, 228, 15.8, 18.3, 0, 0, 2, 7.9, 4.1, -1, 0.22, 8.7, 1658],  // Laks, atlantisk, opdræt, rå
   ['Torsk', ['torsk', 'kuller', 'sej', 'rødspætte', 'kulmule', 'hellefisk', 'pighvar', 'helleflynder', 'kammusling', 'jomfruhummer', 'krabbe'], 150, 75, 17.5, 0.58, 0, 0, 0, 1, 1.1, 16, 0.2, 15, 72],  // Torsk, filet, rå
   ['Tun (dåse i vand)', ['tun'], 140, 107, 24, 1.2, 0, 0, 0, 2.8, 3.4, 15, 0.99, 8.9, 825],  // Tun i vand, konserves
@@ -144,7 +145,7 @@ const rows: Row[] = [
   ['Mozzarella', ['mozzarella', 'burrata'], 125, 326, 24, 25, 1, 0, 0.5, 0.25, 1.4, 60, 0.11, 720, 97],  // Mozzarella, 45+
   ['Halloumi', ['halloumi'], 225, 320, 22, 25, 2, 0, 0, 0.2, 1, 10, 0.3, 700, 0],
   ['Feta', ['feta', 'salatost'], 150, 258, 17.4, 20, 0, 0, 0, 0.21, 1.1, 62, 0.07, 220, 73],  // Feta, 40+
-  ['Ost (skæreost 45+)', ['ost', 'blåskimmelost', 'provolone', 'cheddar', 'gouda', 'emmentaler'], 30, 335, 25, 26, 1.4, 0, 0.5, 0.26, 1.4, 60, 0.11, 686, 148],  // Ost, fast, 45+, alle typer
+  ['Ost (skæreost 45+)', ['ost', 'blåskimmelost', 'provolone', 'västerbottenost', 'cheddar', 'gouda', 'emmentaler'], 30, 335, 25, 26, 1.4, 0, 0.5, 0.26, 1.4, 60, 0.11, 686, 148],  // Ost, fast, 45+, alle typer
   // ---------- Kolonial ----------
   ['Vin', ['rødvin', 'hvidvin', 'portvin', 'vin'], 100, 77, 0.2, 0, 2.5, 0, 0, 0, 0, 0.2, 0.75, 8, 213],  // Rødvin, uspec.
   ['Sesamfrø og tahin', ['sesam', 'tahin'], 10, 605, 19.6, 54, 4, 13.3, 0, 0, 0, 170, 8.9, 959, 370],  // Sesamfrø, hele
