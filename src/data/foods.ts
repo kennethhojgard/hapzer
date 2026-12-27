@@ -52,7 +52,7 @@ const rows: Row[] = [
   ['Rødbeder (syltede)', ['syltede rødbeder'], 400, 60, 1, 0.3, 12.4, 2, 4.1, 0, 0, 37, 0.7, 23, 621],  // Rødbede, konserves
   ['Asparges', ['asparges'], 20, 23, 1.9, 0.27, 2.2, 1.8, 12, 0, 0, 150, 0.5, 20, 753],  // Asparges, uspec., rå
   ['Bønnespirer', ['bønnespirer'], 200, 37, 3, 0.26, 5.1, 1.2, 13.2, 0, 0, 100, 0.91, 26, 978],  // Bønnespirer, uspec., rå
-  ['Radiser', ['radise'], 15, 11.5, 0.8, 0.1, 1.2, 1.3, 33, 0, 0, 24, 0.6, 35, 39],  // Radise, rå
+  ['Radiser', ['radise', 'daikon'], 15, 11.5, 0.8, 0.1, 1.2, 1.3, 33, 0, 0, 24, 0.6, 35, 39],  // Radise, rå
   ['Fennikel', ['fennikel'], 250, 23, 1.4, 0.19, 2.9, 2, 9.4, 0, 0, 30, 0.32, 30, 65],  // Fennikel, knold, rå
   ['Oliven', ['oliven'], 5, 134, 1.1, 11.7, 4.9, 2.4, 0, 0, 0, 1.2, 0.49, 120, 371],  // Oliven, grønne, marinerede, konserves
   ['Rødbeder', ['rødbede'], 150, 52, 1.7, 0.25, 9.6, 2.3, 8, 0, 0, 91, 0.6, 28, 43],  // Rødbede, rå
@@ -77,6 +77,7 @@ const rows: Row[] = [
   ['Bønner (kogte)', ['kidneybønner', 'bønner'], 240, 95, 7.2, 0.85, 10.5, 8, 7.4, 0, 0, 15.7, 1.4, 46, 1810],  // Bønner, røde kidney, kogte, konserves
   ['Tofu', ['tofu'], 400, 126, 13.3, 7.5, 0, 2.5, 0, 0, 0, 8.2, 1.9, 195, 272],  // Tofu, sojabønneost
   // ---------- Korn og brød ----------
+  ['Tamarindpasta', ['tamarindpasta', 'tamarind'], 50, 240, 2.8, 0.6, 57, 5, 3, 0, 0, 14, 2.8, 74, 0],  // skøn, ikke i databasen
   ['Pasta (tør)', ['pasta', 'spaghetti', 'penne', 'fusilli', 'tagliatelle', 'makaroni', 'lasagneplader', 'rigatoni', 'orzo', 'pappardelle', 'linguine', 'sobanudler'], 500, 361, 12.3, 1.8, 72, 3.2, 0, 0, 0, 29, 1.7, 20, 305],  // Pasta, rå
   ['Tortellini (frisk)', ['tortellini', 'ravioli'], 250, 280, 11, 8, 40, 2.5, 0, 0.2, 0.3, 25, 1.2, 120, 0],
   ['Gnocchi', ['gnocchi'], 500, 150, 3.5, 0.3, 33, 1.5, 0, 0, 0, 10, 0.5, 15, 0],
@@ -139,7 +140,7 @@ const rows: Row[] = [
   ['Mozzarella', ['mozzarella', 'burrata'], 125, 326, 24, 25, 1, 0, 0.5, 0.25, 1.4, 60, 0.11, 720, 97],  // Mozzarella, 45+
   ['Halloumi', ['halloumi'], 225, 320, 22, 25, 2, 0, 0, 0.2, 1, 10, 0.3, 700, 0],
   ['Feta', ['feta', 'salatost'], 150, 258, 17.4, 20, 0, 0, 0, 0.21, 1.1, 62, 0.07, 220, 73],  // Feta, 40+
-  ['Ost (skæreost 45+)', ['ost', 'cheddar', 'gouda'], 30, 335, 25, 26, 1.4, 0, 0.5, 0.26, 1.4, 60, 0.11, 686, 148],  // Ost, fast, 45+, alle typer
+  ['Ost (skæreost 45+)', ['ost', 'cheddar', 'gouda', 'emmentaler'], 30, 335, 25, 26, 1.4, 0, 0.5, 0.26, 1.4, 60, 0.11, 686, 148],  // Ost, fast, 45+, alle typer
   // ---------- Kolonial ----------
   ['Vin', ['rødvin', 'hvidvin', 'portvin', 'vin'], 100, 77, 0.2, 0, 2.5, 0, 0, 0, 0, 0.2, 0.75, 8, 213],  // Rødvin, uspec.
   ['Sesamfrø og tahin', ['sesam', 'tahin'], 10, 605, 19.6, 54, 4, 13.3, 0, 0, 0, 170, 8.9, 959, 370],  // Sesamfrø, hele

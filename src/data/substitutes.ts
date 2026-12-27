@@ -19,6 +19,8 @@ const SUBSTITUTES: [RegExp, string, Kind?][] = [
   [/pandan/, 'et par dråber vanilje (smagen bliver lidt anderledes)', 'asia'],
   [/karryblade/, 'udelad dem, eller brug 1 laurbærblad', 'asia'],
   [/thai-?basilikum/, 'almindelig basilikum og et par mynteblade', 'asia'],
+  [/gochugaru/, 'chiliflager', 'asia'],
+  [/gochujang/, 'sriracha med lidt miso og honning', 'asia'],
   [/sichuanpeber/, 'sort peber og lidt revet citronskal', 'asia'],
   [/shaoxing/, 'tør sherry', 'asia'],
   [/^mirin$/, 'tør hvidvin med 1 tsk sukker pr. spsk', 'asia'],
@@ -54,6 +56,8 @@ const SUBSTITUTES: [RegExp, string, Kind?][] = [
   [/safran/, 'en knivspids gurkemeje (giver farven, ikke smagen)', 'hard'],
   [/vaniljestang/, '1 tsk vaniljesukker', 'hard'],
   // Europæisk
+  [/khmeli suneli/, 'tørret koriander, bukkehorn, merian og dild', 'hard'],
+  [/klipfisk/, 'letsaltet torsk, som ikke skal udvandes', 'hard'],
   [/merguez/, 'krydrede lammepølser eller chorizo', 'hard'],
   [/burrata/, 'frisk mozzarella', 'hard'],
   [/harissa/, 'chilipasta eller sambal oelek med lidt spidskommen', 'hard'],
