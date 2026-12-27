@@ -6,6 +6,7 @@ import { Indkob } from './views/Indkob'
 import { Budget } from './views/Budget'
 import { Profil } from './views/Profil'
 import { RecipeDetail } from './views/RecipeDetail'
+import { takeRecipeList } from './lib/recipeNav'
 import { RecipeEditor } from './views/RecipeEditor'
 import { allRecipes, getData, useData } from './store'
 import { canonicalId } from './data/duplicates'
@@ -87,7 +88,12 @@ function MainApp() {
   const [openId, setOpenId] = useState<string | null>(first)
   const [openServings, setOpenServings] = useState<number | undefined>()
   const [openKey, setOpenKey] = useState<string | undefined>()
+  // Listen, retten blev åbnet fra, så man kan swipe til næste/forrige ret
+  const [openList, setOpenList] = useState<string[]>([])
+  const [enter, setEnter] = useState<1 | -1 | undefined>()
   const openRecipe = (id: string, servings?: number, planKey?: string) => {
+    setOpenList(takeRecipeList())
+    setEnter(undefined)
     setOpenServings(servings)
     setOpenKey(planKey)
     setOpenId(id)
@@ -131,7 +137,23 @@ function MainApp() {
       <BottomNav active={tab} onChange={go} badge={remaining} />
 
       {openId && !editing && (
-        <RecipeDetail key={`${openId}-${openServings ?? ""}-${openKey ?? ""}`} id={openId} startServings={openServings} planKey={openKey} onOpenRecipe={(rid) => openRecipe(rid)} onClose={() => setOpenId(null)} onEdit={() => setEditing({ id: openId })} />
+        <RecipeDetail
+          key={`${openId}-${openServings ?? ""}-${openKey ?? ""}`}
+          id={openId}
+          startServings={openServings}
+          planKey={openKey}
+          enter={enter}
+          onSwipe={
+            openList.length > 1 && openList.includes(openId)
+              ? (dir) => {
+                  const next = openList[openList.indexOf(openId) + dir]
+                  if (!next) return
+                  setEnter(dir)
+                  setOpenId(next)
+                }
+              : undefined
+          }
+          onOpenRecipe={(rid) => openRecipe(rid)} onClose={() => setOpenId(null)} onEdit={() => setEditing({ id: openId })} />
       )}
       {editing && (
         <RecipeEditor

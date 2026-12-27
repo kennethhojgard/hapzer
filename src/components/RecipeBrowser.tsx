@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { setRecipeList } from '../lib/recipeNav'
 import { CuisineIcon, CuisineLabel } from './CuisineIcon'
 import { useData, useRecipes, useSuitable } from '../store'
 import { isFavorite } from '../lib/taste'
@@ -147,7 +148,7 @@ export function RecipeBrowser({ onOpenRecipe, cuisine }: { onOpenRecipe: (id: st
       </p>
       <div className="card-list">
         {shown.map((r) => (
-          <RecipeCard key={r.id} recipe={r} onClick={() => onOpenRecipe(r.id)} />
+          <RecipeCard key={r.id} recipe={r} onClick={() => (setRecipeList(shown.map((x) => x.id)), onOpenRecipe(r.id))} />
         ))}
         {!shown.length && (
           <p className="empty">
