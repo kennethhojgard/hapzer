@@ -86,8 +86,10 @@ function MainApp() {
   const [tab, setTab] = useState<Tab>(() => (first ? 'opskrifter' : tabFromHash()))
   const [openId, setOpenId] = useState<string | null>(first)
   const [openServings, setOpenServings] = useState<number | undefined>()
-  const openRecipe = (id: string, servings?: number) => {
+  const [openKey, setOpenKey] = useState<string | undefined>()
+  const openRecipe = (id: string, servings?: number, planKey?: string) => {
     setOpenServings(servings)
+    setOpenKey(planKey)
     setOpenId(id)
   }
   const [editing, setEditing] = useState<{ id?: string } | null>(null)
@@ -129,7 +131,7 @@ function MainApp() {
       <BottomNav active={tab} onChange={go} badge={remaining} />
 
       {openId && !editing && (
-        <RecipeDetail key={`${openId}-${openServings ?? ""}`} id={openId} startServings={openServings} onOpenRecipe={(rid) => openRecipe(rid)} onClose={() => setOpenId(null)} onEdit={() => setEditing({ id: openId })} />
+        <RecipeDetail key={`${openId}-${openServings ?? ""}-${openKey ?? ""}`} id={openId} startServings={openServings} planKey={openKey} onOpenRecipe={(rid) => openRecipe(rid)} onClose={() => setOpenId(null)} onEdit={() => setEditing({ id: openId })} />
       )}
       {editing && (
         <RecipeEditor
