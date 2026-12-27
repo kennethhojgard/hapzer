@@ -332,6 +332,12 @@ textarea.input { resize: vertical; line-height: 1.45; }
 }
 @keyframes fade { from { opacity: 0 } }
 @keyframes slide { from { transform: translateY(40px); opacity: .6 } }
+/* Swipe mellem opskrifter: arket glider ind fra siden, baggrunden blinker ikke */
+.sheet-backdrop.instant { animation: none; }
+.sheet.enter-next { animation: sheet-next .24s var(--ease); }
+.sheet.enter-prev { animation: sheet-prev .24s var(--ease); }
+@keyframes sheet-next { from { transform: translateX(60px); opacity: 0 } }
+@keyframes sheet-prev { from { transform: translateX(-60px); opacity: 0 } }
 
 .detail-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .detail-chips { flex-wrap: nowrap; gap: 5px; overflow-x: auto; scrollbar-width: none; }

@@ -45,7 +45,7 @@ const healthText = {
 
 /** shared: opskriften er åbnet fra et delt link af en, der ikke er logget ind. Kun visning */
 /** startServings: portioner fra dagen i Kalenderen, så mængderne passer til dem, der spiser med */
-export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings, planKey, onOpenRecipe }: { id: string; onClose: () => void; onEdit: () => void; shared?: boolean; onTry?: () => void; startServings?: number; planKey?: string; onOpenRecipe?: (id: string) => void }) {
+export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings, planKey, onOpenRecipe, onSwipe, enter }: { id: string; onSwipe?: (dir: 1 | -1) => void; enter?: 1 | -1; onClose: () => void; onEdit: () => void; shared?: boolean; onTry?: () => void; startServings?: number; planKey?: string; onOpenRecipe?: (id: string) => void }) {
   const recipe = useRecipe(id)
   const defaultServings = useData((d) => d.settings.defaultServings)
   const people = useData((d) => d.settings.people)
@@ -126,7 +126,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
   const heroTitle = m ? { main: m[1], sub: m[2] } : { main: recipe.title, sub: '' }
 
   return (
-    <Sheet title={recipe.title} onClose={onClose} bare>
+    <Sheet title={recipe.title} onClose={onClose} bare onSwipe={onSwipe} enter={enter}>
       <div className="detail-hero">
         <div className="hero-wrap">
           <RecipeImage recipe={recipe} size="hero" />
