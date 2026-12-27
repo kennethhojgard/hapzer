@@ -77,6 +77,7 @@ const SUBSTITUTES: [RegExp, string, Kind?][] = [
   [/habanero/, 'rød chili', 'hard'],
   [/fortkogt majsmel/, 'majsmel til polenta (dejen bliver lidt mere skør)', 'hard'],
   [/achiote/, 'paprika', 'hard'],
+  [/ajvar/, 'grillet peberfrugt fra glas blendet med hvidløg og olie', 'hard'],
   [/okra/, 'grønne bønner', 'hard'],
   [/palmeolie/, 'rapsolie med 1 tsk paprika', 'hard'],
   [/favabønner/, 'brune bønner eller kikærter', 'hard'],
