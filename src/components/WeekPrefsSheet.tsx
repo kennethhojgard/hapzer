@@ -4,7 +4,7 @@ import { Icon } from './Icon'
 import { PrefsFields } from './PlanPrefsPanel'
 import { prefsOf } from '../lib/planner'
 import { busyAmong, replanWeek, useData, useRecipes, weekPrefsOf } from '../store'
-import { fromKey } from '../lib/dates'
+import { fromKey, shortDate } from '../lib/dates'
 import type { MealPlan, PlanPrefs, Recipe } from '../types'
 
 /**
@@ -42,7 +42,7 @@ export function WeekPrefsSheet({ keys, week, onClose, onDone }: { keys: string[]
   return (
     <Sheet title={`Tilpas uge ${week}`} onClose={onClose}>
       <p className="hint week-prefs-intro">Gælder kun uge {week}. Dage ude og fødselsdage røres ikke.</p>
-      <PrefsFields prefs={prefs} set={(p) => setManual((m) => ({ ...m, ...p }))} week dayDishes={dishes} dayNotes={Object.fromEntries(busy.map((d) => [d, 'Travl aften i kalenderen']))} blocked={blocked} />
+      <PrefsFields prefs={prefs} set={(p) => setManual((m) => ({ ...m, ...p }))} week dayDishes={dishes} dayDates={Object.fromEntries(keys.map((k) => [fromKey(k).getDay(), shortDate(fromKey(k))]))} dayNotes={Object.fromEntries(busy.map((d) => [d, 'Travl aften i kalenderen']))} blocked={blocked} />
       <section className="prefs-section">
         <div className="prefs-card">
           <label className="field-row week-fresh">

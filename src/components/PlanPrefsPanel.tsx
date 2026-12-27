@@ -38,6 +38,7 @@ export function PrefsFields({
   week,
   dayNotes,
   dayDishes,
+  dayDates,
   blocked,
 }: {
   prefs: PlanPrefs
@@ -46,6 +47,8 @@ export function PrefsFields({
   dayNotes?: Partial<Record<number, string>>
   /** Retter, der allerede står på dagen i ugen (vises under dagen, Kenneth 27/12) */
   dayDishes?: Partial<Record<number, Recipe>>
+  /** Datoen for hver ugedag, når det er én bestemt uge (fx "28. dec.") */
+  dayDates?: Partial<Record<number, string>>
   blocked?: Partial<Record<number, string>>
 }) {
   const [pickDay, setPickDay] = useState<number | null>(null)
@@ -161,6 +164,7 @@ export function PrefsFields({
                 <span className="week-day-text">
                   <small>
                     {label}
+                    {dayDates?.[dow] && <span className="week-day-date"> {dayDates[dow]}</span>}
                     {dayNotes?.[dow] && !note ? ` · ${dayNotes[dow]}` : ''}
                   </small>
                   <strong>{note ?? dish?.title ?? 'Ingen ret endnu'}</strong>
