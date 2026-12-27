@@ -153,6 +153,7 @@ function MainApp() {
                 }
               : undefined
           }
+          canSwipe={(dir) => !!openList[openList.indexOf(openId) + dir]}
           onOpenRecipe={(rid) => openRecipe(rid)} onClose={() => setOpenId(null)} onEdit={() => setEditing({ id: openId })} />
       )}
       {editing && (
