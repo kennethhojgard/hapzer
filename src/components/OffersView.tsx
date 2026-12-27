@@ -411,6 +411,8 @@ function DealCard({ recipe, saved, day, servings, onOpen }: { recipe: Recipe; sa
   const settingsShop = useData((d) => hasShopDays(d.settings.shopDays))
   const stores = [...new Set(day.offers.map((o) => o.store).filter((x): x is string => !!x))]
   const names = day.names.map(cap)
+  // Én linje pr. vare: tilbuddets navn i avisen, ellers ingrediensen
+  const links = [...new Map(day.offers.map((o, i) => [o.match, { match: o.match, url: o.url, label: cap(o.title ?? names[i] ?? o.match) }])).values()]
   const label = (k: string) => {
     const d = fromKey(k)
     return `${dayName(d).toLowerCase()} ${shortDate(d)}`
@@ -446,9 +448,21 @@ function DealCard({ recipe, saved, day, servings, onOpen }: { recipe: Recipe; sa
       <div className="deal-foot">
         <span className="deal-save">
           <span className="chip small offer">Spar {formatKr(saved)}</span>
+          {/* Varerne linker til produktet hos kæden (Kenneth 27/12) */}
           <span className="deal-what">
-            {names.slice(0, 3).join(', ')}
-            {names.length > 3 ? ' m.fl.' : ''}
+            {links.slice(0, 3).map((o, i) => (
+              <span key={o.match}>
+                {i > 0 && ', '}
+                {o.url ? (
+                  <a className="offer-link" href={o.url} target="_blank" rel="noopener noreferrer">
+                    {o.label} <Icon name="external" size={12} />
+                  </a>
+                ) : (
+                  o.label
+                )}
+              </span>
+            ))}
+            {links.length > 3 ? ' m.fl.' : ''}
           </span>
         </span>
         {stores.length > 0 && (
