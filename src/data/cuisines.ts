@@ -177,4 +177,14 @@ export const CUISINES: Record<string, string> = {
     'Det syriske køkken er levantinsk med særlig stolthed i Aleppo og Damaskus. Bulgur, lam, granatæblesirup, pinjekerner, allehånde og mezze er typiske, og kibbeh findes i dusinvis af udgaver.',
   Irakisk:
     'Det irakiske køkken stammer fra Mesopotamien. Ris, lam, aubergine, tomat, tørret lime, dadler og baharat er typiske, og masgouf (grillet karpe), dolma og tepsi er klassikere.',
+  Ukrainsk:
+    'Det ukrainske køkken bygger på Europas kornkammer: hvede, rug, boghvede, rødbeder, kål, kartofler, svinekød og smetana. Borsjtj er nationalretten, og dumplings som varenyky laves i fællesskab.',
+  Litauisk:
+    'Det litauiske køkken er nordøsteuropæisk bondemad med kartofler, rug, rødbeder, svampe, dild og mælkeprodukter. Cepelinai og den lyserøde kolde suppe šaltibarščiai er nationalstolthed.',
+  Lettisk:
+    'Det lettiske køkken bygger på rug, byg, kartofler, kål, gråærter, svinekød og fisk fra Østersøen. Surkål og rugbrød er hverdagsmad, og meget syltes og røges til vinteren.',
+  Estisk:
+    'Det estiske køkken minder om det nordiske med rugbrød, kartofler, byg, sild, svinekød og kærnemælk. Mulgipuder og blodpølse er klassikere, og svampe og bær plukkes i skovene.',
+  Yemenitisk:
+    'Det yemenitiske køkken bruger krydderiblandingen hawaij (spidskommen, kardemomme, gurkemeje, peber) og den stærke grønne sauce zhug. Ris med lam eller kylling (mandi), bukkehorn og fladbrød er typiske.',
 }

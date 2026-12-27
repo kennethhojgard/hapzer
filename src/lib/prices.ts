@@ -496,6 +496,8 @@ const base: Record<string, BasePrice> = {
   kardemomme: { pantry: 1 },
   safran: { pantry: 8 },
   bukkehorn: { pantry: 0.8 },
+  merian: { pantry: 0.8 },
+  kommen: { pantry: 0.8 },
   sumak: { pantry: 1 },
   "za'atar": { pantry: 1 },
   '5-spice': { pantry: 1 },
