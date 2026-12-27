@@ -1,7 +1,7 @@
 import { TimeChip } from '../components/TimeChip'
 import { askConfirm, showAlert } from '../components/Dialog'
 import { PriceChip } from '../components/PriceChip'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { WeekPrefsSheet, type OptimizeStats } from '../components/WeekPrefsSheet'
 import { CuisineIcon } from '../components/CuisineIcon'
 import { offerLeftoverFollowUp } from '../components/leftoverFollowUp'
@@ -22,6 +22,7 @@ import { useSync } from '../sync/sync'
 import { holidayOf, prefsOf, summarizeWeek } from '../lib/planner'
 import { holidayName } from '../lib/holidays'
 import { formatKr, perServingOn } from '../lib/prices'
+import { WeekStatsBoxes } from '../components/WeekStatsBoxes'
 import { inSeasonNow, monthNamesLong } from '../lib/season'
 import { CookidooWeek } from '../components/CookidooWeek'
 import { addDays, dayName, isSameDay, shortDate, startOfWeek, toKey, weekDays, weekNumber } from '../lib/dates'
@@ -371,19 +372,6 @@ export function Kalender({
 
 function OptimizeResult({ stats, onUndo, onClose }: { stats: OptimizeStats; onUndo: () => void; onClose: () => void }) {
   const { from, to, created } = stats
-  // Forskellen vises kun, når ugen er optimeret (ikke når den er lavet fra en tom uge)
-  const delta = (d: number, unit: string, goodWhenLower = false) => {
-    if (created) return null
-    if (!d) return <small>Uændret</small>
-    const good = goodWhenLower ? d < 0 : d > 0
-    return <small className={good ? 'good' : 'bad'}>{`${d > 0 ? '+' : '−'}${Math.abs(d)}${unit}`}</small>
-  }
-  const boxes: [string, string, ReactNode][] = [
-    ['Pris for ugen', formatKr(to.cost), delta(to.cost - from.cost, ' kr', true)],
-    ['Sparet på tilbud', formatKr(to.saved), delta(to.saved - from.saved, ' kr')],
-    ['Sæsonvarer', String(to.season), delta(to.season - from.season, '')],
-    ['Dage med rester', String(to.leftovers), delta(to.leftovers - from.leftovers, '')],
-  ]
   return (
     <section className="opt-result">
       <header>
@@ -395,15 +383,7 @@ function OptimizeResult({ stats, onUndo, onClose }: { stats: OptimizeStats; onUn
           <Icon name="close" size={16} />
         </button>
       </header>
-      <div className="opt-stats">
-        {boxes.map(([label, value, d]) => (
-          <div key={label} className="opt-stat">
-            <span>{label}</span>
-            <strong>{value}</strong>
-            {d}
-          </div>
-        ))}
-      </div>
+      <WeekStatsBoxes stats={to} from={created ? undefined : from} />
       <button className="text-btn small" onClick={onUndo}>
         Fortryd
       </button>
