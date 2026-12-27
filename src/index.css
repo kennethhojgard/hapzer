@@ -1133,3 +1133,7 @@ span.chip-equip-img { width: auto; height: auto; font-size: 16px; }
 .note-tile.on { border-color: var(--primary); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--primary); }
 .wp-day.blocked .wp-day-thumb.note { border: 0; background: var(--surface-2); }
 .wp-day-thumb.note img { width: 38px; height: 38px; object-fit: contain; }
+/* ---------- Områder i opskriftsfilteret ---------- */
+.chip-count { font-size: 12px; opacity: 0.6; font-variant-numeric: tabular-nums; }
+.region-sub { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: var(--primary-soft); }
+.region-sub p { margin: 0 0 8px; }
