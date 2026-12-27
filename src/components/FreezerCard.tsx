@@ -58,7 +58,7 @@ export function FreezerCard() {
   return (
     <div className="panel freezer-panel">
       <h3>
-        <span aria-hidden="true">❄️</span> I fryseren{items.length ? ` (${items.length})` : ''}
+        <span aria-hidden="true">❄️</span> I fryseren
       </h3>
       <form
         className="add-row"
