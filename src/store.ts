@@ -3,6 +3,7 @@ import type { AppData, CustomOffer, MealPlan, Person, PlannedMeal, PlanPrefs, Ra
 import { notAName } from './lib/birthdays'
 import { catalog } from './data/catalog'
 import { planWeek, prefsOf, summarizeWeek } from './lib/planner'
+import { leftoverCovered } from './lib/leftovers'
 import { addDays, fromKey, startOfWeek, toKey, weekDays } from './lib/dates'
 import { uid } from './lib/id'
 import { buildPlanItems, DEFAULT_PANTRY, guessAisle, parseIngredientLine } from './lib/ingredients'
@@ -400,11 +401,20 @@ export const replanWeek = (dateKeys: string[], prefs: PlanPrefs, fresh: boolean)
  * rammer flere sæsonvarer og bruger rester. Retter I selv har valgt, dage ude og fødselsdage røres ikke.
  * Prøver flere forslag og tager det bedste. Er intet bedre end ugen nu, ændres intet.
  */
-export const optimizeWeek = (dateKeys: string[]): { before: MealPlan; text: string } | null => {
+/** Tal til tryllestavens fire bokse: før og efter */
+export interface WeekStats {
+  cost: number
+  saved: number
+  season: number
+  leftovers: number
+}
+
+export const optimizeWeek = (dateKeys: string[], prefs?: PlanPrefs): { before: MealPlan; text: string; stats: { from: WeekStats; to: WeekStats; created: boolean } } | null => {
   const today = todayKey()
   const monday = dateKeys[0]
-  const ctx = { ...planContext(monday), prefs: weekPrefsOf(monday) }
+  const ctx = { ...planContext(monday), prefs: prefs ?? weekPrefsOf(monday) }
   const fixed = birthdayFavorites(dateKeys, ctx.recipes)
+  const empty = !dateKeys.some((k) => state.plan[k]?.recipeId)
   const fillKeys = dateKeys.filter((k) => {
     const m = state.plan[k]
     return k >= today && !m?.note && !m?.away && !fixed[k] && (!m?.recipeId || m.auto)
@@ -419,6 +429,16 @@ export const optimizeWeek = (dateKeys: string[]): { before: MealPlan; text: stri
     return { s, score: s.cost - 8 * s.inSeason.length }
   }
   const now = value(state.plan)
+  const byId = new Map(ctx.recipes.map((r) => [r.id, r]))
+  const stats = (plan: MealPlan, v: ReturnType<typeof value>): WeekStats => ({
+    cost: Math.round(v.s.cost),
+    saved: Math.round(v.s.saved),
+    season: v.s.inSeason.length,
+    leftovers: dateKeys.filter((k) => {
+      const r = plan[k]?.recipeId ? byId.get(plan[k].recipeId!) : undefined
+      return !!r?.ingredients.some((i) => i.leftover && leftoverCovered(i, k, plan, byId))
+    }).length,
+  })
   let best: { plan: MealPlan; v: ReturnType<typeof value> } | null = null
   for (let t = 0; t < 6; t++) {
     const ps = planWeek({ ...ctx, recipes, plan: without, dateKeys, fillKeys, fixed, seed: `${monday}:magi:${Date.now()}:${t}`, busyDays, focus: 'value' })
@@ -430,14 +450,16 @@ export const optimizeWeek = (dateKeys: string[]): { before: MealPlan; text: stri
     const v = value(plan)
     if (!best || v.score < best.v.score) best = { plan, v }
   }
-  if (!best || best.v.score >= now.score - 5) return null
+  if (!best || (!empty && best.v.score >= now.score - 5)) return null
   const before: MealPlan = {}
   for (const k of dateKeys) if (state.plan[k]) before[k] = state.plan[k]
+  const st = { from: stats(state.plan, now), to: stats(best.plan, best.v), created: empty }
   commit({ ...state, plan: best.plan })
+  if (empty) return { before, text: 'Madplanen for ugen er lavet', stats: st }
   const kr = Math.round(now.s.cost - best.v.s.cost)
   const season = best.v.s.inSeason.length - now.s.inSeason.length
   const parts = [kr >= 5 ? `ca. ${kr} kr billigere` : '', season > 0 ? `${season} flere sæsonvarer` : ''].filter(Boolean)
-  return { before, text: parts.length ? `Ugen er optimeret: ${parts.join(' og ')}` : 'Ugen er optimeret' }
+  return { before, text: parts.length ? `Ugen er optimeret: ${parts.join(' og ')}` : 'Ugen er optimeret', stats: st }
 }
 
 /** Fortryd en justering: læg de gamle dage tilbage */

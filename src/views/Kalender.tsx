@@ -1,8 +1,8 @@
 import { TimeChip } from '../components/TimeChip'
 import { askConfirm, showAlert } from '../components/Dialog'
 import { PriceChip } from '../components/PriceChip'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { WeekPrefsSheet } from '../components/WeekPrefsSheet'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { WeekPrefsSheet, type OptimizeStats } from '../components/WeekPrefsSheet'
 import { CuisineIcon } from '../components/CuisineIcon'
 import { offerLeftoverFollowUp } from '../components/leftoverFollowUp'
 import {
@@ -70,7 +70,7 @@ export function Kalender({
   const [picking, setPicking] = useState<string | null>(null)
   // Tilpas ugen (Kenneth 27/12: erstatter "Nye forslag")
   const [adjusting, setAdjusting] = useState(false)
-  const [undo, setUndo] = useState<{ before: MealPlan; text: string; keys: string[] } | null>(null)
+  const [undo, setUndo] = useState<{ before: MealPlan; text: string; keys: string[]; stats?: OptimizeStats } | null>(null)
   const [sharing, setSharing] = useState(false)
   // Søndagsoverblikket åbnes fra kortet eller fra påmindelsen (#naesteuge)
   const [nextWeek, setNextWeek] = useState(() => location.hash === '#naesteuge')
@@ -218,6 +218,17 @@ export function Kalender({
         {mode === 'uge' && (
           <>
             <WeekJump days={days} keys={keys} todayKey={todayKey} />
+            {/* Tryllestaven: hvad optimeringen gjorde, i fire bokse (Kenneth 27/12) */}
+            {undo?.stats && undo.keys[0] === keys[0] && (
+              <OptimizeResult
+                stats={undo.stats}
+                onUndo={() => {
+                  restoreDays(undo.keys, undo.before)
+                  setUndo(null)
+                }}
+                onClose={() => setUndo(null)}
+              />
+            )}
             {/* En tom uge: Tilpas ugen øverst, så den er nem at planlægge (Kenneth 27/12) */}
             {emptyWeek && (
               <div className="empty-week">
@@ -255,7 +266,7 @@ export function Kalender({
                 )
               })}
             </ol>
-            {undo && undo.keys[0] === keys[0] && (
+            {undo && !undo.stats && undo.keys[0] === keys[0] && (
               <p className="next-week-undo">
                 <span>{undo.text}</span>
                 <button
@@ -268,17 +279,6 @@ export function Kalender({
                   Fortryd
                 </button>
               </p>
-            )}
-            {adjusting && (
-              <WeekPrefsSheet
-                keys={keys}
-                week={weekNumber(startOfWeek(new Date(keys[0] + 'T12:00')))}
-                onClose={() => setAdjusting(false)}
-                onDone={(before, text) => {
-                  setUndo({ before, text, keys })
-                  setAdjusting(false)
-                }}
-              />
             )}
           </>
         )}
@@ -347,9 +347,65 @@ export function Kalender({
           </section>
         )}
       </div>
+      {/* Uden for den skiftende uge, så arket bliver stående, når man swiper (Kenneth 27/12) */}
+      {mode === 'uge' && adjusting && (
+        <div {...swipe}>
+          <WeekPrefsSheet
+            keys={keys}
+            week={weekNumber(startOfWeek(new Date(keys[0] + 'T12:00')))}
+            onClose={() => setAdjusting(false)}
+            onDone={(before, text, stats) => {
+              setUndo({ before, text, keys, stats })
+              setAdjusting(false)
+            }}
+          />
+        </div>
+      )}
 
       {sharing && <WeekShareSheet keys={keys} plan={plan} byId={byId} onClose={() => setSharing(false)} />}
       {picking && <MealPicker dateKey={picking} current={plan[picking]} defaultServings={defaultServings} onClose={() => setPicking(null)} />}
+    </section>
+  )
+}
+
+function OptimizeResult({ stats, onUndo, onClose }: { stats: OptimizeStats; onUndo: () => void; onClose: () => void }) {
+  const { from, to, created } = stats
+  // Forskellen vises kun, når ugen er optimeret (ikke når den er lavet fra en tom uge)
+  const delta = (d: number, unit: string, goodWhenLower = false) => {
+    if (created) return null
+    if (!d) return <small>Uændret</small>
+    const good = goodWhenLower ? d < 0 : d > 0
+    return <small className={good ? 'good' : 'bad'}>{`${d > 0 ? '+' : '−'}${Math.abs(d)}${unit}`}</small>
+  }
+  const boxes: [string, string, ReactNode][] = [
+    ['Pris for ugen', formatKr(to.cost), delta(to.cost - from.cost, ' kr', true)],
+    ['Sparet på tilbud', formatKr(to.saved), delta(to.saved - from.saved, ' kr')],
+    ['Sæsonvarer', String(to.season), delta(to.season - from.season, '')],
+    ['Dage med rester', String(to.leftovers), delta(to.leftovers - from.leftovers, '')],
+  ]
+  return (
+    <section className="opt-result">
+      <header>
+        <span className="opt-result-icon" aria-hidden="true">
+          <Icon name="wand" size={18} />
+        </span>
+        <strong>{created ? 'Madplanen er lavet' : 'Ugen er optimeret'}</strong>
+        <button className="icon-btn small" onClick={onClose} aria-label="Luk">
+          <Icon name="close" size={16} />
+        </button>
+      </header>
+      <div className="opt-stats">
+        {boxes.map(([label, value, d]) => (
+          <div key={label} className="opt-stat">
+            <span>{label}</span>
+            <strong>{value}</strong>
+            {d}
+          </div>
+        ))}
+      </div>
+      <button className="text-btn small" onClick={onUndo}>
+        Fortryd
+      </button>
     </section>
   )
 }
