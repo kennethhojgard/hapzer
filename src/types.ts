@@ -161,6 +161,8 @@ export interface Settings {
   approvedWeeks?: string[]
   /** Indstillinger for én uge (mandag → ændringer i forhold til planPrefs), fra "Tilpas ugen" */
   weekPrefs?: Record<string, Partial<PlanPrefs>>
+  /** Retter, der er skiftet ud med "byt ret" (mandag → opskrifts-id'er), så de ikke kommer igen samme uge */
+  skippedRecipes?: Record<string, string[]>
   /** Tilbud husstanden selv har tastet ind fra ugens aviser */
   customOffers?: CustomOffer[]
   /** Postnummer til madspild-tilbud fra Netto, Føtex og Bilka */
