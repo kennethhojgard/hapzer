@@ -17,27 +17,43 @@ const perLabel = { kg: 'kg', l: 'l', stk: 'stk', pak: 'pk' } as const
 const empty: Receipt[] = []
 
 /** Gem en kvittering eller et beløb efter indkøb. Historikken står under Budget → Historik */
-export function ReceiptsPanel() {
+export function ReceiptsPanel({ compact }: { compact?: boolean } = {}) {
   const blocked = useSync().receiptsBlocked
   const [adding, setAdding] = useState<null | 'scan' | 'manual'>(null)
+  const buttons = (
+    <div className="action-row">
+      <button className="btn primary" onClick={() => setAdding('scan')}>
+        Scan kvittering
+      </button>
+      <button className="btn secondary" onClick={() => setAdding('manual')}>
+        Indtast forbrug
+      </button>
+    </div>
+  )
+  const rest = (
+    <>
+      {blocked && (
+        <p className="status-msg error-msg">Kvitteringerne er kun gemt på denne telefon, indtil 004_kvitteringer.sql er kørt i Supabase.</p>
+      )}
+      {adding && <ReceiptSheet startManual={adding === 'manual'} onClose={() => setAdding(null)} />}
+    </>
+  )
+  // Kompakt: kun knapperne, inde i ugens budgetkort, så Overblik fylder én skærm (Kenneth 27/12)
+  if (compact)
+    return (
+      <>
+        {buttons}
+        {rest}
+      </>
+    )
   return (
     <div className="panel">
       <h3>Kvitteringer</h3>
       <p className="subtle">
         Gem kvitteringen efter indkøb. Så regner madplanen med jeres egne priser, og I kan følge forbrug og priser under Historik.
       </p>
-      <div className="action-row">
-        <button className="btn primary" onClick={() => setAdding('scan')}>
-          Scan kvittering
-        </button>
-        <button className="btn secondary" onClick={() => setAdding('manual')}>
-          Indtast forbrug
-        </button>
-      </div>
-      {blocked && (
-        <p className="status-msg error-msg">Kvitteringerne er kun gemt på denne telefon, indtil 004_kvitteringer.sql er kørt i Supabase.</p>
-      )}
-      {adding && <ReceiptSheet startManual={adding === 'manual'} onClose={() => setAdding(null)} />}
+      {buttons}
+      {rest}
     </div>
   )
 }
