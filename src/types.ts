@@ -241,7 +241,8 @@ export interface Receipt {
   /** Hvad der blev betalt i alt */
   total: number
   items: ReceiptItem[]
-  source: 'scan' | 'manual'
+  /** wallet = hentet automatisk fra Google Wallet i Android-appen */
+  source: 'scan' | 'manual' | 'wallet'
   createdAt: number
 }
 

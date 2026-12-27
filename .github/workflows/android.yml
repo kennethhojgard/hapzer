@@ -1,0 +1,71 @@
+name: Android-app
+
+# Bygger Hapzer som Android-app (app-fil til at installere på telefonen).
+# Ved ændringer på main lægges filen på GitHub, så den kan hentes på
+# https://github.com/kennethhojgard/hapzer/releases/download/android-app/hapzer.apk
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'capacitor.config.ts', 'package.json', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['android/**', 'capacitor.config.ts', 'package.json', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - run: npm ci
+      - run: npm run build
+        env:
+          BASE_PATH: /hapzer/
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+      - run: npx cap sync android
+      - name: Nøgle til at underskrive app-filen
+        working-directory: android/app
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > hapzer.keystore
+            echo "HAPZER_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          else
+            # Ingen fast nøgle endnu: lav en midlertidig (en ny app-fil skal så installeres efter afinstallation)
+            keytool -genkeypair -keystore hapzer.keystore -storepass android -keypass android -alias hapzer \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Hapzer, C=DK"
+          fi
+      - name: Byg app-filen
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../hapzer.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hapzer-apk
+          path: hapzer.apk
+      - name: Læg app-filen på GitHub
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-app
+          name: Hapzer til Android
+          body: Hent hapzer.apk på telefonen og åbn filen for at installere eller opdatere Hapzer.
+          files: hapzer.apk
+          make_latest: true

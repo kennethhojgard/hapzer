@@ -7,6 +7,7 @@ import { formatKr } from '../lib/prices'
 import { prefsOf, summarizeWeek } from '../lib/planner'
 import { addDays, fromKey, shortDate, startOfWeek, toKey, weekDays, weekNumber } from '../lib/dates'
 import { ReceiptSheet } from './ReceiptSheet'
+import { WalletCard } from './WalletCard'
 import type { Receipt } from '../types'
 import { sortReceipts } from '../sync/entries'
 import './shopping-extras.css'
@@ -36,6 +37,7 @@ export function ReceiptsPanel({ compact }: { compact?: boolean } = {}) {
         <p className="status-msg error-msg">Kvitteringerne er kun gemt på denne telefon, indtil 004_kvitteringer.sql er kørt i Supabase.</p>
       )}
       {adding && <ReceiptSheet startManual={adding === 'manual'} onClose={() => setAdding(null)} />}
+      <WalletCard />
     </>
   )
   // Kompakt: kun knapperne, inde i ugens budgetkort, så Overblik fylder én skærm (Kenneth 27/12)
@@ -197,7 +199,7 @@ export function BudgetHistory() {
                 <span>
                   {shortDate(fromKey(r.date))}
                   {r.store ? ` · ${r.store}` : ''}
-                  <span className="subtle"> {r.items.length ? `${r.items.length} varer` : 'kun beløb'}</span>
+                  <span className="subtle"> {r.items.length ? `${r.items.length} varer` : r.source === 'wallet' ? 'fra Wallet' : 'kun beløb'}</span>
                 </span>
                 <span className="field-row">
                   <strong>{formatKr(r.total)}</strong>
