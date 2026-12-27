@@ -296,6 +296,14 @@ export const setFriends = (friends: Person[]) => setPeople(state.settings.people
 export const refreshPortions = () => {
   const p = householdPortions(state.settings.people)
   if (p != null && p !== state.settings.defaultServings) setPeople(state.settings.people!)
+  if (p == null) return
+  // Kommende dage uden valgte spisende eller gæster følger altid husstanden (Kenneth 27/12: næste uge stod til 4 pers. i stedet for 2,6)
+  const today = todayKey()
+  const stale = Object.entries(state.plan).filter(([k, m]) => k >= today && m.recipeId && !m.eaters && !m.guests && m.servings !== p)
+  if (!stale.length) return
+  const plan = { ...state.plan }
+  for (const [k, m] of stale) plan[k] = { ...m, servings: p }
+  commit({ ...state, plan })
 }
 
 /** Dage hvor kalenderen viser travlhed. Sættes af Google Kalender-modulet */
@@ -379,7 +387,7 @@ export const replanWeek = (dateKeys: string[], prefs: PlanPrefs, fresh: boolean)
   const plan = { ...state.plan }
   for (const pk of picks) {
     const cur = state.plan[pk.key]
-    plan[pk.key] = { recipeId: pk.recipeId, servings: cur?.servings ?? ctx.servings, eaters: cur?.eaters, guests: cur?.guests, auto: true }
+    plan[pk.key] = { recipeId: pk.recipeId, servings: cur?.eaters || cur?.guests ? cur.servings : ctx.servings, eaters: cur?.eaters, guests: cur?.guests, auto: true }
   }
   commit({ ...state, plan, settings })
   return before
@@ -408,7 +416,7 @@ export const rerollDay = (dateKey: string) => {
   const allowed = (r: Recipe) => isSuitable(r, state.settings, eaters)
   const [pick] = planWeek({ ...ctx, allowed, recipes, plan: without, dateKeys, fillKeys: [dateKey], seed: `${dateKey}:${Date.now()}`, busyDays })
   const cur = state.plan[dateKey]
-  if (pick) setMeal(dateKey, { recipeId: pick.recipeId, servings: cur?.servings ?? ctx.servings, eaters: cur?.eaters, guests: cur?.guests, auto: true })
+  if (pick) setMeal(dateKey, { recipeId: pick.recipeId, servings: cur?.eaters || cur?.guests ? cur.servings : ctx.servings, eaters: cur?.eaters, guests: cur?.guests, auto: true })
 }
 
 /**
