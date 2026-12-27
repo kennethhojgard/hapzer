@@ -93,5 +93,6 @@ export function toPriceOffers(matched: MatchedOffer[], chainName: (id?: string) 
     validTo: o.validTo,
     title: o.title,
     normal: o.normal,
+    url: o.url,
   }))
 }

@@ -3,11 +3,11 @@ import { atHome, loadHome } from '../lib/fridge'
 import { useMemo, useState } from 'react'
 import { splitItems } from '../lib/itemList'
 import { askConfirm, showAlert } from '../components/Dialog'
-import { useRecipes, useSuitable, useData, shoppingNow, parentSwaps, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping } from '../store'
+import { useRecipes, useSuitable, useData, shoppingNow, parentSwaps, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping, setMeal, getData } from '../store'
 import { aisleLabels, aisleOrder, cap, formatBuyAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
 import { packFor } from '../lib/buyable'
 import { restIdea } from '../lib/restIdea'
-import { toKey } from '../lib/dates'
+import { dayName, fromKey, shortDate, toKey } from '../lib/dates'
 import { shopTripKeys } from '../lib/shopDays'
 import { ShopDaysPanel } from '../components/ShopDaysPanel'
 import { askUseInstead } from '../components/StapleStock'
@@ -89,25 +89,67 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
     const today = toKey(new Date())
     return new Set(Object.entries(plan).filter(([k, m]) => k >= today && m.recipeId).map(([, m]) => m.recipeId!))
   }, [plan])
+  // Første dag, før resten bliver dårlig, hvor en ret kan lægges ind: tom dag eller et automatisk forslag
+  const freeDayFor = (keep: number) => {
+    const now = new Date()
+    for (let n = 1; n <= keep; n++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n)
+      const k = toKey(d)
+      const m = plan[k]
+      if (!m || (m.auto && !m.away && !m.note)) return k
+    }
+    return undefined
+  }
+  const useRest = async (recipeId: string, title: string, key: string) => {
+    const d = fromKey(key)
+    const day = `${dayName(d)} ${shortDate(d)}`
+    const ok = await askConfirm(`Læg ${title} i madplanen ${day}? Så bliver resten brugt, før den bliver dårlig, og indkøbslisten opdateres.`, {
+      ok: 'Ja, læg den ind',
+      cancel: 'Nej tak',
+      danger: false,
+    })
+    if (!ok) return
+    const old = plan[key]
+    setMeal(key, { recipeId, servings: old?.servings ?? servings, eaters: old?.eaters, guests: old?.guests })
+    const st = getData()
+    const base = st.settings.shopFor?.length ? st.settings.shopFor : shopTripKeys(st.settings.shopDays)
+    generateShopping([...new Set([...base, key])].sort())
+  }
   const restLine = (i: (typeof items)[number]) => {
     const pack = packFor(i.name, i.amount, i.unit)
     if (!pack?.rest) return null
-    const idea = pack.keep && pack.key && pack.restX ? restIdea(pack.key, pack.restX, recipes, planned, (r) => suitable(r), servings) : undefined
+    // En idé vises kun, hvis der er en ledig dag, før resten bliver dårlig (Kenneth 27/12: ellers giver den ingen mening)
+    const day = pack.keep ? freeDayFor(pack.keep) : undefined
+    const idea = day && pack.key && pack.restX ? restIdea(pack.key, pack.restX, recipes, planned, (r) => suitable(r), servings) : undefined
     return (
       <>
         <span className="shop-rest">
           {pack.rest} til overs{pack.keep ? `, holder ${pack.keep} dage` : ''}
         </span>
-        {idea && (
-          <button
-            className="shop-rest-idea"
-            onClick={(e) => {
-              e.stopPropagation()
-              onOpenRecipe(idea.id)
-            }}
-          >
-            Brug resten i {idea.title} <Icon name="chevronRight" size={14} />
-          </button>
+        {idea && day && (
+          <span className="shop-rest-idea">
+            <span>
+              <Icon name="refresh" size={13} /> Resten passer til{' '}
+              <button
+                className="shop-rest-link"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onOpenRecipe(idea.id)
+                }}
+              >
+                {idea.title}
+              </button>
+            </span>
+            <button
+              className="shop-rest-add"
+              onClick={(e) => {
+                e.stopPropagation()
+                void useRest(idea.id, idea.title, day)
+              }}
+            >
+              Læg på {dayName(fromKey(day)).slice(0, 3)}.
+            </button>
+          </span>
         )}
       </>
     )

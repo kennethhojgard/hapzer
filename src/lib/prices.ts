@@ -502,6 +502,8 @@ export interface Offer {
   title?: string
   /** Normalpris i samme enhed, til "spar"-visning */
   normal?: number
+  /** Link til varen hos kæden */
+  url?: string
 }
 
 let offers: Offer[] = []
