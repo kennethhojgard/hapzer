@@ -14,16 +14,20 @@ export function TopBanner({
   title,
   subtitle,
   actions,
+  topActions,
 }: {
   image: keyof typeof images
   eyebrow?: string
   title: ReactNode
   subtitle?: ReactNode
   actions?: ReactNode
+  /** Firkantede knapper øverst til højre i billedet */
+  topActions?: ReactNode
 }) {
   return (
     <header className={`top-banner banner-${image}`}>
       <img className="top-banner-img" src={images[image]} alt="" aria-hidden="true" />
+      {topActions && <div className="top-banner-top">{topActions}</div>}
       <div className="top-banner-content">
         <div className="top-banner-text">
           {eyebrow && <p className="top-banner-eyebrow">{eyebrow}</p>}

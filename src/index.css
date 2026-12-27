@@ -533,6 +533,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-weight: 600; font-size: 14px;
   transition: background .2s var(--ease), transform .15s var(--ease);
 }
+.top-banner-top { position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: var(--gutter); display: flex; gap: 6px; }
+.banner-btn:disabled { opacity: .45; pointer-events: none; }
 .banner-btn:hover { background: rgba(246, 244, 220, .26); }
 .banner-btn:active { transform: scale(.96); }
 .banner-btn.primary { background: var(--hapzer-cream-100); color: var(--hapzer-basil-700); border-color: transparent; }
