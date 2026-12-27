@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { WeekPrefsSheet } from '../components/WeekPrefsSheet'
 import { CuisineIcon } from '../components/CuisineIcon'
 import { offerLeftoverFollowUp } from '../components/leftoverFollowUp'
-import { useData, useRecipes, useRemoteLoaded, useSuitable, setMeal, restoreDays, clearWeek, generateShopping, rerollDay, autofillUpcoming } from '../store'
+import { useData, useRecipes, useRemoteLoaded, useSuitable, setMeal, restoreDays, clearWeek, generateShopping, rerollDay, autofillUpcoming, clearAway } from '../store'
 import { useSync } from '../sync/sync'
 import { holidayOf, prefsOf, summarizeWeek } from '../lib/planner'
 import { holidayName } from '../lib/holidays'
@@ -581,8 +581,11 @@ function MealPicker({
     .filter((r) => showAll || suitable(r, eating.eaters))
     .sort((a, b) => Number(b.favorite) - Number(a.favorite) || a.title.localeCompare(b.title, 'da'))
 
+  // Dagen er sat til ude/takeaway/hos familie: man kan altid fortryde og spise hjemme
+  const outDay = !current?.recipeId && !!(current?.away || (current?.note && OUT_NOTES.includes(current.note)))
   const choose = (meal: PlannedMeal | null) => {
-    setMeal(dateKey, meal)
+    if (outDay && meal?.recipeId) clearAway(dateKey, meal)
+    else setMeal(dateKey, meal)
     onClose()
     const r = meal?.recipeId && meal.recipeId !== current?.recipeId ? recipes.find((x) => x.id === meal.recipeId) : undefined
     if (r) void offerLeftoverFollowUp(dateKey, r)
@@ -590,6 +593,18 @@ function MealPicker({
 
   return (
     <Sheet title={`${dayName(date)} ${shortDate(date)}`} onClose={onClose}>
+      {outDay && (
+        <button
+          className="btn primary full"
+          onClick={() => {
+            setMeal(dateKey, { ...current, ...eating })
+            clearAway(dateKey)
+            onClose()
+          }}
+        >
+          <Icon name="refresh" size={18} /> Vi spiser hjemme alligevel
+        </button>
+      )}
       <EatersField people={people} friends={friends} value={eating} onChange={setEating} />
       {eatersChanged && (
         <button
@@ -609,7 +624,19 @@ function MealPicker({
       )}
       <div className="chip-row">
         {quickNotes.map((n) => (
-          <button key={n} className="chip" onClick={() => choose({ note: n, ...eating })}>
+          <button
+            key={n}
+            className={`chip${current?.note === n && !current.recipeId ? ' on' : ''}`}
+            aria-pressed={current?.note === n && !current.recipeId}
+            onClick={() => {
+              // Tryk igen på den valgte = fortryd, og spis hjemme med et forslag
+              if (current?.note === n && !current.recipeId) {
+                setMeal(dateKey, { ...current, ...eating })
+                clearAway(dateKey)
+                onClose()
+              } else choose({ note: n, ...eating })
+            }}
+          >
             {n}
           </button>
         ))}
