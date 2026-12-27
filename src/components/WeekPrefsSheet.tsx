@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Sheet } from './Sheet'
 import { Icon } from './Icon'
+import { WeekStatsBoxes } from './WeekStatsBoxes'
 import { showAlert } from './Dialog'
 import { PrefsFields } from './PlanPrefsPanel'
 import { prefsOf } from '../lib/planner'
-import { type WeekStats, busyAmong, optimizeWeek, replanWeek, useData, useRecipes, weekPrefsOf } from '../store'
+import { type WeekStats, busyAmong, optimizeWeek, weekStats, replanWeek, useData, useRecipes, weekPrefsOf } from '../store'
 import { fromKey, shortDate } from '../lib/dates'
 import type { MealPlan, PlanPrefs, Recipe } from '../types'
 
@@ -72,6 +73,8 @@ function WeekPrefsBody({ keys, week, onDone }: Props) {
   return (
     <>
       <p className="hint week-prefs-intro">Gælder kun uge {week}. Dage ude og fødselsdage røres ikke.</p>
+      {/* Ugens tal står der altid, så man kan se, hvad en optimering flytter (Kenneth 27/12) */}
+      {!empty && <WeekStatsBoxes stats={weekStats(keys)} />}
       <button className="week-magic" onClick={magic}>
         <span className="week-magic-icon" aria-hidden="true">
           <Icon name="wand" />

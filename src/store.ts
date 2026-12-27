@@ -409,6 +409,26 @@ export interface WeekStats {
   leftovers: number
 }
 
+/** De fire tal for en uge: pris, sparet på tilbud, sæsonvarer og dage med rester */
+const statsOf = (plan: MealPlan, s: ReturnType<typeof summarizeWeek>, dateKeys: string[], recipes: Recipe[]): WeekStats => {
+  const byId = new Map(recipes.map((r) => [r.id, r]))
+  return {
+    cost: Math.round(s.cost),
+    saved: Math.round(s.saved),
+    season: s.inSeason.length,
+    leftovers: dateKeys.filter((k) => {
+      const r = plan[k]?.recipeId ? byId.get(plan[k].recipeId!) : undefined
+      return !!r?.ingredients.some((i) => i.leftover && leftoverCovered(i, k, plan, byId))
+    }).length,
+  }
+}
+
+/** Ugens tal som de er nu (vises altid i Tilpas ugen, så man har en reference, Kenneth 27/12) */
+export const weekStats = (dateKeys: string[]): WeekStats => {
+  const ctx = planContext(dateKeys[0])
+  return statsOf(state.plan, summarizeWeek(ctx.recipes, state.plan, dateKeys, ctx.servings), dateKeys, ctx.recipes)
+}
+
 export const optimizeWeek = (dateKeys: string[], prefs?: PlanPrefs): { before: MealPlan; text: string; stats: { from: WeekStats; to: WeekStats; created: boolean } } | null => {
   const today = todayKey()
   const monday = dateKeys[0]
@@ -429,16 +449,7 @@ export const optimizeWeek = (dateKeys: string[], prefs?: PlanPrefs): { before: M
     return { s, score: s.cost - 8 * s.inSeason.length }
   }
   const now = value(state.plan)
-  const byId = new Map(ctx.recipes.map((r) => [r.id, r]))
-  const stats = (plan: MealPlan, v: ReturnType<typeof value>): WeekStats => ({
-    cost: Math.round(v.s.cost),
-    saved: Math.round(v.s.saved),
-    season: v.s.inSeason.length,
-    leftovers: dateKeys.filter((k) => {
-      const r = plan[k]?.recipeId ? byId.get(plan[k].recipeId!) : undefined
-      return !!r?.ingredients.some((i) => i.leftover && leftoverCovered(i, k, plan, byId))
-    }).length,
-  })
+  const stats = (plan: MealPlan, v: ReturnType<typeof value>): WeekStats => statsOf(plan, v.s, dateKeys, ctx.recipes)
   let best: { plan: MealPlan; v: ReturnType<typeof value> } | null = null
   for (let t = 0; t < 6; t++) {
     const ps = planWeek({ ...ctx, recipes, plan: without, dateKeys, fillKeys, fixed, seed: `${monday}:magi:${Date.now()}:${t}`, busyDays, focus: 'value' })
