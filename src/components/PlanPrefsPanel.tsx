@@ -53,10 +53,10 @@ export function PrefsFields({ prefs, set, week, dayNotes, blocked }: { prefs: Pl
   )
   return (
     <>
-      <p className="group-title">{week ? 'Denne uge' : 'Pr. uge'}</p>
+      {week && <p className="group-title">Budget</p>}
       {week && (
         <div className="field-row">
-          <span>Budget</span>
+          <span>Hele ugen</span>
           <div className="stepper">
             <button onClick={() => set({ weeklyBudget: Math.max(100, prefs.weeklyBudget - 25) })} aria-label="Lavere budget">
               −
@@ -68,7 +68,11 @@ export function PrefsFields({ prefs, set, week, dayNotes, blocked }: { prefs: Pl
           </div>
         </div>
       )}
-      {stepper('Nye retter', 'newPerWeek')}
+      <p className="group-title">Proteiner</p>
+      {stepper('Fiskedage', 'fishDays')}
+      {stepper('Vegetardage', 'veggieDays')}
+      {stepper('Højst rødt kød', 'maxRedMeatDays')}
+      <p className="group-title">Tid</p>
       <div className="field-row">
         <span>Tid på hverdage</span>
         <div className="stepper">
@@ -81,10 +85,8 @@ export function PrefsFields({ prefs, set, week, dayNotes, blocked }: { prefs: Pl
           </button>
         </div>
       </div>
-      <p className="group-title">Proteiner</p>
-      {stepper('Fiskedage', 'fishDays')}
-      {stepper('Vegetardage', 'veggieDays')}
-      {stepper('Højst rødt kød', 'maxRedMeatDays')}
+      <p className="group-title">Variation</p>
+      {stepper('Nye retter', 'newPerWeek')}
       <p className="group-title">{week ? 'Type denne uge' : 'Fast type pr. dag'}</p>
       {!week && <p className="hint">Fx fisk om fredagen eller kødløs mandag. Madplanen vælger en ret, der passer, når den fylder ugen ud.</p>}
       <div className="theme-days">

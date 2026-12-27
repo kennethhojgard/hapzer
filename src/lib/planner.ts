@@ -239,7 +239,7 @@ export function planWeek(input: PlanInput): PlanPick[] {
     const holiday = holidayOf(key)
     const busy = !holiday && (busyDays?.has(key) ?? false)
     const theme = holiday ? undefined : prefs.themeDays?.[dow]
-    const maxMin = holiday ? 600 : busy ? Math.min(25, prefs.weekdayMaxMinutes) : weekend || dow === 0 || holidayName(key) ? 240 : prefs.weekdayMaxMinutes
+    const maxMin = holiday || theme === 'slow' ? 600 : busy ? Math.min(25, prefs.weekdayMaxMinutes) : weekend || dow === 0 || holidayName(key) ? 240 : prefs.weekdayMaxMinutes
 
     // Hvad mangler vi stadig for at nå ugens mål
     const needFish = Math.max(0, prefs.fishDays - st.fish)
