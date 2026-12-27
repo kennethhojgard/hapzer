@@ -5,7 +5,19 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { WeekPrefsSheet } from '../components/WeekPrefsSheet'
 import { CuisineIcon } from '../components/CuisineIcon'
 import { offerLeftoverFollowUp } from '../components/leftoverFollowUp'
-import { useData, useRecipes, useRemoteLoaded, useSuitable, setMeal, restoreDays, clearWeek, generateShopping, rerollDay, autofillUpcoming, clearAway } from '../store'
+import {
+  useData,
+  useRecipes,
+  useRemoteLoaded,
+  useSuitable,
+  setMeal,
+  restoreDays,
+  clearWeek,
+  generateShopping,
+  rerollDay,
+  autofillUpcoming,
+  clearAway,
+} from '../store'
 import { useSync } from '../sync/sync'
 import { holidayOf, prefsOf, summarizeWeek } from '../lib/planner'
 import { holidayName } from '../lib/holidays'
@@ -39,13 +51,20 @@ import { NextWeekCard, NextWeekSheet } from '../components/NextWeek'
 const quickNotes = ['Rester', 'Ude at spise', 'Takeaway', 'Hos familie']
 const OUT_NOTES = ['Ude at spise', 'Takeaway', 'Hos familie']
 
-type Mode = 'dag' | 'uge' | 'maaned'
-const modeLabels: Record<Mode, string> = { dag: 'I dag', uge: 'Uge', maaned: 'Måned' }
+// I dag vises allerede først i ugen, så den fane er erstattet af Overblik (Kenneth 27/12)
+type Mode = 'uge' | 'maaned' | 'overblik'
+const modeLabels: Record<Mode, string> = { uge: 'Uge', maaned: 'Måned', overblik: 'Overblik' }
 const monthLong = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'december']
 const portionLabel = (n: number) => (Number.isInteger(n) ? `${n} pers.` : `${formatPortions(n)} port.`)
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: string, servings?: number, planKey?: string) => void; onGoShopping: () => void }) {
+export function Kalender({
+  onOpenRecipe,
+  onGoShopping,
+}: {
+  onOpenRecipe: (id: string, servings?: number, planKey?: string) => void
+  onGoShopping: () => void
+}) {
   const [mode, setMode] = useState<Mode>('uge')
   const [anchor, setAnchor] = useState(() => new Date())
   const [picking, setPicking] = useState<string | null>(null)
@@ -92,8 +111,6 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
   const ratings = useData((d) => d.settings.ratings)
   // Ugens udfordring (en ny ret) markeres på sin dag
   const challengeKey = useMemo(() => weekChallenge(recipes, ratings, plan, keys)?.dateKey, [recipes, ratings, plan, keys])
-  const dayAnchorKeys = useMemo(() => weekDays(startOfWeek(anchor)).map(toKey), [anchor])
-  const dayChallengeKey = useMemo(() => weekChallenge(recipes, ratings, plan, dayAnchorKeys)?.dateKey, [recipes, ratings, plan, dayAnchorKeys])
 
   // Præudfyld denne og næste uge. I en husstand venter vi til husstandens madplan er hentet,
   // så vi ikke fylder dage ud som en anden allerede har planlagt.
@@ -114,8 +131,7 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
 
   const shift = (dir: 1 | -1) => {
     setSlide(dir > 0 ? 'next' : 'prev')
-    if (mode === 'dag') setAnchor(addDays(anchor, dir))
-    else if (mode === 'uge') setAnchor(addDays(anchor, 7 * dir))
+    if (mode !== 'maaned') setAnchor(addDays(anchor, 7 * dir))
     else setAnchor(new Date(anchor.getFullYear(), anchor.getMonth() + dir, 1))
   }
   const goToday = () => {
@@ -124,22 +140,11 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
   }
   const swipe = useSwipe(shift)
 
-  const title =
-    mode === 'dag'
-      ? isSameDay(anchor, today)
-        ? 'I dag'
-        : cap(dayName(anchor))
-      : mode === 'uge'
-        ? `Uge ${weekNumber(monday)}`
-        : cap(monthLong[anchor.getMonth()])
-  const subtitle =
-    mode === 'dag'
-      ? `${cap(dayName(anchor))} ${shortDate(anchor)}`
-      : mode === 'uge'
-        ? `${shortDate(days[0])} – ${shortDate(days[6])}`
-        : String(anchor.getFullYear())
-  const periodLabel = mode === 'dag' ? 'dag' : mode === 'uge' ? 'uge' : 'måned'
-  const onCurrent = mode === 'dag' ? isSameDay(anchor, today) : mode === 'uge' ? isSameDay(monday, startOfWeek(today)) : anchor.getMonth() === today.getMonth() && anchor.getFullYear() === today.getFullYear()
+  const title = mode !== 'maaned' ? `Uge ${weekNumber(monday)}` : cap(monthLong[anchor.getMonth()])
+  const subtitle = mode !== 'maaned' ? `${shortDate(days[0])} – ${shortDate(days[6])}` : String(anchor.getFullYear())
+  const periodLabel = mode !== 'maaned' ? 'uge' : 'måned'
+  const onCurrent =
+    mode !== 'maaned' ? isSameDay(monday, startOfWeek(today)) : anchor.getMonth() === today.getMonth() && anchor.getFullYear() === today.getFullYear()
 
   return (
     <section className="view">
@@ -185,7 +190,6 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
             onClick={() => {
               setSlide('')
               setMode(m)
-              if (m === 'dag' && !keys.includes(toKey(anchor))) setAnchor(new Date())
             }}
           >
             {modeLabels[m]}
@@ -193,19 +197,11 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
         ))}
       </div>
 
-      <div className={`period slide-${slide}`} key={`${mode}-${toKey(mode === 'maaned' ? new Date(anchor.getFullYear(), anchor.getMonth(), 1) : mode === 'uge' ? monday : anchor)}`} {...swipe}>
-        {mode === 'dag' && (
-          <DayView
-            date={anchor}
-            meal={plan[toKey(anchor)]}
-            recipe={plan[toKey(anchor)]?.recipeId ? byId.get(plan[toKey(anchor)]!.recipeId!) : undefined}
-            todayKey={todayKey}
-            challenge={dayChallengeKey === toKey(anchor)}
-            onOpenRecipe={onOpenRecipe}
-            onPick={setPicking}
-          />
-        )}
-
+      <div
+        className={`period slide-${slide}`}
+        key={`${mode}-${toKey(mode === 'maaned' ? new Date(anchor.getFullYear(), anchor.getMonth(), 1) : monday)}`}
+        {...swipe}
+      >
         {mode === 'uge' && (
           <>
             <WeekJump days={days} keys={keys} todayKey={todayKey} />
@@ -261,14 +257,14 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
               </p>
             )}
             {!emptyWeek && (
-            <div className="action-row week-actions">
-              <button className="btn secondary" onClick={() => setAdjusting(true)} disabled={!futureDays}>
-                <Icon name="filter" size={18} /> Tilpas ugen
-              </button>
-              <button className="btn primary" onClick={makeList} disabled={!plannedCount}>
-                <Icon name="indkob" size={18} /> Indkøbsliste
-              </button>
-            </div>
+              <div className="action-row week-actions">
+                <button className="btn secondary" onClick={() => setAdjusting(true)} disabled={!futureDays}>
+                  <Icon name="filter" size={18} /> Tilpas ugen
+                </button>
+                <button className="btn primary" onClick={makeList} disabled={!plannedCount}>
+                  <Icon name="indkob" size={18} /> Indkøbsliste
+                </button>
+              </div>
             )}
             {adjusting && (
               <WeekPrefsSheet
@@ -293,71 +289,64 @@ export function Kalender({ onOpenRecipe, onGoShopping }: { onOpenRecipe: (id: st
             onPickDay={(d) => {
               setSlide('')
               setAnchor(d)
-              setMode('dag')
+              setMode('uge')
+              // Hop ned til dagen i ugen
+              setTimeout(() => document.getElementById(`dag-${toKey(d)}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
             }}
           />
         )}
+        {mode === 'overblik' && (
+          <section className="overview" aria-label={`Overblik for uge ${weekNumber(monday)}`}>
+            <div className="week-summary">
+              {summary.meals > 0 ? (
+                <>
+                  <div className="field-row">
+                    <span className="week-cost">
+                      Ca. {formatKr(summary.cost)}
+                      {budget > 0 && <span className="subtle"> af {formatKr(budget)}</span>}
+                    </span>
+                    {summary.saved > 1 && <span className="chip small offer">Sparer {formatKr(summary.saved)}</span>}
+                  </div>
+                  {budget > 0 && (
+                    <div className={`budget-bar${summary.cost > budget ? ' over' : ''}`}>
+                      <span style={{ width: `${Math.min(100, (summary.cost / budget) * 100)}%` }} />
+                    </div>
+                  )}
+                  <div className="chip-row">
+                    <span className="chip small">{summary.fish}× fisk</span>
+                    <span className="chip small">{summary.veg}× vegetar</span>
+                    <span className="chip small">{summary.red}× rødt kød</span>
+                  </div>
+                  <WeekHealth recipes={recipes} plan={plan} dateKeys={keys} />
+                </>
+              ) : (
+                <p className="subtle">Ingen retter i ugen endnu.</p>
+              )}
+              <p className="season-line">
+                <strong>I sæson i {monthNamesLong[month - 1]}:</strong> {seasonal.join(', ')}
+              </p>
+            </div>
+            <CalendarWeekBar dateKeys={keys} />
+            <CookidooWeek recipes={recipes} plan={plan} dateKeys={keys} />
+            {plannedCount > 0 && (
+              <button className="btn secondary full" onClick={() => setSharing(true)}>
+                <Icon name="share" size={18} /> Del eller print ugens madplan
+              </button>
+            )}
+            {plannedCount > 0 && (
+              <button
+                className="text-btn danger center"
+                onClick={() => void askConfirm('Ryd hele ugens madplan?').then((ok): unknown => ok && clearWeek(keys))}
+              >
+                Ryd ugen
+              </button>
+            )}
+          </section>
+        )}
       </div>
 
-      <section className="overview" aria-label={`Overblik for uge ${weekNumber(monday)}`}>
-        <h2 className="section-title">Overblik · uge {weekNumber(monday)}</h2>
-        {mode !== 'uge' && (
-          <button className="btn primary full" onClick={makeList} disabled={!plannedCount}>
-            <Icon name="indkob" size={18} /> Lav indkøbsliste
-          </button>
-        )}
-        <div className="week-summary">
-          {summary.meals > 0 ? (
-            <>
-              <div className="field-row">
-                <span className="week-cost">
-                  Ca. {formatKr(summary.cost)}
-                  {budget > 0 && <span className="subtle"> af {formatKr(budget)}</span>}
-                </span>
-                {summary.saved > 1 && <span className="chip small offer">Sparer {formatKr(summary.saved)}</span>}
-              </div>
-              {budget > 0 && (
-                <div className={`budget-bar${summary.cost > budget ? ' over' : ''}`}>
-                  <span style={{ width: `${Math.min(100, (summary.cost / budget) * 100)}%` }} />
-                </div>
-              )}
-              <div className="chip-row">
-                <span className="chip small">{summary.fish}× fisk</span>
-                <span className="chip small">{summary.veg}× vegetar</span>
-                <span className="chip small">{summary.red}× rødt kød</span>
-              </div>
-              <WeekHealth recipes={recipes} plan={plan} dateKeys={keys} />
-            </>
-          ) : (
-            <p className="subtle">Ingen retter i ugen endnu.</p>
-          )}
-          <p className="season-line">
-            <strong>I sæson i {monthNamesLong[month - 1]}:</strong> {seasonal.join(', ')}
-          </p>
-        </div>
-        <CalendarWeekBar dateKeys={keys} />
-        <CookidooWeek recipes={recipes} plan={plan} dateKeys={keys} />
-        {plannedCount > 0 && (
-          <button className="btn secondary full" onClick={() => setSharing(true)}>
-            <Icon name="share" size={18} /> Del eller print ugens madplan
-          </button>
-        )}
-        {plannedCount > 0 && (
-          <button className="text-btn danger center" onClick={() => void askConfirm('Ryd hele ugens madplan?').then((ok): unknown => ok && clearWeek(keys))}>
-            Ryd ugen
-          </button>
-        )}
-      </section>
-
       {sharing && <WeekShareSheet keys={keys} plan={plan} byId={byId} onClose={() => setSharing(false)} />}
-      {picking && (
-        <MealPicker
-          dateKey={picking}
-          current={plan[picking]}
-          defaultServings={defaultServings}
-          onClose={() => setPicking(null)}
-        />
-      )}
+      {picking && <MealPicker dateKey={picking} current={plan[picking]} defaultServings={defaultServings} onClose={() => setPicking(null)} />}
     </section>
   )
 }
@@ -494,7 +483,11 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
           <BirthdayLine dateKey={key} />
           <BusyLine dateKey={key} />
           <AbsenceBadge dateKey={key} />
-          {meal?.note ? <p className="note-pill">{meal.note}</p> : <p className="subtle">Der er ikke valgt en ret til {key === todayKey ? 'i dag' : 'denne dag'}.</p>}
+          {meal?.note ? (
+            <p className="note-pill">{meal.note}</p>
+          ) : (
+            <p className="subtle">Der er ikke valgt en ret til {key === todayKey ? 'i dag' : 'denne dag'}.</p>
+          )}
           <button className="btn primary" onClick={() => onPick(key)}>
             <Icon name={meal?.note ? 'edit' : 'plus'} size={18} /> {meal?.note ? 'Skift' : 'Vælg ret'}
           </button>
@@ -520,7 +513,7 @@ function MonthGrid({
 }) {
   const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1)
   const start = startOfWeek(first)
-  const weeks = Math.ceil(((first.getDay() + 6) % 7 + new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0).getDate()) / 7)
+  const weeks = Math.ceil((((first.getDay() + 6) % 7) + new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0).getDate()) / 7)
   const cells = Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i))
   return (
     <div className="month">
@@ -542,9 +535,17 @@ function MonthGrid({
               onClick={() => onPickDay(d)}
               aria-label={`${dayName(d)} ${shortDate(d)}${recipe ? `: ${recipe.title}` : meal?.note ? `: ${meal.note}` : ''}`}
             >
-              <span className={`month-num${holidayName(key) ? ' red-day' : ''}`} title={holidayName(key)}>{d.getDate()}</span>
+              <span className={`month-num${holidayName(key) ? ' red-day' : ''}`} title={holidayName(key)}>
+                {d.getDate()}
+              </span>
               <BirthdayMini dateKey={key} />
-              {recipe ? <RecipeImage recipe={recipe} size="xs" /> : meal?.note ? <span className="month-note">{meal.note.slice(0, 5)}</span> : <span className="month-empty" />}
+              {recipe ? (
+                <RecipeImage recipe={recipe} size="xs" />
+              ) : meal?.note ? (
+                <span className="month-note">{meal.note.slice(0, 5)}</span>
+              ) : (
+                <span className="month-empty" />
+              )}
             </button>
           )
         })}
@@ -553,17 +554,7 @@ function MonthGrid({
   )
 }
 
-function MealPicker({
-  dateKey,
-  current,
-  defaultServings,
-  onClose,
-}: {
-  dateKey: string
-  current?: PlannedMeal
-  defaultServings: number
-  onClose: () => void
-}) {
+function MealPicker({ dateKey, current, defaultServings, onClose }: { dateKey: string; current?: PlannedMeal; defaultServings: number; onClose: () => void }) {
   const recipes = useRecipes()
   const [q, setQ] = useState('')
   const people = useData((d) => d.settings.people)
@@ -572,7 +563,8 @@ function MealPicker({
   const [eating, setEating] = useState<Eating>({ servings: current?.servings ?? defaultServings, eaters: current?.eaters, guests: current?.guests })
   const hasMeal = !!(current?.recipeId || current?.note)
   const sameIds = (a?: string[], b?: string[]) => (a ?? []).slice().sort().join() === (b ?? []).slice().sort().join() && !a === !b
-  const eatersChanged = !sameIds(eating.eaters, current?.eaters) || (eating.guests ?? 0) !== (current?.guests ?? 0) || eating.servings !== (current?.servings ?? defaultServings)
+  const eatersChanged =
+    !sameIds(eating.eaters, current?.eaters) || (eating.guests ?? 0) !== (current?.guests ?? 0) || eating.servings !== (current?.servings ?? defaultServings)
   const [showAll, setShowAll] = useState(false)
   const date = new Date(dateKey + 'T12:00')
   const matching = recipes.filter((r) => !isLeftoverDish(r) && (r.title + ' ' + r.cuisine + ' ' + r.tags.join(' ')).toLowerCase().includes(q.toLowerCase()))
@@ -672,13 +664,19 @@ function WeekJump({ days, keys, todayKey }: { days: Date[]; keys: string[]; toda
       let best = -Infinity
       for (const k of keys) {
         const top = document.getElementById(`dag-${k}`)?.getBoundingClientRect().top
-        if (top !== undefined && top < 140 && top > best) { best = top; cur = k }
+        if (top !== undefined && top < 140 && top > best) {
+          best = top
+          cur = k
+        }
       }
       if (!cur) {
         best = Infinity
         for (const k of keys) {
           const top = document.getElementById(`dag-${k}`)?.getBoundingClientRect().top
-          if (top !== undefined && top < best) { best = top; cur = k }
+          if (top !== undefined && top < best) {
+            best = top
+            cur = k
+          }
         }
       }
       if (cur) setActive(cur)
@@ -695,7 +693,12 @@ function WeekJump({ days, keys, todayKey }: { days: Date[]; keys: string[]; toda
       {days.map((d, i) => {
         const k = keys[i]
         return (
-          <button key={k} className={`${active === k ? 'on' : ''}${k === todayKey ? ' today' : ''}`} aria-current={active === k ? 'true' : undefined} onClick={() => jump(k)}>
+          <button
+            key={k}
+            className={`${active === k ? 'on' : ''}${k === todayKey ? ' today' : ''}`}
+            aria-current={active === k ? 'true' : undefined}
+            onClick={() => jump(k)}
+          >
             <span>{dayName(d).slice(0, 2)}</span>
             <strong>{d.getDate()}</strong>
           </button>
