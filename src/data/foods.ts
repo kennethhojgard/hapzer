@@ -41,6 +41,8 @@ const rows: Row[] = [
   ['Squash', ['squash', 'courgette'], 300, 16.6, 1.6, 0.2, 1.5, 1.2, 17, 0, 0, 48, 0.61, 29, 614],  // Squash, alle typer, rå
   ['Aubergine', ['aubergine'], 300, 17.3, 0.88, 0, 2.3, 2.2, 1.3, 0, 0, 6.1, 0.17, 10.5, 69],  // Aubergine, rå
   ['Champignon', ['champignon', 'svampe'], 250, 23, 2.3, 0.12, 2.7, 0.8, 0, 0, 0, 23, 0.15, 3.1, 961],  // Champignon, rå
+  ['Majstortillas', ['majstortilla'], 25, 220, 5.7, 2.8, 44, 6, 0, 0, 0, 20, 1.2, 80, 0],  // skøn, ikke i databasen
+  ['Udonnudler (friske)', ['udonnudler', 'udon'], 200, 130, 3.5, 0.4, 27, 1.2, 0, 0, 0, 5, 0.5, 10, 0],  // skøn, ikke i databasen
   ['Majs', ['majs'], 250, 101, 3.1, 1.1, 18.5, 2.5, 5, 0, 0, 32, 0.6, 2.9, 1164],  // Majs, kerner, konserves
   ['Ærter', ['ærter'], 300, 68, 5.7, 0.9, 5, 8.8, 19.3, 0, 0, 32, 1.4, 36, 1821],  // Ærter, grønne, dybfrost
   ['Avocado', ['avocado', 'avokado'], 150, 155, 1.6, 15.1, 0.5, 5.5, 2.9, 0, 0, 99, 0.47, 14.6, 616],  // Avocado, rå

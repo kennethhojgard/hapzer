@@ -52,6 +52,9 @@ const SUBSTITUTES: [RegExp, string, Kind?][] = [
   [/safran/, 'en knivspids gurkemeje (giver farven, ikke smagen)', 'hard'],
   [/vaniljestang/, '1 tsk vaniljesukker', 'hard'],
   // Europæisk
+  [/pecorino/, 'parmesan', 'hard'],
+  [/estragon/, 'tørret estragon (1 tsk) eller kørvel', 'hard'],
+  [/majstortilla/, 'små hvedetortillas', 'hard'],
   [/manchego/, 'pecorino eller lagret gouda', 'hard'],
   [/serranoskinke/, 'parmaskinke', 'hard'],
   [/pancetta/, 'bacon i tern', 'hard'],
