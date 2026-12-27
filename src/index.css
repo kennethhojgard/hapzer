@@ -936,7 +936,6 @@ input[type='checkbox']:focus-visible { outline: 2px solid var(--primary); outlin
 .fridge-panel h3 { display: flex; align-items: center; gap: 6px; }
 .fridge-panel .hint { margin-top: -6px; }
 .fridge-sub { margin: 0 0 -4px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.fridge-section { margin: 10px 0 -4px; font-size: 15px; font-weight: 700; }
 .fridge-items { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .fridge-item { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; max-width: 100%; padding: 3px 12px 3px 4px; border-radius: 999px; background: var(--primary-soft); color: var(--heading, var(--text)); font-weight: 600; font-size: 14px; border: 1px solid transparent; }
 .fridge-item > span:not(.ing-icon) { min-width: 0; overflow-wrap: anywhere; }
@@ -1055,3 +1054,4 @@ span.chip-equip-img { width: auto; height: auto; font-size: 16px; }
 .empty-week-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .empty-week-text span { font-size: 13px; color: var(--muted); }
 .empty-week .btn { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.cupboard-tabs { margin-top: 4px; }
