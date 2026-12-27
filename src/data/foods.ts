@@ -40,7 +40,7 @@ const rows: Row[] = [
   ['Hvidkål og spidskål', ['hvidkål', 'spidskål', 'kinakål', 'kål'], 800, 32, 1.2, 0.2, 5.1, 2.3, 46, 0, 0, 77, 0.3, 51, 26],  // Hvidkål, rå
   ['Squash', ['squash', 'courgette'], 300, 16.6, 1.6, 0.2, 1.5, 1.2, 17, 0, 0, 48, 0.61, 29, 614],  // Squash, alle typer, rå
   ['Aubergine', ['aubergine'], 300, 17.3, 0.88, 0, 2.3, 2.2, 1.3, 0, 0, 6.1, 0.17, 10.5, 69],  // Aubergine, rå
-  ['Champignon', ['champignon', 'svampe'], 250, 23, 2.3, 0.12, 2.7, 0.8, 0, 0, 0, 23, 0.15, 3.1, 961],  // Champignon, rå
+  ['Champignon', ['champignon', 'svampe', 'kantarel'], 250, 23, 2.3, 0.12, 2.7, 0.8, 0, 0, 0, 23, 0.15, 3.1, 961],  // Champignon, rå
   ['Majstortillas', ['majstortilla'], 25, 220, 5.7, 2.8, 44, 6, 0, 0, 0, 20, 1.2, 80, 0],  // skøn, ikke i databasen
   ['Udonnudler (friske)', ['udonnudler', 'udon'], 200, 130, 3.5, 0.4, 27, 1.2, 0, 0, 0, 5, 0.5, 10, 0],  // skøn, ikke i databasen
   ['Majs', ['majs'], 250, 101, 3.1, 1.1, 18.5, 2.5, 5, 0, 0, 32, 0.6, 2.9, 1164],  // Majs, kerner, konserves
@@ -83,7 +83,7 @@ const rows: Row[] = [
   ['Gnocchi', ['gnocchi'], 500, 150, 3.5, 0.3, 33, 1.5, 0, 0, 0, 10, 0.5, 15, 0],
   ['Rispapir', ['rispapir'], 8, 330, 6, 0.5, 80, 1, 0, 0, 0, 3, 1, 20, 0],
   ['Risnudler (tørre)', ['risnudler', 'glasnudler'], 200, 360, 6, 0.6, 80, 1.6, 0, 0, 0, 3, 0.7, 18, 0],
-  ['Ris (tør)', ['ris', 'jasminris', 'basmatiris', 'sushiris', 'risottoris', 'grødris', 'arborio'], 300, 354, 8.4, 1.2, 77, 0.7, 0, 0, 0, 31, 1.2, 53, 1252],  // Ris, polerede, rå
+  ['Ris (tør)', ['ris', 'klæbris', 'jasminris', 'basmatiris', 'sushiris', 'risottoris', 'grødris', 'arborio'], 300, 354, 8.4, 1.2, 77, 0.7, 0, 0, 0, 31, 1.2, 53, 1252],  // Ris, polerede, rå
   ['Nudler (tørre)', ['nudler'], 250, 370, 12, 2, 74, 3, 0, 0, 0, 20, 1.5, 20, 0],
   ['Couscous (tør)', ['couscous'], 250, 360, 12.8, 0.6, 72, 5, 0, 0, 0, 20, 1.1, 24, 0],
   ['Bulgur (tør)', ['bulgur'], 250, 342, 10.8, 1.9, 65, 9.8, 0, 0, 0, 23, 1.9, 33, 283],  // Bulgur, parboiled, rå
@@ -102,6 +102,10 @@ const rows: Row[] = [
   ['Sukker', ['sukker', 'farin', 'flormelis'], 10, 400, 0, 0, 100, 0, 0, 0, 0, 0, 0.06, 0.4, 77],  // Sukker, stødt melis (sakkarose)
   ['Honning', ['honning'], 20, 327, 0.3, 0, 82, 0, 1.1, 0, 0, 0, 0.4, 5, 1176],  // Honning
   // ---------- Kød ----------
+  ['Lammekølle (med ben)', ['lammekølle'], 1200, 160, 14.4, 11.2, 0, 0, 0, 0.1, 2, 4, 1.4, 8, 0],  // Skøn: lammekølle, rå ×0.8 spiselig andel
+  ['Lammeskank (med ben)', ['lammeskank'], 300, 108, 11.4, 6.6, 0, 0, 0, 0.1, 1.5, 3, 1.1, 6, 0],  // Skøn: lammeskank, rå ×0.6 spiselig andel
+  ['Kalvekød (magert)', ['kalvefilet', 'kalveschnitzel', 'kalveschnitzler', 'kalvekød', 'kalveskank, udbenet'], 500, 110, 21, 2.5, 0, 0, 0, 0.3, 1.3, 10, 0.9, 10, 0],  // Skøn: kalvekød, magert, rå
+  ['Kalveskank (med ben)', ['kalveskank'], 300, 78, 13, 2.6, 0, 0, 0, 0.2, 0.9, 6, 0.6, 7, 0],  // Skøn: kalveskank, rå ×0.65 spiselig andel
   // Hele fugle: pr. 100 g inkl. ben, så en hel kylling på 1,5 kg regnes rigtigt
   ['Hel kylling', ['hel kylling'], 1500, 122, 12.6, 7.9, 0, 0, 1.1, 0.14, 0.3, 16.5, 0.41, 7.7, 959],  // Kylling, kød og skind, rå ×0.7
   ['Kyllingelår', ['kyllingelår', 'overlår', 'kyllingeoverlår'], 150, 155, 18.7, 8.9, 0, 0, 2, 1.5, 0.3, 7, 1.8, 9, 886],  // Kylling, lår, kød og skind, rå
@@ -140,7 +144,7 @@ const rows: Row[] = [
   ['Mozzarella', ['mozzarella', 'burrata'], 125, 326, 24, 25, 1, 0, 0.5, 0.25, 1.4, 60, 0.11, 720, 97],  // Mozzarella, 45+
   ['Halloumi', ['halloumi'], 225, 320, 22, 25, 2, 0, 0, 0.2, 1, 10, 0.3, 700, 0],
   ['Feta', ['feta', 'salatost'], 150, 258, 17.4, 20, 0, 0, 0, 0.21, 1.1, 62, 0.07, 220, 73],  // Feta, 40+
-  ['Ost (skæreost 45+)', ['ost', 'cheddar', 'gouda', 'emmentaler'], 30, 335, 25, 26, 1.4, 0, 0.5, 0.26, 1.4, 60, 0.11, 686, 148],  // Ost, fast, 45+, alle typer
+  ['Ost (skæreost 45+)', ['ost', 'blåskimmelost', 'provolone', 'cheddar', 'gouda', 'emmentaler'], 30, 335, 25, 26, 1.4, 0, 0.5, 0.26, 1.4, 60, 0.11, 686, 148],  // Ost, fast, 45+, alle typer
   // ---------- Kolonial ----------
   ['Vin', ['rødvin', 'hvidvin', 'portvin', 'vin'], 100, 77, 0.2, 0, 2.5, 0, 0, 0, 0, 0.2, 0.75, 8, 213],  // Rødvin, uspec.
   ['Sesamfrø og tahin', ['sesam', 'tahin'], 10, 605, 19.6, 54, 4, 13.3, 0, 0, 0, 170, 8.9, 959, 370],  // Sesamfrø, hele
@@ -157,6 +161,16 @@ const rows: Row[] = [
   ['Mandler', ['mandler', 'mandel'], 30, 606, 21, 52, 7.8, 10.6, 0.8, 0, 0, 76, 3.4, 257, 35],  // Mandel, rå
   ['Cashewnødder', ['cashew', 'nødder'], 30, 603, 15.3, 46, 30, 3, 0, 0, 0, 69, 6, 45, 815],  // Cashewnød, tørristet
   ['Mørk chokolade 70 %', ['chokolade'], 20, 549, 5.7, 32, 60, 0.9, 0, 0, 0, 7, 2.8, 64, 1022],  // Chokolade, mørk
+  // ---------- Tilføjet 27/12: råvare-runden ----------
+  ['Polenta (tør)', ['polenta'], 250, 360, 8.5, 1.5, 76, 4, 0, 0, 0, 20, 1, 5, 0],  // Skøn: majsgryn, varedeklaration
+  ['Andefedt', ['andefedt'], 15, 882, 0, 99.8, 0, 0, 0, 0, 0, 0, 0, 0, 0],  // Skøn: fedt, rent
+  ['Surkål', ['surkål'], 500, 19, 0.9, 0.1, 3, 2.9, 15, 0, 0, 24, 1.5, 30, 0],  // Skøn: surkål, varedeklaration
+  ['Ananas', ['ananas'], 900, 50, 0.5, 0.1, 12, 1.4, 48, 0, 0, 18, 0.3, 13, 0],  // Skøn: ananas, rå
+  ['Ansjoser', ['ansjos'], 50, 210, 29, 10, 0, 0, 0, 1.7, 0.6, 12, 4.6, 230, 0],  // Skøn: ansjoser i olie, drænet
+  ['Haricots verts', ['haricots verts', 'grønne bønner'], 300, 31, 1.8, 0.2, 4.5, 3.4, 12, 0, 0, 33, 1, 37, 0],  // Skøn: grønne bønner, rå
+  ['Marsala', ['marsala'], 100, 160, 0, 0, 12, 0, 0, 0, 0, 0, 0.2, 5, 0],  // Skøn: hedvin
+  ['Sake', ['sake'], 30, 134, 0.5, 0, 5, 0, 0, 0, 0, 0, 0, 3, 0],  // Skøn: risvin
+  ['Hot sauce', ['hot sauce'], 15, 20, 1, 0.5, 2, 0.5, 5, 0, 0, 5, 0.5, 8, 0],  // Skøn: chilisauce, varedeklaration
   // ---------- Tilføjet 24/12: varer der manglede næringsdata ----------
   ['Appelsin', ['appelsin'], 200, 48.56, 0.89, 0.12, 9.32, 1.97, 54.41, 0.0, 0.0, 46.17, 0.12, 29.61, 70],  // Appelsin, rå
   ['Bagepulver', ['bagepulver'], 5, 0.0, -1, 0.0, -1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 11300.0, 1312],  // Bagepulver
