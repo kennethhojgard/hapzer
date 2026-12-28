@@ -12,7 +12,7 @@ import { EQUIPMENT, recipeEquipment } from '../lib/equipment'
 import { RecipeCard } from './RecipeCard'
 import { Icon } from './Icon'
 import { Sheet } from './Sheet'
-import { timeColor } from './TimeChip'
+import { timeColor } from '../lib/timeLabel'
 import { REGIONS, OTHER, regionOf } from '../lib/regions'
 
 type Quick = 'alle' | 'favoritter'

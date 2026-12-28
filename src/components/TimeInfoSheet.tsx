@@ -1,6 +1,6 @@
 import type { Recipe } from '../types'
 import { Sheet } from './Sheet'
-import { timeLabel } from './TimeChip'
+import { timeLabel } from '../lib/timeLabel'
 import { stepMinutes } from './CookMode'
 import { cookMinutes, freshExtra } from '../lib/leftovers'
 import { prepAhead } from '../lib/prepAhead'
