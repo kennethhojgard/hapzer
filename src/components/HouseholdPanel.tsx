@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { askConfirm, showAlert } from './Dialog'
-import { displayName, isAdmin, leaveHousehold, newInviteCode, removeMember, setLocalOnly, signOut, syncLabel, useSync } from '../sync/sync'
+import { isAdmin, leaveHousehold, newInviteCode, removeMember, setLocalOnly, syncLabel, useSync } from '../sync/sync'
 import { Icon } from './Icon'
 
 export function HouseholdPanel() {
@@ -89,20 +89,14 @@ export function HouseholdPanel() {
 
       {st.sync === 'error' && st.lastError && <p className="status-msg error-msg">Kunne ikke gemme i skyen: {st.lastError}</p>}
 
-      <p className="subtle">Logget ind som {displayName(st.session)} ({st.session?.user.email}).</p>
-      <div className="action-row">
-        <button className="btn ghost" onClick={() => void signOut()}>
-          Log ud
-        </button>
-        <button
-          className="btn ghost danger"
-          onClick={() =>
-            void askConfirm('Forlad husstanden? Du kan deltage igen med koden. Data bliver liggende hos de andre.').then((ok): unknown => ok && leaveHousehold().catch((e: Error) => showAlert(e.message)))
-          }
-        >
-          Forlad husstand
-        </button>
-      </div>
+      <button
+        className="text-btn danger align-start"
+        onClick={() =>
+          void askConfirm('Forlad husstanden? Du kan deltage igen med koden. Data bliver liggende hos de andre.').then((ok): unknown => ok && leaveHousehold().catch((e: Error) => showAlert(e.message)))
+        }
+      >
+        Forlad husstand
+      </button>
     </div>
   )
 }

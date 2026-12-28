@@ -431,6 +431,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 }
 
 /* ---------- Husstand ---------- */
+.account-who { overflow-wrap: anywhere; }
 .auth {
   min-height: var(--app-h, 100dvh); max-width: 440px; margin: 0 auto;
   padding: calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 32px);
