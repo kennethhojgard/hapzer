@@ -11,6 +11,7 @@ import { addDays, dayName, fromKey, shortDate, startOfWeek, toKey, weekDays } fr
 import { DISLIKE_GROUPS } from './dislikes'
 import { canMake } from './equipment'
 import { atHome, cupboardOf, fridgeOf, freezerTerm, homeOf, ingredientHas } from './fridge'
+import { guideFor } from './hapsGuides'
 import { homeHits } from './homeHits'
 import { cap, DEFAULT_PANTRY, formatBuyAmount, inPantry } from './ingredients'
 import { cookMinutes, isLeftoverDish, leftoverCovered } from './leftovers'
@@ -44,6 +45,8 @@ export interface HapsAnswer {
   rows?: { label: string; value?: string }[]
   /** Stedet i appen, hvor man kan se mere eller rette */
   link?: { label: string; hash: string }
+  /** Guiden, der viser det på skærmen (se hapsGuides.ts) */
+  guide?: string
   /** Forslag til næste spørgsmål */
   ask?: string[]
   /** Varer, der skal skrives på indkøbslisten (det eneste, Haps selv ændrer; kan fortrydes) */
@@ -177,7 +180,12 @@ function answer(raw: string, ctx: HapsContext): HapsAnswer {
   ]
   if (/^(hvor|hvordan) (ændrer|retter|finder|skifter|slår|sætter|forbinder|inviterer|vælger|gemmer|scanner|bytter|tilføjer|fjerner|ser|laver jeg om|kan jeg (ændre|rette|finde|skifte|slå|vælge|invitere|se|bytte))|^(byt|skift|ændr|ret|slå) /.test(q)) {
     const h = how.find(([re]) => re.test(q))
-    if (h) return { text: h[1], link: { label: h[2], hash: h[3] } }
+    if (h) return { text: h[1], link: { label: h[2], hash: h[3] }, guide: guideFor(q)?.id }
+  }
+  if (/^hvordan |guide|vis mig hvordan|rundtur|kom(me)? i gang|tutorial/.test(q) && !/smagte|hvordan (koger|steger|bager|tilbereder)|hvordan laver (?!.*(indkøbsliste|madplan|ugen))/.test(q)) {
+    const g = guideFor(q)
+    if (g) return { text: `Det har jeg en guide til: ${g.title}.`, guide: g.id }
+    return { text: 'Under Guider øverst viser jeg vej trin for trin. Her er en rundtur i det hele:', guide: 'rundtur' }
   }
 
   // ---------- Profil ----------
