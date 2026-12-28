@@ -32,11 +32,40 @@
   // Alle links til appen følger adresse.js
   document.querySelectorAll('[data-app]').forEach((a) => (a.href = APP_ADRESSE + a.dataset.app))
 
-  // Burgermenuen lukker, når man vælger noget, trykker ved siden af eller trykker Escape
+  // Burgermenuen fylder skærmen. Den folder sig sammen igen, når man vælger noget, trykker på krydset eller Escape
   const menu = document.querySelector('.menu')
   if (menu) {
-    addEventListener('click', (e) => { if (menu.open && (!menu.contains(e.target) || e.target.closest('a'))) menu.open = false })
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.firstElementChild.focus() } })
+    const knappen = menu.firstElementChild
+    const resten = document.querySelectorAll('main, footer')
+    const lukket = () => { menu.open = false; menu.classList.remove('lukker') }
+    const luk = () => {
+      if (!menu.open || menu.classList.contains('lukker')) return
+      resten.forEach((e) => (e.inert = false))
+      knappen.setAttribute('aria-label', 'Menu')
+      if (ro) return lukket()
+      menu.classList.add('lukker')
+      setTimeout(lukket, 270)
+    }
+    knappen.addEventListener('click', (e) => {
+      if (menu.open) { e.preventDefault(); return luk() }
+      // Toppen skal stå helt oppe, så logo og kryds ligger samme sted som før
+      scrollTo({ top: 0, behavior: 'instant' })
+      resten.forEach((e) => (e.inert = true))
+      knappen.setAttribute('aria-label', 'Luk menuen')
+    })
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => {
+      luk()
+      // Et afsnit på samme side står klar bag menuen, når den folder sig sammen
+      const maal = a.hash && a.pathname === location.pathname && document.querySelector(a.hash)
+      if (!maal) return
+      e.preventDefault()
+      history.pushState(null, '', a.hash)
+      maal.scrollIntoView({ behavior: 'instant' })
+    }))
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { luk(); knappen.focus() } })
+    smal.addEventListener('change', () => { if (!smal.matches) luk() })
+    // Går man tilbage til siden, skal menuen ikke stå åben
+    addEventListener('pageshow', (e) => { if (e.persisted) luk() })
   }
 
   // Gør et link til en knap. Adressen fjernes helt, for nogle fremvisere åbner ethvert link
