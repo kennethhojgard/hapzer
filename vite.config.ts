@@ -30,7 +30,7 @@ export default defineConfig({
           },
         ],
       },
-      includeAssets: ['favicon.ico', 'favicon.png', 'favicon-32.png', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.ico', 'favicon.png', 'favicon-32.png', 'apple-touch-icon.png', 'notifikation-*.png', 'maerke-moerk.svg'],
       manifest: {
         name: 'Hapzer – madplan',
         short_name: 'Hapzer',
@@ -42,13 +42,13 @@ export default defineConfig({
         start_url: base,
         scope: base,
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'app-ikon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'app-ikon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'app-ikon-maske-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: 'app-ikon-maske-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         // Langt tryk på app-ikonet: gå direkte til butikslisten
-        shortcuts: [{ name: 'Jeg handler nu', short_name: 'Handler nu', url: `${base}#indkob/handler`, icons: [{ src: 'icon-192.png', sizes: '192x192' }] }],
+        shortcuts: [{ name: 'Jeg handler nu', short_name: 'Handler nu', url: `${base}#indkob/handler`, icons: [{ src: 'app-ikon-192.png', sizes: '192x192' }] }],
       },
     }),
   ],
