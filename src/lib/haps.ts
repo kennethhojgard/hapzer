@@ -167,7 +167,7 @@ function answer(raw: string, ctx: HapsContext): HapsAnswer {
   if (/(mørk|lys)t? (tilstand|udgave|tema)|dark ?mode|udseende/.test(q))
     return { text: 'Lys eller mørk vælger du under Profil, i indstillingerne. Det gælder kun på din egen telefon.', link: { label: 'Åbn indstillinger', hash: 'profil/indstillinger' } }
   const how: [RegExp, string, string, string][] = [
-    [/påmindelse|notifikation|besked/, 'Påmindelser slår du til under Profil, i indstillingerne.', 'Åbn indstillinger', 'profil/indstillinger'],
+    [/påmindelse|notifikation|besked/, 'Beskeder og påmindelser er samlet bag klokken under Profil.', 'Åbn notifikationer', 'profil/notifikationer'],
     [/google|kalender/, 'Google Kalender forbinder du under Profil, i indstillingerne.', 'Åbn indstillinger', 'profil/indstillinger'],
     [/inviter|medlem|kode|konto|log ud|password|adgangskode|husstandens navn/, 'Husstanden og kontoen ligger under Profil, i indstillingerne.', 'Åbn indstillinger', 'profil/indstillinger'],
     [/indkøbsdag|butik/, 'Indkøbsdage og butikker vælger du under Indkøb, i indstillingerne.', 'Åbn indstillinger', 'indkob/indstillinger'],

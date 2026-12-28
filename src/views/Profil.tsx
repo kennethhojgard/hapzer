@@ -8,7 +8,7 @@ import { HouseholdPanel } from '../components/HouseholdPanel'
 import { ThemePanel } from '../components/ThemePanel'
 import { PlanPrefsPanel } from '../components/PlanPrefsPanel'
 import { GooglePanel } from '../components/GooglePanel'
-import { NotificationsPanel } from '../components/NotificationsPanel'
+import { BellButton, NotificationsLink, NotificationsSheet } from '../components/Notifications'
 import { TopBanner } from '../components/TopBanner'
 import { Divider } from '../components/Divider'
 import { Sheet } from '../components/Sheet'
@@ -24,6 +24,7 @@ export function Profil({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
   const plannedCount = useData((d) => Object.keys(d.plan).length)
   const [member, setMember] = useState('')
   const [open, setOpen] = useState(() => location.hash === '#profil/indstillinger')
+  const [bell, setBell] = useState(() => location.hash === '#profil/notifikationer')
   const [tab, setTab] = useState<'hjem' | 'koekken' | 'madplan'>(
     location.hash === '#profil/koekken' ? 'koekken' : location.hash === '#profil/madplan' ? 'madplan' : 'hjem',
   )
@@ -56,9 +57,12 @@ export function Profil({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
         title={settings.householdName}
         subtitle={`${recipeCount} opskrifter · ${plannedCount} planlagte dage`}
         actions={
-          <button className="banner-btn primary" onClick={() => setOpen(true)} aria-label="Indstillinger">
-            <Icon name="settings" />
-          </button>
+          <>
+            <BellButton onClick={() => setBell(true)} />
+            <button className="banner-btn primary" onClick={() => setOpen(true)} aria-label="Indstillinger">
+              <Icon name="settings" />
+            </button>
+          </>
         }
       />
 
@@ -86,6 +90,7 @@ export function Profil({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
       {tab === 'madplan' && <PlanPrefsPanel />}
 
       <p className="subtle center">Hapzer · version 0.4</p>
+      {bell && <NotificationsSheet onClose={() => setBell(false)} />}
       {open && (
         <Sheet title="Indstillinger" onClose={() => setOpen(false)}>
           <div className="panel">
@@ -144,7 +149,7 @@ export function Profil({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
 
           <Divider title="Kalender og beskeder" />
           <GooglePanel />
-          <NotificationsPanel />
+          <NotificationsLink text="Beskeder og påmindelser" />
           <Divider title="Data og konto" />
           <div className="panel">
             <h3>Data</h3>

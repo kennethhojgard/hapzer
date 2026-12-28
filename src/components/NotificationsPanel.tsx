@@ -1,5 +1,6 @@
 import { TimeField } from './Pickers'
 import { useEffect } from 'react'
+import { useData } from '../store'
 import { useSync } from '../sync/sync'
 import { isNativeApp, openAppInfo } from '../lib/walletNative'
 import { disablePush, enablePush, refreshPushStatus, testPush, updatePushPrefs, usePush } from '../push/push'
@@ -7,6 +8,7 @@ import { disablePush, enablePush, refreshPushStatus, testPush, updatePushPrefs, 
 export function NotificationsPanel() {
   const sync = useSync()
   const p = usePush()
+  const shopDays = useData((d) => !!(d.settings.shopDays?.days.length || d.settings.shopDays?.extra?.length))
   useEffect(() => {
     void refreshPushStatus()
     // Tilbage fra telefonens indstillinger: tjek igen, om der er givet lov
@@ -22,7 +24,7 @@ export function NotificationsPanel() {
   return (
     <div className="panel">
       <div className="field-row">
-        <h3>Notifikationer</h3>
+        <h3>Påmindelser på telefonen</h3>
         {p.status === 'on' && <span className="status-pill synced">Til</span>}
       </div>
 
@@ -51,7 +53,7 @@ export function NotificationsPanel() {
       {(p.status === 'off' || p.status === 'denied') &&
         (householdId ? (
           <>
-            <p className="subtle">Få besked om at tage kød op af fryseren, og om hvad der er til aftensmad.</p>
+            <p className="subtle">Få besked om at tage kød op af fryseren, om aftensmaden og om indkøbsdage.</p>
             <button className="btn primary align-start" disabled={p.busy} onClick={() => enablePush(householdId)}>
               Slå notifikationer til
             </button>
@@ -92,6 +94,19 @@ export function NotificationsPanel() {
               <TimeField value={p.prefs.dinnerTime} onChange={(v) => void updatePushPrefs({ dinnerTime: v || '16:00' })} />
             </div>
           )}
+          <label className="check-row">
+            <input type="checkbox" checked={p.prefs.shop} onChange={(e) => void updatePushPrefs({ shop: e.target.checked })} />
+            Faste indkøbsdage
+          </label>
+          {p.prefs.shop &&
+            (shopDays ? (
+              <div className="field-row">
+                <span>Kl.</span>
+                <TimeField value={p.prefs.shopTime} onChange={(v) => void updatePushPrefs({ shopTime: v || '09:00' })} />
+              </div>
+            ) : (
+              <p className="hint">I har ikke valgt indkøbsdage endnu. Det gør I under Indkøb, i indstillingerne.</p>
+            ))}
         </>
       )}
 

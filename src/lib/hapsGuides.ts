@@ -114,7 +114,7 @@ export const GUIDES: Guide[] = [
       { hash: 'profil', target: '[aria-label="Indstillinger"]', text: 'Husstanden ligger i indstillingerne under Profil.' },
       { hash: 'profil/indstillinger', target: '.sheet .invite', text: 'Send koden til dem, der skal være med. De opretter en konto og skriver koden, og så deler I madplan og indkøbsliste.' },
       { hash: 'profil/indstillinger', target: '.sheet .panel', has: 'Google Kalender', text: 'Forbind Google Kalender, så står madplanen også dér.' },
-      { hash: 'profil/indstillinger', target: '.sheet .panel', has: 'Notifikationer', text: 'Slå påmindelser til, fx når der skal tages kød op af fryseren.' },
+      { hash: 'profil/notifikationer', target: '.sheet .panel', has: 'Påmindelser', text: 'Bag klokken er beskeder og påmindelser samlet. Slå påmindelser til, fx når der skal tages kød op af fryseren.' },
     ],
   },
 ]

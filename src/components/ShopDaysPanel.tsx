@@ -1,12 +1,10 @@
-import { TimeField, DateField } from './Pickers'
-import { useEffect, useState } from 'react'
+import { DateField } from './Pickers'
+import { useState } from 'react'
 import { updateShopDays, useData } from '../store'
 import { coverLabel, dayLabel, nextTrip, sameEveningOf, tripTitle, upcomingRegularDays, weekdayLabels, weekdayOrder } from '../lib/shopDays'
 import { toKey } from '../lib/dates'
-import { enablePush, refreshPushStatus, updatePushPrefs, usePush } from '../push/push'
-import { useSync } from '../sync/sync'
-import { isNativeApp } from '../lib/walletNative'
-import { Icon } from './Icon'
+import { usePush } from '../push/push'
+import { NotificationsLink } from './Notifications'
 import type { ShopDays } from '../types'
 import './shopping-extras.css'
 
@@ -16,11 +14,6 @@ const empty: ShopDays = { days: [], mode: 'butik' }
 export function ShopDaysPanel() {
   const s = useData((d) => d.settings.shopDays) ?? empty
   const push = usePush()
-  const sync = useSync()
-  const householdId = sync.phase === 'ready' ? sync.household?.id : undefined
-  useEffect(() => {
-    void refreshPushStatus()
-  }, [])
   const [extra, setExtra] = useState('')
   const today = toKey(new Date())
   const trip = nextTrip(s)
@@ -116,40 +109,7 @@ export function ShopDaysPanel() {
         </button>
       </form>
 
-      {push.status === 'on' ? (
-        <>
-          <label className="check-row">
-            <input type="checkbox" checked={push.prefs.shop} onChange={(e) => void updatePushPrefs({ shop: e.target.checked })} />
-            Påmind mig på indkøbsdage
-          </label>
-          {push.prefs.shop && (
-            <div className="field-row">
-              <span>Kl.</span>
-              <TimeField value={push.prefs.shopTime} onChange={(v) => void updatePushPrefs({ shopTime: v || '09:00' })} />
-            </div>
-          )}
-        </>
-      ) : push.status === 'needs-install' ? (
-        <p className="hint">På iPhone skal Hapzer ligge på hjemmeskærmen for at kunne sende påmindelser: Del-knappen i Safari → "Føj til hjemmeskærm".</p>
-      ) : push.status === 'unsupported' ? (
-        <p className="hint">{isNativeApp() ? 'Påmindelser kræver den nyeste udgave af Hapzer-appen.' : 'Denne browser kan ikke sende påmindelser.'}</p>
-      ) : push.status === 'denied' ? (
-        <p className="hint">Notifikationer er blokeret. Slå dem til for Hapzer i telefonens indstillinger.</p>
-      ) : householdId ? (
-        <button
-          className="btn primary align-start"
-          disabled={push.busy}
-          onClick={async () => {
-            await updatePushPrefs({ shop: true })
-            await enablePush(householdId)
-          }}
-        >
-          <Icon name="bell" size={18} /> Slå påmindelse til
-        </button>
-      ) : (
-        <p className="hint">Påmindelser kræver, at du er logget ind i en fælles husstand.</p>
-      )}
-      {push.error && <p className="status-msg error-msg">{push.error}</p>}
+      <NotificationsLink text={push.prefs.shop ? `Påmindelse på indkøbsdage kl. ${push.prefs.shopTime.replace(':', '.')}` : 'Ingen påmindelse på indkøbsdage'} />
     </div>
   )
 }
