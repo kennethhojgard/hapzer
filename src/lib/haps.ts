@@ -164,6 +164,8 @@ function answer(raw: string, ctx: HapsContext): HapsAnswer {
   if (add) return { text: '', add: add[1], link: { label: 'Se indkøbslisten', hash: 'indkob' } }
 
   // ---------- Hvor gør jeg det? ----------
+  if (/(mørk|lys)t? (tilstand|udgave|tema)|dark ?mode|udseende/.test(q))
+    return { text: 'Lys eller mørk vælger du under Profil, i indstillingerne. Det gælder kun på din egen telefon.', link: { label: 'Åbn indstillinger', hash: 'profil/indstillinger' } }
   const how: [RegExp, string, string, string][] = [
     [/påmindelse|notifikation|besked/, 'Påmindelser slår du til under Profil, i indstillingerne.', 'Åbn indstillinger', 'profil/indstillinger'],
     [/google|kalender/, 'Google Kalender forbinder du under Profil, i indstillingerne.', 'Åbn indstillinger', 'profil/indstillinger'],

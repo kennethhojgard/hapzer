@@ -51,6 +51,13 @@
   --danger-bg: var(--hapzer-error-bg);
   --success-bg: var(--hapzer-success-bg);
   --success-ink: #1E5C31;
+  /* Slet-knappen: samme røde i lyst og mørkt tema, så den ikke ligner accent (Kenneth 28/12) */
+  --danger-solid: #C2410F;
+  /* Bløde bokse: frost (fryser, Derhjemme), obs (Venter, Sidste chance) og advarsel (allergi) */
+  --frost-bg: #E6F0F7; --frost-ink: #1F4E6E;
+  --note-bg: #FCF7DC; --note-ink: #696108;
+  --season-bg: #FFF3C4; --season-ink: #7A5A00;
+  --alert-bg: #FDECEC; --alert-ink: #7A1E1E;
   --radius: var(--radius-lg);
   --shadow: var(--elev-1), 0 4px 14px rgba(23, 34, 25, 0.05);
   --nav-h: 68px;
@@ -92,6 +99,10 @@
     --danger-bg: #3A1F16;
     --success-bg: #1D3324;
     --success-ink: #9FDDB2;
+    --frost-bg: #1B3444; --frost-ink: #A9D3EE;
+    --note-bg: #3A3516; --note-ink: #F0E79A;
+    --season-bg: #4A3D12; --season-ink: #F3D77A;
+    --alert-bg: #3B1E1C; --alert-ink: #F6C3BC;
     --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 30%);
     --elev-2: 0 6px 18px rgb(0 0 0 / 35%);
     --elev-3: 0 16px 36px rgb(0 0 0 / 45%);
@@ -140,6 +151,12 @@ h1, h2, h3, p { margin: 0; }
 .subtle { color: var(--muted); font-size: 14px; }
 .center { text-align: center; align-self: center; }
 h3 { font-family: var(--font-heading); font-size: 17px; line-height: 1.25; font-weight: 700; color: var(--heading); margin-top: 6px; }
+/* Dividere til lange sider: titel med linje, og bid-linjen (biddet fra logoet) højst én gang pr. side */
+.divider { display: flex; align-items: center; gap: 12px; margin-top: 10px; color: var(--border); }
+.divider::after, .divider.bid::before { content: ''; flex: 1; height: 1px; background: currentColor; }
+.divider h3 { margin: 0; }
+.divider > .info-btn { order: 1; }
+.divider svg { flex: none; width: 60px; height: 24px; margin: 0 -12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
 .section-title { font-size: 19px; line-height: 1.25; font-weight: 700; color: var(--heading); letter-spacing: -0.01em; }
 .num, .meta, .shop-amount, .amount, .week-cost, .stepper span { font-variant-numeric: tabular-nums; }
 
@@ -467,14 +484,14 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .text-btn.center { align-self: center; }
 
 .status-pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--success-bg); color: var(--success-ink); }
-.status-pill.pending, .status-pill.offline { background: #FCF7DC; color: #696108; }
+.status-pill.pending, .status-pill.offline { background: var(--note-bg); color: var(--note-ink); }
 .status-pill.error { background: var(--danger-bg); color: var(--danger-ink); }
 .invite {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   padding: 12px 14px; border-radius: var(--radius-md); background: var(--primary-soft);
 }
 .invite > div { display: flex; flex-direction: column; gap: 2px; }
-.invite .btn { white-space: nowrap; }
+.invite .btn { white-space: nowrap; min-width: max-content; }
 .invite-code { font-size: 20px; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; color: var(--heading); }
 .member-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .member-list li { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
@@ -502,7 +519,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
   order: 3; grid-column: 1 / -1; margin: 0; padding: 6px 10px; border-radius: var(--radius-sm);
   background: var(--surface-2); color: var(--muted); font-size: 13px; line-height: 1.35;
 }
-.busy-line.busy { background: #FCF7DC; color: #696108; }
+.busy-line.busy { background: var(--note-bg); color: var(--note-ink); }
 .busy-line strong { font-weight: 700; }
 .panel label.check-row { flex-direction: row; align-items: center; gap: 10px; font-weight: 500; }
 .check-list { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -510,9 +527,6 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .cal-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--primary); }
 .input.time { width: auto; min-width: 110px; }
 .align-start { align-self: flex-start; }
-@media (prefers-color-scheme: dark) {
-  .busy-line.busy { background: #3A3516; color: #F0E79A; }
-}
 
 /* Læg i kurv online */
 .shop-help { margin: 12px 0 16px; font-size: 14px; }
@@ -767,7 +781,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
   position: absolute; right: 12px; top: 12px; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
   background: var(--hapzer-basil-700); color: #fff; box-shadow: var(--elev-1);
 }
-.day-hero.today .day-hero-date { background: var(--primary); }
+.day-hero.today .day-hero-date { background: var(--primary); color: var(--primary-ink); }
 .day-hero-head { display: flex; align-items: center; gap: 8px; align-self: stretch; }
 .day-hero-head .day-hero-date { position: static; }
 .day-hero-head .day-tag { margin: 0; }
@@ -780,8 +794,10 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .price-offer-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success-ink); margin-left: 2px; }
 @media (prefers-color-scheme: dark) {
   .chip.portion-chip { color: #D6D9D4; background: #3A3E3B; border-color: #4C514D; }
-  .chip.price-chip { color: #F3D77A; background: #4A3D12; border-color: #6B5719; }
-  .chip.price-chip svg { color: #F3D77A; }
+  /* Fyldt guld, så prisen ikke ligner den mørkegule tid (Kenneth 28/12) */
+  .chip.price-chip { color: #2A2104; background: #DCC064; border-color: #DCC064; }
+  .chip.price-chip svg { color: #2A2104; }
+  .price-chip .price-offer-dot { background: #1E6B34; }
 }
 @media (prefers-color-scheme: dark) {
   .chip.time-chip { color: color-mix(in srgb, var(--t) 45%, white); background: color-mix(in srgb, var(--t) 35%, var(--surface)); }
@@ -795,7 +811,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .dialog p { margin: 0 0 18px; font-size: 16px; line-height: 1.45; }
 .dialog-actions { display: flex; flex-wrap: wrap-reverse; gap: 10px; }
 .dialog-actions .btn { flex: 1 1 auto; white-space: nowrap; }
-.btn.danger-solid { background: var(--danger, #B3261E); color: #fff; border-color: transparent; }
+.btn.danger-solid { background: var(--danger-solid); color: #fff; border-color: transparent; }
 @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
 .leftover-tip { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: var(--primary-soft); color: var(--success-ink); font-size: 13px; line-height: 1.4; }
 .leftover-tip svg { flex: none; margin-top: 1px; }
@@ -834,7 +850,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .freezer-age { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
 .freezer-age.old { color: var(--danger, #b3261e); font-weight: 600; }
 .freezer-list .icon-btn.on { opacity: .4; }
-.freezer-tip { background: #E6F0F7; color: #1F4E6E; }
+.freezer-tip { background: var(--frost-bg); color: var(--frost-ink); }
 button.freezer-tip { width: 100%; border: 0; text-align: left; font: inherit; font-size: 13px; cursor: pointer; }
 
 /* Del madplanen */
@@ -917,6 +933,12 @@ button.freezer-tip { width: 100%; border: 0; text-align: left; font: inherit; fo
 .hero-title { position: absolute; left: 18px; right: 18px; bottom: 16px; margin: 0; color: #fff; font-size: clamp(22px, 6.6vw, 28px); line-height: 1.15; text-transform: none; text-shadow: 0 1px 10px rgb(0 0 0 / 45%); overflow-wrap: anywhere; }
 .hero-sub { display: block; margin-top: 6px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: clamp(14px, 4vw, 16px); font-weight: 500; line-height: 1.3; opacity: .92; }
 .hero-heart.on { color: #D93A3A; }
+/* I mørk tilstand er teksten lys, så knapperne på billedet skal være mørke (Kenneth 28/12) */
+@media (prefers-color-scheme: dark) {
+  .hero-btn { background: rgb(24 36 28 / 88%); box-shadow: 0 0 0 1px rgb(255 255 255 / 14%), 0 2px 8px rgb(0 0 0 / 35%); }
+  .hero-heart { color: var(--text); }
+  .hero-heart.on { color: #FF6B6B; }
+}
 
 /* "+" ved tiden: retten kræver forarbejde dagen før */
 .time-ahead { margin-left: -2px; font-weight: 800; font-size: 1.1em; line-height: 1; }
@@ -999,7 +1021,7 @@ input[type='checkbox']:focus-visible { outline: 2px solid var(--primary); outlin
 .season-bar { display: block; width: 100%; height: 44px; border-radius: 8px; background: color-mix(in srgb, var(--primary, #2f8f4e) calc(var(--s) * 85% + 8%), #ece8d8); }
 .season-bar[data-best] { background: var(--primary, #2f8f4e); }
 .season-letter { font-size: 12px; color: var(--muted); font-weight: 600; }
-.season-month.now .season-letter { color: var(--text); background: #fff3c4; border-radius: 6px; padding: 0 5px; }
+.season-month.now .season-letter { color: var(--text); background: var(--season-bg); border-radius: 6px; padding: 0 5px; }
 .season-month.now .season-bar { outline: 2px solid var(--text); outline-offset: 1px; }
 .season-now { margin: 10px 0 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
 
@@ -1015,7 +1037,14 @@ input[type='checkbox']:focus-visible { outline: 2px solid var(--primary); outlin
 .season-item-name.long { font-size: 11.5px; }
 .season-tag { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; line-height: 1.4; }
 .season-tag.new { background: var(--hapzer-success-bg); color: var(--hapzer-basil-700); }
-.season-tag.last { background: #fff3c4; color: #7a5a00; }
+.season-tag.last { background: var(--season-bg); color: var(--season-ink); }
+@media (prefers-color-scheme: dark) {
+  .season-bar:not([data-best]) { background: color-mix(in srgb, var(--primary) calc(var(--s) * 60% + 8%), var(--line)); }
+  .season-tag.new { background: var(--success-bg); color: var(--success-ink); }
+  .price-tag.offer { background: var(--season-bg); color: var(--season-ink); }
+  .chip.small.admin, .rating-btn.no.on, .auth-icon.accent { background: var(--danger-bg); color: var(--danger-ink); }
+  .chip.small.admin { background: var(--note-bg); color: var(--note-ink); }
+}
 .segmented.four button { font-size: 13px; padding: 6px 2px; overflow-wrap: normal; word-break: normal; }
 .season-tag { white-space: nowrap; }
 .season-items { row-gap: 14px; padding-top: 4px; }
@@ -1032,7 +1061,7 @@ input[type='checkbox']:focus-visible { outline: 2px solid var(--primary); outlin
 .fridge-item.add { background: var(--surface-2); border-color: var(--border); color: var(--text); font-weight: 500; }
 .fridge-item.add svg { color: var(--primary); }
 .freezer-panel > .hint { margin-top: -6px; }
-.home-tag { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: #E6F0F7; color: #1F4E6E; font-size: 11px; font-weight: 700; vertical-align: 1px; white-space: nowrap; }
+.home-tag { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: var(--frost-bg); color: var(--frost-ink); font-size: 11px; font-weight: 700; vertical-align: 1px; white-space: nowrap; }
 .chip-equip-img { width: 22px; height: 22px; object-fit: contain; margin-left: -4px; }
 
 /* Faste temadage i Madplan-indstillinger */
@@ -1072,7 +1101,10 @@ span.chip-equip-img { width: auto; height: auto; font-size: 16px; }
 .shop-for ul { margin-top: 4px !important; border-top: 1px solid var(--border) !important; }
 .shop-for ul { list-style: none; margin: 0; padding: 0; }
 .shop-for li + li { border-top: 1px solid var(--border); }
-.shop-for button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.shop-for li { display: flex; align-items: center; gap: 4px; }
+.shop-for .shop-for-dish { flex: 1; min-width: 0; }
+.shop-for > .hint { margin: 6px 0 4px; }
+.shop-for-head, .shop-for-dish { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .shop-for .shop-for-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .shop-for small { color: var(--muted); font-size: 12px; }
 .shop-for strong { font-size: 14px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

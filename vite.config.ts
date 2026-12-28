@@ -1,12 +1,33 @@
 import react from '@vitejs/plugin-react'
+import type { Root } from 'postcss'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // BASE_PATH kan sættes ved deploy, fx "/hapzer/" på GitHub Pages.
 const base = process.env.BASE_PATH ?? '/'
 
+/**
+ * Mørk tilstand kan vælges i appen (src/lib/theme.ts), så reglerne i @media (prefers-color-scheme: dark)
+ * skal følge data-theme på <html> i stedet for telefonen. :where() holder samme vægt og rækkefølge som før.
+ */
+const darkByChoice = {
+  postcssPlugin: 'moerk-efter-valg',
+  Once(root: Root) {
+    root.walkAtRules('media', (m) => {
+      if (!m.params.includes('prefers-color-scheme: dark')) return
+      m.walkRules((r) => {
+        r.selectors = r.selectors.map((s) => (s === ':root' ? ":root:where([data-theme='dark'])" : `:where([data-theme='dark']) ${s}`))
+      })
+      const rest = m.params.replace(/\s*(and\s*)?\(prefers-color-scheme: dark\)\s*(and\s*)?/, '')
+      if (rest) m.params = rest
+      else m.replaceWith(m.nodes ?? [])
+    })
+  },
+}
+
 export default defineConfig({
   base,
+  css: { postcss: { plugins: [darkByChoice] } },
   plugins: [
     react(),
     VitePWA({

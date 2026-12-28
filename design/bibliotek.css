@@ -23,13 +23,6 @@ body::before { display: none; }
 .nu-ny small { font-size: 13px; font-weight: 700; }
 .nu-ny [data-theme='dark'], .nu-ny > [data-theme='dark'] { background: #18241C; color: #F6F4DC; }
 
-/* ---------- Sektions-dividere til appen ---------- */
-.divider { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; color: var(--border); }
-.divider::after, .divider.midt::before { content: ''; flex: 1; height: 1px; background: currentColor; }
-.divider h3 { margin: 0; color: var(--heading); }
-.divider svg { flex: none; width: 60px; height: 24px; margin: 0 -12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
-.divider img { flex: none; width: 34px; height: 34px; object-fit: contain; }
-
 /* ---------- Sektions-dividere til hjemmesiden ---------- */
 .kant-vis { border-radius: var(--radius-md); overflow: hidden; }
 .kant-vis > div { min-height: 84px; padding: 18px 26px; font: 700 19px/1.3 var(--font-heading); }
@@ -38,9 +31,6 @@ body::before { display: none; }
 .kant { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); display: block; }
 .kant-bakke { width: 100%; height: 48px; fill: #266533; }
 .kant-bid { top: -1px; bottom: auto; left: auto; right: 7%; width: 120px; height: 46px; fill: #F6F4DC; }
-.kant-dug { top: 0; bottom: auto; height: 20px; background: radial-gradient(circle at 20px 0, #F6F4DC 19.5px, transparent 20px) 0 0 / 40px 20px repeat-x; }
-.kant-have { display: flex; justify-content: space-between; padding: 0 9%; bottom: calc(100% - 12px); }
-.kant-have img { width: 46px; height: 46px; object-fit: contain; }
 
 /* Forsiden */
 .forside { height: 300px; margin: -22px; position: relative; overflow: hidden; background: var(--bg); }

@@ -53,9 +53,9 @@
 .shopmode-undo {
   position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 18px); z-index: 61;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 12px 16px; border-radius: var(--radius-md); background: var(--heading); color: #fff; font-size: 15px;
+  padding: 12px 16px; border-radius: var(--radius-md); background: var(--heading); color: var(--surface); font-size: 15px;
   box-shadow: 0 8px 24px rgb(0 0 0 / 20%); animation: cook-in 0.15s ease-out;
 }
 .shopmode-undo span { min-width: 0; overflow-wrap: anywhere; }
-.shopmode-undo .text-btn { flex: none; color: #fff; font-weight: 700; text-decoration: underline; }
+.shopmode-undo .text-btn { flex: none; color: inherit; font-weight: 700; text-decoration: underline; }
 .shop-now-btn { min-height: 56px; font-size: 17px; }

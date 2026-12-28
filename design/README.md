@@ -24,6 +24,7 @@ Hapzer er en madplans-app til danske husstande. Den skal føles som et varmt kø
 - `accent` (orange) er til ét særligt øjeblik pr. skærm, tal-mærker og overskredet budget.
 - `danger` er kun til sletning og fejl. `success-bg` med `success-ink` er til godt nyt.
 - `tone-veg`, `tone-sea`, `tone-bird`, `tone-meat` og `tone-pork` er baggrunde for retter uden foto.
+- Lys og mørk følger telefonen, eller det man har valgt under Profil → Indstillinger → Udseende. Skriv mørke regler med `@media (prefers-color-scheme: dark)` som før. Bygningen laver dem om, så begge dele virker. I kode bruges `useDark()` fra `src/lib/theme.ts`.
 - Hver farve har en mørk udgave. Skriver du en farve direkte i koden, bliver den forkert i mørk tilstand.
 - `primary-ink` på `primary` har kontrast 3,4 i lys tilstand, og `muted` på `bg` har 3,9. Begge er under de anbefalede 4,5. Brug dem ikke til lange tekster.
 

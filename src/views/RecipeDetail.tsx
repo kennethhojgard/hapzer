@@ -7,6 +7,7 @@ import { CuisineIcon } from '../components/CuisineIcon'
 import { offerLeftoverFollowUp } from '../components/leftoverFollowUp'
 import { useData, useRecipe, useRecipes, setLoved, deleteRecipe, setMeal, addShoppingItem, addShopRecipe, homeChecker, parentSwaps, pantryOf, settingsNow } from '../store'
 import { Sheet } from '../components/Sheet'
+import { BiteDivider, Divider } from '../components/Divider'
 import { Icon } from '../components/Icon'
 import { ThermomixBadge, recipeLinkLabel, useHasThermomix, visibleUrl } from '../components/ThermomixBadge'
 import { inPantry, cap, formatAmount, guessAisle, scaleIngredient } from '../lib/ingredients'
@@ -109,6 +110,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
         amount: b.amount,
         unit: b.unit,
         aisle: guessAisle(sc.name),
+        recipeId: recipe.id,
       })
     })
     addShopRecipe(recipe.id)
@@ -283,13 +285,14 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
           </p>
         </>
       )}
+      <BiteDivider />
       <LeftoverTip recipeId={recipe.id} prefix />
       {!shared && <LeftoverLinks recipe={recipe} onOpen={onOpenRecipe} />}
       <SeasonCard recipe={recipe} />
 
       {!shared && (
         <>
-          <h3>Læg i madplanen</h3>
+          <Divider title="Læg i madplanen" />
           <div className="chip-row">
             {next7.map((d) => (
               <button
@@ -318,12 +321,14 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
         </>
       )}
 
-      <div className="section-head">
-        <h3>Pris og sundhed</h3>
-        <button className="info-btn" onClick={() => setPortionInfo(true)} aria-label="Se hvor sund en portion er">
-          i
-        </button>
-      </div>
+      <Divider
+        title="Pris og sundhed"
+        action={
+          <button className="info-btn" onClick={() => setPortionInfo(true)} aria-label="Se hvor sund en portion er">
+            i
+          </button>
+        }
+      />
       <div className="facts">
         <div>
           <span className="fact-label">Pris</span>
