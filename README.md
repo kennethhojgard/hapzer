@@ -75,3 +75,8 @@ npm run build    # produktionsbuild i dist/
 Hver push til `main` bygges og udgives automatisk på GitHub Pages via `.github/workflows/deploy.yml`.
 
 Teknik: Vite, React, TypeScript, vite-plugin-pwa og Supabase.
+
+## Adresser og login
+
+- Appen flytter til https://app.hapzer.dk (Cloudflare Worker `hapzer-app`, `wrangler.app.jsonc`, lagt op af `.github/workflows/deploy-app.yml` med hemmeligheden `CLOUDFLARE_API_TOKEN`). Den gamle adresse på GitHub Pages virker imens. `MOVED` i `src/move.ts` slår flytteskærmen til på den gamle adresse.
+- Log ind med Google (`src/google/login.ts`) kræver i Google Cloud: *Authorized JavaScript origin* `https://app.hapzer.dk` og *Authorized redirect URIs* `https://app.hapzer.dk/google-login.html` og `https://app.hapzer.dk/google-callback.html` (kalenderen i Android-appen). I Supabase: *Authentication → Sign In / Providers → Google* slået til med samme Client ID.

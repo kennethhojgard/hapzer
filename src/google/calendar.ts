@@ -224,6 +224,9 @@ function serverToken(): Promise<string | null> {
   if (!state.settings.server || !supabase) return Promise.resolve(null)
   silent ??= (async () => {
     try {
+      // Uden login svarer serveren også 401, men så er nøglen der stadig
+      const { data: session } = await supabase!.auth.getSession()
+      if (!session.session) return null
       const { data, error } = await supabase!.functions.invoke(FN, { body: { action: 'token' } })
       if (error || !data?.access_token) {
         const status = (error as { context?: { status?: number } } | null)?.context?.status

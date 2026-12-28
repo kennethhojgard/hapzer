@@ -1,0 +1,15 @@
+{
+  // Selve appen på https://app.hapzer.dk. Lægges op af .github/workflows/deploy-app.yml.
+  // Hjemmesiden på hapzer.dk har sin egen opsætning i hjemmeside/wrangler.jsonc.
+  "name": "hapzer-app",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "app.hapzer.dk", "custom_domain": true }],
+  "assets": {
+    "directory": "dist",
+    // Siderne skal ligge på præcis de adresser, de hedder: Google og service workeren kender dem med .html
+    "html_handling": "none",
+    "not_found_handling": "single-page-application"
+  }
+}

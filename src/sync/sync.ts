@@ -217,7 +217,10 @@ async function loadMembers() {
   const h = status.household
   if (!supabase || !h) return
   const { data } = await supabase.from('household_members').select('*').eq('household_id', h.id).order('joined_at')
-  if (data) set({ members: data as Member[] })
+  if (data) {
+    set({ members: data as Member[] })
+    rememberName()
+  }
   // Er man selv blevet fjernet, sendes man tilbage til husstandsskærmen
   const me = status.session?.user.id
   if (data && me && !data.some((m: Member) => m.user_id === me)) {
@@ -349,8 +352,34 @@ const need = () => {
   return supabase
 }
 
-export const displayName = (s: Session | null) =>
-  (s?.user.user_metadata?.name as string | undefined) || s?.user.email?.split('@')[0] || 'Ukendt'
+const NAME_KEY = 'hapzer:navn:v1'
+function rememberName() {
+  const id = status.session?.user.id
+  const name = status.members.find((m) => m.user_id === id)?.display_name
+  if (id && name) localStorage.setItem(NAME_KEY, JSON.stringify({ id, name }))
+}
+const rememberedName = (id: string) => {
+  const inHousehold = status.members.find((m) => m.user_id === id)?.display_name
+  if (inHousehold) return inHousehold
+  try {
+    const saved = JSON.parse(localStorage.getItem(NAME_KEY) ?? 'null') as { id: string; name: string } | null
+    return saved?.id === id ? saved.name : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Navnet i husstanden vinder. "Log ind med Google" skriver det fulde navn fra Google ind over navnet på kontoen,
+ * og bedømmelser er gemt under navnet, så de ville ellers blive væk.
+ */
+export const displayName = (s: Session | null) => {
+  if (!s) return 'Ukendt'
+  const meta = s.user.user_metadata as { name?: string; full_name?: string } | undefined
+  // full_name kommer kun fra Google. Dér bruger vi fornavnet
+  const own = meta?.full_name ? meta.full_name.split(' ')[0] : meta?.name
+  return rememberedName(s.user.id) || own || s.user.email?.split('@')[0] || 'Ukendt'
+}
 
 export async function signIn(email: string, password: string) {
   const { error } = await need().auth.signInWithPassword({ email, password })

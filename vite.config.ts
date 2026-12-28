@@ -15,8 +15,8 @@ export default defineConfig({
       workbox: {
         importScripts: ['push-sw.js'],
         // Forsiden og privatlivssiden skal vises som de er, ikke som selve appen
-        // Adressen testes med ?-delen, og Google sender ?code=… med til google-callback.html
-        navigateFallbackDenylist: [/\/(om|privatliv|google-callback)\.html(\?|$)/],
+        // Adressen testes med ?-delen, og Google sender ?code=… med til google-callback.html og google-login.html
+        navigateFallbackDenylist: [/\/(om|privatliv|google-callback|google-login|flyt)\.html(\?|$)/],
         // Rettens fotos hentes fra Wikimedia Commons og gemmes, så de også vises uden net bagefter
         runtimeCaching: [
           {

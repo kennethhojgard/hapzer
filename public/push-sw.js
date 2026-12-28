@@ -33,7 +33,10 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const url = (event.notification.data && event.notification.data.url) || self.registration.scope
+  // Serveren sender en hel adresse. Kun stedet i appen (#…) bruges, så et tryk altid åbner den adresse, man er tilmeldt fra
+  const scope = self.registration.scope
+  const sent = (event.notification.data && event.notification.data.url) || scope
+  const url = scope + new URL(sent, scope).hash
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       for (const c of list) {

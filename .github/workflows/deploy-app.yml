@@ -1,0 +1,54 @@
+name: Læg appen på app.hapzer.dk
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Hver morgen: hent ugens tilbud fra kæderne og byg appen igen (kl. 5.25 dansk vintertid)
+  schedule:
+    - cron: '25 4 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-hapzer-dk
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # Hemmeligheden laves i Cloudflare med skabelonen "Edit Cloudflare Workers"
+      - id: noegle
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then echo "klar=ja" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Hemmeligheden CLOUDFLARE_API_TOKEN mangler. Appen lægges ikke på app.hapzer.dk endnu."; fi
+      - uses: actions/checkout@v4
+        if: steps.noegle.outputs.klar
+      - uses: actions/setup-node@v4
+        if: steps.noegle.outputs.klar
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        if: steps.noegle.outputs.klar
+      - name: Hent ugens tilbud
+        if: steps.noegle.outputs.klar
+        run: node scripts/fetch-offers.mjs
+        continue-on-error: true
+        timeout-minutes: 5
+      - run: npm run build
+        if: steps.noegle.outputs.klar
+        env:
+          BASE_PATH: /
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+      - name: Læg op på Cloudflare
+        if: steps.noegle.outputs.klar
+        run: npx --yes wrangler@4.177.0 deploy --config wrangler.app.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
