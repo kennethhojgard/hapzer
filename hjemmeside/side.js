@@ -8,6 +8,13 @@
   // Alle links til appen følger adresse.js
   document.querySelectorAll('[data-app]').forEach((a) => (a.href = APP_ADRESSE + a.dataset.app))
 
+  // Burgermenuen lukker, når man vælger noget, trykker ved siden af eller trykker Escape
+  const menu = document.querySelector('.menu')
+  if (menu) {
+    addEventListener('click', (e) => { if (menu.open && (!menu.contains(e.target) || e.target.closest('a'))) menu.open = false })
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.firstElementChild.focus() } })
+  }
+
   // Gør et link til en knap. Adressen fjernes helt, for nogle fremvisere åbner ethvert link
   // i en ny fane, selv om siden selv håndterer klikket
   const knap = (a, handling) => {
@@ -100,6 +107,7 @@
     const hjaelper = [...ramme.querySelectorAll('.hjaelper img')]
     const vis = (i) => {
       valg.forEach((v, j) => v.setAttribute('aria-pressed', j === i))
+      ramme.querySelector('.forklar').textContent = valg[i].lastElementChild.textContent
       for (const r of [billeder, hjaelper]) r.forEach((b, j) => b.classList.toggle('paa', j === i))
     }
     if (!ro) {
@@ -110,6 +118,71 @@
       v.addEventListener('click', () => { ramme.classList.remove('auto'); vis(i) })
       v.addEventListener('animationend', (e) => { if (e.animationName === 'fyld') vis((i + 1) % valg.length) })
     })
+  }
+
+  // Haps hopper rundt om bordet og sætter sig ved et løfte ad gangen, indtil man selv vælger
+  const bord = document.querySelector('.bord')
+  if (bord) {
+    const gaest = bord.querySelector('.gaest')
+    const maerker = [...bord.querySelectorAll('.lap')]
+    const tallerkener = [...bord.querySelectorAll('.tal')]
+    // Stolene i samme rækkefølge som løfterne: øverst til venstre og højre, nederst til venstre og højre
+    const pladser = [[16, 25.5], [84, 25.5], [16, 95], [84, 95]]
+    const runde = [1, 3, 0, 2]
+    let nu = 0, hop
+    const saet = (i) => {
+      const [fx, fy] = pladser[nu], [x, y] = pladser[i]
+      const fra = hop?.playState === 'running' ? getComputedStyle(gaest) : { left: `${fx}%`, top: `${fy}%` }
+      const start = { left: fra.left, top: fra.top }
+      hop?.cancel()
+      maerker.forEach((m, k) => m.classList.toggle('valgt', k === i))
+      tallerkener.forEach((t, k) => t.classList.toggle('paa', k === i))
+      gaest.style.setProperty('--x', `${x}%`)
+      gaest.style.setProperty('--y', `${y}%`)
+      gaest.classList.toggle('hoejre', x > 50)
+      const sidder = () => gaest.classList.toggle('foran', y > 50)
+      if (ro || i === nu) { nu = i; return sidder() }
+      nu = i
+      gaest.classList.add('foran')
+      hop = gaest.animate([
+        { ...start, transform: 'scale(1.08, .88)', easing: 'cubic-bezier(.2,.7,.4,1)' },
+        { left: `${(fx + x) / 2}%`, top: `${Math.min(fy, y) - (fy === y ? 14 : 4)}%`, transform: 'scale(.95, 1.08)', offset: 0.5, easing: 'cubic-bezier(.6,0,.8,.3)' },
+        { left: `${x}%`, top: `${y}%`, transform: 'scale(1.1, .86)', offset: 0.86 },
+        { left: `${x}%`, top: `${y}%`, transform: 'none' },
+      ], { duration: 720 })
+      hop.onfinish = sidder
+    }
+    // Pop-uppet med hele forklaringen. Teksten står i <template> ved hvert løfte
+    const mere = document.querySelector('.loefte')
+    const vis = (i) => {
+      mere.querySelector('.fad').innerHTML = tallerkener[i].innerHTML
+      mere.querySelector('h2').textContent = maerker[i].textContent
+      mere.querySelector('.mere').replaceChildren(maerker[i].closest('li').querySelector('template').content.cloneNode(true))
+      mere.showModal()
+      mere.scrollTop = 0
+      mere.querySelector('h2').focus({ preventScroll: true })
+    }
+    mere.querySelector('.luk').addEventListener('click', () => mere.close())
+    mere.addEventListener('click', (e) => { if (e.target === mere) mere.close() })
+    // Haps når at lande på stolen, før pop-uppet åbner
+    let venter
+    const vaelg = (i) => {
+      const flytter = i !== nu && !ro
+      bord.classList.remove('auto')
+      saet(i)
+      clearTimeout(venter)
+      venter = setTimeout(() => vis(i), flytter ? 560 : 0)
+    }
+    saet(0)
+    maerker.forEach((m, i) => {
+      m.addEventListener('click', () => vaelg(i))
+      m.addEventListener('animationend', (e) => { if (e.animationName === 'fyld') saet(runde[i]) })
+    })
+    tallerkener.forEach((t, i) => t.addEventListener('click', () => vaelg(i)))
+    if (!ro) {
+      bord.classList.add('auto')
+      new IntersectionObserver(([e]) => bord.classList.toggle('ses', e.isIntersecting), { threshold: 0.35 }).observe(bord)
+    }
   }
 
   // Turen fra plan til tallerken følger rulningen
