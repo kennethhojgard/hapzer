@@ -276,44 +276,38 @@ Tegnede billeder af råvarer, udstyr og temaer.
 
 ### DividereApp
 
-Fire måder at skille afsnit ad på i appen. A bruges i dag. B, C og D er nye forslag og er ikke i appen endnu.
+Tre måder at skille afsnit ad på i appen. Kenneth har valgt dem 28/12.
 
-| Variant | Hvornår |
-| --- | --- |
-| A. Luft og overskrift | Mellem almindelige kort. Bruges i dag |
-| B. Titel med linje | Når en lang side har flere emner, fx Profil og Budget |
-| C. Bid-linje | Én gang på en side, hvor noget slutter, og noget nyt begynder. Biden er den fra logoet |
-| D. Råvare-linje | Ved sæson og opskrifter, hvor råvaren passer til indholdet |
+| Variant | Kode | Hvornår |
+| --- | --- | --- |
+| A. Luft og overskrift | `h3` | Mellem almindelige kort |
+| B. Titel med linje | `<Divider title>` | Når en lang side har flere emner, fx opskriften og Indstillinger |
+| C. Bid-linje | `<BiteDivider>` | Hvor noget slutter, og noget nyt begynder. Biddet er det fra logoet |
 
-- Brug højst én slags på samme side ud over luft.
-- Inde i et kort bruges kun den tynde linje (`--line`), aldrig B, C eller D.
-- Er der luft nok, skal der ikke også være en linje.
+- Bid-linjen bruges højst én gang på en side. Den må gerne stå på samme side som titel med linje.
+- Inde i et kort bruges kun den tynde linje (`--line`), aldrig B eller C.
+- En info-knap kan stå for enden af linjen med `action`.
 
 ### DividereHjemmeside
 
-Overgange mellem farvede afsnit på hapzer.dk. Bakken bruges i dag. Bid og dugkant er nye forslag og er ikke på hjemmesiden endnu.
+Overgange mellem farvede afsnit på hapzer.dk. Kenneth har valgt biddet 28/12.
 
 | Variant | Hvornår |
 | --- | --- |
-| 1. Bakke | Standard mellem to farver. Bruges i dag |
-| 2. Bakke med grøntsager | Kun på forsidens top. Bruges i dag |
-| 3. Bid | Ét sted på siden, lige før det vigtigste, fx priserne |
-| 4. Dugkant | Ved afsnit om at spise sammen |
+| 1. Bakke | Standard mellem to farver |
+| 2. Bid | Kun lige før priserne |
 
 - To afsnit med samme farve skilles kun med luft.
-- Højst én særlig kant (2, 3 eller 4) pr. skærmhøjde.
+- De malede råvareikoner fra appen bruges ikke på hjemmesiden.
 - Kanten er pynt og skal have `aria-hidden="true"`.
 
 ## Forslag
 
 ### Oprydning
 
-Steder, hvor appen i dag ser forskellig ud uden grund. Intet af det er ændret endnu.
+Steder, hvor appen i dag ser forskellig ud uden grund. Intet af det er ændret endnu. Fejlene i mørkt tema er rettet 28/12.
 
-1. **Fortryd-bjælken i "Jeg handler nu"** har hvid tekst på cremefarvet bund i mørk tilstand og kan næsten ikke læses.
-2. **Lyse bokse i mørk tilstand.** Fryser-tip, "Derhjemme", allergi, "Venter" og "Sidste chance" er stadig lyse, når resten er mørkt.
-3. **Slet-knappen** er samme orange som accent-knappen i mørk tilstand, og teksten har kontrast 2,5. En mørkere rød (`#C2410F`) skiller dem ad.
-4. **Små mærker** har tre skriftstørrelser (10, 11 og 12 px). Forslaget er 12 px overalt.
-5. **Runde hjørner** findes i 12, 16 og 18 px ud over de aftalte 10, 14 og 20.
-6. **Den grønne knap** har creme tekst med kontrast 3,4. Anbefalingen er 4,5. En lidt mørkere grøn (`#2B7D44`) når 4,6.
-7. **Den grå hjælpetekst** har kontrast 3,9 på creme. En lidt mørkere grå (`#5F6156`) når 5,7.
+1. **Små mærker** har tre skriftstørrelser (10, 11 og 12 px). Forslaget er 12 px overalt.
+2. **Runde hjørner** findes i 12, 16 og 18 px ud over de aftalte 10, 14 og 20.
+3. **Den grønne knap** har creme tekst med kontrast 3,4. Anbefalingen er 4,5. En lidt mørkere grøn (`#2B7D44`) når 4,6.
+4. **Den grå hjælpetekst** har kontrast 3,9 på creme. En lidt mørkere grå (`#5F6156`) når 5,7.

@@ -28,6 +28,7 @@ import { SeasonCard } from '../src/components/SeasonCard'
 import { RatingButtons } from '../src/components/RatingButtons'
 import { WeekStatsBoxes } from '../src/components/WeekStatsBoxes'
 import { DateField, TimeField } from '../src/components/Pickers'
+import { BiteDivider, Divider } from '../src/components/Divider'
 import { catalog } from '../src/data/catalog'
 import { photoFor } from '../src/data/recipePhotos'
 
@@ -50,12 +51,6 @@ function V({ t, n, bred, children }: { t: string; n?: string; bred?: boolean; ch
     </figure>
   )
 }
-
-const Bid = () => (
-  <svg viewBox="0 0 60 24" aria-hidden="true">
-    <path d="M0 12H6A9 9 0 0 0 22 16A9 9 0 0 0 38 16A9 9 0 0 0 54 12H60" />
-  </svg>
-)
 
 const Paneler = ({ midt }: { midt: ReactNode }) => (
   <div className="stak" style={{ gap: 14 }}>
@@ -85,13 +80,13 @@ const Kant = ({ kant }: { kant: ReactNode }) => (
   </div>
 )
 
-const NuNy = ({ nu, ny, dark }: { nu: ReactNode; ny: ReactNode; dark?: boolean }) => (
+const NuNy = ({ nu, ny }: { nu: ReactNode; ny: ReactNode }) => (
   <div className="nu-ny">
-    <div data-theme={dark ? 'dark' : undefined}>
+    <div>
       <small>Nu</small>
       {nu}
     </div>
-    <div data-theme={dark ? 'dark' : undefined}>
+    <div>
       <small>Forslag</small>
       {ny}
     </div>
@@ -756,24 +751,22 @@ export const elementer: Element[] = [
   {
     id: 'DividereApp',
     gruppe: DIV,
-    regel: `Fire måder at skille afsnit ad på i appen. A bruges i dag. B, C og D er nye forslag og er ikke i appen endnu.
+    regel: `Tre måder at skille afsnit ad på i appen. Kenneth har valgt dem 28/12.
 
-| Variant | Hvornår |
-| --- | --- |
-| A. Luft og overskrift | Mellem almindelige kort. Bruges i dag |
-| B. Titel med linje | Når en lang side har flere emner, fx Profil og Budget |
-| C. Bid-linje | Én gang på en side, hvor noget slutter, og noget nyt begynder. Biden er den fra logoet |
-| D. Råvare-linje | Ved sæson og opskrifter, hvor råvaren passer til indholdet |
+| Variant | Kode | Hvornår |
+| --- | --- | --- |
+| A. Luft og overskrift | \`h3\` | Mellem almindelige kort |
+| B. Titel med linje | \`<Divider title>\` | Når en lang side har flere emner, fx opskriften og Indstillinger |
+| C. Bid-linje | \`<BiteDivider>\` | Hvor noget slutter, og noget nyt begynder. Biddet er det fra logoet |
 
-- Brug højst én slags på samme side ud over luft.
-- Inde i et kort bruges kun den tynde linje (\`--line\`), aldrig B, C eller D.
-- Er der luft nok, skal der ikke også være en linje.`,
+- Bid-linjen bruges højst én gang på en side. Den må gerne stå på samme side som titel med linje.
+- Inde i et kort bruges kun den tynde linje (\`--line\`), aldrig B eller C.
+- En info-knap kan stå for enden af linjen med \`action\`.`,
     vis: (
       <>
         <V t="A. Luft og overskrift" n="Sådan er appen i dag"><Paneler midt={<h3 style={{ marginTop: 12 }}>Økonomi</h3>} /></V>
-        <V t="B. Titel med linje" n="Forslag til lange sider"><Paneler midt={<div className="divider"><h3>Økonomi</h3></div>} /></V>
-        <V t="C. Bid-linje" n="Forslag, med biden fra logoet"><Paneler midt={<div className="divider midt" role="separator"><Bid /></div>} /></V>
-        <V t="D. Råvare-linje" n="Forslag til sæson og opskrifter"><Paneler midt={<div className="divider midt" role="separator"><img src={`${base}ingredients/citron.webp`} alt="" /></div>} /></V>
+        <V t="B. Titel med linje" n="Til lange sider"><Paneler midt={<Divider title="Økonomi" />} /></V>
+        <V t="C. Bid-linje" n="Højst én gang pr. side"><Paneler midt={<BiteDivider />} /></V>
         <V t="Inde i et kort" n="Altid en tynd linje"><div className="prefs-card"><div className="field-row"><span>Mandag</span><span className="subtle">Suppe</span></div><div className="field-row"><span>Fredag</span><span className="subtle">Hyggemad</span></div></div></V>
       </>
     ),
@@ -781,60 +774,44 @@ export const elementer: Element[] = [
   {
     id: 'DividereHjemmeside',
     gruppe: DIV,
-    regel: `Overgange mellem farvede afsnit på hapzer.dk. Bakken bruges i dag. Bid og dugkant er nye forslag og er ikke på hjemmesiden endnu.
+    regel: `Overgange mellem farvede afsnit på hapzer.dk. Kenneth har valgt biddet 28/12.
 
 | Variant | Hvornår |
 | --- | --- |
-| 1. Bakke | Standard mellem to farver. Bruges i dag |
-| 2. Bakke med grøntsager | Kun på forsidens top. Bruges i dag |
-| 3. Bid | Ét sted på siden, lige før det vigtigste, fx priserne |
-| 4. Dugkant | Ved afsnit om at spise sammen |
+| 1. Bakke | Standard mellem to farver |
+| 2. Bid | Kun lige før priserne |
 
 - To afsnit med samme farve skilles kun med luft.
-- Højst én særlig kant (2, 3 eller 4) pr. skærmhøjde.
+- De malede råvareikoner fra appen bruges ikke på hjemmesiden.
 - Kanten er pynt og skal have \`aria-hidden="true"\`.`,
     vis: (
       <>
-        <V t="1. Bakke" n="Standard i dag"><Kant kant={<svg className="kant kant-bakke" viewBox="0 0 1440 130" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62C320 0 620 20 860 46s400 22 580-16v100H0z" /></svg>} /></V>
-        <V t="2. Bakke med grøntsager" n="Forsidens top i dag"><Kant kant={<><svg className="kant kant-bakke" viewBox="0 0 1440 130" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62C320 0 620 20 860 46s400 22 580-16v100H0z" /></svg><div className="kant kant-have" aria-hidden="true">{['guleroedder', 'broccoli', 'tomat', 'champignon'].map((n) => <img key={n} src={`${base}ingredients/${n}.webp`} alt="" />)}</div></>} /></V>
-        <V t="3. Bid" n="Forslag, med biden fra logoet"><Kant kant={<svg className="kant kant-bid" viewBox="0 0 120 46" aria-hidden="true"><circle cx="24" cy="4" r="22" /><circle cx="58" cy="18" r="26" /><circle cx="94" cy="6" r="24" /></svg>} /></V>
-        <V t="4. Dugkant" n="Forslag, som kanten på en dug"><Kant kant={<div className="kant kant-dug" aria-hidden="true" />} /></V>
+        <V t="1. Bakke" n="Standard"><Kant kant={<svg className="kant kant-bakke" viewBox="0 0 1440 130" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62C320 0 620 20 860 46s400 22 580-16v100H0z" /></svg>} /></V>
+        <V t="2. Bid" n="Lige før priserne"><Kant kant={<svg className="kant kant-bid" viewBox="0 0 120 46" aria-hidden="true"><circle cx="24" cy="4" r="22" /><circle cx="58" cy="18" r="26" /><circle cx="94" cy="6" r="24" /></svg>} /></V>
       </>
     ),
   },
   {
     id: 'Oprydning',
     gruppe: FOR,
-    regel: `Steder, hvor appen i dag ser forskellig ud uden grund. Intet af det er ændret endnu.
+    regel: `Steder, hvor appen i dag ser forskellig ud uden grund. Intet af det er ændret endnu. Fejlene i mørkt tema er rettet 28/12.
 
-1. **Fortryd-bjælken i "Jeg handler nu"** har hvid tekst på cremefarvet bund i mørk tilstand og kan næsten ikke læses.
-2. **Lyse bokse i mørk tilstand.** Fryser-tip, "Derhjemme", allergi, "Venter" og "Sidste chance" er stadig lyse, når resten er mørkt.
-3. **Slet-knappen** er samme orange som accent-knappen i mørk tilstand, og teksten har kontrast 2,5. En mørkere rød (\`#C2410F\`) skiller dem ad.
-4. **Små mærker** har tre skriftstørrelser (10, 11 og 12 px). Forslaget er 12 px overalt.
-5. **Runde hjørner** findes i 12, 16 og 18 px ud over de aftalte 10, 14 og 20.
-6. **Den grønne knap** har creme tekst med kontrast 3,4. Anbefalingen er 4,5. En lidt mørkere grøn (\`#2B7D44\`) når 4,6.
-7. **Den grå hjælpetekst** har kontrast 3,9 på creme. En lidt mørkere grå (\`#5F6156\`) når 5,7.`,
+1. **Små mærker** har tre skriftstørrelser (10, 11 og 12 px). Forslaget er 12 px overalt.
+2. **Runde hjørner** findes i 12, 16 og 18 px ud over de aftalte 10, 14 og 20.
+3. **Den grønne knap** har creme tekst med kontrast 3,4. Anbefalingen er 4,5. En lidt mørkere grøn (\`#2B7D44\`) når 4,6.
+4. **Den grå hjælpetekst** har kontrast 3,9 på creme. En lidt mørkere grå (\`#5F6156\`) når 5,7.`,
     vis: (
       <>
-        <V t="1. Fortryd-bjælken" n="Mørk tilstand"><NuNy dark
-          nu={<div className="shopmode-undo" style={{ position: 'static', width: '100%', animation: 'none' }}><span>Løg krydset af</span></div>}
-          ny={<div className="shopmode-undo" style={{ position: 'static', width: '100%', animation: 'none', color: '#101913' }}><span>Løg krydset af</span></div>} /></V>
-        <V t="2. Lyse bokse" n="Mørk tilstand"><NuNy dark
-          nu={<><div className="leftover-tip freezer-tip" style={{ margin: 0 }}>Fra fryseren: kylling</div><span className="home-tag" style={{ margin: 0 }}>Derhjemme</span></>}
-          ny={<><div className="leftover-tip" style={{ margin: 0, background: '#1B3444', color: '#A9D3EE' }}>Fra fryseren: kylling</div><span className="home-tag" style={{ margin: 0, background: '#1B3444', color: '#A9D3EE' }}>Derhjemme</span></>} /></V>
-        <V t="3. Slet og accent" n="Mørk tilstand"><NuNy dark
-          nu={<><span className="btn accent full">Start</span><span className="btn danger-solid full">Slet</span></>}
-          ny={<><span className="btn accent full">Start</span><span className="btn full" style={{ background: '#C2410F', color: '#fff' }}>Slet</span></>} /></V>
-        <V t="4. Små mærker"><NuNy
+        <V t="1. Små mærker"><NuNy
           nu={<><span className="season-tag last" style={{ position: 'static', transform: 'none' }}>Sidste chance</span><span className="organic-tag" style={{ margin: 0 }}>Øko</span><span className="next-week-new">Ny</span></>}
           ny={<>{[['season-tag last', 'Sidste chance'], ['organic-tag', 'Øko'], ['next-week-new', 'Ny']].map(([c, t]) => <span key={t} className={c} style={{ position: 'static', transform: 'none', margin: 0, fontSize: 12, padding: '1px 8px', lineHeight: 1.45 }}>{t}</span>)}</>} /></V>
-        <V t="5. Runde hjørner"><NuNy
+        <V t="2. Runde hjørner"><NuNy
           nu={<div className="raekke">{[10, 12, 14, 16, 18, 20].map((r) => <span key={r} style={{ width: 52, height: 52, borderRadius: r, background: 'var(--secondary)' }} />)}</div>}
           ny={<div className="raekke">{[10, 14, 20].map((r) => <span key={r} style={{ width: 52, height: 52, borderRadius: r, background: 'var(--secondary)' }} />)}</div>} /></V>
-        <V t="6. Den grønne knap" n="Kun i lys tilstand"><NuNy
+        <V t="3. Den grønne knap" n="Kun i lys tilstand"><NuNy
           nu={<span className="btn full" style={{ background: '#339551', color: '#F6F4DC' }}>Gem</span>}
           ny={<span className="btn full" style={{ background: '#2B7D44', color: '#F6F4DC' }}>Gem</span>} /></V>
-        <V t="7. Grå hjælpetekst" n="Kun i lys tilstand"><div className="nu-ny">
+        <V t="4. Grå hjælpetekst" n="Kun i lys tilstand"><div className="nu-ny">
           <div style={{ background: '#F6F4DC', color: '#172219' }}><small>Nu</small><span style={{ color: '#787A6D', fontSize: 13 }}>Vises for alle i husstanden</span></div>
           <div style={{ background: '#F6F4DC', color: '#172219' }}><small>Forslag</small><span style={{ color: '#5F6156', fontSize: 13 }}>Vises for alle i husstanden</span></div>
         </div></V>
