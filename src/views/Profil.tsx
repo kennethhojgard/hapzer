@@ -10,6 +10,7 @@ import { PlanPrefsPanel } from '../components/PlanPrefsPanel'
 import { GooglePanel } from '../components/GooglePanel'
 import { NotificationsPanel } from '../components/NotificationsPanel'
 import { TopBanner } from '../components/TopBanner'
+import { Divider } from '../components/Divider'
 import { Sheet } from '../components/Sheet'
 import { useSync } from '../sync/sync'
 import { FriendsPanel, PeoplePanel } from '../components/PeoplePanel'
@@ -141,8 +142,10 @@ export function Profil({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
             </div>
           )}
 
+          <Divider title="Kalender og beskeder" />
           <GooglePanel />
           <NotificationsPanel />
+          <Divider title="Data og konto" />
           <div className="panel">
             <h3>Data</h3>
             <p className="subtle">
