@@ -6,6 +6,7 @@ import App from './App.tsx'
 import { DialogHost } from './components/Dialog'
 import { startSync } from './sync/sync'
 import { loadAutoOffers } from './offers/auto'
+import { rememberNotificationTheme } from './push/theme'
 import { startWalletSync } from './lib/walletNative'
 
 // Den synlige højde i px. På Android-telefoner kan 100dvh i en installeret app være højere
@@ -15,6 +16,7 @@ setAppHeight()
 window.addEventListener('resize', setAppHeight)
 
 startSync()
+rememberNotificationTheme()
 // Android-appen: Wallet-køb lander automatisk i Budget
 startWalletSync()
 // Ugens tilbud fra jeres kæder: hentes ved start og når appen åbnes igen

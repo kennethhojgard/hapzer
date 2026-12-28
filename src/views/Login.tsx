@@ -16,7 +16,7 @@ const danish = (msg: string) => {
 function Brand({ subtitle }: { subtitle: string }) {
   return (
     <div className="auth-brand">
-      <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" width={72} height={72} className="auth-logo" />
+      <img src={`${import.meta.env.BASE_URL}app-ikon-192.png`} alt="" width={72} height={72} className="auth-logo" />
       <h1>Hapzer</h1>
       <p>{subtitle}</p>
     </div>
