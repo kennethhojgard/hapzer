@@ -161,10 +161,10 @@ export function FindHomeRecipesButton({ onOpenRecipe, withFreezer = true }: { on
 /** Skabet deles op: det tørre og dåserne, krydderier og smagsgivere, drikkevarer */
 const SPICE_SUBS = ['smag', 'krydderier']
 const isSpice = (w: string) => guessAisle(w) === 'krydderier' || groupOf(w) === 'smag'
-const CUPBOARD_SECTIONS: { title: string; subs: (sub: string) => boolean; word: (w: string) => boolean }[] = [
-  { title: 'Tørvarer og dåser', subs: (x) => !SPICE_SUBS.includes(x) && x !== 'drikke', word: (w) => !isSpice(w) && guessAisle(w) !== 'drikke' },
-  { title: 'Krydderier og smag', subs: (x) => SPICE_SUBS.includes(x), word: isSpice },
-  { title: 'Drikkevarer', subs: (x) => x === 'drikke', word: (w) => guessAisle(w) === 'drikke' },
+const CUPBOARD_SECTIONS: { tab: string; placeholder: string; subs: (sub: string) => boolean; word: (w: string) => boolean }[] = [
+  { tab: 'Tørvarer', placeholder: 'Fx ris, linser, kokosmælk', subs: (x) => !SPICE_SUBS.includes(x) && x !== 'drikke', word: (w) => !isSpice(w) && guessAisle(w) !== 'drikke' },
+  { tab: 'Krydderier', placeholder: 'Fx sumak, kardemomme', subs: (x) => SPICE_SUBS.includes(x), word: isSpice },
+  { tab: 'Drikke', placeholder: 'Fx portvin, kakao', subs: (x) => x === 'drikke', word: (w) => guessAisle(w) === 'drikke' },
 ]
 
 function WordPanel(props: { emoji: string; title: string; hint: string; placeholder: string; place: HomePlace; quick: string[]; items: string[]; save: (next: string[]) => void; split?: boolean }) {
@@ -178,6 +178,14 @@ function WordPanel(props: { emoji: string; title: string; hint: string; placehol
     if (!listed.has(w)) void askToBuy(w, () => addShoppingItem({ name: w, aisle: guessAisle(w) }))
   }
   const [text, setText] = useState('')
+  // Underfaner i skabet. Et nyt ord, der hører til en anden fane, skifter dertil, så man ser det
+  const [tab, setTab] = useState(0)
+  const show = (w: string) => {
+    if (!props.split) return
+    const i = CUPBOARD_SECTIONS.findIndex((sec) => sec.word(w))
+    if (i >= 0) setTab(i)
+  }
+  const sec = props.split ? CUPBOARD_SECTIONS[tab] : null
   const addWord = (w: string) => {
     const t = w.toLowerCase().trim()
     if (t && !items.includes(t)) save([...items, t])
@@ -189,6 +197,7 @@ function WordPanel(props: { emoji: string; title: string; hint: string; placehol
       .map((w) => w.trim())
       .filter((w) => w && !items.includes(w))
     if (words.length) save([...items, ...words])
+    if (words.length === 1) show(words[0])
     setText('')
   }
   const chip = (w: string) => (
@@ -197,7 +206,7 @@ function WordPanel(props: { emoji: string; title: string; hint: string; placehol
       <span>{cap(w)}</span>
     </button>
   )
-  const suggestions = props.quick.filter((w) => !items.includes(w) && !stapleNames.includes(w)).slice(0, items.length ? 6 : 12)
+  const suggestions = (sec && tab > 0 ? [] : props.quick).filter((w) => !items.includes(w) && !stapleNames.includes(w)).slice(0, items.length ? 6 : 12)
 
   return (
     <section className="panel fridge-panel">
@@ -212,27 +221,31 @@ function WordPanel(props: { emoji: string; title: string; hint: string; placehol
           add()
         }}
       >
-        <input className="input" placeholder={props.placeholder} value={text} onChange={(e) => setText(e.target.value)} aria-label="Tilføj noget I har" />
+        <input className="input" placeholder={sec?.placeholder ?? props.placeholder} value={text} onChange={(e) => setText(e.target.value)} aria-label="Tilføj noget I har" />
         <button className="btn primary icon-only" aria-label="Tilføj">
           <Icon name="plus" />
         </button>
       </form>
       {/* Én liste: det I selv har skrevet og jeres basisvarer. Tryk, når noget slipper op */}
-      {props.split ? (
-        CUPBOARD_SECTIONS.map((sec, i) => {
-          const words = items.filter(sec.word)
-          return (
-            <StapleStock
-              key={sec.title}
-              place={props.place}
-              skip={items}
-              subs={sec.subs}
-              heading={sec.title}
-              onClear={i === 0 ? () => save([]) : undefined}
-              lead={words.map(chip)}
-            />
-          )
-        })
+      {sec ? (
+        <>
+          <div className="segmented compact cupboard-tabs">
+            {CUPBOARD_SECTIONS.map((x, i) => (
+              <button key={x.tab} className={i === tab ? 'on' : ''} onClick={() => setTab(i)}>
+                {x.tab}
+              </button>
+            ))}
+          </div>
+          <StapleStock
+            key={sec.tab}
+            place={props.place}
+            skip={items}
+            subs={sec.subs}
+            onClear={() => save(items.filter((w) => !sec.word(w)))}
+            lead={items.filter(sec.word).map(chip)}
+            empty="Intet her endnu. Skriv det, I har, i feltet ovenfor."
+          />
+        </>
       ) : (
         <StapleStock place={props.place} skip={items} onClear={() => save([])} lead={items.map(chip)} />
       )}
