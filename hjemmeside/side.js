@@ -8,9 +8,23 @@
   // Alle links til appen følger adresse.js
   document.querySelectorAll('[data-app]').forEach((a) => (a.href = APP_ADRESSE + a.dataset.app))
 
+  // Gør et link til en knap. Adressen fjernes helt, for nogle fremvisere åbner ethvert link
+  // i en ny fane, selv om siden selv håndterer klikket
+  const knap = (a, handling) => {
+    a.removeAttribute('href')
+    a.setAttribute('role', 'button')
+    a.setAttribute('aria-haspopup', 'dialog')
+    a.tabIndex = 0
+    a.addEventListener('click', handling)
+    a.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return
+      e.preventDefault()
+      handling()
+    })
+  }
+
   // På computer viser knapperne en QR-kode til telefonen. På mobil åbner de appen direkte
   const kode = document.querySelector('.qr')
-  const computer = matchMedia('(hover: hover) and (pointer: fine)')
   // Tegner koden som SVG med plads til ikonet i midten. Niveau H tåler, at op til 30 % er dækket
   const tegnKode = (adresse) => {
     const q = qrcode(0, 'H')
@@ -29,16 +43,18 @@
     const b = fri * 2 - 0.8
     return `<svg viewBox="-4 -4 ${n + 8} ${n + 8}" role="img" aria-label="QR-kode, der åbner Hapzer"><path fill="#143A1D" d="${felter}"/>${hjoerner}<image href="billeder/ikon.png" x="${midt - b / 2}" y="${midt - b / 2}" width="${b}" height="${b}"/></svg>`
   }
-  if (kode?.showModal) {
-    document.addEventListener('click', (e) => {
-      const a = e.target.closest('[data-app]')
-      // Retterne i båndet har selv et pop-up
-      if (!a || a.closest('.baand') || !computer.matches || e.ctrlKey || e.metaKey || e.shiftKey || typeof qrcode === 'undefined') return
-      e.preventDefault()
-      kode.querySelector('.kode').innerHTML = tegnKode(a.href)
-      kode.querySelector('p').textContent = `Ret kameraet mod koden, så åbner ${a.dataset.app ? 'opskriften' : 'Hapzer'} på telefonen.`
-      kode.querySelector('a').href = a.href
-      kode.showModal()
+  const computer = !matchMedia('(pointer: coarse)').matches && kode?.showModal && typeof qrcode !== 'undefined'
+  if (computer) {
+    document.querySelectorAll('[data-app]').forEach((a) => {
+      // Retterne i båndet har deres eget pop-up
+      if (a.closest('.baand')) return
+      knap(a, () => {
+        const adresse = APP_ADRESSE + a.dataset.app
+        kode.querySelector('.kode').innerHTML = tegnKode(adresse)
+        kode.querySelector('p').textContent = `Ret kameraet mod koden, så åbner ${a.dataset.app ? 'opskriften' : 'Hapzer'} på telefonen.`
+        kode.querySelector('a').href = adresse
+        kode.showModal()
+      })
     })
     kode.querySelector('.luk').addEventListener('click', () => kode.close())
     kode.addEventListener('click', (e) => { if (e.target === kode) kode.close() })
@@ -139,15 +155,13 @@
         return li
       }))
       q('.gang').replaceChildren(...r.trin.map((t) => lav('li', '', t)))
-      q('.bund .knap').href = kort[nr].href
-      q('.bund .knap').dataset.app = kort[nr].dataset.app
+      const aabn = q('.bund .knap')
+      aabn.dataset.app = kort[nr].dataset.app
+      if (!computer) aabn.href = APP_ADRESSE + aabn.dataset.app
       for (const e of [q('.ark'), q('.lav')]) e.scrollTop = 0
     }
     kort.forEach((a, i) => {
-      a.setAttribute('aria-haspopup', 'dialog')
-      a.addEventListener('click', (e) => {
-        if (e.ctrlKey || e.metaKey || e.shiftKey) return
-        e.preventDefault()
+      knap(a, () => {
         vis(i)
         pop.showModal()
         q('#ret-navn').focus({ preventScroll: true })

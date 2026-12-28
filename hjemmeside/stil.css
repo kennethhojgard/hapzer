@@ -18,7 +18,7 @@ h1 { font-size: clamp(2.5rem, 6.4vw, 4.5rem); }
 h2 { font-size: clamp(1.9rem, 4.4vw, 3rem); }
 h3 { font-size: 1.2rem; line-height: 1.25; letter-spacing: -.01em; }
 img { display: block; max-width: 100%; height: auto; }
-a { color: inherit; }
+a { color: inherit; } a[role=button] { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--passata); outline-offset: 3px; border-radius: 8px; }
 .w { width: min(1160px, 100% - 40px); margin-inline: auto; }
 .midt { text-align: center; }
