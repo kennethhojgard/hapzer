@@ -1,6 +1,8 @@
 import type { AppData, Recipe } from '../types'
 import type { WalletPayment } from './walletNative'
 import { addDays, dayName, fromKey, startOfWeek, toKey, weekDays, weekNumber } from './dates'
+import { currentChanges } from './hapsChanges'
+import type { PlanChange } from './hapsChanges'
 import { cap } from './ingredients'
 import { prefsOf, summarizeWeek } from './planner'
 import { formatKr, offerFor } from './prices'
@@ -22,16 +24,7 @@ export interface HapsMessage {
   kind: 'svar' | 'nyt' | 'tip'
 }
 
-/** Noget, en anden i husstanden har ændret, mens man ikke kiggede */
-export interface HapsChange {
-  id: string
-  title: string
-  text: string
-  hash: string
-  icon: string
-}
-
-export function hapsMessages(data: AppData, recipes: Recipe[], waiting: WalletPayment[], changes: HapsChange[], now = new Date()): HapsMessage[] {
+export function hapsMessages(data: AppData, recipes: Recipe[], waiting: WalletPayment[], changes: PlanChange[], nameOf: (userId: string) => string | undefined, now = new Date()): HapsMessage[] {
   const out: HapsMessage[] = []
   const { settings, plan, shopping } = data
   const today = toKey(now)
@@ -56,7 +49,23 @@ export function hapsMessages(data: AppData, recipes: Recipe[], waiting: WalletPa
       out.push({ id: `liste-${day}`, icon: 'indkob', kind: 'svar', title: 'Indkøbslisten mangler', text: `I handler ${day === today ? 'i dag' : 'i morgen'}. Hent varerne fra madplanen.`, hash: 'indkob' })
   }
 
-  for (const c of changes) out.push({ ...c, id: `aendring-${c.id}`, kind: 'nyt' })
+  const byId = new Map(recipes.map((r) => [r.id, r]))
+  const dayText = (k: string) => (k === today ? 'i dag' : k === toKey(addDays(now, 1)) ? 'i morgen' : dayName(fromKey(k)))
+  const swapped = currentChanges(changes, plan, today)
+  for (const by of new Set(swapped.map((c) => c.by))) {
+    const mine = swapped.filter((c) => c.by === by)
+    const who = nameOf(by) ?? 'En i husstanden'
+    const dish = byId.get(mine[0].now)?.title ?? plan[mine[0].key]?.note ?? 'en anden ret'
+    const days = mine.map((c) => dayText(c.key))
+    out.push({
+      id: `aendring-${mine.map((c) => c.key + c.now).join()}`,
+      icon: 'edit',
+      kind: 'nyt',
+      title: mine.length === 1 ? `${who} har byttet en ret` : `${who} har byttet ${mine.length} retter`,
+      text: mine.length === 1 ? `${cap(days[0])}: ${dish}` : `${cap(days.slice(0, -1).join(', '))} og ${days[days.length - 1]}.`,
+      hash: mine.every((c) => next.includes(c.key)) ? 'naesteuge' : 'kalender',
+    })
+  }
 
   // Tilbud på noget, der står på listen: én samlet besked om ugen
   const hits = open.map((i) => ({ name: i.name, store: offerFor(i.name)?.store })).filter((h) => h.store)
@@ -76,7 +85,6 @@ export function hapsMessages(data: AppData, recipes: Recipe[], waiting: WalletPa
 }
 
 const SEEN_KEY = 'hapzer:haps-laest'
-const CHANGES_KEY = 'hapzer:haps-aendringer'
 const read = <T,>(key: string): T[] => {
   try {
     const v = JSON.parse(localStorage.getItem(key) ?? '[]')
@@ -88,5 +96,4 @@ const read = <T,>(key: string): T[] => {
 export const seenMessages = () => read<string>(SEEN_KEY)
 /** Kun de beskeder, der findes nu, huskes, så listen ikke vokser */
 export const saveSeen = (ids: string[]) => localStorage.setItem(SEEN_KEY, JSON.stringify(ids))
-/** Fyldes af sync/, når udkastet er godkendt: rækkerne i databasen ved allerede, hvem der ændrede dem (updated_by) */
-export const loadChanges = () => read<HapsChange>(CHANGES_KEY)
+export const forgetSeen = () => localStorage.removeItem(SEEN_KEY)

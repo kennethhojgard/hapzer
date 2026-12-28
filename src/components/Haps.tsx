@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, Fragment, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import hoved from '../assets/haps/hoved.svg'
 import hovedMoerk from '../assets/haps/hoved-moerk.svg'
 import vink from '../assets/haps/haps-vink.svg'
@@ -7,7 +7,9 @@ import sover from '../assets/haps/haps-sover.svg'
 import soverMoerk from '../assets/haps/haps-sover-moerk.svg'
 import { addShoppingItem, getData, removeShoppingItem, useData, useRecipes } from '../store'
 import { askHaps, HAPS_ASK, type HapsAnswer, type HapsTab } from '../lib/haps'
-import { hapsMessages, loadChanges, saveSeen, seenMessages, type HapsMessage } from '../lib/hapsMessages'
+import { loadChanges, markChangesSeen } from '../lib/hapsChanges'
+import { hapsMessages, saveSeen, seenMessages, type HapsMessage } from '../lib/hapsMessages'
+import { useSync } from '../sync/sync'
 import { splitItems } from '../lib/itemList'
 import { cap, guessAisle, parseIngredientLine } from '../lib/ingredients'
 import { onWalletChange, walletWaiting } from '../lib/walletNative'
@@ -46,10 +48,11 @@ function useMessages(): HapsMessage[] {
   const data = useData((d) => d)
   const recipes = useRecipes()
   const offers = useOffers()
+  const { members } = useSync()
   const waiting = useSyncExternalStore(onWalletChange, walletWaiting)
   // offers er med, fordi tilbudspriserne skifter, når tilbuddene er hentet
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => hapsMessages(data, recipes, waiting, loadChanges()), [data, recipes, offers, waiting])
+  return useMemo(() => hapsMessages(data, recipes, waiting, loadChanges(), (id) => members.find((m) => m.user_id === id)?.display_name ?? undefined), [data, recipes, offers, waiting, members])
 }
 
 /** Ligger om hele appen: holder styr på beskederne og viser arket */
@@ -71,6 +74,7 @@ export function HapsProvider({ tab, onGo, onOpenRecipe, children }: { tab: HapsT
           onSeen={() => {
             const ids = messages.map((m) => m.id)
             saveSeen(ids)
+            markChangesSeen()
             setSeen(ids)
           }}
           startOnMessages={count > 0}
@@ -161,8 +165,13 @@ function HapsSheet({
     setChat((c) => c.map((x) => (x.id === t.id ? { ...x, added: undefined, a: { ...x.a, text: 'Fortrudt. Varerne er taget af listen igen.' } } : x)))
   }
 
-  const need = messages.filter((m) => m.kind !== 'tip')
-  const tips = messages.filter((m) => m.kind === 'tip')
+  const groups = [
+    { title: 'Venter på jer', kind: 'svar' },
+    { title: 'Nyt fra de andre', kind: 'nyt' },
+    { title: 'Godt at vide', kind: 'tip' },
+  ]
+    .map((g) => ({ ...g, items: messages.filter((m) => m.kind === g.kind) }))
+    .filter((g) => g.items.length)
   const rows = (ms: HapsMessage[]) => (
     <ul className="haps-messages">
       {ms.map((m) => (
@@ -199,10 +208,12 @@ function HapsSheet({
       {mode === 'beskeder' ? (
         messages.length ? (
           <>
-            {need.length > 0 && <h3 className="haps-group">Venter på jer</h3>}
-            {need.length > 0 && rows(need)}
-            {tips.length > 0 && <h3 className="haps-group">Godt at vide</h3>}
-            {tips.length > 0 && rows(tips)}
+            {groups.map((g) => (
+              <Fragment key={g.kind}>
+                <h3 className="haps-group">{g.title}</h3>
+                {rows(g.items)}
+              </Fragment>
+            ))}
           </>
         ) : (
           <div className="empty-state">

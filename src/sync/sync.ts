@@ -6,6 +6,8 @@ import { allRecipes, applyRemote, getData, setCommitHook, emptyData, forgetData,
 import { forgetGoogleOnDevice } from '../google/calendar'
 import { toKey } from '../lib/dates'
 import { settleOldHome } from '../lib/fridge'
+import { forgetChanges, noteChanges } from '../lib/hapsChanges'
+import { forgetSeen } from '../lib/hapsMessages'
 import { applyEntries, diff, dishSnapshot, entryKey, fromEntries, toEntryMap, type Entry, type Kind } from './entries'
 
 export interface Household {
@@ -89,8 +91,11 @@ const savedHousehold = (): Household | null => {
   }
 }
 const rememberHousehold = (h: Household | null) => {
-  if (h) localStorage.setItem(HOUSEHOLD_KEY, JSON.stringify(h))
-  else localStorage.removeItem(HOUSEHOLD_KEY)
+  if (h) return localStorage.setItem(HOUSEHOLD_KEY, JSON.stringify(h))
+  localStorage.removeItem(HOUSEHOLD_KEY)
+  // Haps' beskeder handler om den husstand, man var i
+  forgetChanges()
+  forgetSeen()
 }
 
 const message = (e: unknown) => (e instanceof Error ? e.message : typeof e === 'object' && e && 'message' in e ? String(e.message) : String(e))
@@ -156,6 +161,8 @@ interface Row {
   id: string
   data: unknown
   deleted: boolean
+  updated_by?: string | null
+  updated_at?: string | null
 }
 
 /** Hent alt fra husstanden og læg ventende lokale ændringer ovenpå */
@@ -166,7 +173,7 @@ async function pull() {
   for (let from = 0; ; from += 1000) {
     const { data, error } = await supabase
       .from('entries')
-      .select('kind,id,data,deleted')
+      .select('kind,id,data,deleted,updated_by,updated_at')
       .eq('household_id', h.id)
       .order('created_at')
       .range(from, from + 999)
@@ -175,6 +182,8 @@ async function pull() {
     if (data.length < 1000) break
   }
   knownDishes = new Map(rows.filter((r) => r.kind === 'dish' && !r.deleted).map((r) => [r.id, JSON.stringify(r.data)]))
+  // Ventende egne ændringer vinder, så de dage er ikke ændret af andre
+  noteChanges(getData(), rows.filter((r) => !outbox[entryKey(r.kind, r.id)]), status.session?.user.id)
   const remote = fromEntries(rows, getData().settings)
   // Bevar den lokale rækkefølge på indkøbslisten
   const order = new Map(getData().shopping.map((s, i) => [s.id, i]))
@@ -246,6 +255,7 @@ function subscribe() {
       const row = payload.new as Partial<Row> | undefined
       if (!row?.kind || !row.id) return
       if (outbox[entryKey(row.kind, row.id)]) return // vores egen ændring venter, den vinder
+      noteChanges(getData(), [row as Row], status.session?.user.id)
       applyRemote(applyEntries(getData(), [{ kind: row.kind, id: row.id, data: row.data, deleted: row.deleted }]))
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'household_members', filter: `household_id=eq.${h.id}` }, () => {
