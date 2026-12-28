@@ -24,7 +24,7 @@ export function HapsButton() {
   if (!haps) return null
   return (
     <button className="banner-btn primary haps-btn" onClick={haps.open} aria-label={haps.count ? `Spørg Haps. ${haps.count} nye beskeder` : 'Spørg Haps'} title="Spørg Haps">
-      <HapsArt pose="hoved" fixed />
+      <HapsArt pose="hoved" />
       {haps.count > 0 && <span className="nav-badge haps-count">{haps.count}</span>}
     </button>
   )
