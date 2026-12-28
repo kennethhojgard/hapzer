@@ -142,6 +142,8 @@ const hoved = JSON.stringify({ format: 4, namespace: 'Hapzer', components: eleme
 const proev = fs.readFileSync(path.join(rod, 'design/proev.js'), 'utf8').replace('__HEAD__', hoved).replace('* @ds-bundle: ', '* @ds-bundle: ')
 skriv('components/bundle.js', proev)
 skriv('README.md', fs.readFileSync(path.join(rod, 'design/README.md'), 'utf8'))
+// Faste filer til siden: listen over uploadede logoer og teksten til dem
+fs.cpSync(path.join(rod, 'design/artefakt'), ud, { recursive: true })
 
 /* ---------- Mål højden og tag skærmbilleder i begge temaer ---------- */
 const font = `@font-face{font-family:'Plus Jakarta Sans Variable';src:url(../../fonts/plus-jakarta-sans.woff2);font-weight:200 800}`
