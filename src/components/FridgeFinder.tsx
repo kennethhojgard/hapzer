@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
 import type { Recipe } from '../types'
-import { useData, useRecipes, useSuitable, pantryOf, addShoppingItem } from '../store'
+import { useData, useRecipes, useSuitable, pantryOf, addShoppingItem, setCupboard, setFridge } from '../store'
 import { FreezerCard } from './FreezerCard'
 import { cap, guessAisle, inPantry, shopName } from '../lib/ingredients'
 import { IngredientIcon } from './IngredientIcon'
 import { groupOf } from '../lib/ingredientGroups'
 import { isLeftoverDish } from '../lib/leftovers'
-import { CUPBOARD_KEY, FRIDGE_KEY, freezerTerm, ingredientHas as has, loadCupboard, loadFridge } from '../lib/fridge'
+import { cupboardOf, freezerTerm, fridgeOf, homeOf, ingredientHas as has } from '../lib/fridge'
 import { Icon } from './Icon'
 import { RecipeCard } from './RecipeCard'
 import { Sheet } from './Sheet'
@@ -25,26 +25,18 @@ interface Hit {
   missing: string[]
 }
 
-function useWordList(key: string, load: () => string[]) {
-  const [items, setItems] = useState<string[]>(load)
-  const save = (next: string[]) => {
-    setItems(next)
-    localStorage.setItem(key, JSON.stringify(next))
-  }
-  return [items, save] as const
-}
-
 /**
  * "Derhjemme" under Indkøb: tre faner (køleskab, fryser, skab). Retterne vises først, når man beder om dem,
- * så listerne er det vigtigste på siden.
+ * så listerne er det vigtigste på siden. Alle tre lister deles med husstanden.
  */
 export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
   const [sub, setSub] = useState<Sub>(() => (location.hash === '#indkob/fryser' ? 'frys' : 'koel'))
-  const [fridge, saveFridge] = useWordList(FRIDGE_KEY, loadFridge)
-  const [cupboard, saveCupboard] = useWordList(CUPBOARD_KEY, loadCupboard)
+  const settings = useData((d) => d.settings)
+  const fridge = fridgeOf(settings)
+  const cupboard = cupboardOf(settings)
   const [staples, setStaples] = useState(() => location.hash === '#indkob/basis')
   const [search, setSearch] = useState<{ title: string; terms: string[]; stock: string[] } | null>(null)
-  const freezer = useData((d) => d.settings.freezer)
+  const freezer = settings.freezer
   const home = [...new Set([...fridge, ...cupboard, ...(freezer ?? []).map((it) => freezerTerm(it.line)).filter(Boolean)])]
   // Basisvarer, der ikke står på indkøbslisten, har I. De tæller ikke som "mangler" i retterne
   const stock = useStaplesAtHome()
@@ -76,25 +68,25 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
         <WordPanel
           emoji="🥕"
           title="I køleskabet"
-          hint="Skriv det, I har og gerne vil bruge op. Det står også som Derhjemme på indkøbslisten."
+          hint="Skriv det, I har og gerne vil bruge op. Hele husstanden ser den samme liste, og det står også som Derhjemme på indkøbslisten."
           placeholder="Fx kylling, broccoli, mælk"
           place="koel"
           quick={QUICK_FRIDGE}
           items={fridge}
-          save={saveFridge}
+          save={setFridge}
         />
       )}
       {sub === 'skab' && (
         <WordPanel
           emoji="🫙"
           title="I skabet"
-          hint="Det tørre, dåser, krydderier og drikkevarer. Tryk på en vare, når den slipper op."
+          hint="Det tørre, dåser, krydderier og drikkevarer. Hele husstanden ser den samme liste. Tryk på en vare, når den slipper op."
           split
           placeholder="Fx ris, linser, kokosmælk"
           place="skab"
           quick={QUICK_CUPBOARD}
           items={cupboard}
-          save={saveCupboard}
+          save={setCupboard}
         />
       )}
       {sub === 'frys' && <FreezerCard />}
@@ -131,11 +123,12 @@ export function FridgeFinder({ onOpenRecipe }: { onOpenRecipe: (id: string) => v
  */
 export function FindHomeRecipesButton({ onOpenRecipe, withFreezer = true }: { onOpenRecipe: (id: string) => void; withFreezer?: boolean }) {
   const [open, setOpen] = useState(false)
-  const freezer = useData((d) => d.settings.freezer)
+  const settings = useData((d) => d.settings)
+  const freezer = settings.freezer
   const stock = useStaplesAtHome()
   // Frosset kød kan ikke bruges samme dag (Kenneth 27/12), så fryseren tæller kun, når der er tid til at tø op
   const frozen = withFreezer ? (freezer ?? []).map((it) => freezerTerm(it.line)).filter((x): x is string => !!x) : []
-  const home = [...new Set([...loadFridge(), ...loadCupboard(), ...frozen])]
+  const home = [...new Set([...homeOf(settings), ...frozen])]
   if (!home.length) return null
   return (
     <>
