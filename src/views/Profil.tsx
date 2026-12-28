@@ -5,6 +5,7 @@ import { useData, useRecipes, updateSettings, exportData, importData, resetData 
 import { Icon } from '../components/Icon'
 import { AccountPanel } from '../components/AccountPanel'
 import { HouseholdPanel } from '../components/HouseholdPanel'
+import { ThemePanel } from '../components/ThemePanel'
 import { PlanPrefsPanel } from '../components/PlanPrefsPanel'
 import { GooglePanel } from '../components/GooglePanel'
 import { NotificationsPanel } from '../components/NotificationsPanel'
@@ -107,6 +108,7 @@ export function Profil({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
             )}
           </div>
 
+          <ThemePanel />
           <HouseholdPanel />
           {!shared && (
             <div className="panel">

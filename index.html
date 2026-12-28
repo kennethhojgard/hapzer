@@ -11,6 +11,17 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Hapzer" />
+    <!-- Lys eller mørk, før siden tegnes, så den ikke blinker. Samme regel som src/lib/theme.ts -->
+    <script>
+      ;(function () {
+        var valg = null
+        try {
+          valg = localStorage.getItem('hapzer:tema:v1')
+        } catch (e) {}
+        var moerk = valg === 'moerk' || (valg !== 'lys' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = moerk ? 'dark' : 'light'
+      })()
+    </script>
     <title>Hapzer – madplan</title>
     <meta name="description" content="Madplan, indkøbsliste og opskrifter for hele familien." />
     <!-- Forhåndsvisning, når linket deles (Messenger, SMS, Facebook osv.) -->

@@ -470,11 +470,11 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .status-pill.pending, .status-pill.offline { background: #FCF7DC; color: #696108; }
 .status-pill.error { background: var(--danger-bg); color: var(--danger-ink); }
 .invite {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   padding: 12px 14px; border-radius: var(--radius-md); background: var(--primary-soft);
 }
 .invite > div { display: flex; flex-direction: column; gap: 2px; }
-.invite .btn { white-space: nowrap; }
+.invite .btn { white-space: nowrap; min-width: max-content; }
 .invite-code { font-size: 20px; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; color: var(--heading); }
 .member-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .member-list li { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
