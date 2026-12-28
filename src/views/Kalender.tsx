@@ -30,7 +30,7 @@ import { addDays, dayName, isSameDay, shortDate, startOfWeek, toKey, weekDays, w
 import { Icon } from '../components/Icon'
 import { Sheet } from '../components/Sheet'
 import { RecipeCard } from '../components/RecipeCard'
-import { BusyLine, CalendarWeekBar } from '../components/CalendarWeek'
+import { BusyLine, CalendarWeekBar, useCalendarRead } from '../components/CalendarWeek'
 import { WeekHealth } from '../components/WeekHealth'
 import { WeekShareSheet } from '../components/WeekShareSheet'
 import { RatingButtons } from '../components/RatingButtons'
@@ -95,6 +95,7 @@ export function Kalender({
   const monday = useMemo(() => startOfWeek(anchor), [anchor])
   const days = useMemo(() => weekDays(monday), [monday])
   const keys = useMemo(() => days.map(toKey), [days])
+  useCalendarRead(keys)
   const today = new Date()
   const todayKey = toKey(today)
   // I indeværende uge står i dag øverst, så de kommende dage og til sidst de dage, der er gået
