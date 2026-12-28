@@ -8,7 +8,7 @@ export function AccountPanel() {
   const logOut = async () => {
     const message =
       st.sync === 'synced'
-        ? 'Vil du logge ud på denne enhed? Husstandens data ligger der stadig, når du logger ind igen.'
+        ? 'Vil du logge ud på denne enhed? Madplan og lister fjernes herfra, men ligger på kontoen og kommer igen, når du logger ind.'
         : 'Dine seneste ændringer er ikke gemt i skyen endnu og går tabt, hvis du logger ud nu. Vil du logge ud alligevel?'
     if (await askConfirm(message, { ok: 'Log ud' })) await signOut().catch((e: Error) => showAlert(e.message))
   }

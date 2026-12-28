@@ -6,18 +6,15 @@
 //
 // Kald fra appen (med brugerens Supabase-login):
 //   { action: "connect", code }  → bytter koden fra Google-login til nøgler og gemmer den varige
+//   { action: "connect", code, state } → det samme efter login i en almindelig browser (Android-appen)
 //   { action: "token" }          → ny adgangsnøgle { access_token, expires_in }
 //   { action: "disconnect" }     → tilbagekalder og sletter den varige nøgle
 //   { action: "start", redirect } → signeret "state" til Google-login i en almindelig browser (Android-appen)
 //
-// Kald uden Supabase-login (fra public/google-callback.html, efter Google-login i browseren):
-//   { action: "callback", code, state } → gemmer den varige nøgle for den bruger, der står i den signerede state
-//
 // Hemmeligheder i Supabase (Edge Functions → Secrets): GOOGLE_CLIENT_ID og GOOGLE_CLIENT_SECRET.
 // Tabellen google_tokens (supabase/006_google.sql) kan kun læses af funktionen selv.
 // Deploy: Supabase → Edge Functions → Deploy a new function → Via Editor,
-// navn "google-token", indsæt filen, og slå "Verify JWT" FRA. Funktionen tjekker selv login, men
-// "callback" kommer fra en browser, hvor man ikke nødvendigvis er logget ind i Hapzer.
+// navn "google-token", indsæt filen, og slå "Verify JWT" FRA. Funktionen tjekker selv login ved hvert kald.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -45,7 +42,7 @@ async function google(params: Record<string, string>) {
   return { ok: res.ok, body: body as { access_token?: string; expires_in?: number; refresh_token?: string; error?: string } }
 }
 
-// ---------- Signeret state: binder et browser-login til den Hapzer-bruger, der startede det ----------
+// ---------- Signeret state: et browser-login afsluttes af den Hapzer-bruger, der startede det ----------
 const enc = new TextEncoder()
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 const fromB64url = (s: string) => atob(s.replace(/-/g, '+').replace(/_/g, '/'))
@@ -73,7 +70,7 @@ async function readState(state: string): Promise<StatePayload | null> {
   }
 }
 // Kun Hapzers egen side må modtage koden fra Google
-const okRedirect = (r: unknown): r is string => typeof r === 'string' && /^https:\/\/[^/]+\/(.*\/)?google-callback\.html$/.test(r)
+const REDIRECT = 'https://app.hapzer.dk/google-callback.html'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -88,32 +85,26 @@ Deno.serve(async (req) => {
     /* tomt kald */
   }
 
-  // Tilbage fra Google-login i browseren. Brugeren står i den signerede state, ikke i et Supabase-login
-  if (body.action === 'callback') {
-    const st = body.state ? await readState(body.state) : null
-    if (!st || !body.code) return json({ error: 'bad_state' }, 400)
-    const r = await google({ code: body.code, grant_type: 'authorization_code', redirect_uri: st.r })
-    if (!r.ok || !r.body.access_token) return json({ error: r.body.error ?? 'google' }, 400)
-    if (!r.body.refresh_token) return json({ error: 'no_refresh_token' }, 400)
-    const { error } = await db.from('google_tokens').upsert({ user_id: st.u, refresh_token: r.body.refresh_token, updated_at: new Date().toISOString() })
-    if (error) return json({ error: 'db', detail: error.message }, 500)
-    return json({ ok: true })
-  }
-
   const jwt = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
   const { data: auth } = jwt ? await db.auth.getUser(jwt) : { data: null }
   const user = auth?.user
   if (!user) return json({ error: 'not_logged_in' }, 401)
 
   if (body.action === 'start') {
-    if (!okRedirect(body.redirect)) return json({ error: 'bad_redirect' }, 400)
-    return json({ state: await signState({ u: user.id, r: body.redirect, e: Date.now() + 15 * 60 * 1000 }), client_id: Deno.env.get('GOOGLE_CLIENT_ID') })
+    if (body.redirect !== REDIRECT) return json({ error: 'bad_redirect' }, 400)
+    return json({ state: await signState({ u: user.id, r: REDIRECT, e: Date.now() + 15 * 60 * 1000 }), client_id: Deno.env.get('GOOGLE_CLIENT_ID') })
   }
 
   if (body.action === 'connect') {
     if (!body.code) return json({ error: 'missing_code' }, 400)
     // Login i et pop-up-vindue fra Google Identity Services bruger redirect_uri "postmessage"
-    const r = await google({ code: body.code, grant_type: 'authorization_code', redirect_uri: 'postmessage' })
+    let redirect_uri = 'postmessage'
+    if (body.state !== undefined) {
+      const st = await readState(String(body.state))
+      if (!st || st.u !== user.id) return json({ error: 'bad_state' }, 400)
+      redirect_uri = st.r
+    }
+    const r = await google({ code: body.code, grant_type: 'authorization_code', redirect_uri })
     if (!r.ok || !r.body.access_token) return json({ error: r.body.error ?? 'google' }, 400)
     if (r.body.refresh_token) {
       const { error } = await db

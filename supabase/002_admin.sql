@@ -34,15 +34,4 @@ begin
   return h;
 end $$;
 
-create or replace function public.new_invite_code(hid uuid)
-returns text language plpgsql security definer set search_path = public as $$
-declare c text;
-begin
-  if not public.is_household_admin(hid) then raise exception 'Kun admin kan lave en ny kode'; end if;
-  c := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6));
-  update households set invite_code = c where id = hid;
-  return c;
-end $$;
-
-revoke all on function public.new_invite_code(uuid) from public, anon;
-grant execute on function public.new_invite_code(uuid) to authenticated;
+-- new_invite_code ligger i 007_koder.sql

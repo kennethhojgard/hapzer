@@ -36,7 +36,7 @@ create index if not exists entries_household_idx on public.entries (household_id
 
 -- ---------- Adgang (Row Level Security) ----------
 grant usage on schema public to authenticated;
-grant select, update on public.households to authenticated;
+grant select on public.households to authenticated;
 grant select, update, delete on public.household_members to authenticated;
 grant select, insert, update on public.entries to authenticated;
 
@@ -158,15 +158,48 @@ begin
   return h;
 end $$;
 
+-- ---------- Koder (samme indhold som 007_koder.sql) ----------
+-- Koder på 10 tegn uden dem, der ligner hinanden (0/O, 1/I)
+create or replace function public.make_invite_code()
+returns text language sql volatile set search_path = public as $$
+  select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + (get_byte(b.v, i) & 31), 1), '')
+  from (select decode(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12) || substr(replace(gen_random_uuid()::text, '-', ''), 1, 12), 'hex') as v) b,
+       generate_series(0, 9) i;
+$$;
+revoke all on function public.make_invite_code() from public, anon, authenticated;
+
+alter table public.households alter column invite_code set default public.make_invite_code();
+
 create or replace function public.new_invite_code(hid uuid)
 returns text language plpgsql security definer set search_path = public as $$
 declare c text;
 begin
   if not public.is_household_admin(hid) then raise exception 'Kun admin kan lave en ny kode'; end if;
-  c := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6));
+  c := public.make_invite_code();
   update households set invite_code = c where id = hid;
   return c;
 end $$;
-
 revoke all on function public.new_invite_code(uuid) from public, anon;
 grant execute on function public.new_invite_code(uuid) to authenticated;
+
+-- Medlemmer må rette husstandens navn. Koden laves kun af new_invite_code
+revoke update on public.households from anon, authenticated;
+grant update (name) on public.households to authenticated;
+
+-- Når et medlem er ude af husstanden, stopper påmindelserne. Er medlemmet fjernet af en anden, skiftes koden
+create or replace function public.after_member_left()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if to_regclass('public.push_subscriptions') is not null then
+    delete from push_subscriptions where user_id = old.user_id and household_id = old.household_id;
+  end if;
+  if auth.uid() is distinct from old.user_id then
+    update households set invite_code = public.make_invite_code() where id = old.household_id;
+  end if;
+  return old;
+end $$;
+revoke all on function public.after_member_left() from public, anon, authenticated;
+
+drop trigger if exists member_left on public.household_members;
+create trigger member_left after delete on public.household_members
+  for each row execute function public.after_member_left();

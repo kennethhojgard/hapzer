@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react'
+import { App } from '@capacitor/app'
+import { Capacitor } from '@capacitor/core'
 import { supabase } from '../sync/client'
 import type { AppData } from '../types'
 import { addDays, fromKey, toKey } from '../lib/dates'
@@ -278,8 +280,8 @@ export function adoptServerConnection(): Promise<boolean> {
 // ---------- Google-login i en almindelig browser (Android-appen) ----------
 // Google tillader ikke login inde i appens WebView. Appen beder serveren om en signeret "state" for den
 // Hapzer-bruger, der er logget ind i appen, og åbner Googles login i telefonens browser. Google sender
-// koden til public/google-callback.html, som giver den til serveren. Når man kommer tilbage til appen,
-// henter den forbindelsen fra serveren. Det virker, uanset hvem der er logget ind i browseren.
+// koden til public/google-callback.html, som åbner appen igen med den. Appen tjekker, at svaret hører til det
+// login, den selv startede, og afslutter hos serveren med brugerens eget login.
 const PENDING_KEY = 'hapzer:google-pending:v1'
 const isNative = () => !!(window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()
 
@@ -287,6 +289,8 @@ async function connectInBrowser() {
   if (!supabase) throw new Error('Log ind i husstanden først')
   const { data: session } = await supabase.auth.getSession()
   if (!session.session) throw new Error('Log ind i husstanden først')
+  // Ældre app-filer kan ikke åbnes igen fra browseren
+  if (!Capacitor.isPluginAvailable('App')) throw new Error('Hent den nyeste Hapzer-app først. Så kan kalenderen forbindes.')
   const redirect = new URL('google-callback.html', location.origin + import.meta.env.BASE_URL).href
   const { data, error } = await supabase.functions.invoke(FN, { body: { action: 'start', redirect } })
   if (error || !data?.state) throw new Error('Login i browseren kunne ikke startes. Er den nye udgave af google-token lagt op i Supabase?')
@@ -300,21 +304,36 @@ async function connectInBrowser() {
     include_granted_scopes: 'true',
     state: data.state,
   })
-  write(PENDING_KEY, Date.now())
+  write(PENDING_KEY, { state: data.state, at: Date.now() })
   // Appen åbner adresser uden for Hapzer i telefonens browser
   location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${q}`)
 }
 
-const pendingBrowserLogin = () => {
-  const t = read<number>(PENDING_KEY)
-  return !!t && Date.now() - t < 20 * 60 * 1000
+async function finishBrowserLogin(answer: URLSearchParams) {
+  const pending = read<{ state: string; at: number }>(PENDING_KEY)
+  // Svar, vi ikke selv har bedt om, eller som allerede er brugt, ignoreres
+  if (!supabase || !pending?.state || answer.get('state') !== pending.state) return
+  localStorage.removeItem(PENDING_KEY)
+  if (Date.now() - pending.at > 15 * 60_000) return set({ error: 'Det tog for lang tid. Prøv igen.' })
+  const { data, error } = await supabase.functions.invoke(FN, { body: { action: 'connect', code: answer.get('code'), state: pending.state } })
+  if (error || !data?.access_token) return set({ error: 'Kalenderen blev ikke forbundet. Prøv igen.' })
+  saveToken(data.access_token, data.expires_in)
+  updateGoogleSettings({ connected: true, server: !!data.stored })
+  set({ error: null })
 }
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible' || !pendingBrowserLogin()) return
-  void adoptServerConnection().then((ok) => {
-    if (ok) localStorage.removeItem(PENDING_KEY)
-  })
-})
+
+/** Startes fra main.tsx: afslutter forbindelsen, når browseren åbner Android-appen igen */
+export function receiveCalendarLogin() {
+  if (!isNative() || !Capacitor.isPluginAvailable('App')) return
+  const open = (url?: string) => {
+    if (!url?.startsWith('dk.hapzer.app://login?')) return
+    const answer = new URLSearchParams(url.slice(url.indexOf('?') + 1))
+    if (answer.get('kalender')) void finishBrowserLogin(answer).catch(() => set({ error: 'Kalenderen blev ikke forbundet. Prøv igen.' }))
+  }
+  void App.addListener('appUrlOpen', (e) => open(e.url))
+  // Var appen lukket imens, ligger svaret i den adresse, den blev startet med
+  void App.getLaunchUrl().then((r) => open(r?.url))
+}
 
 if (supabase) {
   supabase.auth.onAuthStateChange((event, session) => {
@@ -452,6 +471,11 @@ export function disconnectGoogle() {
   if (t) window.google?.accounts.oauth2.revoke(t)
   if (state.settings.server && supabase) supabase.functions.invoke(FN, { body: { action: 'disconnect' } }).catch(() => {})
   set({ token: null, busy: {}, error: null, settings: { ...state.settings, connected: false, lastSync: undefined, server: false } })
+}
+
+/** Ved log ud: fjern aftaler og adgang fra enheden. Forbindelsen på kontoen bliver og kommer igen ved næste login */
+export function forgetGoogleOnDevice() {
+  set({ token: null, busy: {}, birthdayScan: {}, error: null, settings: { ...state.settings, connected: false, lastSync: undefined, server: false } })
 }
 
 export async function listCalendars(): Promise<CalendarListItem[]> {

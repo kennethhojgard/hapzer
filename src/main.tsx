@@ -6,6 +6,7 @@ import './index.css'
 import App from './App.tsx'
 import { DialogHost } from './components/Dialog'
 import { startSync } from './sync/sync'
+import { receiveCalendarLogin } from './google/calendar'
 import { receiveGoogleLogin } from './google/login'
 import { loadAutoOffers } from './offers/auto'
 import { rememberNotificationTheme } from './push/theme'
@@ -20,6 +21,7 @@ window.addEventListener('resize', setAppHeight)
 
 startSync()
 receiveGoogleLogin()
+receiveCalendarLogin()
 rememberNotificationTheme()
 // Android-appen: Wallet-køb lander automatisk i Budget
 startWalletSync()

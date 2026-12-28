@@ -732,6 +732,12 @@ export const resetData = () => {
   commit(defaults())
 }
 
+/** Ved log ud: enheden starter forfra, og næste login venter på kontoens data, før noget udfyldes */
+export const forgetData = () => {
+  resetData()
+  remoteSeen = false
+}
+
 /** Tomme data uden eksempelopskrifter, bruges når man forlader en husstand */
 export const emptyData = (): AppData => ({ ...defaults(), recipes: [] })
 

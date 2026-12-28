@@ -77,7 +77,7 @@ export function HouseholdPanel() {
                 className="icon-btn small subtle member-remove"
                 aria-label={`Fjern ${m.display_name ?? 'medlem'}`}
                 onClick={() =>
-                  void askConfirm(`Fjern ${m.display_name ?? 'medlemmet'} fra husstanden?`).then((ok): unknown => ok && removeMember(m.user_id).catch((e: Error) => showAlert(e.message)))
+                  void askConfirm(`Fjern ${m.display_name ?? 'medlemmet'} fra husstanden? Invitationskoden bliver skiftet, så den gamle ikke virker mere.`).then((ok): unknown => ok && removeMember(m.user_id).catch((e: Error) => showAlert(e.message)))
                 }
               >
                 <Icon name="close" size={18} />
