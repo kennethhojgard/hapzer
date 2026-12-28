@@ -39,32 +39,32 @@ a { color: inherit; } a[role=button] { cursor: pointer; }
 .menu { display: none; }
 .menu summary { list-style: none; cursor: pointer; position: relative; z-index: 2; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: #fff; transition: background .3s; -webkit-tap-highlight-color: transparent; }
 .menu summary::-webkit-details-marker { display: none; }
-.menu summary span, .menu summary span::before, .menu summary span::after { display: block; width: 22px; height: 2.5px; border-radius: 2px; background: var(--skov); transition: transform .4s cubic-bezier(.3,1.4,.5,1), background .3s; }
-.menu summary span { transform-origin: 100% 50%; transform: scaleX(.62); }
-.menu summary span::before, .menu summary span::after { content: ""; transform-origin: 100% 50%; }
-.menu summary span::before { transform: translateY(-7px) scaleX(1.613); } .menu summary span::after { transform: translateY(4.5px) scaleX(1.613); }
+/* Stregerne samles først på midten og drejer så til et kryds. Når menuen lukker, sker det omvendt */
+.menu summary span { position: relative; display: block; width: 22px; height: 17px; background: linear-gradient(var(--skov), var(--skov)) 100% 50% / 62% 2.5px no-repeat; transition: background-size .18s .11s; }
+.menu summary span::before, .menu summary span::after { content: ""; position: absolute; inset: 0 0 auto; height: 2.5px; border-radius: 2px; background: var(--skov); transition: translate .18s .11s, rotate .16s, background .2s; } .menu summary span::after { inset: auto 0 0; }
 .menu[open]:not(.lukker) summary { background: rgba(246,244,220,.14); }
-.menu[open]:not(.lukker) summary span { transform: none; background: transparent; }
-.menu[open]:not(.lukker) summary span::before, .menu[open]:not(.lukker) summary span::after { transform-origin: 50% 50%; background: var(--cream); }
-.menu[open]:not(.lukker) summary span::before { transform: rotate(45deg); } .menu[open]:not(.lukker) summary span::after { transform: translateY(-2.5px) rotate(-45deg); }
-.flade { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; padding: 14px 20px 22px; overflow-y: auto; overscroll-behavior: contain; background: linear-gradient(var(--nat), var(--skov) 60%, var(--basil)); color: var(--cream); text-align: center; animation: folder-ud .65s cubic-bezier(.45,.05,.35,1) both; }
+.menu[open]:not(.lukker) summary span { background-size: 0 2.5px; transition-delay: 0s; }
+.menu[open]:not(.lukker) summary span::before, .menu[open]:not(.lukker) summary span::after { background: var(--cream); transition: translate .18s cubic-bezier(.5,0,.75,0), rotate .46s .17s cubic-bezier(.34,1.56,.64,1), background .2s; }
+.menu[open]:not(.lukker) summary span::before { translate: 0 7.25px; rotate: 45deg; } .menu[open]:not(.lukker) summary span::after { translate: 0 -7.25px; rotate: -45deg; }
+.flade { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; padding: 14px 20px 22px; overflow-y: auto; overscroll-behavior: contain; background: linear-gradient(var(--nat), var(--skov) 60%, var(--basil)); color: var(--cream); text-align: center; animation: folder-ud .62s cubic-bezier(.22,1,.36,1) both; }
 .flade .logo { align-self: flex-start; padding-block: 5px; } .flade .logo img { height: 36px; width: auto; }
 .top .flade nav { display: flex; flex-direction: column; flex: 1; justify-content: space-evenly; gap: 6px; padding-block: 14px 0; }
-.top .flade nav a { padding: 6px 0; font-weight: 500; font-size: 1rem; line-height: 1.4; color: #CFE3CF; animation: stiger .5s cubic-bezier(.2,.9,.3,1.1) both; } .top .flade nav a:hover { text-decoration: none; }
+.top .flade nav a { padding: 6px 0; font-weight: 500; font-size: 1rem; line-height: 1.4; color: #CFE3CF; animation: stiger .56s cubic-bezier(.16,1,.3,1) both; } .top .flade nav a:hover { text-decoration: none; }
 .flade nav b { display: block; font-size: 1.75rem; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; color: var(--cream); } .flade nav a:active b { color: var(--lemon); }
-.flade nav a:nth-child(1) { animation-delay: .22s; } .flade nav a:nth-child(2) { animation-delay: .28s; } .flade nav a:nth-child(3) { animation-delay: .34s; } .flade nav a:nth-child(4) { animation-delay: .4s; }
-.boks { position: relative; isolation: isolate; flex: none; width: 100%; max-width: 440px; margin-inline: auto; margin-top: 104px; padding: 22px 20px 20px; animation: stiger .5s .4s cubic-bezier(.2,.9,.3,1.1) both; }
+.flade nav a:nth-child(1) { animation-delay: .11s; } .flade nav a:nth-child(2) { animation-delay: .165s; } .flade nav a:nth-child(3) { animation-delay: .22s; } .flade nav a:nth-child(4) { animation-delay: .275s; }
+.boks { position: relative; isolation: isolate; flex: none; width: 100%; max-width: 440px; margin-inline: auto; margin-top: 104px; padding: 22px 20px 20px; animation: stiger .6s .33s cubic-bezier(.16,1,.3,1) both; }
 .boks::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 26px; background: var(--nat); }
 /* Haps står bag boksen og hopper op, når den er på plads */
-.boks img { position: absolute; z-index: -2; left: 50%; bottom: calc(100% - 7px); width: 132px; margin-left: -61px; transform-origin: 46% 100%; animation: hopper-op .6s .72s cubic-bezier(.3,1.5,.5,1) both; }
+.boks img { position: absolute; z-index: -2; left: 50%; bottom: calc(100% - 7px); width: 132px; margin-left: -61px; transform-origin: 46% 100%; animation: hopper-op .56s .5s cubic-bezier(.34,1.56,.64,1) both; }
 .boks p { font: 800 1.4rem/1.2 var(--rund); letter-spacing: -.02em; } .boks .knap { display: block; margin-top: 14px; }
-.lukker .flade { animation: folder-ind .28s cubic-bezier(.5,0,.8,.4) both; } .lukker .flade * { animation: none; }
+.lukker .flade { animation: folder-ind .32s cubic-bezier(.45,0,.55,1) both; } .lukker .flade * { animation: none !important; } .lukker .flade > :not(.logo) { animation: forsvind .14s both !important; }
 .js.ruller .menu * { animation-play-state: running !important; }
 html:has(.menu[open]:not(.lukker)) { overflow: hidden; } .top:has(.menu[open]) { z-index: 20; }
 @media (max-height: 620px) { .flade nav b { font-size: 1.4rem; } .top .flade nav a { padding: 3px 0; font-size: .94rem; } .boks { margin-top: 76px; padding: 14px 16px; } .boks img { width: 100px; margin-left: -46px; } .boks p { font-size: 1.15rem; } .boks .knap { margin-top: 10px; padding-block: 13px; } }
-@keyframes folder-ud { from { clip-path: circle(0 at calc(100% - 43px) 37px); } to { clip-path: circle(142vmax at calc(100% - 43px) 37px); } }
-@keyframes folder-ind { from { clip-path: circle(120vmax at calc(100% - 43px) 37px); } to { clip-path: circle(0 at calc(100% - 43px) 37px); } }
-@keyframes stiger { from { opacity: 0; transform: translateY(26px); } }
+@keyframes folder-ud { from { clip-path: circle(0 at calc(100% - 43px) 37px); } to { clip-path: circle(hypot(100vw, 100vh) at calc(100% - 43px) 37px); } }
+@keyframes folder-ind { from { clip-path: circle(hypot(100vw, 100vh) at calc(100% - 43px) 37px); } to { clip-path: circle(0 at calc(100% - 43px) 37px); } }
+@keyframes stiger { from { opacity: 0; transform: translateY(22px) scale(.97); } }
+@keyframes forsvind { to { opacity: 0; transform: translateY(-8px); } }
 @keyframes hopper-op { from { opacity: 0; transform: translateY(95%); } }
 .knap { display: inline-block; padding: 16px 28px; border-radius: 16px; background: var(--skov); color: var(--cream); font-weight: 700; font-size: 1.06rem; line-height: 1.2; text-decoration: none; border: 0; cursor: pointer; transition: transform .2s cubic-bezier(.2,.8,.2,1), background .2s; }
 .knap:hover { background: var(--basil); transform: translateY(-2px); }
@@ -340,7 +340,13 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .slut { position: relative; background: linear-gradient(#17352A, #143A1D 45%, #0E2915); color: var(--cream); overflow: hidden; padding-top: 150px; }
 .maane { position: absolute; width: 74px; height: 74px; border-radius: 50%; right: 7%; top: 54px; box-shadow: -20px 8px 0 0 var(--cream); }
 .slut .w { position: relative; z-index: 1; }
-.gaa > img { position: absolute; width: 168px; left: 26px; top: -121px; }
+.gaa > img, .gaa > .sover { position: absolute; width: 168px; left: 26px; top: -121px; }
+/* Haps kan vækkes: side.js gør billedet til en knap */
+.sover { padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transform-origin: 43% 96%; }
+.sover img { width: 100%; }
+.sover span { position: absolute; left: calc(100% - 14px); top: 16%; width: max-content; max-width: min(190px, 100vw - 176px); padding: 9px 14px; border-radius: 16px; background: #fff; color: var(--skov); font: 700 .95rem/1.3 var(--rund); opacity: 0; scale: .7; transform-origin: 0 60%; transition: opacity .2s, scale .35s cubic-bezier(.34,1.56,.64,1); }
+.sover span::before { content: ""; position: absolute; right: calc(100% - 1px); top: 50%; margin-top: -8px; border: 8px solid transparent; border-right-color: #fff; border-left: 0; }
+.sover.oppe span { opacity: 1; scale: 1; }
 .gaa { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 28px 48px; padding: 38px 44px; border-radius: 32px; background: var(--basil); }
 .gaa h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
 .gaa h2 + p { margin-top: 12px; max-width: 54ch; }
@@ -449,7 +455,7 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .funk { padding-block: 60px; } .funk:nth-of-type(even) .tlfplads { order: 0; } .funk .tlfplads { height: 440px; }
   .funk .tlfplads > img { display: none; }
   .maane { width: 52px; height: 52px; top: 34px; right: 9%; box-shadow: -14px 6px 0 0 var(--cream); }
-  .slut { padding-top: 120px; } .gaa > img { width: 134px; left: 12px; top: -96px; } .gaa { flex-direction: column; align-items: flex-start; padding: 28px 24px; border-radius: 26px; }
+  .slut { padding-top: 120px; } .gaa > img, .gaa > .sover { width: 134px; left: 12px; top: -96px; } .gaa { flex-direction: column; align-items: flex-start; padding: 28px 24px; border-radius: 26px; }
   .veje { grid-template-columns: 1fr 1fr; gap: 34px 24px; margin-top: 48px; } .veje > div { grid-column: 1 / 3; }
   .stort { width: calc(100% - 24px); }
   .land > .ting { scale: .72; }
@@ -459,7 +465,7 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .boble { width: min(170px, 39vw); font-size: .92rem; padding: 9px 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; } .haps, .hjaelper img.paa { animation: none; } * { transition: none !important; } .opskrift[open], .qr[open], .loefte[open], dialog::backdrop { animation: none; } .menu *, .menu *::before { animation: none !important; }
+  html { scroll-behavior: auto; } .haps, .hjaelper img.paa { animation: none; } * { transition: none !important; } .opskrift[open], .qr[open], .loefte[open], dialog::backdrop { animation: none; } .menu *, .menu *::before, .menu *::after { animation: none !important; transition: none !important; }
   .js .rejse { height: auto; } .js .rejse .fast { position: static; }
 }
 @media (min-width: 861px) and (max-width: 1200px) {
@@ -499,7 +505,7 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .morgen .knap.let { padding: 9px 12px; background: none; box-shadow: none; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; font-size: .98rem; }
   .morgen .tlf { margin-top: 22px; }
 }
-.sidetop:has(.menu[open]) { overflow: visible; z-index: 10; } .sidetop + main { margin-top: -1px; }
+.sidetop:has(.menu[open]) { z-index: 10; } .sidetop + main { margin-top: -1px; }
 .kun-lille { display: none; }
 /* Én skærm pr. afsnit på telefon. --ekstra er adresselinjens plads: indholdet passer, også når linjen er fremme */
 @media (max-width: 600px) and (orientation: portrait) and (min-device-height: 730px) {
@@ -508,7 +514,7 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .js .kun-lille { display: inline-block; } .js .kun-stor { display: none; }
   .midt p { font-size: 1rem; line-height: 1.45; margin-top: 10px; }
 
-  .morgen { --jord: calc(112px + var(--ekstra)); height: 100lvh; overflow: hidden; } .morgen:has(.menu[open]) { overflow: visible; }
+  .morgen { --jord: calc(112px + var(--ekstra)); height: 100lvh; overflow: hidden; }
   .morgen .bed { bottom: calc(8px + var(--ekstra)); }
 
   .haven { display: flex; flex-direction: column; justify-content: center; padding-block: 26px calc(34px + var(--ekstra)); }
@@ -538,7 +544,7 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .skilt { margin-top: 20px; } .plade { padding: 20px 20px; font-size: 1rem; line-height: 1.5; }
 
   .morgen ~ .slut { display: flex; flex-direction: column; justify-content: flex-end; padding-top: 110px; padding-bottom: 0; }
-  .slut .gaa { padding: 22px 22px; gap: 16px; } .slut .gaa > div > p:last-child { display: none; } .slut .gaa > img { width: 112px; top: -80px; }
+  .slut .gaa { padding: 22px 22px; gap: 16px; } .slut .gaa > div > p:last-child { display: none; } .slut .gaa > img, .gaa > .sover { width: 112px; top: -80px; }
   .slut .veje { margin-top: 28px; gap: 16px 20px; } .slut .veje > div { display: none; } .slut .veje nav:last-child { grid-column: 1 / 3; }
   /* Finpudsning, så indholdet passer fra 360 x 640 og op */
   .haven { padding-block: 20px calc(26px + var(--ekstra)); } .skaerme { margin-top: 14px; } .skaerme .tlf { width: min(200px, 54vw, 24svh); }
