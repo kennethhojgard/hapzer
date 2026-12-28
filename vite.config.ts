@@ -14,6 +14,8 @@ export default defineConfig({
       // Push-notifikationer håndteres i public/push-sw.js
       workbox: {
         importScripts: ['push-sw.js'],
+        // Privatlivssiden skal vises som den er, ikke som selve appen
+        navigateFallbackDenylist: [/privatliv\.html$/],
         // Rettens fotos hentes fra Wikimedia Commons og gemmes, så de også vises uden net bagefter
         runtimeCaching: [
           {
