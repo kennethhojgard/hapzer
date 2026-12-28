@@ -16,5 +16,7 @@
   // Modtagerens adresse står kun som hemmeligheden MODTAGER i Cloudflare, aldrig her: repoet er offentligt
   "send_email": [{ "name": "POST" }],
   // Højst tre beskeder i minuttet fra samme sted
-  "ratelimits": [{ "name": "GRAENSE", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } }]
+  "ratelimits": [{ "name": "GRAENSE", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } }],
+  // Kun fejlkoder fra server.js kommer i loggen, ikke hvem der besøger siden
+  "observability": { "logs": { "enabled": true, "invocation_logs": false } }
 }
