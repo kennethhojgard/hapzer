@@ -242,6 +242,21 @@ export const LOCAL_PHOTOS: readonly string[] = [
   'hz-buttermilk-fried-chicken',
   'hz-bouchees-a-la-reine',
   'hz-borsjtj-ukrainsk',
+  'hz-habas-con-jamon',
+  'hz-gyudon',
+  'hz-golabki',
+  'hz-goi-cuon-bo',
+  'hz-giouvetsi',
+  'hz-hachis-parmentier',
+  'hz-waterzooi',
+  'hz-galinha-zambeziana',
+  'hz-galette-complete',
+  'hz-fusilli-broccoli-salsiccia',
+  'hz-fusilli-pesto-trapanese',
+  'hz-ful-medames',
+  'hz-feijoada-transmontana',
+  'hz-erwtensoep',
+  'hz-dublin-coddle',
 ]
 
 /** Retter, der låner et andet billede, fordi de ligner hinanden: opskrift → opskrift med billede */
