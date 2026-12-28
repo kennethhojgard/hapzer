@@ -272,6 +272,21 @@ export const LOCAL_PHOTOS: readonly string[] = [
   'hz-halloumi-salat',
   'hz-hakkeboef-loeg',
   'hz-hainanese-chicken-rice',
+  'hz-barbabietole-burrata',
+  'hz-v-hvid-pizza-med-kylling-spinat-og-ost',
+  'hz-v-injera-ish-pandekager-wraps-med-etiopisk-grydere',
+  'hz-imam-bayildi',
+  'hz-hutspot-klapstuk',
+  'hz-fagioli-e-tonno',
+  'hz-huevos-rancheros',
+  'hz-hortopita',
+  'hz-hornfisk-ovn-tomat',
+  'hz-hong-you-chao-shou',
+  'hz-hjortefilet-kantareller',
+  'hz-hjortefilet-brombaer',
+  'hz-ravioli-ricotta',
+  'hz-pizza',
+  'hz-burger',
 ]
 
 /** Retter, der låner et andet billede, fordi de ligner hinanden: opskrift → opskrift med billede */
