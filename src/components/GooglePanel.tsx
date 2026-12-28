@@ -6,6 +6,7 @@ import {
   enableServerSync,
   connectGoogle,
   disconnectGoogle,
+  getGoogle,
   googleConfigured,
   listCalendars,
   updateGoogleSettings,
@@ -31,7 +32,9 @@ export function GooglePanel() {
   const connect = async () => {
     try {
       await connectGoogle()
-      await loadCals()
+      // I Android-appen fortsætter login i browseren, og forbindelsen kommer, når man vender tilbage
+      if (getGoogle().settings.connected) await loadCals()
+      else setMsg('Log ind hos Google i browseren, og kom så tilbage til appen.')
     } catch {
       /* fejlen vises fra g.error */
     }
@@ -54,6 +57,7 @@ export function GooglePanel() {
           Læg madplanen i din kalender, få en påmindelse om at tage kød op af fryseren, og se hvilke aftener der er travle.
         </p>
         {g.error && <p className="status-msg error-msg">{g.error}</p>}
+        {msg && !g.error && <p className="status-msg">{msg}</p>}
         <button className="btn primary" onClick={connect}>
           Forbind Google Kalender
         </button>
