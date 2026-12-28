@@ -4,6 +4,7 @@ import opskrifter from '../assets/banners/opskrifter.webp'
 import indkob from '../assets/banners/indkob.webp'
 import profil from '../assets/banners/profil.webp'
 import budget from '../assets/banners/budget.webp'
+import { HapsButton } from './Haps'
 
 const images = { kalender, opskrifter, indkob, profil, budget } as const
 
@@ -27,6 +28,9 @@ export function TopBanner({
   return (
     <header className={`top-banner banner-${image}`}>
       <img className="top-banner-img" src={images[image]} alt="" aria-hidden="true" />
+      <div className="top-banner-haps">
+        <HapsButton />
+      </div>
       {topActions && <div className="top-banner-top">{topActions}</div>}
       <div className="top-banner-content">
         <div className="top-banner-text">

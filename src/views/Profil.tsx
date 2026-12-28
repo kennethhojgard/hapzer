@@ -21,7 +21,7 @@ export function Profil({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
   const recipeCount = useRecipes().filter((r) => !isLeftoverDish(r)).length
   const plannedCount = useData((d) => Object.keys(d.plan).length)
   const [member, setMember] = useState('')
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(() => location.hash === '#profil/indstillinger')
   const [tab, setTab] = useState<'hjem' | 'koekken' | 'madplan'>(
     location.hash === '#profil/koekken' ? 'koekken' : location.hash === '#profil/madplan' ? 'madplan' : 'hjem',
   )

@@ -17,6 +17,7 @@ import { useCalendarAutoSync } from './google/autoSync'
 import { useAwayDetection } from './google/away'
 import { FriendPage } from './views/FriendPage'
 import { useFriendPull } from './sync/friends'
+import { HapsProvider } from './components/Haps'
 import { Moved } from './components/Moved'
 import { atOldAddress, MOVED, NEW_HOME } from './move'
 
@@ -29,7 +30,8 @@ const tabFromHash = (): Tab => {
   if ((h as string) === 'indkob/koel') return 'indkob'
   if ((h as string) === 'indkob/fryser') return 'indkob'
   if ((h as string) === 'opskrifter/saeson') return 'opskrifter'
-  return ['kalender', 'opskrifter', 'indkob', 'budget', 'profil'].includes(h) ? h : 'kalender'
+  const base = h.split('/')[0] as Tab
+  return ['kalender', 'opskrifter', 'indkob', 'budget', 'profil'].includes(base) ? base : 'kalender'
 }
 
 /** Opskrift fra et delt link (#opskrift/<id>). Huskes, så den kan åbnes efter login */
@@ -148,9 +150,20 @@ function MainApp() {
     window.scrollTo({ top: 0 })
   }
 
+  // Haps fører hen til et sted i appen. Er man der allerede, tegnes siden igen, så den rigtige fane eller det rigtige ark åbner
+  const [visit, setVisit] = useState(0)
+  const goTo = (hash: string) => {
+    history.replaceState(null, '', `#${hash}`)
+    setOpenId(null)
+    setTab(tabFromHash())
+    setVisit((v) => v + 1)
+    window.scrollTo({ top: 0 })
+  }
+
   return (
+    <HapsProvider tab={tab} onGo={goTo} onOpenRecipe={openRecipe}>
     <div className="app">
-      <main>
+      <main key={visit}>
         {tab === 'kalender' && <Kalender onOpenRecipe={openRecipe} onGoShopping={() => go('indkob')} />}
         {tab === 'opskrifter' && <Opskrifter onOpenRecipe={openRecipe} onNewRecipe={() => setEditing({})} />}
         {tab === 'indkob' && <Indkob onOpenRecipe={openRecipe} />}
@@ -191,5 +204,6 @@ function MainApp() {
         />
       )}
     </div>
+    </HapsProvider>
   )
 }
