@@ -281,13 +281,14 @@ async function refresh() {
 // ---------- Start ----------
 function enterHousehold(h: Household) {
   rememberHousehold(h)
-  set({ household: h, phase: 'ready' })
+  // Før phase bliver ready: det, der gemmes fra nu af, skal med i udbakken
   setCommitHook((prev, next) => {
     queue(diff(prev, next))
     if (prev.plan !== next.plan) queueDishes()
     set({ sync: navigator.onLine ? 'pending' : 'offline' })
     scheduleFlush()
   })
+  set({ household: h, phase: 'ready' })
   subscribe()
   void refresh()
 }
