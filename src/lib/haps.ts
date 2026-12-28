@@ -22,7 +22,7 @@ import { inSeasonNow, monthNamesLong, seasonInfo } from './season'
 import { hasShopDays, nextTrip } from './shopDays'
 import { foodStaples, stapleName } from './staples'
 import { averageRating, isFavorite } from './taste'
-import { needsThawing } from './thaw'
+import { needsThawing, toThaw } from './thaw'
 import { fitsTheme, type ThemeId } from './themes'
 
 /**
@@ -338,7 +338,13 @@ function answer(raw: string, ctx: HapsContext): HapsAnswer {
     const r = recipeOf(plan[k]?.recipeId)
     if (!r) return { text: `Der er ingen ret på madplanen ${lower(dayLabel(k))}, så der er ikke noget at forberede.`, link: { label: 'Åbn Kalender', hash: 'kalender' } }
     const ahead = prepAhead(r)
-    const parts = [needsThawing(r) ? 'Er kødet eller fisken frosset, så tag det op i aften.' : '', ahead ?? ''].filter(Boolean)
+    const frozen = toThaw(r, settings.freezer)
+    const thaw = frozen.length
+      ? `Tag det her op af fryseren aftenen før: ${frozen.join(', ')}.`
+      : needsThawing(r)
+        ? 'Kød eller fisk til retten står ikke på jeres liste over fryseren, så der er ikke noget at tage op.'
+        : ''
+    const parts = [thaw, ahead ?? ''].filter(Boolean)
     return { text: parts.length ? `${parts.join(' ')}` : `Nej, retten ${lower(dayLabel(k))} kan laves samme dag.`, dishes: [dishOn(k)!] }
   }
 

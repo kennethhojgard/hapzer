@@ -69,10 +69,13 @@ export function NotificationsPanel() {
             Tag op af fryseren (aftenen før)
           </label>
           {p.prefs.thaw && (
-            <div className="field-row">
-              <span>Kl.</span>
-              <TimeField value={p.prefs.thawTime} onChange={(v) => void updatePushPrefs({ thawTime: v || '20:00' })} />
-            </div>
+            <>
+              <div className="field-row">
+                <span>Kl.</span>
+                <TimeField value={p.prefs.thawTime} onChange={(v) => void updatePushPrefs({ thawTime: v || '20:00' })} />
+              </div>
+              <p className="hint">Kommer kun, når kødet eller fisken til næste dags ret står under Fryser i Indkøb.</p>
+            </>
           )}
           <label className="check-row">
             <input type="checkbox" checked={p.prefs.week} onChange={(e) => void updatePushPrefs({ week: e.target.checked })} />

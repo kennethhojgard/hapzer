@@ -1,7 +1,7 @@
 // Hapzer: push-notifikationer (Supabase Edge Function, Deno)
 //
 // Kaldes hvert 10. minut af pg_cron (se supabase/003_push.sql) og sender påmindelser,
-// der er "forfaldne": tag op af fryseren aftenen før, hvad der er til aftensmad, og
+// der er "forfaldne": tag op af fryseren aftenen før (kun når varen står på listen over fryseren), hvad der er til aftensmad, og
 // husstandens faste indkøbsdage.
 // Hver påmindelse sendes kun én gang (tabellen push_log).
 //
@@ -32,7 +32,7 @@ const THAW_WORDS = [
 ]
 const NOT_THAW = ['bouillon', 'fond', 'fiskesauce', 'tun (dåse)', 'tun i vand']
 
-interface Recipe { id: string; title: string; timeMinutes?: number; ingredients?: { name: string }[] }
+interface Recipe { id: string; title: string; timeMinutes?: number; ingredients?: { name: string; leftover?: boolean }[] }
 interface Meal { recipeId?: string; note?: string; servings?: number }
 interface Prefs { thaw?: boolean; thawTime?: string; dinner?: boolean; dinnerTime?: string; shop?: boolean; shopTime?: string; week?: boolean; weekTime?: string }
 interface ShopDays { days?: number[]; mode?: 'butik' | 'online'; sameEvening?: boolean; skip?: string[]; extra?: string[] }
@@ -100,11 +100,39 @@ const toMin = (t: string | undefined, fallback: string) => {
 }
 const due = (now: number, at: number) => now >= at && now < at + WINDOW_MIN
 
-const needsThawing = (r: Recipe) =>
-  (r.ingredients ?? []).some((i) => {
-    const n = ` ${i.name.toLowerCase()} `
-    return !NOT_THAW.some((w) => n.includes(w)) && THAW_WORDS.some((w) => n.includes(w))
-  })
+// Samme regler som src/lib/thaw.ts
+const isThawWord = (name: string) => {
+  const n = ` ${name.toLowerCase()} `
+  return !NOT_THAW.some((w) => n.includes(w)) && THAW_WORDS.some((w) => n.includes(w))
+}
+
+/** Fisk, hvor "laksefilet" i fryseren også dækker "laks" eller "laksestykker" i retten */
+const SAME_FISH = ['laks', 'torsk', 'rødspætte', 'rejer', 'muslinger']
+/** Mængder og ord om tilstanden siger ikke, hvad varen er */
+const NOT_NAME = /^([\d.,½¼¾/]+(g|kg|ml|dl|l|cl)?|g|kg|ml|dl|cl|l|stk|styk|pk|pakker?|poser?|bakker?|ca|frosne?|frossent?|frost|ferske?|optøede?|økologiske?|øko|store?|små|lille|tynde?|tykke?|til|i|af|med|uden|skind|ben|og|eller|dåse)$/
+const nameWords = (t: string) => t.toLowerCase().split(/[\s,;()–-]+/).map((w) => w.replace(/\.$/, '')).filter((w) => w && !NOT_NAME.test(w))
+const sameWord = (a: string, b: string) => {
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a]
+  return short.length >= 4 || short === 'kød' ? long.includes(short) : long.startsWith(short)
+}
+/** Er det samme vare? "500 g hakket oksekød" passer til "hakket oksekød 8-12 %", "kyllingelår" passer ikke til "kyllingebryst" */
+const sameItem = (frozen: string, ingredient: string) => {
+  const a = nameWords(frozen)
+  const b = nameWords(ingredient)
+  if (!a.length || !b.length) return false
+  if (SAME_FISH.some((f) => a.some((w) => w.includes(f)) && b.some((w) => w.includes(f)))) return true
+  return a.every((w) => b.some((x) => sameWord(w, x))) || b.every((w) => a.some((x) => sameWord(w, x)))
+}
+/** Det, der ligger i fryseren og skal tages op til retten. Tom liste betyder ingen påmindelse */
+const toThaw = (r: Recipe, freezer: { line: string }[]) => {
+  const meats = (r.ingredients ?? []).filter((i) => !i.leftover && isThawWord(i.name))
+  return freezer.filter((f) => meats.some((i) => sameItem(f.line, i.name))).map((f) => f.line)
+}
+
+async function householdFreezer(hid: string) {
+  const { data: st } = await db.from('entries').select('data').eq('household_id', hid).eq('kind', 'settings').eq('id', 'settings').eq('deleted', false).maybeSingle()
+  return (st?.data as { freezer?: { line: string }[] } | undefined)?.freezer ?? []
+}
 
 async function householdDay(hid: string, date: string) {
   const { data: plan } = await db.from('entries').select('data').eq('household_id', hid).eq('kind', 'plan').eq('id', date).eq('deleted', false).maybeSingle()
@@ -200,8 +228,9 @@ async function run() {
     }
     if (p.thaw !== false && due(today.minutes, toMin(p.thawTime, '20:00'))) {
       const { recipe } = await day(sub.household_id, tomorrow)
-      if (recipe && needsThawing(recipe) && (await claim(`thaw:${tomorrow}:${sub.endpoint}`))) {
-        if (await send(sub, { title: '🧊 Tag op af fryseren', body: `Til i morgen: ${recipe.title}`, tag: `thaw-${tomorrow}`, url: APP_URL })) sent++
+      const frozen = recipe ? toThaw(recipe, await householdFreezer(sub.household_id)) : []
+      if (recipe && frozen.length && (await claim(`thaw:${tomorrow}:${sub.endpoint}`))) {
+        if (await send(sub, { title: '🧊 Tag op af fryseren', body: `${frozen.join(', ')} til ${recipe.title} i morgen`, tag: `thaw-${tomorrow}`, url: APP_URL })) sent++
       }
     }
     if (p.dinner !== false && due(today.minutes, toMin(p.dinnerTime, '16:00'))) {

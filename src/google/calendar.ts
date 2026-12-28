@@ -4,7 +4,7 @@ import { Capacitor } from '@capacitor/core'
 import { supabase } from '../sync/client'
 import type { AppData } from '../types'
 import { addDays, fromKey, toKey } from '../lib/dates'
-import { needsThawing } from '../lib/thaw'
+import { thawText, toThaw } from '../lib/thaw'
 import { allRecipes, getData, setBusyDays } from '../store'
 import { cookMinutesOn } from '../lib/leftovers'
 import { servingsLabel } from '../lib/portions'
@@ -545,13 +545,14 @@ function buildEvents(data: AppData, dateKey: string, s: GoogleSettings) {
       extendedProperties: { private: { hapzer: 'dinner', date: dateKey } },
     },
   })
-  if (s.thawEvent && recipe && needsThawing(recipe)) {
+  const frozen = recipe ? toThaw(recipe, data.settings.freezer) : []
+  if (s.thawEvent && recipe && frozen.length) {
     const dayBefore = toKey(addDays(fromKey(dateKey), -1))
     out.push({
       id: eventId('thaw', dateKey),
       body: {
         summary: '🧊 Tag op af fryseren',
-        description: `Til i morgen: ${recipe.title}\n\nÅbn i Hapzer: ${appUrl()}`,
+        description: `${thawText(frozen, recipe.title)}\n\nÅbn i Hapzer: ${appUrl()}`,
         start: { dateTime: localDateTime(dayBefore, s.thawTime), timeZone: TZ },
         end: { dateTime: localDateTime(dayBefore, s.thawTime, 15), timeZone: TZ },
         reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 0 }] },

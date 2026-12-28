@@ -10,9 +10,9 @@ export type Kind = 'recipe' | 'plan' | 'shopping' | 'settings' | 'receipt' | 'di
 export interface DishSnapshot {
   title: string
   timeMinutes?: number
-  ingredients: { name: string }[]
+  ingredients: { name: string; leftover?: boolean }[]
 }
-export const dishSnapshot = (r: Recipe): DishSnapshot => ({ title: r.title, timeMinutes: r.timeMinutes, ingredients: r.ingredients.map((i) => ({ name: i.name })) })
+export const dishSnapshot = (r: Recipe): DishSnapshot => ({ title: r.title, timeMinutes: r.timeMinutes, ingredients: r.ingredients.map((i) => (i.leftover ? { name: i.name, leftover: true } : { name: i.name })) })
 
 export interface Entry {
   kind: Kind
