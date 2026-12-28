@@ -60,6 +60,38 @@
     kode.addEventListener('click', (e) => { if (e.target === kode) kode.close() })
   }
 
+  // Et tryk på Haps, og grøntsagen bliver spist. Så gror der en ny op
+  const haps = document.querySelector('.haps')
+  if (haps) {
+    const boble = document.querySelector('.boble')
+    const figur = haps.querySelector('img')
+    const mad = document.querySelector('.bed > img')
+    const groent = ['guleroedder', 'broccoli', 'hokkaido', 'roedbeder', 'aubergine']
+    const ord = ['Haps!', 'Mums. En til?', 'Det smager af aftensmad', 'Haps, haps!', 'Bare en lille en mere']
+    const vis = (navn) => (figur.src = `billeder/haps/${navn}-moerk.svg`)
+    const vent = (ms) => new Promise((ok) => setTimeout(ok, ms))
+    let antal = 0, optaget = false
+    new Image().src = 'billeder/haps/tygger-moerk.svg'
+    haps.addEventListener('click', async () => {
+      if (optaget) return
+      optaget = true
+      const midt = (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width * 0.45, r.y + r.height * 0.5] }
+      const [hx, hy] = midt(haps)
+      const [mx, my] = midt(mad)
+      if (!ro) await mad.animate([{ transform: 'none' }, { transform: `translate(${(hx - mx) / 2}px, ${hy - my - 60}px) scale(.8)` }, { transform: `translate(${hx - mx}px, ${hy - my}px) scale(.3)` }], { duration: 480, easing: 'ease-in' }).finished
+      mad.classList.add('spist')
+      vis('tygger')
+      boble.textContent = ord[antal++ % ord.length]
+      mad.src = `billeder/${groent[antal % groent.length]}.webp`
+      if (!ro) haps.animate([{ transform: 'none' }, { transform: 'scale(1.07, .92)' }, { transform: 'scale(.97, 1.05)' }, { transform: 'none' }], { duration: 420, iterations: 2 })
+      await vent(1000)
+      vis('vink')
+      mad.classList.remove('spist')
+      if (!ro) mad.animate([{ transform: 'translateY(40px) scale(.2)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 500, easing: 'cubic-bezier(.2,.8,.2,1)' })
+      optaget = false
+    })
+  }
+
   // De fire skærme skifter selv, indtil man selv vælger
   const valg = [...document.querySelectorAll('.valg')]
   const billeder = [...document.querySelectorAll('.skaerme .tlf img')]
