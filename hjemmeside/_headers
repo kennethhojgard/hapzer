@@ -1,0 +1,15 @@
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/billeder/*
+  Cache-Control: public, max-age=86400
+
+/plus-jakarta-sans.woff2
+  Cache-Control: public, max-age=2592000
+
+# Cloudflares egen adresse skal ikke findes på Google, kun det rigtige domæne
+https://:projekt.:konto.workers.dev/*
+  X-Robots-Tag: noindex

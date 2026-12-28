@@ -228,10 +228,26 @@
   })
   if (faner.length) vaelg(0)
 
-  // Kontaktformularen er ikke koblet til endnu
+  // Kontaktformularen sendes af server.js. Teksten bliver stående, hvis det ikke lykkes
   const form = document.querySelector('form')
-  form?.addEventListener('submit', (e) => {
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault()
-    document.querySelector('#kvittering').textContent = 'Dette er et udkast, så beskeden blev ikke sendt. Formularen bliver koblet til, før siden går i luften.'
+    const kvittering = document.querySelector('#kvittering')
+    const send = form.querySelector('button')
+    send.disabled = true
+    kvittering.textContent = 'Sender …'
+    try {
+      const r = await fetch('api/kontakt', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      })
+      const { ok, tekst } = await r.json()
+      kvittering.textContent = tekst
+      if (ok) form.reset()
+    } catch {
+      kvittering.textContent = 'Beskeden blev ikke sendt, fordi der ikke er forbindelse. Din tekst står her endnu.'
+    }
+    send.disabled = false
   })
 }
