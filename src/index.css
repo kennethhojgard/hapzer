@@ -1088,7 +1088,10 @@ span.chip-equip-img { width: auto; height: auto; font-size: 16px; }
 .wp-day-type { flex: none; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 26px; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .wp-day-type > span { overflow: hidden; text-overflow: ellipsis; }
 .wp-day-type .theme-icon.small { width: 18px; height: 18px; margin: 0; vertical-align: 0; }
-.wp-day-note { font-size: 12px; color: var(--muted); }
+.wp-day-event { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.wp-day-event > svg { flex: none; }
+.wp-day-event > span:not(.more) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp-day-event .more { flex: none; font-weight: 600; }
 .wp-day-type.on { background: var(--primary-soft); color: var(--primary); }
 .wp-day > svg { flex: none; color: var(--muted); margin-left: -6px; }
 .wp-day.blocked { cursor: default; }

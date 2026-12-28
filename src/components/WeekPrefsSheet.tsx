@@ -6,6 +6,7 @@ import { showAlert } from './Dialog'
 import { PrefsFields } from './PlanPrefsPanel'
 import { prefsOf } from '../lib/planner'
 import { type WeekStats, busyAmong, optimizeWeek, weekStats, replanWeek, useData, useRecipes, weekPrefsOf } from '../store'
+import { eveningEvents, eventTime, useGoogle } from '../google/calendar'
 import { fromKey, shortDate } from '../lib/dates'
 import type { MealPlan, PlanPrefs, Recipe } from '../types'
 
@@ -51,6 +52,10 @@ function WeekPrefsBody({ keys, week, onDone }: Props) {
     if (r && !blocked[fromKey(k).getDay()]) dishes[fromKey(k).getDay()] = r
   }
   const busy = busyAmong(keys).map((k) => fromKey(k).getDay()).filter((d) => !blocked[d])
+  const google = useGoogle()
+  const dayEvents: Partial<Record<number, string[]>> = {}
+  if (google.settings.connected)
+    for (const k of keys) dayEvents[fromKey(k).getDay()] = eveningEvents(google.busy[k], k).map((e) => `${eventTime(e)} ${e.title}`)
   const withBusy = (p: PlanPrefs): PlanPrefs => {
     const themeDays = { ...p.themeDays }
     for (const dow of busy) if (!themeDays[dow]) themeDays[dow] = 'hurtig'
@@ -89,7 +94,7 @@ function WeekPrefsBody({ keys, week, onDone }: Props) {
         </span>
         <Icon name="chevronRight" size={16} />
       </button>
-      <PrefsFields prefs={prefs} set={(p) => setManual((m) => ({ ...m, ...p }))} week dayDishes={dishes} dayDates={Object.fromEntries(keys.map((k) => [fromKey(k).getDay(), shortDate(fromKey(k))]))} dayNotes={Object.fromEntries(busy.map((d) => [d, 'Travl aften i kalenderen']))} blocked={blocked} />
+      <PrefsFields prefs={prefs} set={(p) => setManual((m) => ({ ...m, ...p }))} week dayDishes={dishes} dayDates={Object.fromEntries(keys.map((k) => [fromKey(k).getDay(), shortDate(fromKey(k))]))} dayEvents={dayEvents} blocked={blocked} />
       <section className="prefs-section">
         <div className="prefs-card">
           <label className="field-row week-fresh">
