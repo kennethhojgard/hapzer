@@ -152,6 +152,42 @@
     })
   }
 
+  // Haps sover i bunden af siden. Et tryk vækker ham et øjeblik, og så falder han i søvn igen
+  const sover = document.querySelector('.gaa > img')
+  if (sover) {
+    const seng = document.createElement('button')
+    const siger = document.createElement('span')
+    seng.type = 'button'
+    seng.className = 'sover'
+    seng.setAttribute('aria-label', 'Væk Haps')
+    siger.setAttribute('role', 'status')
+    sover.replaceWith(seng)
+    seng.append(sover, siger)
+    const ord = ['Hvad? Er der mad?', 'Bare fem minutter til', 'Jeg drømte om pizza', 'Er det morgen?', 'Tys, jeg er så mæt']
+    const vis = (navn) => (sover.src = sover.src.replace(/[a-z]+-moerk/, `${navn}-moerk`))
+    const vent = (ms) => new Promise((ok) => setTimeout(ok, ms))
+    // Billederne hentes, når Haps er på vej ind på skærmen, så de er klar ved første tryk
+    new IntersectionObserver(([e], o) => {
+      if (!e.isIntersecting) return
+      o.disconnect()
+      for (const navn of ['vaagen', 'blunder', 'traet']) new Image().src = sover.src.replace('sover', navn)
+    }).observe(seng)
+    let antal = 0, vaagen = false
+    seng.addEventListener('click', async () => {
+      if (vaagen) return
+      vaagen = true
+      vis('vaagen')
+      siger.textContent = ord[antal++ % ord.length]
+      seng.classList.add('oppe')
+      if (!ro) seng.animate([{ transform: 'none' }, { transform: 'scale(1.08, .88)' }, { transform: 'translateY(-14px) scale(.95, 1.08)' }, { transform: 'scale(1.03, .96)' }, { transform: 'none' }], { duration: 520, easing: 'ease-out' })
+      for (const [navn, ms] of [['blunder', 1000], ['vaagen', 130], ['traet', 900], ['blunder', 550]]) { await vent(ms); vis(navn) }
+      seng.classList.remove('oppe')
+      await vent(400)
+      vis('sover')
+      vaagen = false
+    })
+  }
+
   // De fire skærme skifter selv, når mærket er fyldt op, indtil man selv vælger
   const valg = [...document.querySelectorAll('.valg')]
   if (valg.length) {
