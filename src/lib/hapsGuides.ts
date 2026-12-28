@@ -30,7 +30,7 @@ export const GUIDES: Guide[] = [
     title: 'Rundtur i Hapzer',
     words: /hapzer|appen|kommer? (jeg |vi )?i gang|rundtur|starter/,
     steps: [
-      { hash: 'profil', target: '.view .panel', text: 'Start med at skrive, hvem der spiser med. Alder giver de rigtige portioner, og allergier holder retter ude af forslagene.' },
+      { hash: 'profil', target: '.view .panel', text: 'Start med at skrive, hvem der spiser med. Alder giver de rigtige portioner, og allergier holder retter ude af forslagene. Med blyanten retter I en person.' },
       { hash: 'profil/koekken', target: '.view .panel', text: 'Vælg det køkkenudstyr, I har. Så får I ikke forslag til retter, I ikke kan lave.' },
       { hash: 'kalender', target: `${DAY}, .empty-week`, text: 'Her er ugens madplan. Hapzer foreslår en ret til hver dag, og I kan skifte alt ud.' },
       { hash: 'indkob', target: '.shop-actions .btn', has: 'Fra madplan', text: 'Fra madplan samler alle varer til ugens retter i én indkøbsliste, delt op efter butikkens afdelinger.' },
