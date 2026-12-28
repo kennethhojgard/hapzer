@@ -1,0 +1,253 @@
+// Bevægelse på siden. Alt indhold kan læses uden dette script.
+{
+  const ro = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const smal = matchMedia('(max-width: 860px)')
+  const klem = (x) => Math.max(0, Math.min(1, x))
+  document.documentElement.classList.add('js')
+
+  // Alle links til appen følger adresse.js
+  document.querySelectorAll('[data-app]').forEach((a) => (a.href = APP_ADRESSE + a.dataset.app))
+
+  // Gør et link til en knap. Adressen fjernes helt, for nogle fremvisere åbner ethvert link
+  // i en ny fane, selv om siden selv håndterer klikket
+  const knap = (a, handling) => {
+    a.removeAttribute('href')
+    a.setAttribute('role', 'button')
+    a.setAttribute('aria-haspopup', 'dialog')
+    a.tabIndex = 0
+    a.addEventListener('click', handling)
+    a.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return
+      e.preventDefault()
+      handling()
+    })
+  }
+
+  // På computer viser knapperne en QR-kode til telefonen. På mobil åbner de appen direkte
+  const kode = document.querySelector('.qr')
+  // Tegner koden som SVG med plads til ikonet i midten. Niveau H tåler, at op til 30 % er dækket
+  const tegnKode = (adresse) => {
+    const q = qrcode(0, 'H')
+    q.addData(adresse)
+    q.make()
+    const n = q.getModuleCount()
+    const midt = n / 2
+    const fri = Math.round(n * 0.1)
+    let felter = ''
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const hjoerne = (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7)
+      const ikon = Math.abs(x + 0.5 - midt) < fri && Math.abs(y + 0.5 - midt) < fri
+      if (q.isDark(y, x) && !hjoerne && !ikon) felter += `M${x + 0.3} ${y}h.4a.3.3 0 0 1 .3.3v.4a.3.3 0 0 1-.3.3h-.4a.3.3 0 0 1-.3-.3v-.4a.3.3 0 0 1 .3-.3z`
+    }
+    const hjoerner = [[0, 0], [n - 7, 0], [0, n - 7]].map(([x, y]) => `<rect x="${x + 0.5}" y="${y + 0.5}" width="6" height="6" rx="1.7" fill="none" stroke="#143A1D"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx=".8" fill="#339551"/>`).join('')
+    const b = fri * 2 - 0.8
+    return `<svg viewBox="-4 -4 ${n + 8} ${n + 8}" role="img" aria-label="QR-kode, der åbner Hapzer"><path fill="#143A1D" d="${felter}"/>${hjoerner}<image href="billeder/ikon.png" x="${midt - b / 2}" y="${midt - b / 2}" width="${b}" height="${b}"/></svg>`
+  }
+  const computer = !matchMedia('(pointer: coarse)').matches && kode?.showModal && typeof qrcode !== 'undefined'
+  if (computer) {
+    document.querySelectorAll('[data-app]').forEach((a) => {
+      // Retterne i båndet har deres eget pop-up
+      if (a.closest('.baand')) return
+      knap(a, () => {
+        const adresse = APP_ADRESSE + a.dataset.app
+        kode.querySelector('.kode').innerHTML = tegnKode(adresse)
+        kode.querySelector('p').textContent = `Ret kameraet mod koden, så åbner ${a.dataset.app ? 'opskriften' : 'Hapzer'} på telefonen.`
+        kode.querySelector('a').href = adresse
+        kode.showModal()
+      })
+    })
+    kode.querySelector('.luk').addEventListener('click', () => kode.close())
+    kode.addEventListener('click', (e) => { if (e.target === kode) kode.close() })
+  }
+
+  // De fire skærme skifter selv, indtil man selv vælger
+  const valg = [...document.querySelectorAll('.valg')]
+  const billeder = [...document.querySelectorAll('.skaerme .tlf img')]
+  if (valg.length) {
+    let nu = 0
+    const vis = (i) => {
+      nu = i
+      valg.forEach((v, j) => v.setAttribute('aria-pressed', j === i))
+      billeder.forEach((b, j) => b.classList.toggle('paa', j === i))
+    }
+    let ur = ro ? 0 : setInterval(() => vis((nu + 1) % valg.length), 4200)
+    valg.forEach((v, i) => v.addEventListener('click', () => { clearInterval(ur); vis(i) }))
+  }
+
+  // Turen fra plan til tallerken følger rulningen
+  const rejse = document.querySelector('.rejse')
+  const morgen = document.querySelector('.morgen')
+  if (rejse) {
+    const sti = document.querySelector('#sti')
+    const gaaet = document.querySelector('#gaaet')
+    const vandrer = document.querySelector('.vandrer')
+    const ting = [...vandrer.children]
+    const stop = [...document.querySelectorAll('.stop li')]
+    const laengde = sti.getTotalLength()
+    const vedX = (x) => { let a = 0, b = laengde; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; sti.getPointAtLength(m).x < x ? (a = m) : (b = m) } return a }
+    const punkter = [150, 450, 750, 1050].map(vedX)
+    gaaet.style.strokeDasharray = `${laengde}`
+    const flyt = () => {
+      if (morgen) morgen.style.setProperty('--s', ro ? 0 : klem(scrollY / 600).toFixed(3))
+      let p
+      if (smal.matches) {
+        const r = document.querySelector('.stiramme').getBoundingClientRect()
+        const max = stop[3].offsetTop
+        const y = ro ? 0 : Math.max(0, Math.min(max, innerHeight * 0.45 - r.top))
+        let i = 0
+        while (i < 2 && y > stop[i + 1].offsetTop) i++
+        p = i + klem((y - stop[i].offsetTop) / (stop[i + 1].offsetTop - stop[i].offsetTop))
+        vandrer.style.left = ''
+        vandrer.style.top = `${y}px`
+      } else {
+        const r = rejse.getBoundingClientRect()
+        // Lidt pause ved hvert stop, så man når at læse
+        const t = ro ? 3 : klem((-r.top / (r.height - innerHeight)) * 1.12 - 0.06) * 3
+        const hel = Math.min(2, Math.floor(t))
+        p = hel + klem((t - hel - 0.2) / 0.6)
+        const i = Math.min(2, Math.floor(p))
+        const l = punkter[i] + (punkter[i + 1] - punkter[i]) * (p - i)
+        const q = sti.getPointAtLength(l)
+        vandrer.style.left = `${q.x / 12}%`
+        vandrer.style.top = `${(q.y / 260) * 100}%`
+        gaaet.style.strokeDashoffset = `${laengde - l}`
+      }
+      const naaet = Math.round(p)
+      ting.forEach((e, i) => e.classList.toggle('paa', i === naaet))
+      stop.forEach((e, i) => e.classList.toggle('naaet', i <= p + 0.02))
+    }
+    let venter = false
+    const senere = () => { if (!venter) { venter = true; requestAnimationFrame(() => { venter = false; flyt() }) } }
+    addEventListener('scroll', senere, { passive: true })
+    addEventListener('resize', senere)
+    flyt()
+  }
+
+  // En ret åbner som pop-up her på siden. Uden script fører linket til appen
+  const pop = document.querySelector('.opskrift')
+  if (pop?.showModal) {
+    const q = (s) => pop.querySelector(s)
+    const kort = [...document.querySelectorAll('.baand a')]
+    const lav = (tag, klasse, tekst) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (tekst) e.textContent = tekst; return e }
+    const billede = (src, w, h) => { const e = lav('img'); e.alt = ''; e.width = w; e.height = h; e.src = src; return e }
+    const tid = (m) => {
+      if (m < 90) return `${m} min.`
+      const t = Math.floor(m / 60)
+      return `${t}${m % 60 ? '½' : ''} ${m > 119 ? 'timer' : 'time'}`
+    }
+    let nr = 0
+    const vis = (i) => {
+      nr = (i + RETTER.length) % RETTER.length
+      const r = RETTER[nr]
+      const foto = q('.foto')
+      foto.src = `billeder/stor-${r.id}.webp`
+      foto.alt = r.navn
+      q('#ret-navn').textContent = r.navn
+      q('.under').textContent = r.under
+      q('.fortalt').textContent = r.fortalt
+      q('.til').textContent = `Til ${r.til} personer`
+      const land = lav('li', '', r.land)
+      land.prepend(billede(`billeder/flag/${r.flag}.svg`, 24, 18))
+      q('.fakta').replaceChildren(land, lav('li', '', tid(r.min)), lav('li', '', `Ca. ${r.kr} kr. pr. person`))
+      q('.ing').replaceChildren(...r.ing.map(([maengde, navn, ikon]) => {
+        const li = lav('li')
+        li.append(billede(`billeder/ing/${ikon}.webp`, 40, 40), lav('span', '', navn), lav('b', '', maengde))
+        return li
+      }))
+      q('.gang').replaceChildren(...r.trin.map((t) => lav('li', '', t)))
+      const aabn = q('.bund .knap')
+      aabn.dataset.app = kort[nr].dataset.app
+      if (!computer) aabn.href = APP_ADRESSE + aabn.dataset.app
+      for (const e of [q('.ark'), q('.lav')]) e.scrollTop = 0
+    }
+    kort.forEach((a, i) => {
+      knap(a, () => {
+        vis(i)
+        pop.showModal()
+        q('#ret-navn').focus({ preventScroll: true })
+      })
+    })
+    const skift = (d) => {
+      vis(nr + d)
+      if (!ro) q('.ark').animate([{ opacity: 0, transform: `translateX(${d * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' })
+    }
+    pop.querySelectorAll('[data-skift]').forEach((k) => k.addEventListener('click', () => skift(+k.dataset.skift)))
+    pop.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') skift(1); if (e.key === 'ArrowLeft') skift(-1) })
+    q('.luk').addEventListener('click', () => pop.close())
+    // Et tryk uden for pop-uppet rammer selve dialogen
+    pop.addEventListener('click', (e) => { if (e.target === pop) pop.close() })
+  }
+
+  // Retterne glider stille, indtil man rører dem
+  const baand = document.querySelector('.baand')
+  if (baand && !ro) {
+    let stop = false, synlig = false, x = 0
+    for (const h of ['pointerdown', 'pointerenter', 'wheel', 'focusin', 'touchstart']) baand.addEventListener(h, () => (stop = true), { passive: true })
+    baand.addEventListener('pointerleave', () => { x = baand.scrollLeft; stop = false })
+    const gled = () => {
+      if (!synlig) return
+      if (!stop && !pop?.open) {
+        x += 0.45
+        if (x >= baand.scrollWidth - baand.clientWidth) x = 0
+        baand.scrollLeft = x
+      }
+      requestAnimationFrame(gled)
+    }
+    const oeje = new IntersectionObserver(([e]) => { const foer = synlig; synlig = e.isIntersecting; if (synlig && !foer) gled() })
+    oeje.observe(baand)
+  }
+
+  // Priserne kommer fra priser.js
+  if (typeof PRISER !== 'undefined') {
+    const { maaned, aar } = PRISER
+    const tal = {
+      maaned, aar,
+      // Rundes til nærmeste 10 øre
+      prmaaned: (Math.round(aar / 1.2) / 10).toLocaleString('da-DK', { minimumFractionDigits: 2 }),
+      spar: Math.round((1 - aar / (maaned * 12)) * 100),
+    }
+    document.querySelectorAll('[data-pris]').forEach((e) => (e.textContent = tal[e.dataset.pris]))
+  }
+
+  // Spørgsmålene skifter svaret på skiltet
+  const faner = [...document.querySelectorAll('.chips button')]
+  const vaelg = (i) => faner.forEach((f, j) => {
+    f.setAttribute('aria-selected', j === i)
+    f.tabIndex = j === i ? 0 : -1
+    document.getElementById(f.getAttribute('aria-controls')).classList.toggle('paa', j === i)
+  })
+  faner.forEach((f, i) => {
+    f.addEventListener('click', () => vaelg(i))
+    f.addEventListener('keydown', (e) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+      if (!d) return
+      const n = (i + d + faner.length) % faner.length
+      vaelg(n)
+      faner[n].focus()
+    })
+  })
+  if (faner.length) vaelg(0)
+
+  // Kontaktformularen sendes af server.js. Teksten bliver stående, hvis det ikke lykkes
+  const form = document.querySelector('form')
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const kvittering = document.querySelector('#kvittering')
+    const send = form.querySelector('button')
+    send.disabled = true
+    kvittering.textContent = 'Sender …'
+    try {
+      const r = await fetch('api/kontakt', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      })
+      const { ok, tekst } = await r.json()
+      kvittering.textContent = tekst
+      if (ok) form.reset()
+    } catch {
+      kvittering.textContent = 'Beskeden blev ikke sendt, fordi der ikke er forbindelse. Din tekst står her endnu.'
+    }
+    send.disabled = false
+  })
+}
