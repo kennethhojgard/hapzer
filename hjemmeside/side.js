@@ -209,31 +209,26 @@
     })
   }
 
-  // Funktionssiden på telefon: et tryk på et punkt viser dets forklaring over skærmen
-  const lille = matchMedia('(max-width: 600px)')
+  // Funktionssiden: et tryk på et punkt viser det på telefonen (skaerme.js). På mobil står forklaringen over telefonen
   document.querySelectorAll('.scene').forEach((scene) => {
-    const navne = [...scene.querySelectorAll('li b')]
+    const navne = [...scene.querySelectorAll('.ord li b')]
     const felt = document.createElement('p')
     felt.className = 'valgte'
     felt.setAttribute('aria-live', 'polite')
-    const vaelg = (valgt) => {
-      navne.forEach((b) => b.setAttribute('aria-pressed', b === valgt))
-      felt.textContent = valgt.nextElementSibling.textContent
+    // Skærmen kalder selv marker, når man bladrer videre inde i den
+    scene.marker = (i) => {
+      navne.forEach((b, j) => b.setAttribute('aria-pressed', j === i))
+      felt.textContent = navne[i].nextElementSibling.textContent
     }
-    // På computer står alle forklaringer fremme, og så er navnene almindelig tekst
-    const klar = () => {
-      if (lille.matches) {
-        navne.forEach((b) => { b.setAttribute('role', 'button'); b.tabIndex = 0 })
-        vaelg(navne[0])
-      } else navne.forEach((b) => ['role', 'tabindex', 'aria-pressed'].forEach((n) => b.removeAttribute(n)))
-    }
-    navne.forEach((b) => {
-      b.addEventListener('click', () => { if (lille.matches) vaelg(b) })
-      b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vaelg(b) } })
+    const vaelg = (i) => { scene.marker(i); scene.dispatchEvent(new CustomEvent('punkt', { detail: i })) }
+    navne.forEach((b, i) => {
+      b.setAttribute('role', 'button')
+      b.tabIndex = 0
+      b.addEventListener('click', () => vaelg(i))
+      b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vaelg(i) } })
     })
     scene.querySelector('.ord').append(felt)
-    klar()
-    lille.addEventListener('change', klar)
+    scene.marker(0)
   })
 
   // Pop-uppet med en længere forklaring. Teksterne står i siden ved det, de hører til
