@@ -1,7 +1,7 @@
 import type { AppData, Recipe } from '../types'
 import { addDays, fromKey, startOfWeek, toKey, weekDays } from '../lib/dates'
 import { hasShopDays, isShopDay } from '../lib/shopDays'
-import { needsThawing } from '../lib/thaw'
+import { thawText, toThaw } from '../lib/thaw'
 import { canonicalId } from '../data/duplicates'
 import type { PushPrefs } from './push'
 
@@ -71,7 +71,8 @@ export function upcomingReminders(data: AppData, recipes: Recipe[], prefs: PushP
 
     if (prefs.thaw) {
       const tomorrow = recipeOn(toKey(addDays(day, 1)))
-      if (tomorrow && needsThawing(tomorrow)) add('thaw', prefs.thawTime, '🧊 Tag op af fryseren', `Til i morgen: ${tomorrow.title}`, 'kalender')
+      const lines = tomorrow ? toThaw(tomorrow, data.settings.freezer) : []
+      if (tomorrow && lines.length) add('thaw', prefs.thawTime, '🧊 Tag op af fryseren', thawText(lines, tomorrow.title), 'kalender')
     }
 
     if (prefs.dinner) {
