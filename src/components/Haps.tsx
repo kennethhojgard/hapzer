@@ -16,7 +16,16 @@ import { RecipeCard } from './RecipeCard'
 import { Sheet } from './Sheet'
 import './haps.css'
 
-const HapsContext = createContext<{ open: () => void; count: number } | null>(null)
+interface HapsState {
+  open: () => void
+  count: number
+  messages: HapsMessage[]
+  seen: string[]
+  markSeen: () => void
+  go: (hash: string) => void
+}
+const HapsContext = createContext<HapsState | null>(null)
+export const useHaps = () => useContext(HapsContext)
 
 /** Den firkantede knap øverst til venstre i banneret. Tallet er nye beskeder, der venter på jer */
 export function HapsButton() {
@@ -24,7 +33,7 @@ export function HapsButton() {
   if (!haps) return null
   return (
     <button className="banner-btn primary haps-btn" onClick={haps.open} aria-label={haps.count ? `Spørg Haps. ${haps.count} nye beskeder` : 'Spørg Haps'} title="Spørg Haps">
-      <HapsArt pose="hoved" fixed />
+      <HapsArt pose="hoved" />
       {haps.count > 0 && <span className="nav-badge haps-count">{haps.count}</span>}
     </button>
   )
@@ -57,7 +66,13 @@ export function HapsProvider({ tab, onGo, onOpenRecipe, children }: { tab: HapsT
     [guide],
   )
   const count = messages.filter((m) => m.kind !== 'tip' && !seen.includes(m.id)).length
-  const ctx = useMemo(() => ({ open: () => setOpen(true), count }), [count])
+  const markSeen = useCallback(() => {
+    const ids = messages.map((m) => m.id)
+    saveSeen(ids)
+    markChangesSeen()
+    setSeen(ids)
+  }, [messages])
+  const ctx = useMemo(() => ({ open: () => setOpen(true), count, messages, seen, markSeen, go: onGo }), [count, messages, seen, markSeen, onGo])
   return (
     <HapsContext.Provider value={ctx}>
       {/* Før resten af appen, så en opskrift, der åbnes fra et svar, lægger sig ovenpå */}
@@ -66,12 +81,7 @@ export function HapsProvider({ tab, onGo, onOpenRecipe, children }: { tab: HapsT
           tab={tab}
           messages={messages}
           seen={seen}
-          onSeen={() => {
-            const ids = messages.map((m) => m.id)
-            saveSeen(ids)
-            markChangesSeen()
-            setSeen(ids)
-          }}
+          onSeen={markSeen}
           startOnMessages={count > 0}
           chat={chat}
           setChat={setChat}
@@ -101,6 +111,41 @@ interface Turn {
   /** Varer skrevet på listen, så de kan fortrydes */
   added?: string[]
 }
+
+/** Beskederne delt op efter, hvem der skal gøre noget. Bruges i Spørg Haps og i notifikationscentret */
+export function HapsMessages({ messages, fresh, onGo }: { messages: HapsMessage[]; fresh: string[]; onGo: (hash: string) => void }) {
+  return GROUPS.map((g) => ({ ...g, items: messages.filter((m) => m.kind === g.kind) }))
+    .filter((g) => g.items.length)
+    .map((g) => (
+      <Fragment key={g.kind}>
+        <h3 className="haps-group">{g.title}</h3>
+        <ul className="haps-messages">
+          {g.items.map((m) => (
+            <li key={m.id}>
+              <button className="next-week-card" onClick={() => onGo(m.hash)}>
+                <span className="next-week-icon" aria-hidden="true">
+                  <Icon name={m.icon} size={22} />
+                </span>
+                <span className="next-week-text">
+                  <strong>
+                    {m.title}
+                    {fresh.includes(m.id) && m.kind !== 'tip' && <span className="haps-new">Ny</span>}
+                  </strong>
+                  <span>{m.text}</span>
+                </span>
+                <Icon name="chevronRight" size={18} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Fragment>
+    ))
+}
+const GROUPS = [
+  { title: 'Venter på jer', kind: 'svar' },
+  { title: 'Nyt fra de andre', kind: 'nyt' },
+  { title: 'Godt at vide', kind: 'tip' },
+]
 
 function HapsSheet({
   tab,
@@ -169,35 +214,6 @@ function HapsSheet({
     setChat((c) => c.map((x) => (x.id === t.id ? { ...x, added: undefined, a: { ...x.a, text: 'Fortrudt. Varerne er taget af listen igen.' } } : x)))
   }
 
-  const groups = [
-    { title: 'Venter på jer', kind: 'svar' },
-    { title: 'Nyt fra de andre', kind: 'nyt' },
-    { title: 'Godt at vide', kind: 'tip' },
-  ]
-    .map((g) => ({ ...g, items: messages.filter((m) => m.kind === g.kind) }))
-    .filter((g) => g.items.length)
-  const rows = (ms: HapsMessage[]) => (
-    <ul className="haps-messages">
-      {ms.map((m) => (
-        <li key={m.id}>
-          <button className="next-week-card" onClick={() => onGo(m.hash)}>
-            <span className="next-week-icon" aria-hidden="true">
-              <Icon name={m.icon} size={22} />
-            </span>
-            <span className="next-week-text">
-              <strong>
-                {m.title}
-                {fresh.includes(m.id) && m.kind !== 'tip' && <span className="haps-new">Ny</span>}
-              </strong>
-              <span>{m.text}</span>
-            </span>
-            <Icon name="chevronRight" size={18} />
-          </button>
-        </li>
-      ))}
-    </ul>
-  )
-
   return (
     <Sheet title="Spørg Haps" onClose={onClose} tall>
       <div className="segmented">
@@ -236,14 +252,7 @@ function HapsSheet({
         </>
       ) : mode === 'beskeder' ? (
         messages.length ? (
-          <>
-            {groups.map((g) => (
-              <Fragment key={g.kind}>
-                <h3 className="haps-group">{g.title}</h3>
-                {rows(g.items)}
-              </Fragment>
-            ))}
-          </>
+          <HapsMessages messages={messages} fresh={fresh} onGo={onGo} />
         ) : (
           <div className="empty-state">
             <HapsArt pose="sover" className="haps-figure" />

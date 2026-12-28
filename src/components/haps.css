@@ -2,10 +2,12 @@
 .top-banner-haps { position: absolute; top: calc(env(safe-area-inset-top) + 12px); left: var(--gutter); }
 /* Titlen må ikke gå op under knappen, når banneret er lavt, eller navnet fylder to linjer */
 .top-banner:has(.haps-btn) .top-banner-content { padding-top: calc(env(safe-area-inset-top) + 62px); }
+/* Tallet på klokken sidder uden for knappens hjørne */
+.bell-btn { position: relative; overflow: visible; }
 .haps-btn { position: relative; width: 44px; padding: 0; overflow: visible; }
 .haps-btn img { display: block; width: 32px; height: 32px; }
 .haps-count { top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; font-size: 12px; background: var(--danger); box-shadow: 0 0 0 2px var(--hapzer-cream-100); }
-@media (prefers-color-scheme: dark) { .haps-count { background: #C2410F; } }
+@media (prefers-color-scheme: dark) { .haps-count { background: #C2410F; box-shadow: 0 0 0 2px var(--bg); } }
 
 .haps-figure img { display: block; width: 112px; height: auto; }
 .haps-hello { display: flex; align-items: center; gap: 12px; }

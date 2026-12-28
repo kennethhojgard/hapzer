@@ -1,6 +1,6 @@
 import { removeCalendarBirthday, useData } from '../store'
 import { FlagIcon } from './BirthdayFlag'
-import { notAName } from '../lib/birthdays'
+import { cleanName, notAName } from '../lib/birthdays'
 
 const months = ['jan.', 'feb.', 'mar.', 'apr.', 'maj', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.']
 
@@ -21,7 +21,7 @@ export function BirthdayList() {
         {rows.map(({ md, name }) => (
           <li key={md + name}>
             <span>
-              {Number(md.slice(3))}. {months[Number(md.slice(0, 2)) - 1]} · {name}
+              {Number(md.slice(3))}. {months[Number(md.slice(0, 2)) - 1]} · {cleanName(name)}
             </span>
             <button className="text-btn small" onClick={() => removeCalendarBirthday(md, name)}>
               Fjern

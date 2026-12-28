@@ -64,6 +64,7 @@
   --nav-bg: color-mix(in srgb, var(--hapzer-surface-0) 94%, transparent);
   --seg-bg: #EAE7CF;
   --seg-on: var(--hapzer-surface-0);
+  --seg-edge: color-mix(in srgb, var(--primary) 45%, transparent);
   --tone-veg: #DCEEE2; --tone-veg-ink: #266533;
   --tone-sea: #DCEDF0; --tone-sea-ink: #174E59;
   --tone-bird: #F4F1C8; --tone-bird-ink: #524E06;
@@ -106,9 +107,10 @@
     --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 30%);
     --elev-2: 0 6px 18px rgb(0 0 0 / 35%);
     --elev-3: 0 16px 36px rgb(0 0 0 / 45%);
-    --nav-bg: color-mix(in srgb, #223227 94%, transparent);
+    --nav-bg: #1E2C23;
     --seg-bg: #18241C;
-    --seg-on: #2C4A35;
+    --seg-on: #2F5A3D;
+    --seg-edge: color-mix(in srgb, var(--primary) 70%, transparent);
     --tone-veg: #1F3A27; --tone-veg-ink: #9FDDB2;
     --tone-sea: #183A42; --tone-sea-ink: #9AD3DE;
     --tone-bird: #3A3716; --tone-bird-ink: #EAE56B;
@@ -174,6 +176,13 @@ h3 { font-family: var(--font-heading); font-size: 17px; line-height: 1.25; font-
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
   box-shadow: var(--elev-3);
+}
+/* Mørk tilstand: det, der ruller bag menuen, toner ud i bunden, så tekst ikke stikker frem under den (Kenneth 28/12) */
+@media (prefers-color-scheme: dark) {
+  .app:has(.bottom-nav)::after {
+    content: ''; position: fixed; z-index: 19; left: 0; right: 0; bottom: 0; pointer-events: none;
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom) + 36px); background: linear-gradient(transparent, var(--bg) 62%);
+  }
 }
 .nav-item {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -306,7 +315,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .stepper span { min-width: 64px; text-align: center; font-weight: 600; font-size: 14px; }
 .segmented { display: flex; background: var(--seg-bg); border-radius: var(--radius-md); padding: 4px; }
 .segmented button { flex: 1; min-height: 38px; padding: 6px 8px; border-radius: var(--radius-sm); font-weight: 600; font-size: 14px; color: var(--muted); line-height: 1.2; transition: background .2s var(--ease), color .2s var(--ease); }
-.segmented button.on { background: var(--seg-on); color: var(--heading); box-shadow: var(--elev-1); }
+.segmented button.on { background: var(--seg-on); color: var(--heading); box-shadow: inset 0 0 0 1.5px var(--seg-edge), var(--elev-1); }
 .search-box {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; min-height: 50px;
   background: var(--surface); border-radius: var(--radius-md); border: 1px solid var(--border); color: var(--muted);
@@ -632,6 +641,10 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .banner-btn:hover { background: rgba(246, 244, 220, .26); }
 .banner-btn:active { transform: scale(.96); }
 .banner-btn.primary { background: var(--hapzer-cream-100); color: var(--hapzer-basil-700); border-color: transparent; }
+/* I mørk tilstand er creme for skarp mod resten, så knapperne er mørke med lys kant (Kenneth 28/12) */
+@media (prefers-color-scheme: dark) {
+  .banner-btn.primary { background: rgb(16 25 19 / 72%); color: var(--hapzer-cream-100); border-color: rgb(246 244 220 / 26%); }
+}
 @media (min-width: 560px) { .top-banner { min-height: 220px; } }
 
 /* ---------- Kalender: visninger ---------- */
@@ -695,6 +708,16 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .recipe-img.tone-kylling { background: var(--tone-bird); color: var(--tone-bird-ink); }
 .recipe-img.tone-okse, .recipe-img.tone-lam { background: var(--tone-meat); color: var(--tone-meat-ink); }
 .recipe-img.tone-svin { background: var(--tone-pork); color: var(--tone-pork-ink); }
+/* Retter uden foto: råvaren ligger på en tallerken, så kortet ligner et måltid */
+.recipe-img.no-photo { grid-template-rows: 100%; --plate: #FBF9EE; --plate-rim: #E4DFC6; background-image: radial-gradient(circle closest-side at 50% 50%, var(--plate) 66%, var(--plate-rim) 67% 69%, var(--plate) 70% 92%, var(--plate-rim) 93% 95%, transparent 96%); }
+.recipe-img.no-photo img.recipe-img-icon { width: 58%; height: 58%; }
+.day-hero-img .recipe-img.no-photo.hero img.recipe-img-icon { width: auto; height: 54%; margin: 0; align-self: center; }
+.detail-hero .recipe-img.no-photo { background-image: none; }
+@media (prefers-color-scheme: dark) {
+  /* Samme grønne flade til alle retter i mørk tilstand, ikke rødbrun eller oliven */
+  .recipe-img.placeholder { background-color: var(--tone-veg); color: var(--tone-veg-ink); }
+  .recipe-img.no-photo { --plate: #E9E5D2; --plate-rim: #C9C4AA; }
+}
 .photo-field { display: flex; flex-direction: column; gap: 10px; }
 .photo-actions { display: flex; gap: 10px; }
 .photo-actions .btn { flex: 1; }
@@ -776,6 +799,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .day-list > li { list-style: none; }
 .day-hero.in-week .day-hero-img .recipe-img.hero { height: clamp(92px, 15vh, 160px); }
 .day-hero.today { box-shadow: 0 0 0 2px var(--primary), var(--shadow); }
+@media (prefers-color-scheme: dark) { .day-hero.today { box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 60%, transparent), var(--shadow); } }
 .day-hero.in-week.past { opacity: .72; }
 .day-hero-date {
   position: absolute; right: 12px; top: 12px; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
@@ -1047,8 +1071,6 @@ input[type='checkbox']:focus-visible { outline: 2px solid var(--primary); outlin
 }
 .segmented.four button { font-size: 13px; padding: 6px 2px; overflow-wrap: normal; word-break: normal; }
 .season-tag { white-space: nowrap; }
-.season-items { row-gap: 14px; padding-top: 4px; }
-.season-tag { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); box-shadow: 0 0 0 2px var(--surface); }
 .season-pick-head { display: flex; align-items: center; gap: 12px; }
 .season-pick-head p { margin: 0; line-height: 1.4; }
 .fridge-panel h3 { display: flex; align-items: center; gap: 6px; }

@@ -132,16 +132,6 @@ export function GooglePanel() {
         <TimeField value={s.dinnerTime} onChange={(v) => updateGoogleSettings({ dinnerTime: v || '17:30' })} />
       </div>
       <label className="check-row">
-        <input type="checkbox" checked={s.thawEvent} onChange={(e) => updateGoogleSettings({ thawEvent: e.target.checked })} />
-        Påmindelse om at tage kød og fisk op af fryseren aftenen før
-      </label>
-      {s.thawEvent && (
-        <div className="field-row">
-          <span>Påmindelse kl.</span>
-          <TimeField value={s.thawTime} onChange={(v) => updateGoogleSettings({ thawTime: v || '20:00' })} />
-        </div>
-      )}
-      <label className="check-row">
         <input type="checkbox" checked={s.autoSync} onChange={(e) => updateGoogleSettings({ autoSync: e.target.checked })} />
         Opdatér kalenderen automatisk, når madplanen ændres
       </label>
@@ -167,6 +157,27 @@ export function GooglePanel() {
       <button className="btn ghost danger align-start" onClick={() => void askConfirm('Afbryd forbindelsen til Google Kalender? Begivenheder, der allerede er lagt i kalenderen, bliver liggende.').then((ok): unknown => ok && disconnectGoogle())}>
         Afbryd forbindelse
       </button>
+    </div>
+  )
+}
+
+/** Påmindelsen i Google Kalender om at tage kød op. Står i notifikationscentret sammen med telefonens egne */
+export function CalendarThaw() {
+  const s = useGoogle().settings
+  if (!s.connected) return null
+  return (
+    <div className="panel">
+      <h3>Påmindelser i Google Kalender</h3>
+      <label className="check-row">
+        <input type="checkbox" checked={s.thawEvent} onChange={(e) => updateGoogleSettings({ thawEvent: e.target.checked })} />
+        Tag kød og fisk op af fryseren (aftenen før)
+      </label>
+      {s.thawEvent && (
+        <div className="field-row">
+          <span>Kl.</span>
+          <TimeField value={s.thawTime} onChange={(v) => updateGoogleSettings({ thawTime: v || '20:00' })} />
+        </div>
+      )}
     </div>
   )
 }

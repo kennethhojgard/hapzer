@@ -34,7 +34,7 @@ export function hapsMessages(data: AppData, recipes: Recipe[], waiting: WalletPa
     out.push({ id: `koeb-${p.id}`, icon: 'budget', kind: 'svar', title: 'Var det madindkøb?', text: `${p.merchant || 'Ukendt butik'}, ${formatKr(p.amount)} Svar, så Budget passer.`, hash: 'budget' })
 
   for (const h of hidden)
-    out.push({ id: `skjult-${h.id}`, icon: 'budget', kind: 'svar', title: 'Hvad kostede det?', text: `Telefonen skjulte et Wallet-køb ${shortDate(new Date(h.time))}. Skriv beløbet, så Budget passer.`, hash: 'budget' })
+    out.push({ id: `skjult-${h.id}`, icon: 'budget', kind: 'svar', title: 'Hvad kostede det?', text: `Telefonen skjulte beløbet for et Wallet-køb den ${shortDate(new Date(h.time)).replace(/\.$/, '')}. Skriv det, så Budget passer.`, hash: 'budget' })
 
   // Samme dage som kortet "Næste uge er klar" i Kalender: fredag til søndag, indtil ugen er godkendt
   const monday = addDays(startOfWeek(now), 7)

@@ -56,7 +56,7 @@ export function RecipeImage({ recipe, size = 'sm', icon }: { recipe: Recipe; siz
   }
   const art = icon ?? recipeIcon(recipe)
   return (
-    <span className={`recipe-img ${size} placeholder tone-${p}`} aria-hidden="true">
+    <span className={`recipe-img ${size} placeholder no-photo tone-${p}`} aria-hidden="true">
       {art ? <img className="recipe-img-icon" src={art} alt="" loading="lazy" /> : <span className="recipe-img-emoji">{emoji[p]}</span>}
     </span>
   )

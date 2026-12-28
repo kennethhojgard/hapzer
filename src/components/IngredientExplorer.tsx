@@ -1,3 +1,4 @@
+import { softLong } from '../lib/softHyphen'
 import { useMemo, useState } from 'react'
 import type { Recipe } from '../types'
 import { useData, useRecipes, useSuitable, pantryOf } from '../store'
@@ -126,7 +127,7 @@ export function IngredientExplorer({ onOpenRecipe }: { onOpenRecipe: (id: string
               {list.map((i) => (
                 <button key={i.key} className="ing-tile" onClick={() => setPick(i)}>
                   <IngredientIcon name={i.label} size="large" />
-                  <strong>{i.label}</strong>
+                  <strong>{softLong(i.label)}</strong>
                   <small>
                     {i.recipes.length} {i.recipes.length === 1 ? 'ret' : 'retter'}
                   </small>
