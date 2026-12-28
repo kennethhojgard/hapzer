@@ -3,10 +3,12 @@ import { getData } from '../store'
 import { ensureToken, eventTime, refreshBusy, scanBirthdays, syncPlanToCalendar, useGoogle } from '../google/calendar'
 import { Icon } from './Icon'
 
-/** Knap til at lægge ugen i Google Kalender. Henter også travle aftener for ugen. */
-export function CalendarWeekBar({ dateKeys }: { dateKeys: string[] }) {
+/**
+ * Holder ugens aftaler fra Google Kalender friske. Bruges af hele Kalender-siden, så travle aftener
+ * og "Spiser ude" kommer med, uanset om man står i Uge, Måned eller Overblik.
+ */
+export function useCalendarRead(dateKeys: string[]) {
   const g = useGoogle()
-  const [synced, setSynced] = useState(false)
   const keysStr = dateKeys.join(',')
   const connected = g.settings.connected
   const calKey = g.settings.busyCalendarIds.join(',')
@@ -34,6 +36,13 @@ export function CalendarWeekBar({ dateKeys }: { dateKeys: string[] }) {
         .then((ok) => (ok ? scanBirthdays() : undefined))
         .catch(() => {})
   }, [connected, calKey])
+}
+
+/** Knap til at lægge ugen i Google Kalender */
+export function CalendarWeekBar({ dateKeys }: { dateKeys: string[] }) {
+  const g = useGoogle()
+  const [synced, setSynced] = useState(false)
+  const connected = g.settings.connected
 
   if (!connected) return null
 
