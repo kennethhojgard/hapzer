@@ -551,3 +551,32 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
 }
 @keyframes fyld-lag { from { transform: scaleX(0); } to { transform: none; } }
 .mere .brug { margin: 20px 0 0; text-align: left; } .mere .fin { margin: 18px 0 24px; padding: 0; border: 0; text-align: left; font-size: .97rem; text-wrap: wrap; }
+
+/* Pop-ups på telefon skal kunne ses uden at scrolle: kortere luft, og det lange er delt i faner */
+.faner { display: none; }
+.faner button { padding: 9px 13px; border: 0; border-radius: 12px; background: #E9E6C6; color: var(--skov); font: 700 .92rem/1.25 var(--rund); white-space: nowrap; cursor: pointer; }
+.faner [aria-pressed=true] { background: var(--skov); color: var(--cream); }
+@media (max-width: 600px) {
+  .loefte { width: calc(100vw - 24px); max-height: calc(100dvh - 20px); padding: 20px 20px 18px; border-radius: 26px; }
+  .loefte .fad { width: 92px; } .loefte h2 { margin-top: 8px; font-size: 1.5rem; } .mere > p { margin-top: 8px; font-size: 1rem; line-height: 1.4; }
+  .mere ul { gap: 10px; margin: 14px 0 8px; } .mere li { padding: 1px 0 1px 36px; background-size: 24px; font-size: .95rem; line-height: 1.4; }
+  .loefte .luk { width: 42px; height: 42px; margin: -6px -6px -36px 0; }
+  .loefte > .knap { padding: 9px 12px; background: none; color: var(--skov); box-shadow: none; font-size: .95rem; text-decoration: underline; text-underline-offset: 4px; }
+  .delt .faner { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+  .delt [data-fane="0"] .fin, .delt [data-fane="1"] .brug { display: none !important; }
+  .mere .brug { gap: 14px; margin: 18px 0 10px; } .mere .brug dd { font-size: .97rem; line-height: 1.42; } .mere .fin { margin: 18px 0 10px; line-height: 1.5; }
+}
+@media (max-width: 860px) {
+  .opskrift .faner { flex: none; display: flex; gap: 6px; padding: 15px 66px 12px 14px; } .opskrift .luk { width: 42px; height: 42px; top: 12px; }
+  .ark { display: flex; flex-direction: column; } .ark .om { flex: 1 0 auto; } .ark .foto { flex: 1 1 200px; aspect-ratio: auto; max-height: none; min-height: 150px; } .ark .omtekst { padding: 18px 20px 20px; }
+  .opskrift h2 { font-size: 1.5rem; } .fakta { margin-top: 12px; gap: 6px; } .fakta li { padding: 6px 10px; font-size: .88rem; } .fortalt { margin-top: 12px; }
+  .ark[data-fane="0"] .lav, .ark:not([data-fane="0"]) .om, .ark[data-fane="1"] section + section, .ark[data-fane="2"] section:first-child { display: none; }
+  .lav { padding: 8px 18px 14px; } .lav h3 { font-size: 1.3rem; padding: 0; } .lav section + section { margin-top: 0; }
+  .ing { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; } .ing li, .ing li:last-child { display: grid; grid-template-columns: 30px 1fr; gap: 0 9px; padding-block: 6px; border-bottom: 1px solid var(--kant); font-size: .92rem; line-height: 1.25; }
+  .ing img { width: 30px; height: 30px; grid-row: 1 / 3; } .ing b { order: -1; font-size: .86rem; } .ing img { order: -2; }
+  .gang { margin-top: 14px; gap: 12px; } .gang li { padding-left: 40px; font-size: .96rem; line-height: 1.42; } .gang li::before { width: 28px; height: 28px; line-height: 28px; }
+  .faner button { flex: none; } .fakta { flex-wrap: nowrap; } .fakta li { padding: 6px 9px; font-size: .82rem; gap: 6px; white-space: nowrap; }
+  .lav section + section h3 { display: none; } .gang { margin-top: 6px; }
+}
+@media (max-width: 600px) { .delt h2 { margin-inline: 40px; } }
+@media (max-width: 600px) and (max-height: 700px) { .ark .foto { min-height: 100px; flex-basis: 120px; } .opskrift h2 { font-size: 1.4rem; } .fortalt { font-size: .97rem; line-height: 1.42; } .gang { gap: 9px; } .gang li { font-size: .93rem; line-height: 1.38; } }
