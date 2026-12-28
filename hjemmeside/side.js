@@ -92,18 +92,24 @@
     })
   }
 
-  // De fire skærme skifter selv, indtil man selv vælger
+  // De fire skærme skifter selv, når mærket er fyldt op, indtil man selv vælger
   const valg = [...document.querySelectorAll('.valg')]
-  const billeder = [...document.querySelectorAll('.skaerme .tlf img')]
   if (valg.length) {
-    let nu = 0
+    const ramme = document.querySelector('.skaerme')
+    const billeder = [...ramme.querySelectorAll('.tlf img')]
+    const hjaelper = [...ramme.querySelectorAll('.hjaelper img')]
     const vis = (i) => {
-      nu = i
       valg.forEach((v, j) => v.setAttribute('aria-pressed', j === i))
-      billeder.forEach((b, j) => b.classList.toggle('paa', j === i))
+      for (const r of [billeder, hjaelper]) r.forEach((b, j) => b.classList.toggle('paa', j === i))
     }
-    let ur = ro ? 0 : setInterval(() => vis((nu + 1) % valg.length), 4200)
-    valg.forEach((v, i) => v.addEventListener('click', () => { clearInterval(ur); vis(i) }))
+    if (!ro) {
+      ramme.classList.add('auto')
+      new IntersectionObserver(([e]) => ramme.classList.toggle('ses', e.isIntersecting), { threshold: 0.3 }).observe(ramme)
+    }
+    valg.forEach((v, i) => {
+      v.addEventListener('click', () => { ramme.classList.remove('auto'); vis(i) })
+      v.addEventListener('animationend', (e) => { if (e.animationName === 'fyld') vis((i + 1) % valg.length) })
+    })
   }
 
   // Turen fra plan til tallerken følger rulningen
