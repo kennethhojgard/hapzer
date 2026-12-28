@@ -212,6 +212,21 @@ export const LOCAL_PHOTOS: readonly string[] = [
   'hz-v-japansk-ramen-med-and-spidskaal-nudler-og-aeg',
   'hz-v-kofte-med-bulgur-yoghurt-og-kaalsalat',
   'hz-v-marry-me-chicken-pasta',
+  'hz-yakisoba',
+  'hz-boil-up',
+  'hz-stamppot-boerenkool',
+  'hz-blomkaalssuppe-rugbroed',
+  'hz-bigos',
+  'hz-bigoli-in-salsa',
+  'hz-besan-chilla',
+  'hz-laks-belugalinser',
+  'hz-bacon-and-cabbage',
+  'hz-backhendl',
+  'hz-aussie-meat-pie',
+  'hz-arepas-reina-pepiada',
+  'hz-amok-trey',
+  'hz-aloo-paratha',
+  'hz-ajiaco',
 ]
 
 /** Retter, der låner et andet billede, fordi de ligner hinanden: opskrift → opskrift med billede */
