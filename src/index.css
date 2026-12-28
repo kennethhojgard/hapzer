@@ -399,6 +399,9 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .login-eye { position: absolute; right: 3px; top: 50%; translate: 0 -50%; width: 46px; height: 46px; display: grid; place-items: center; color: var(--muted); }
 .login-forgot { align-self: flex-end; margin: -12px 0 -10px; }
 .login-form .btn.primary { min-height: 54px; font-size: 17px; box-shadow: 0 8px 18px rgb(51 149 81 / 28%); }
+.login-google { min-height: 54px; font-size: 16px; font-weight: 600; background: #fff; color: #1f1f1f; border: 1px solid #747775; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.login-or { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 13px; color: var(--muted); }
+.login-or::before, .login-or::after { content: ''; flex: 1; height: 1px; background: currentColor; opacity: .3; }
 .login-skip { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px; min-height: 48px; font-size: 13px; color: var(--muted); }
 .login-skip b { font-size: 15px; font-weight: 600; color: var(--heading); }
 .login-links { display: flex; justify-content: center; gap: 8px; font-size: 13px; }

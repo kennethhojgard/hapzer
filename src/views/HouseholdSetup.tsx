@@ -32,6 +32,9 @@ export function HouseholdSetup() {
         <p className="eyebrow">Hej {displayName(session)}</p>
         <h1>Jeres husstand</h1>
         <p>Opret en ny husstand, eller deltag i en, som en anden i familien allerede har oprettet.</p>
+        <p className="subtle">
+          Du er logget ind som {session?.user.email}. Har du allerede en husstand under en anden e-mail, så tryk Log ud nederst og log ind med den.
+        </p>
       </div>
 
       <form

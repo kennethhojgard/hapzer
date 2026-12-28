@@ -17,6 +17,8 @@ import { useCalendarAutoSync } from './google/autoSync'
 import { useAwayDetection } from './google/away'
 import { FriendPage } from './views/FriendPage'
 import { useFriendPull } from './sync/friends'
+import { Moved } from './components/Moved'
+import { atOldAddress, MOVED, NEW_HOME } from './move'
 
 const tabFromHash = (): Tab => {
   const h = location.hash.replace('#', '') as Tab
@@ -43,7 +45,29 @@ const takePendingRecipe = () => {
   return id
 }
 
+const STAY_KEY = 'hapzer:bliv'
+
 export default function App() {
+  const [stay, setStay] = useState(() => !MOVED || !atOldAddress || sessionStorage.getItem(STAY_KEY) === '1')
+  // Links, andre har fået tilsendt (en ret eller en vens side), går direkte til den nye adresse
+  const forward = !stay && /^#(ven|opskrift)\//.test(location.hash)
+  useEffect(() => {
+    if (forward) location.replace(NEW_HOME + location.hash)
+  }, [forward])
+  if (forward) return <main className="auth" aria-busy="true" />
+  if (!stay)
+    return (
+      <Moved
+        onStay={() => {
+          sessionStorage.setItem(STAY_KEY, '1')
+          setStay(true)
+        }}
+      />
+    )
+  return <CurrentApp />
+}
+
+function CurrentApp() {
   const friendToken = /^#ven\/([0-9a-f-]{36})$/i.exec(location.hash)?.[1]
   if (friendToken) return <FriendPage token={friendToken} />
   return <HouseholdApp />

@@ -1,3 +1,4 @@
+import './move'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/plus-jakarta-sans'
@@ -5,6 +6,7 @@ import './index.css'
 import App from './App.tsx'
 import { DialogHost } from './components/Dialog'
 import { startSync } from './sync/sync'
+import { receiveGoogleLogin } from './google/login'
 import { loadAutoOffers } from './offers/auto'
 import { rememberNotificationTheme } from './push/theme'
 import { startWalletSync } from './lib/walletNative'
@@ -17,6 +19,7 @@ setAppHeight()
 window.addEventListener('resize', setAppHeight)
 
 startSync()
+receiveGoogleLogin()
 rememberNotificationTheme()
 // Android-appen: Wallet-køb lander automatisk i Budget
 startWalletSync()
