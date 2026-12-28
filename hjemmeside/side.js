@@ -370,7 +370,43 @@
 
   // Retterne glider stille, indtil man rører dem
   const baand = document.querySelector('.baand')
-  if (baand && !ro) {
+  // På telefon er retterne store kort, man swiper sidelæns mellem. Flagene viser, hvor man er
+  const kortvisning = matchMedia('(max-width: 600px)').matches
+  if (baand && kortvisning && typeof RETTER !== 'undefined') {
+    const kort = [...baand.querySelectorAll('li')]
+    const flag = document.createElement('div')
+    flag.className = 'flagraekke'
+    flag.setAttribute('aria-hidden', 'true')
+    kort.forEach((k, i) => {
+      const r = RETTER[i]
+      const t = r.min < 90 ? `${r.min} min.` : `${String(r.min / 60).replace('.', ',')} timer`
+      k.querySelector('span').innerHTML = `<img src="billeder/flag/${r.flag}.svg" width="24" height="18" alt=""><span>${r.land}</span><i>${t}</i>`
+      flag.insertAdjacentHTML('beforeend', `<img src="billeder/flag/${r.flag}.svg" width="24" height="18" alt="">`)
+    })
+    baand.after(flag)
+    const midt = (k) => k.offsetLeft - (baand.clientWidth - k.offsetWidth) / 2
+    let nu = -1, roert = false, ur
+    const marker = () => {
+      const n = kort.reduce((b, k, i) => (Math.abs(midt(k) - baand.scrollLeft) < Math.abs(midt(kort[b]) - baand.scrollLeft) ? i : b), 0)
+      if (n === nu) return
+      flag.children[nu]?.classList.remove('paa')
+      flag.children[n].classList.add('paa')
+      nu = n
+    }
+    baand.addEventListener('scroll', () => iRo('flag', marker), { passive: true })
+    marker()
+    // Kortene skifter selv, indtil man rører dem
+    for (const h of ['pointerdown', 'touchstart', 'wheel', 'focusin']) baand.addEventListener(h, () => { roert = true }, { passive: true })
+    if (!ro) {
+      new IntersectionObserver(([e]) => {
+        clearInterval(ur)
+        if (e.isIntersecting) ur = setInterval(() => {
+          if (roert || nu >= kort.length - 1) return clearInterval(ur)
+          if (!ruller && !document.querySelector('dialog[open]')) baand.scrollTo({ left: midt(kort[nu + 1]), behavior: 'smooth' })
+        }, 3200)
+      }, { threshold: 0.7 }).observe(baand)
+    }
+  } else if (baand && !ro) {
     let stop = false, synlig = false, x = 0
     for (const h of ['pointerdown', 'pointerenter', 'wheel', 'focusin', 'touchstart']) baand.addEventListener(h, () => (stop = true), { passive: true })
     baand.addEventListener('pointerleave', () => { x = baand.scrollLeft; stop = false })
