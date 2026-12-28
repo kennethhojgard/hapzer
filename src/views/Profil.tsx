@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import { askConfirm, showAlert } from '../components/Dialog'
 import { useData, useRecipes, updateSettings, exportData, importData, resetData } from '../store'
 import { Icon } from '../components/Icon'
+import { AccountPanel } from '../components/AccountPanel'
 import { HouseholdPanel } from '../components/HouseholdPanel'
 import { PlanPrefsPanel } from '../components/PlanPrefsPanel'
 import { GooglePanel } from '../components/GooglePanel'
@@ -169,6 +170,7 @@ export function Profil({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
               Nulstil appen
             </button>
           </div>
+          <AccountPanel />
         </Sheet>
       )}
     </section>

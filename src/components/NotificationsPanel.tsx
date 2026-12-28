@@ -1,6 +1,7 @@
 import { TimeField } from './Pickers'
 import { useEffect } from 'react'
 import { useSync } from '../sync/sync'
+import { isNativeApp } from '../lib/walletNative'
 import { disablePush, enablePush, refreshPushStatus, updatePushPrefs, usePush } from '../push/push'
 
 export function NotificationsPanel() {
@@ -25,7 +26,13 @@ export function NotificationsPanel() {
           "Føj til hjemmeskærm", og åbn appen derfra.
         </p>
       )}
-      {p.status === 'unsupported' && <p className="subtle">Denne browser kan ikke modtage notifikationer.</p>}
+      {p.status === 'unsupported' && (
+        <p className="subtle">
+          {isNativeApp()
+            ? 'Påmindelser virker ikke i Android-appen endnu. Åbn Hapzer i Chrome på telefonen, og slå dem til der.'
+            : 'Denne browser kan ikke modtage notifikationer.'}
+        </p>
+      )}
       {p.status === 'denied' && (
         <p className="subtle">Notifikationer er blokeret. Slå dem til for Hapzer i telefonens indstillinger og prøv igen.</p>
       )}

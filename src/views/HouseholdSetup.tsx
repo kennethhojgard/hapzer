@@ -89,7 +89,7 @@ export function HouseholdSetup() {
 
       {error && <p className="status-msg error-msg" role="alert">{error}</p>}
 
-      <button className="text-btn center" onClick={() => void signOut()}>
+      <button className="text-btn center" onClick={() => void signOut().catch((e: Error) => setError(e.message))}>
         Log ud
       </button>
     </main>

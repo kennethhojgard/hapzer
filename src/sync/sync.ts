@@ -376,12 +376,15 @@ export async function setNewPassword(password: string) {
   await findHousehold(session)
 }
 
+/** Log ud på denne enhed. Andre telefoner og computere bliver ved med at være logget ind */
 export async function signOut() {
+  const { error } = await need().auth.signOut({ scope: 'local' })
+  // Uden net melder Supabase fejl, men enheden er som regel logget ud alligevel
+  if (error && (await need().auth.getSession()).data.session) throw new Error('Du kunne ikke logges ud. Tjek internettet og prøv igen.')
   leaveSession()
   rememberHousehold(null)
   outbox = {}
   saveOutbox()
-  await need().auth.signOut()
 }
 
 export async function createHousehold(name: string) {

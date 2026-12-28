@@ -373,8 +373,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
   padding: calc(env(safe-area-inset-top) + 28px) 24px 0; color: var(--banner-ink);
   display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
 }
-.login-logo { height: 50px; width: auto; position: relative; }
-.login-hero p { position: relative; font: 600 17px/1.35 var(--font-heading); max-width: 25ch; text-wrap: balance; }
+.login-logo { height: 50px; width: auto; position: relative; z-index: 1; }
+.login-hero p { position: relative; z-index: 1; font: 600 17px/1.35 var(--font-heading); max-width: 25ch; text-wrap: balance; }
 /* Den tomme væg øverst i billedet glider over i den grønne baggrund */
 .login-kitchen {
   position: absolute; left: 0; bottom: 0; width: 100%; height: min(330px, 70%); object-fit: cover; object-position: 54% 100%;
@@ -407,12 +407,31 @@ textarea.input { resize: vertical; line-height: 1.45; }
   .login-hero { padding-top: clamp(40px, 8vh, 96px); gap: 22px; }
   .login-logo { height: clamp(64px, 5vw, 104px); }
   .login-hero p { font-size: clamp(24px, 2vw, 40px); }
-  .login-kitchen { height: 68%; }
+  .login-kitchen { height: min(68%, 36vw); object-position: 78% 100%; }
   .login-sheet > * { max-width: clamp(420px, 19vw, 520px); }
   .login-sheet { margin: 0 0 0 -28px; padding: 40px 32px; justify-content: center; border-radius: var(--radius-xl) 0 0 var(--radius-xl); }
 }
 
+/* Mørkt tema kun for login: skovgrøn i stedet for appens næsten sorte bund, og et dæmpet billede, der glider over i arket */
+@media (prefers-color-scheme: dark) {
+  .login {
+    --bg: #17351F; --surface: #22482D; --border: #64936F; --muted: #BDD0C1;
+    --seg-bg: #102817; --seg-on: #33633F; --primary: #58C578; --primary-hover: #6BD189; --primary-ink: #0F2415; --primary-soft: #2F5F3C;
+  }
+  .login-kitchen { filter: brightness(.8) saturate(.92); }
+  .login-hero::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(transparent 68%, color-mix(in srgb, var(--bg) 50%, transparent) 86%, var(--bg) calc(100% - 26px));
+  }
+  .login-sheet { box-shadow: none; }
+  .login-form .btn.primary { box-shadow: 0 8px 18px rgb(0 0 0 / 28%); }
+}
+@media (prefers-color-scheme: dark) and (min-width: 900px) {
+  .login-hero::after { background: linear-gradient(90deg, transparent 86%, var(--bg) calc(100% - 28px)); }
+}
+
 /* ---------- Husstand ---------- */
+.account-who { overflow-wrap: anywhere; }
 .auth {
   min-height: var(--app-h, 100dvh); max-width: 440px; margin: 0 auto;
   padding: calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 32px);
