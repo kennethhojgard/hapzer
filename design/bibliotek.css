@@ -1,0 +1,50 @@
+/* Kun opstillingen i biblioteket. Selve elementerne får deres udseende fra appens egne stylesheets. */
+body { min-height: 0; padding: 22px; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+body::before { display: none; }
+.vis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 26px 28px; align-items: start; }
+.vis > figure { margin: 0; min-width: 0; max-width: 400px; }
+.vis > figure.bred { grid-column: 1 / -1; max-width: none; }
+.vis figcaption { margin-bottom: 10px; font-size: 13px; line-height: 1.4; color: var(--text); }
+.vis figcaption b { font-weight: 700; }
+.vis figcaption span { display: block; opacity: .78; }
+.stak { display: flex; flex-direction: column; gap: 10px; }
+.raekke { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* En lille telefonskærm: det, der ellers sidder fast på skærmen, holder sig inden for rammen */
+.skaerm { position: relative; overflow: hidden; transform: translateZ(0); border-radius: var(--radius-lg); background: var(--bg); border: 1px solid var(--line); }
+/* Ingen indflyvning i biblioteket */
+.skaerm * { animation: none !important; }
+.skaerm .top-banner { margin: 0; }
+.ikoner { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.ikoner > div { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: var(--radius-sm); background: var(--surface); color: var(--heading); min-width: 0; }
+.ikoner span:last-child { font-size: 12px; color: var(--text); overflow-wrap: anywhere; text-align: center; }
+.ikoner img { width: 48px; height: 48px; object-fit: contain; }
+.nu-ny { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.nu-ny > div { min-width: 0; padding: 14px; border-radius: var(--radius-md); background: var(--surface); color: var(--text); display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.nu-ny small { font-size: 13px; font-weight: 700; }
+.nu-ny [data-theme='dark'], .nu-ny > [data-theme='dark'] { background: #18241C; color: #F6F4DC; }
+
+/* ---------- Sektions-dividere til appen ---------- */
+.divider { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; color: var(--border); }
+.divider::after, .divider.midt::before { content: ''; flex: 1; height: 1px; background: currentColor; }
+.divider h3 { margin: 0; color: var(--heading); }
+.divider svg { flex: none; width: 60px; height: 24px; margin: 0 -12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+.divider img { flex: none; width: 34px; height: 34px; object-fit: contain; }
+
+/* ---------- Sektions-dividere til hjemmesiden ---------- */
+.kant-vis { border-radius: var(--radius-md); overflow: hidden; }
+.kant-vis > div { min-height: 84px; padding: 18px 26px; font: 700 19px/1.3 var(--font-heading); }
+.kant-vis .oeverst { background: #F6F4DC; color: #1D4F27; }
+.kant-vis .nederst { position: relative; background: #266533; color: #F6F4DC; padding-top: 56px; }
+.kant { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); display: block; }
+.kant-bakke { width: 100%; height: 48px; fill: #266533; }
+.kant-bid { top: -1px; bottom: auto; left: auto; right: 7%; width: 120px; height: 46px; fill: #F6F4DC; }
+.kant-dug { top: 0; bottom: auto; height: 20px; background: radial-gradient(circle at 20px 0, #F6F4DC 19.5px, transparent 20px) 0 0 / 40px 20px repeat-x; }
+.kant-have { display: flex; justify-content: space-between; padding: 0 9%; bottom: calc(100% - 12px); }
+.kant-have img { width: 46px; height: 46px; object-fit: contain; }
+
+/* Forsiden */
+.forside { height: 300px; margin: -22px; position: relative; overflow: hidden; background: var(--bg); }
+.forside svg { position: absolute; right: 0; top: 0; }
+.forside strong { position: absolute; left: 32px; bottom: 62px; font: 800 112px/.95 var(--font-heading); letter-spacing: -.045em; color: var(--heading); }
+.forside p { position: absolute; left: 38px; bottom: 28px; max-width: 420px; font-size: 14px; color: var(--text); }
+@media (max-width: 340px) { body { padding: 0; } }
