@@ -236,8 +236,9 @@
     const send = form.querySelector('button')
     send.disabled = true
     kvittering.textContent = 'Sender …'
+    let r
     try {
-      const r = await fetch('api/kontakt', {
+      r = await fetch('api/kontakt', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
@@ -246,7 +247,9 @@
       kvittering.textContent = tekst
       if (ok) form.reset()
     } catch {
-      kvittering.textContent = 'Beskeden blev ikke sendt, fordi der ikke er forbindelse. Din tekst står her endnu.'
+      kvittering.textContent = r
+        ? `Beskeden blev ikke sendt, fordi der er en fejl hos os. Din tekst står her endnu. (Fejl: ${r.status})`
+        : 'Beskeden blev ikke sendt, fordi der ikke er forbindelse. Din tekst står her endnu.'
     }
     send.disabled = false
   })
