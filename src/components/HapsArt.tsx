@@ -1,3 +1,4 @@
+import { useDark } from '../lib/theme'
 import hoved from '../assets/haps/hoved.svg'
 import hovedMoerk from '../assets/haps/hoved-moerk.svg'
 import vink from '../assets/haps/haps-vink.svg'
@@ -9,10 +10,10 @@ const art = { hoved: [hoved, hovedMoerk], vink: [vink, vinkMoerk], sover: [sover
 
 /** Haps følger lyst og mørkt tema. fixed = altid den lyse udgave (på de cremefarvede bannerknapper) */
 export function HapsArt({ pose, className, fixed }: { pose: keyof typeof art; className?: string; fixed?: boolean }) {
+  const dark = useDark() && !fixed
   return (
     <picture className={className}>
-      {!fixed && <source srcSet={art[pose][1]} media="(prefers-color-scheme: dark)" />}
-      <img src={art[pose][0]} alt="" />
+      <img src={art[pose][dark ? 1 : 0]} alt="" />
     </picture>
   )
 }
