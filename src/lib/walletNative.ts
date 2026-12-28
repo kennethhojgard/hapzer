@@ -108,6 +108,46 @@ const canSave = () => {
   return localOnly || phase === 'disabled' || phase === 'ready'
 }
 
+// ---------- Skjulte køb ----------
+// Android 15+ skjuler tekst, der ligner en engangskode ("Følsomt indhold i notifikationen er skjult").
+// "REMA 1000 | 240,56 kr." blev ramt (Kenneth 28/12), så her kendes kun tidspunktet, og I skriver selv beløbet
+export interface HiddenPayment {
+  id: string
+  time: number
+}
+const HIDDEN_KEY = 'hapzer:wallet-skjult:v1'
+const HIDDEN_DAYS = 7
+export const isHiddenRaw = (n: WalletRaw) =>
+  n.pkg === 'com.google.android.apps.walletnfcrel' && !paymentFromRaw(n) && /følsomt.*skjult|sensitive.*hidden/i.test(n.raw)
+const answered = (): string[] => {
+  try {
+    return JSON.parse(localStorage.getItem(HIDDEN_KEY) ?? '[]') as string[]
+  } catch {
+    return []
+  }
+}
+let hidden: HiddenPayment[] = []
+export const walletHidden = () => hidden
+
+async function findHidden() {
+  const { notifications } = await Wallet.getRecent()
+  const done = answered()
+  const found = new Map<string, HiddenPayment>()
+  for (const n of notifications) {
+    const id = `s${Math.floor(n.time / 60000)}`
+    if (isHiddenRaw(n) && !done.includes(id) && Date.now() - n.time < HIDDEN_DAYS * 864e5) found.set(id, { id, time: n.time })
+  }
+  hidden = [...found.values()].sort((a, b) => b.time - a.time)
+}
+
+/** Beløbet er skrevet ind, eller det var ikke madindkøb: spørg ikke igen */
+export function answerHidden(id: string) {
+  // Telefonen husker kun de sidste 20 notifikationer, så listen behøver ikke være længere
+  localStorage.setItem(HIDDEN_KEY, JSON.stringify([id, ...answered()].slice(0, 40)))
+  hidden = hidden.filter((h) => h.id !== id)
+  changed()
+}
+
 /** Hent køen fra telefonen, gem dagligvarekøb og behold resten som ventende */
 export async function syncWalletPayments(): Promise<number> {
   if (!isNativeApp() || !canSave()) return 0
@@ -125,6 +165,7 @@ export async function syncWalletPayments(): Promise<number> {
   }
   if (done.length) await Wallet.remove({ ids: done })
   waiting = rest.sort((a, b) => b.time - a.time)
+  await findHidden().catch(() => {})
   changed()
   return done.length
 }

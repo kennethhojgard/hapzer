@@ -7,7 +7,7 @@ import { hapsMessages, saveSeen, seenMessages, type HapsMessage } from '../lib/h
 import { useSync } from '../sync/sync'
 import { splitItems } from '../lib/itemList'
 import { cap, guessAisle, parseIngredientLine } from '../lib/ingredients'
-import { onWalletChange, walletWaiting } from '../lib/walletNative'
+import { onWalletChange, walletHidden, walletWaiting } from '../lib/walletNative'
 import { useOffers } from '../offers/offers'
 import { HapsArt } from './HapsArt'
 import { HapsTour } from './HapsTour'
@@ -36,9 +36,10 @@ function useMessages(): HapsMessage[] {
   const offers = useOffers()
   const { members } = useSync()
   const waiting = useSyncExternalStore(onWalletChange, walletWaiting)
+  const hidden = useSyncExternalStore(onWalletChange, walletHidden)
   // offers er med, fordi tilbudspriserne skifter, når tilbuddene er hentet
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => hapsMessages(data, recipes, waiting, loadChanges(), (id) => members.find((m) => m.user_id === id)?.display_name ?? undefined), [data, recipes, offers, waiting, members])
+  return useMemo(() => hapsMessages(data, recipes, waiting, hidden, loadChanges(), (id) => members.find((m) => m.user_id === id)?.display_name ?? undefined), [data, recipes, offers, waiting, hidden, members])
 }
 
 /** Ligger om hele appen: holder styr på beskederne og viser arket */
