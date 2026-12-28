@@ -1,6 +1,6 @@
 import type { AppData, Recipe } from '../types'
-import type { WalletPayment } from './walletNative'
-import { addDays, dayName, fromKey, startOfWeek, toKey, weekDays, weekNumber } from './dates'
+import type { HiddenPayment, WalletPayment } from './walletNative'
+import { addDays, dayName, fromKey, shortDate, startOfWeek, toKey, weekDays, weekNumber } from './dates'
 import { currentChanges } from './hapsChanges'
 import type { PlanChange } from './hapsChanges'
 import { cap } from './ingredients'
@@ -24,7 +24,7 @@ export interface HapsMessage {
   kind: 'svar' | 'nyt' | 'tip'
 }
 
-export function hapsMessages(data: AppData, recipes: Recipe[], waiting: WalletPayment[], changes: PlanChange[], nameOf: (userId: string) => string | undefined, now = new Date()): HapsMessage[] {
+export function hapsMessages(data: AppData, recipes: Recipe[], waiting: WalletPayment[], hidden: HiddenPayment[], changes: PlanChange[], nameOf: (userId: string) => string | undefined, now = new Date()): HapsMessage[] {
   const out: HapsMessage[] = []
   const { settings, plan, shopping } = data
   const today = toKey(now)
@@ -32,6 +32,9 @@ export function hapsMessages(data: AppData, recipes: Recipe[], waiting: WalletPa
 
   for (const p of waiting)
     out.push({ id: `koeb-${p.id}`, icon: 'budget', kind: 'svar', title: 'Var det madindkøb?', text: `${p.merchant || 'Ukendt butik'}, ${formatKr(p.amount)} Svar, så Budget passer.`, hash: 'budget' })
+
+  for (const h of hidden)
+    out.push({ id: `skjult-${h.id}`, icon: 'budget', kind: 'svar', title: 'Hvad kostede det?', text: `Telefonen skjulte et Wallet-køb ${shortDate(new Date(h.time))}. Skriv beløbet, så Budget passer.`, hash: 'budget' })
 
   // Samme dage som kortet "Næste uge er klar" i Kalender: fredag til søndag, indtil ugen er godkendt
   const monday = addDays(startOfWeek(now), 7)

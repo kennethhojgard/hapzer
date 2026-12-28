@@ -30,7 +30,7 @@ const num = (s: string) => {
 }
 
 /** Efter indkøb: scan kvitteringen (OCR i browseren) eller indtast forbruget selv */
-export function ReceiptSheet({ onClose, startManual = false }: { onClose: () => void; startManual?: boolean }) {
+export function ReceiptSheet({ onClose, startManual = false, startDate, onSaved }: { onClose: () => void; startManual?: boolean; startDate?: string; onSaved?: () => void }) {
   const [step, setStep] = useState<Step>(startManual ? 'edit' : 'choose')
   const [progress, setProgress] = useState({ label: '', progress: 0 })
   const [error, setError] = useState<string | null>(null)
@@ -38,7 +38,7 @@ export function ReceiptSheet({ onClose, startManual = false }: { onClose: () => 
   const [rawText, setRawText] = useState('')
   const [showRaw, setShowRaw] = useState(false)
   const [source, setSource] = useState<'scan' | 'manual'>(startManual ? 'manual' : 'scan')
-  const [date, setDate] = useState(toKey(new Date()))
+  const [date, setDate] = useState(startDate ?? toKey(new Date()))
   const [store, setStore] = useState('')
   const [lines, setLines] = useState<Line[]>([])
   const [total, setTotal] = useState('')
@@ -90,6 +90,7 @@ export function ReceiptSheet({ onClose, startManual = false }: { onClose: () => 
     }
     saveReceipt({ date, store: store.trim() || undefined, total: Math.round(totalNum * 100) / 100, items, source })
     if (clearList && checkedCount) clearChecked()
+    onSaved?.()
     onClose()
   }
 
