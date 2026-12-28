@@ -90,7 +90,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
   const cost = recipeCost(recipe)
   const story = shortStory(recipe, all, tm)
   const link = visibleUrl(recipe.url, tm)
-  const portionText = hasPeople ? `${formatPortions(s)} portioner` : `${s} personer`
+  const portionText = hasPeople ? `${formatPortions(s)} portioner` : `${formatPortions(s)} personer`
 
   const addToList = async () => {
     // Det, I har derhjemme eller altid har i skabet, kommer ikke på listen
@@ -224,7 +224,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
           <button onClick={() => setServings(Math.max(1, s - 1))} aria-label="Færre personer">
             −
           </button>
-          <span>{hasPeople ? `${formatPortions(s)} port.` : `${s} pers.`}</span>
+          <span>{formatPortions(s)} {hasPeople ? 'port.' : 'pers.'}</span>
           <button onClick={() => setServings(s + 1)} aria-label="Flere personer">
             +
           </button>

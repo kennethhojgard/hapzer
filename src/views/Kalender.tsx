@@ -58,7 +58,8 @@ const NOTE_ICONS: Record<string, string> = { Rester: 'rester', 'Ude at spise': '
 type Mode = 'uge' | 'maaned' | 'overblik'
 const modeLabels: Record<Mode, string> = { uge: 'Uge', maaned: 'Måned', overblik: 'Overblik' }
 const monthLong = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'december']
-const portionLabel = (n: number) => (Number.isInteger(n) ? `${n} pers.` : `${formatPortions(n)} port.`)
+/** Portionerne regnes ud fra appetitten (fx 2,6). På kortet rundes de op eller ned, mens mængder og pris stadig bruger det præcise tal */
+const portionLabel = (n: number) => (Number.isInteger(n) ? `${n} pers.` : `ca. ${Math.max(1, Math.round(n))} port.`)
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 export function Kalender({
@@ -464,7 +465,7 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
                 <CuisineIcon cuisine={recipe.cuisine} />
               </span>
               <TimeChip minutes={minutes} small ahead={!!prepAhead(recipe)} />
-              <span className="chip small portion-chip">
+              <span className="chip small portion-chip" title={`${formatPortions(meal?.servings ?? 1)} portioner`}>
                 <Icon name="users" size={14} /> {portionLabel(meal?.servings ?? 1)}
               </span>
               {perServing != null && <PriceChip kr={perServing * (meal?.servings ?? 1)} small />}
@@ -510,7 +511,7 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
             {outNote === 'Rester' && <FindHomeRecipesButton withFreezer={key > todayKey} onOpenRecipe={(id) => onOpenRecipe(id, meal?.servings, key)} />}
             <div className="action-row">
               <button className="btn primary" onClick={() => onPick(key)}>
-                <Icon name="edit" size={18} /> Skift
+                <Icon name="edit" size={18} /> Vælg en ret i stedet
               </button>
             </div>
           </div>
@@ -532,7 +533,7 @@ function DayView({ date, meal, recipe, todayKey, challenge, inWeek, onOpenRecipe
             <p className="subtle">Der er ikke valgt en ret til {key === todayKey ? 'i dag' : 'denne dag'}.</p>
           )}
           <button className="btn primary" onClick={() => onPick(key)}>
-            <Icon name={meal?.note ? 'edit' : 'plus'} size={18} /> {meal?.note ? 'Skift' : 'Vælg ret'}
+            <Icon name={meal?.note ? 'edit' : 'plus'} size={18} /> {meal?.note ? 'Vælg en ret i stedet' : 'Vælg ret'}
           </button>
         </div>
       )}

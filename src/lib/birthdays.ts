@@ -44,8 +44,16 @@ function stripGenitive(name: string, known: string[]) {
  */
 export const notAName = (name: string) => !name.trim() || /tillykke|hurra|happy|congrat|!|^f[øo]dselsdag(en)?$|^en$/i.test(name.trim())
 
+/**
+ * Kun navnet: "Anna har fødselsdag" → "Anna". Bruges også, når flaget vises, fordi hele sætningen
+ * kan ligge gemt som navn i husstandens indstillinger fra før
+ */
+export const cleanName = (name: string) => name.replace(/\s+(har|holder|fejrer)(\s+(sin\s+)?f[øo]dselsdag.*)?$/i, '').trim()
+
 /** Find navnet i titlen, fx "Annas fødselsdag" → "Anna". Tom tekst, hvis titlen ikke nævner et navn */
-export function birthdayName(title: string, known: string[] = []): string {
+export const birthdayName = (title: string, known: string[] = []) => cleanName(nameInTitle(title, known))
+
+function nameInTitle(title: string, known: string[]): string {
   if (/^\W*(tillykke|hurra|happy birthday!?\W*$)/i.test(title.trim())) return ''
   let t = title
     .replace(/🇩🇰|[🎂🎉🎈🥳]/gu, ' ')
@@ -78,7 +86,8 @@ export function birthdaysOn(key: string, people: Person[] | undefined, fromCalen
   // 29. februar fejres 28. februar i år uden skuddag
   const isLeap = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0
   const extra = mmdd(key) === '02-28' && !isLeap(year) ? (fromCalendar?.['02-29'] ?? []) : []
-  for (const name of [...(fromCalendar?.[mmdd(key)] ?? []), ...extra]) {
+  for (const saved of [...(fromCalendar?.[mmdd(key)] ?? []), ...extra]) {
+    const name = cleanName(saved)
     if (notAName(name)) continue
     if (!out.some((b) => sameName(b.name, name))) out.push({ name })
   }
