@@ -370,19 +370,6 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .sidetop h1 { color: var(--skov); margin-top: 44px; font-size: clamp(2.3rem, 5.4vw, 3.8rem); }
 .sidetop .lead { margin-top: 16px; font-size: 1.2rem; max-width: 48ch; }
 .sidetop .forgrund { height: 80px; }
-.funk { padding-block: 84px; overflow: hidden; }
-.funk .w { display: grid; grid-template-columns: 1.15fr 1fr; gap: 64px; align-items: center; }
-.funk:nth-of-type(even) .tlfplads { order: -1; }
-.funk h2 + p { margin-top: 16px; font-size: 1.12rem; max-width: 50ch; }
-.funk ul { margin-top: 20px; padding: 0; list-style: none; display: grid; gap: 11px; max-width: 54ch; }
-.funk li { position: relative; padding-left: 32px; }
-.funk li::before { content: ""; position: absolute; left: 3px; top: .38em; width: 16px; height: 8px; border: solid var(--leaf); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
-.funk .tlfplads { position: relative; height: 520px; border-radius: 36px; overflow: hidden; }
-.funk .tlf { width: min(280px, 74vw); margin: 44px auto 0; }
-.funk .tlfplads > img { position: absolute; width: 84px; bottom: 30px; left: 3.5%; }
-.f-lys { background: var(--cream); } .f-lys h2, .f-mint h2 { color: var(--skov); } .f-lys .tlfplads { background: var(--mint); }
-.f-mint { background: var(--mint); } .f-mint .tlfplads { background: var(--basil); }
-.f-groen { background: var(--basil); color: var(--cream); } .f-groen li::before { border-color: var(--lemon); } .f-groen .tlfplads { background: var(--lemon); }
 .hjaelp { background: var(--cream); padding-block: 80px 110px; }
 .hjaelp h2 { color: var(--skov); }
 .trin { counter-reset: t; list-style: none; padding: 0; margin-top: 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 30px 36px; }
@@ -451,9 +438,7 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .bordet { padding-top: 180px; padding-bottom: 200px; } .bordet > .park { height: 230px; } .park > .ting { display: none; }
   .rejse .fast { padding-bottom: 300px; } .rejse .fast > .egn { height: 260px; } .egn > .hus { left: 78%; bottom: 82%; } .egn > .ting:nth-of-type(3), .egn > .ting:nth-of-type(n+4):not(.hus) { display: none; }
   .bord { margin-top: 24px; } .bord ul { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 18px; margin-top: 28px; } .bord li p { margin-top: 10px; font-size: 1rem; line-height: 1.45; }
-  .kalender { padding-block: 76px; } .kalender .to, .funk .w, .kontakt .w { grid-template-columns: 1fr; gap: 40px; }
-  .funk { padding-block: 60px; } .funk:nth-of-type(even) .tlfplads { order: 0; } .funk .tlfplads { height: 440px; }
-  .funk .tlfplads > img { display: none; }
+  .kalender { padding-block: 76px; } .kalender .to, .kontakt .w { grid-template-columns: 1fr; gap: 40px; }
   .maane { width: 52px; height: 52px; top: 34px; right: 9%; box-shadow: -14px 6px 0 0 var(--cream); }
   .slut { padding-top: 120px; } .gaa > img, .gaa > .sover { width: 134px; left: 12px; top: -96px; } .gaa { flex-direction: column; align-items: flex-start; padding: 28px 24px; border-radius: 26px; }
   .veje { grid-template-columns: 1fr 1fr; gap: 34px 24px; margin-top: 48px; } .veje > div { grid-column: 1 / 3; }
@@ -646,3 +631,51 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
 }
 @media (min-width: 601px) { .flagraekke { display: none; } }
 @keyframes kort { 0%, 100% { transform: scale(.86) rotate(0deg); opacity: .75; } 50% { transform: none; opacity: 1; } }
+
+/* Funktioner: hver funktion er en scene med telefonen på en bakke. .kant er bakken over i næste afsnits farve */
+.scene { --kant: 96px; position: relative; overflow: hidden; }
+.scene.groen { background: radial-gradient(closest-side, rgba(246,244,220,.2), rgba(246,244,220,.03) 55%, transparent) 78% 60% / 900px 100% no-repeat var(--basil); color: var(--cream); }
+.scene.s3 { background-color: #225B2E; } .scene.s5 { background-color: var(--skov); }
+.scene.lys { background: linear-gradient(var(--cream), #DCEBCF); color: var(--ink); } .scene.lys h2 { color: var(--skov); }
+.scene .w { position: relative; z-index: 1; display: grid; grid-template-columns: 1.1fr 1fr; gap: 72px; align-items: center; min-height: min(100svh, 860px); }
+.scene.lys .vis { order: -1; } .scene.lys .w { grid-template-columns: 1fr 1.1fr; }
+.scene .ord { padding-block: 60px calc(var(--kant) + 66px); }
+.scene h2 { font-size: clamp(2.2rem, 3.8vw, 3.3rem); } .scene .intro { margin-top: 16px; max-width: 44ch; font-size: 1.15rem; }
+.scene ul { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 34px; max-width: 600px; margin: 34px 0 0; padding: 0; list-style: none; }
+.scene li b { display: table; margin-bottom: 10px; padding: 8px 14px; border-radius: 12px; background: var(--cream); color: var(--skov); font-weight: 750; font-size: 1.06rem; line-height: 1.25; } .scene.lys li b { background: var(--basil); color: var(--cream); }
+.scene li span { display: block; line-height: 1.45; }
+.scene .vis { position: relative; align-self: end; width: clamp(270px, 38svh, 350px); margin: 70px auto -90px; }
+.scene .figur { position: absolute; width: clamp(150px, 21svh, 200px); right: calc(100% - 46px); bottom: calc(90px + var(--kant) * .62); }
+.scene.lys .figur { right: auto; left: calc(100% - 34px); }
+.scene .kant { position: absolute; z-index: 1; left: 0; bottom: -1px; width: 100%; height: var(--kant); display: block; }
+.scene .figur { z-index: 2; }
+.scene .valgte { display: none; }
+@media (min-width: 861px) { .scene.groen .ting:nth-of-type(-n+2), .scene.lys .ting:nth-of-type(3) { display: none; } .scene .eng { height: 190px; } }
+/* Tre telefoner i en vifte i toppen */
+@media (min-width: 1221px) { .morgen:has(.vifte) .bed { --hen: -60px; } .morgen:has(.vifte) .boble { width: 172px; } } @media (min-width: 1700px) { .morgen:has(.vifte) .bed { --hen: -110px; } }
+.vifte { position: relative; align-self: end; width: clamp(230px, 30svh, 310px); margin: 24px auto -36px; }
+.morgen .vifte .tlf { width: 100%; margin: 0; transform: none; }
+.morgen .vifte .tlf:not(:last-child) { position: absolute; inset: 0 0 auto; transform-origin: 50% 100%; transform: translateX(-46%) rotate(-8deg) scale(.88); } .morgen .vifte .tlf:nth-child(2) { transform: translateX(46%) rotate(8deg) scale(.88); } .vifte .tlf:last-child { position: relative; }
+@media (max-width: 860px) {
+  .scene .w, .scene.lys .w { grid-template-columns: 1fr; gap: 0; min-height: 0; } .scene.lys .vis { order: 0; }
+  .scene .ord { padding-block: 56px 0; } .scene .vis { width: min(260px, 66vw); margin-block: 40px -150px; } .scene .figur { width: 120px; bottom: calc(150px + var(--kant) * .6); }
+  .vifte { width: min(220px, 48vw); margin: 30px auto -80px; }
+}
+/* På telefon vælger man et punkt ad gangen, ligesom på forsiden, så telefonen får plads */
+@media (max-width: 600px) {
+  .scene { --kant: 74px; } .scene .w { text-align: center; position: static; } .scene .vis, .scene .ord { position: relative; } .scene .ord { z-index: 1; } .scene .vis { position: static; } .scene .tlf { position: relative; z-index: 1; }
+  .scene .ord { padding-top: 30px; } .scene h2 { font-size: clamp(1.8rem, 8.6vw, 2.4rem); text-wrap: balance; }
+  .js .scene .intro, .js .scene li span { display: none; }
+  .js .scene ul { grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 16px; }
+  .js .scene li b { display: grid; place-items: center; min-height: 44px; margin: 0; padding: 6px; font-size: 1rem; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .2s, color .2s; box-shadow: 0 3px 0 rgba(23,34,25,.16); }
+  .js .scene li b[aria-pressed=true] { background: var(--lemon); color: var(--ink); }
+  .js .scene .valgte { display: grid; place-items: center; min-height: 3em; margin-top: 14px; font-size: 1rem; line-height: 1.45; text-wrap: balance; }
+  .scene .vis { width: min(240px, 64vw, 36svh); margin-top: 16px; } .scene .figur { width: 124px; left: 8px; right: auto; bottom: 26px; } .scene.lys .figur { left: auto; right: 2px; }
+  .scene .eng { height: 210px; } .scene .eng .ting { scale: .7; }
+}
+@media (max-width: 600px) and (orientation: portrait) and (min-device-height: 730px) {
+  .scene { box-sizing: border-box; height: 100lvh; min-height: 560px; scroll-snap-align: start; scroll-snap-stop: always; --kant: calc(66px + var(--ekstra)); }
+  .scene .eng { height: calc(210px + var(--ekstra)); }
+  .scene .figur { bottom: calc(26px + var(--ekstra)); }
+  .morgen .vifte { width: min(200px, 50vw, 30svh); margin: 26px auto -60px; }
+}

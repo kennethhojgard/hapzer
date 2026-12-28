@@ -209,6 +209,33 @@
     })
   }
 
+  // Funktionssiden på telefon: et tryk på et punkt viser dets forklaring over skærmen
+  const lille = matchMedia('(max-width: 600px)')
+  document.querySelectorAll('.scene').forEach((scene) => {
+    const navne = [...scene.querySelectorAll('li b')]
+    const felt = document.createElement('p')
+    felt.className = 'valgte'
+    felt.setAttribute('aria-live', 'polite')
+    const vaelg = (valgt) => {
+      navne.forEach((b) => b.setAttribute('aria-pressed', b === valgt))
+      felt.textContent = valgt.nextElementSibling.textContent
+    }
+    // På computer står alle forklaringer fremme, og så er navnene almindelig tekst
+    const klar = () => {
+      if (lille.matches) {
+        navne.forEach((b) => { b.setAttribute('role', 'button'); b.tabIndex = 0 })
+        vaelg(navne[0])
+      } else navne.forEach((b) => ['role', 'tabindex', 'aria-pressed'].forEach((n) => b.removeAttribute(n)))
+    }
+    navne.forEach((b) => {
+      b.addEventListener('click', () => { if (lille.matches) vaelg(b) })
+      b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vaelg(b) } })
+    })
+    scene.querySelector('.ord').append(felt)
+    klar()
+    lille.addEventListener('change', klar)
+  })
+
   // Pop-uppet med en længere forklaring. Teksterne står i siden ved det, de hører til
   const mere = document.querySelector('.loefte')
   // Faner i et pop-up på telefon, så man ikke skal scrolle. Uden faner i brug viser stil.css det hele på én gang
