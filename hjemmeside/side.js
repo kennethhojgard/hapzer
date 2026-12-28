@@ -210,7 +210,7 @@
   }
 
   // Funktionssiden: et tryk på et punkt viser det på telefonen (skaerme.js). På mobil står forklaringen over telefonen
-  document.querySelectorAll('.scene').forEach((scene) => {
+  document.querySelectorAll('.scene:has(.tlf)').forEach((scene) => {
     const navne = [...scene.querySelectorAll('.ord li b')]
     const felt = document.createElement('p')
     felt.className = 'valgte'
@@ -548,6 +548,7 @@
     const kvittering = document.querySelector('#kvittering')
     const send = form.querySelector('button')
     send.disabled = true
+    form.classList.remove('sendt')
     kvittering.textContent = 'Sender …'
     let r
     try {
@@ -558,7 +559,12 @@
       })
       const { ok, tekst } = await r.json()
       kvittering.textContent = tekst
-      if (ok) form.reset()
+      if (ok) {
+        form.reset()
+        // Postkortet får et stempel, når det er sendt
+        form.classList.add('sendt')
+        form.querySelector('.frimaerke img').src = 'billeder/haps/jubel.svg'
+      }
     } catch {
       kvittering.textContent = r
         ? `Beskeden blev ikke sendt, fordi der er en fejl hos os. Din tekst står her endnu. (Fejl: ${r.status})`
