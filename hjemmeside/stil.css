@@ -109,8 +109,13 @@ a { color: inherit; } a[role=button] { cursor: pointer; }
 @keyframes fyld { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
 .valg span + span { display: block; margin-top: 14px; text-wrap: balance; opacity: .92; transition: opacity .25s; } .valg[aria-pressed=true] span + span { opacity: 1; }
 
-/* Vejen fra plan til tallerken */
+/* Vejen fra plan til tallerken går over bakkerne og ender hjemme ved huset */
 .rejse { background: var(--skov); position: relative; }
+.rejse .fast { position: relative; background: linear-gradient(var(--skov), #2C7340 48%); overflow: hidden; } .rejse .fast > * { position: relative; }
+.rejse .fast > .egn, .bordet > .park { position: absolute; inset: auto 0 -1px; height: 64%; }
+.bordet > :not(.park, .lygter) { position: relative; } .bordet > .park { height: 520px; }
+.egn > svg, .park > svg { position: absolute; } .egn > .bakke, .park > .bakke { inset: 0; width: 100%; height: 100%; } .egn > .ting, .park > .ting { transform: translateX(-50%); }
+.egn > .hus { left: calc(50% + min(43vw, 890px)); bottom: 86%; width: clamp(96px, 7vw, 150px); }
 .rejse .fast { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: 90px; }
 .vej { position: relative; width: min(1200px, 100%); margin: 26px auto 0; }
 .vej svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -124,11 +129,12 @@ a { color: inherit; } a[role=button] { cursor: pointer; }
 .sti-lodret { display: none; }
 
 /* Retter */
-.retter { background: var(--skov); padding-block: 40px 100px; overflow: hidden; }
+/* Afsnittene skifter mellem lyst og mørkt. Hvert skift er en bakke, og biddet før priserne er det eneste andet. */
+.retter { background: var(--cream); padding-block: 70px 60px; overflow: hidden; } .retter h2 { color: var(--skov); }
 .baand { overflow-x: auto; scrollbar-width: none; margin-top: 44px; padding-block: 10px 24px; }
 .baand::-webkit-scrollbar { display: none; }
 .baand ul { display: flex; gap: 20px; width: max-content; padding: 0 20px; list-style: none; }
-.baand a { display: block; width: 280px; text-decoration: none; color: var(--cream); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.baand a { display: block; width: 280px; text-decoration: none; color: var(--ink); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
 .baand li:nth-child(odd) a { transform: rotate(-1.4deg); } .baand li:nth-child(even) a { transform: translateY(14px) rotate(1.2deg); }
 .baand a:hover { transform: translateY(-4px); }
 .baand img { width: 280px; height: 210px; object-fit: cover; border-radius: 22px; background: var(--basil); }
@@ -205,14 +211,15 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .qr p { margin: 10px auto 22px; max-width: 30ch; }
 
 /* Bordet */
-.bordet { position: relative; background: var(--mint); padding-block: 132px 90px; }
-.bordet h2, .kalender h2, .spoerg h2 { color: var(--skov); }
-.lygter { position: absolute; inset: -14px 0 auto; height: 116px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 110'%3E%3Cpath d='M0 14Q200 118 400 14' fill='none' stroke='%23143A1D' stroke-width='3'/%3E%3Ccircle cx='40' cy='50' r='20' fill='%23E1DC53' opacity='.28'/%3E%3Cpath fill='%23143A1D' d='M36 31h8v9h-8z'/%3E%3Ccircle cx='40' cy='48' r='9' fill='%23E1DC53'/%3E%3Ccircle cx='37' cy='45' r='3' fill='%23F6F4DC'/%3E%3Ccircle cx='120' cy='75' r='20' fill='%23E1DC53' opacity='.28'/%3E%3Cpath fill='%23143A1D' d='M116 56h8v9h-8z'/%3E%3Ccircle cx='120' cy='73' r='9' fill='%23E1DC53'/%3E%3Ccircle cx='117' cy='70' r='3' fill='%23F6F4DC'/%3E%3Ccircle cx='200' cy='83' r='20' fill='%23E1DC53' opacity='.28'/%3E%3Cpath fill='%23143A1D' d='M196 64h8v9h-8z'/%3E%3Ccircle cx='200' cy='81' r='9' fill='%23E1DC53'/%3E%3Ccircle cx='197' cy='78' r='3' fill='%23F6F4DC'/%3E%3Ccircle cx='280' cy='75' r='20' fill='%23E1DC53' opacity='.28'/%3E%3Cpath fill='%23143A1D' d='M276 56h8v9h-8z'/%3E%3Ccircle cx='280' cy='73' r='9' fill='%23E1DC53'/%3E%3Ccircle cx='277' cy='70' r='3' fill='%23F6F4DC'/%3E%3Ccircle cx='360' cy='50' r='20' fill='%23E1DC53' opacity='.28'/%3E%3Cpath fill='%23143A1D' d='M356 31h8v9h-8z'/%3E%3Ccircle cx='360' cy='48' r='9' fill='%23E1DC53'/%3E%3Ccircle cx='357' cy='45' r='3' fill='%23F6F4DC'/%3E%3C/svg%3E") center top / 420px 116px repeat-x; }
+.bordet { position: relative; background: linear-gradient(var(--skov), #2C7340 60%); color: var(--cream); padding-block: calc(max(1440px, 100vw) * .104 + 50px) 170px; overflow: hidden; }
+.bordet a { color: inherit; }
+.kalender h2, .spoerg h2 { color: var(--skov); }
+.lygter { position: absolute; top: -1px; left: 50%; translate: -50% 0; width: max(1440px, 100%); aspect-ratio: 1440 / 150; background: url(billeder/lyskaede.svg) 0 0 / 100% 100%; }
 /* bord.webp er kvadratisk og kan skiftes ud med et andet bord set oppefra */
-.bord { margin-top: 36px; }
+.bord { margin-top: 36px; background: radial-gradient(closest-side, rgba(246,244,220,.3), rgba(246,244,220,.05) 60%, transparent) center / min(1000px, 100%) 100% no-repeat; }
 .bord img { width: min(600px, 100%); margin-inline: auto; }
 .bord ul { padding: 0; list-style: none; }
-.bord h3 { font-size: 1.5rem; color: var(--skov); }
+.bord h3 { font-size: 1.5rem; }
 .bord li p { margin-top: 6px; font-size: 1.08rem; }
 @media (min-width: 861px) {
   .bord { position: relative; }
@@ -392,8 +399,8 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .stop li { text-align: left; padding: 0; min-height: 108px; }
   .sti-lodret { display: block; position: absolute; left: 62px; top: 12px; bottom: 60px; border-left: 5px dotted var(--mint); opacity: .7; }
   .vandrer { width: 122px; height: 96px; margin: -30px 0 0 -54px; left: 64px; top: 0; }
-  .bordet { padding-top: 112px; }
-  .lygter { background-size: 300px 83px; }
+  .bordet { padding-top: 180px; padding-bottom: 150px; } .bordet > .park { height: 260px; } .park > .ting { display: none; }
+  .rejse .fast { padding-bottom: 300px; } .rejse .fast > .egn { height: 260px; } .egn > .hus { left: 78%; bottom: 82%; } .egn > .ting:nth-of-type(3), .egn > .ting:nth-of-type(n+4):not(.hus) { display: none; }
   .bord { margin-top: 24px; } .bord ul { display: grid; gap: 22px; margin-top: 20px; text-align: center; } .bord li p { margin-top: 2px; }
   .kalender { padding-block: 76px; } .kalender .to, .funk .w, .kontakt .w { grid-template-columns: 1fr; gap: 40px; }
   .funk { padding-block: 60px; } .funk:nth-of-type(even) .tlfplads { order: 0; } .funk .tlfplads { height: 440px; }
@@ -430,3 +437,5 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
 @media (min-width: 1700px) { .bed { --hen: -40px; } }
 @media (min-width: 1221px) and (max-width: 1699px) { .morgen { --haps: clamp(150px, 22svh, 190px); } .morgen .tlf { width: clamp(230px, 30svh, 310px); } }
 @media (min-width: 861px) and (max-width: 1150px) { .eng > .ting { display: none; } }
+@media (max-width: 1699px) { .egn > .hus ~ .ting, .egn > .ting:nth-of-type(4), .park > .ting { display: none; } }
+@media (min-width: 861px) and (max-width: 1150px) { .egn > .hus, .park > .ting { display: none; } }
