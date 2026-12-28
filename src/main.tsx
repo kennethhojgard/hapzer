@@ -8,6 +8,7 @@ import { startSync } from './sync/sync'
 import { loadAutoOffers } from './offers/auto'
 import { rememberNotificationTheme } from './push/theme'
 import { startWalletSync } from './lib/walletNative'
+import { startReminders } from './push/push'
 
 // Den synlige højde i px. På Android-telefoner kan 100dvh i en installeret app være højere
 // end skærmen, så korte sider kunne scrolles (Kenneth 27/12)
@@ -19,6 +20,8 @@ startSync()
 rememberNotificationTheme()
 // Android-appen: Wallet-køb lander automatisk i Budget
 startWalletSync()
+// Android-appen: telefonen viser selv påmindelserne
+startReminders()
 // Ugens tilbud fra jeres kæder: hentes ved start og når appen åbnes igen
 void loadAutoOffers()
 document.addEventListener('visibilitychange', () => {

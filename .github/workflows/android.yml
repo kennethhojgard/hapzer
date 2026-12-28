@@ -48,6 +48,7 @@ jobs:
             echo "HAPZER_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           else
             # Ingen fast nøgle endnu: lav en midlertidig (en ny app-fil skal så installeres efter afinstallation)
+            echo "::warning::Hemmeligheden ANDROID_KEYSTORE mangler. App-filen får en midlertidig nøgle og kan ikke lægges oven på den gamle."
             keytool -genkeypair -keystore hapzer.keystore -storepass android -keypass android -alias hapzer \
               -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Hapzer, C=DK"
           fi
@@ -57,6 +58,8 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk ../hapzer.apk
+          # Nøglens fingeraftryk: skal være det samme hver gang, ellers kan appen ikke opdateres
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs ../hapzer.apk | grep SHA-256
       - uses: actions/upload-artifact@v4
         with:
           name: hapzer-apk

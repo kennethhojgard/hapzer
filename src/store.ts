@@ -104,6 +104,8 @@ export function useData<T>(select: (d: AppData) => T): T {
 }
 
 export const getData = () => state
+/** Lyt med uden for React (fx påmindelserne i Android-appen) */
+export const onDataChange = subscribe
 
 /** Er husstandens data hentet mindst én gang siden appen startede */
 export const useRemoteLoaded = () => useSyncExternalStore(subscribe, () => remoteSeen)
