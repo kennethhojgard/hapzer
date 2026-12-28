@@ -60,6 +60,48 @@
     kode.addEventListener('click', (e) => { if (e.target === kode) kode.close() })
   }
 
+  // Et tryk på Haps, og den spiser en grøntsag fra bedet. Når bedet er tomt, vokser alt op igen
+  const haps = document.querySelector('.haps')
+  if (haps) {
+    const boble = document.querySelector('.boble')
+    const figur = haps.querySelector('img')
+    const bed = [...document.querySelectorAll('.bed > img')]
+    const ord = ['Haps!', 'Mums. En til?', 'Det smager af aftensmad', 'Haps, haps!', 'Bare en lille en mere']
+    const vis = (navn) => (figur.src = `billeder/haps/${navn}-moerk.svg`)
+    for (const navn of ['tygger', 'sulten']) new Image().src = `billeder/haps/${navn}-moerk.svg`
+    let antal = 0, optaget = false
+    const vent = (ms) => new Promise((ok) => setTimeout(ok, ms))
+    haps.addEventListener('click', async () => {
+      if (optaget) return
+      optaget = true
+      const midt = (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width * 0.45, r.y + r.height * 0.5] }
+      const [hx, hy] = midt(haps)
+      const naer = bed.filter((e) => e.offsetWidth && !e.classList.contains('spist')).sort((a, b) => Math.abs(midt(a)[0] - hx) - Math.abs(midt(b)[0] - hx))
+      const [mad] = naer
+      const [mx, my] = midt(mad)
+      const hen = `translate(${hx - mx}px, ${hy - my}px) scale(.3)`
+      if (!ro) await mad.animate([{ transform: 'none' }, { transform: `translate(${(hx - mx) / 2}px, ${hy - my - 60}px) scale(.8)` }, { transform: hen }], { duration: 480, easing: 'ease-in' }).finished
+      mad.classList.add('spist')
+      vis('tygger')
+      boble.textContent = ord[antal++ % ord.length]
+      if (!ro) haps.animate([{ transform: 'none' }, { transform: 'scale(1.07, .92)' }, { transform: 'scale(.97, 1.05)' }, { transform: 'none' }], { duration: 420, iterations: 2 })
+      await vent(1000)
+      if (naer.length > 1) vis('vink')
+      else {
+        vis('sulten')
+        boble.textContent = 'Nu er der tomt. Skal vi handle ind?'
+        await vent(2600)
+        bed.forEach((e, i) => {
+          e.classList.remove('spist')
+          if (!ro) e.animate([{ transform: 'translateY(40px) scale(.2)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 500, delay: i * 60, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' })
+        })
+        vis('vink')
+        boble.textContent = 'Så er der handlet ind!'
+      }
+      optaget = false
+    })
+  }
+
   // De fire skærme skifter selv, indtil man selv vælger
   const valg = [...document.querySelectorAll('.valg')]
   const billeder = [...document.querySelectorAll('.skaerme .tlf img')]
