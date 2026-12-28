@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 /**
  * Appens egne bekræftelses- og beskedbokse i stedet for browserens
- * confirm()/alert(), som viser "kennethhojgard.github.io siger".
+ * confirm()/alert(), som viser "app.hapzer.dk siger".
  */
 interface DialogReq {
   message: string

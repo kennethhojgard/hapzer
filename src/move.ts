@@ -8,8 +8,8 @@
  */
 export const NEW_HOME = 'https://app.hapzer.dk/'
 const OLD_HOST = 'kennethhojgard.github.io'
-/** Sættes til true, når den nye adresse er sat op og prøvet. Så beder den gamle adresse folk om at flytte med */
-export const MOVED: boolean = false
+/** Slået til 28/12 2026: den gamle adresse beder folk om at flytte med */
+export const MOVED: boolean = true
 
 export const atOldAddress = location.hostname === OLD_HOST
 /** ?fra=/om.html får også en gammel service worker til at hente den rigtige side i stedet for appen */

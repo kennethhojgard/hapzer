@@ -2,8 +2,8 @@
 
 En gratis web-app (PWA) til madplan, opskrifter og indkøbsliste. Den kan installeres på telefonen direkte fra browseren, så der er ingen App Store eller Google Play.
 
-**Åbn appen:** https://kennethhojgard.github.io/hapzer/  
-**Om Hapzer (uden login):** https://kennethhojgard.github.io/hapzer/om.html
+**Åbn appen:** https://app.hapzer.dk/  
+**Om Hapzer (uden login):** https://app.hapzer.dk/om.html
 
 ## Installér på telefonen
 - **iPhone (Safari):** Del-knappen → *Føj til hjemmeskærm*
@@ -22,7 +22,7 @@ Log ind med e-mail og adgangskode, opret en husstand og del den 6-tegns kode med
 ### Opsætning af Supabase
 1. Opret et gratis projekt på supabase.com.
 2. Kør `supabase/schema.sql` i *SQL Editor*.
-3. Under *Authentication → URL Configuration*: sæt *Site URL* til `https://kennethhojgard.github.io/hapzer/`.
+3. Under *Authentication → URL Configuration*: sæt *Site URL* til `https://app.hapzer.dk/`.
 4. Sæt projektets URL og *publishable key* i `src/sync/client.ts` (eller som repo-variablerne `SUPABASE_URL` og `SUPABASE_KEY`). Nøglen er offentlig og beskyttes af Row Level Security. Brug aldrig *secret key* / *service_role* i appen.
 
 Uden disse værdier kører appen som før, kun lokalt.
@@ -37,7 +37,7 @@ Travle dage kan bruges af andre dele af appen med `getBusyDays()` fra `src/googl
 1. Opret et projekt på [console.cloud.google.com](https://console.cloud.google.com/).
 2. *APIs & Services → Library*: slå **Google Calendar API** til.
 3. *Google Auth Platform*: appnavn "Hapzer", målgruppe *External*. Under *Audience → Test users* tilføjes husstandens Google-konti.
-4. *Clients → Create client → Web application*. Under *Authorized JavaScript origins* tilføjes `https://kennethhojgard.github.io` (og `http://localhost:5173` til udvikling).
+4. *Clients → Create client → Web application*. Under *Authorized JavaScript origins* tilføjes `https://app.hapzer.dk` (og `http://localhost:5173` til udvikling).
 5. Sæt Client ID som repo-variablen `GOOGLE_CLIENT_ID` (*Settings → Secrets and variables → Actions → Variables*) eller i `FALLBACK_CLIENT_ID` i `src/google/calendar.ts`. Client ID er offentligt.
 
 ### Opsætning af notifikationer
@@ -78,5 +78,5 @@ Teknik: Vite, React, TypeScript, vite-plugin-pwa og Supabase.
 
 ## Adresser og login
 
-- Appen flytter til https://app.hapzer.dk (Cloudflare Worker `hapzer-app`, `wrangler.app.jsonc`, lagt op af `.github/workflows/deploy-app.yml` med hemmeligheden `CLOUDFLARE_API_TOKEN`). Den gamle adresse på GitHub Pages virker imens. `MOVED` i `src/move.ts` slår flytteskærmen til på den gamle adresse.
+- Appen ligger på https://app.hapzer.dk (Cloudflare Worker `hapzer-app`, `wrangler.app.jsonc`, lagt op af `.github/workflows/deploy-app.yml` med hemmeligheden `CLOUDFLARE_API_TOKEN`). Den gamle adresse på GitHub Pages viser en flytteskærm (`MOVED` i `src/move.ts`) og sender enhedens indstillinger med (`public/flyt.html`), så den skal blive liggende.
 - Log ind med Google (`src/google/login.ts`) kræver i Google Cloud: *Authorized JavaScript origin* `https://app.hapzer.dk` og *Authorized redirect URIs* `https://app.hapzer.dk/google-login.html` og `https://app.hapzer.dk/google-callback.html` (kalenderen i Android-appen). I Supabase: *Authentication → Sign In / Providers → Google* slået til med samme Client ID.
