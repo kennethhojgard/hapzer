@@ -1,0 +1,41 @@
+/* Spørg Haps: knappen i banneret og arket */
+.top-banner-haps { position: absolute; top: calc(env(safe-area-inset-top) + 12px); left: var(--gutter); }
+/* Titlen må ikke gå op under knappen, når banneret er lavt, eller navnet fylder to linjer */
+.top-banner:has(.haps-btn) .top-banner-content { padding-top: calc(env(safe-area-inset-top) + 62px); }
+.haps-btn { position: relative; width: 44px; padding: 0; overflow: visible; }
+.haps-btn img { display: block; width: 32px; height: 32px; }
+.haps-count { top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; font-size: 12px; background: var(--danger); box-shadow: 0 0 0 2px var(--hapzer-cream-100); }
+@media (prefers-color-scheme: dark) { .haps-count { background: #C2410F; } }
+
+.haps-figure img { display: block; width: 112px; height: auto; }
+.haps-hello { display: flex; align-items: center; gap: 12px; }
+.haps-hello .haps-figure { flex: none; }
+.haps-hello p { font-size: 14px; color: var(--muted); }
+.haps-hello strong { display: block; font: 700 17px/1.3 var(--font-heading); color: var(--heading); margin-bottom: 2px; }
+.haps-chips .chip { cursor: pointer; }
+.haps-chat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+.haps-chat > li { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 8px; }
+.haps-q { align-self: flex-end; max-width: 85%; padding: 10px 14px; border-radius: 18px 18px 4px 18px; background: var(--secondary); color: var(--secondary-ink); overflow-wrap: anywhere; }
+.haps-says { display: flex; align-items: flex-start; gap: 10px; }
+.haps-says p { flex: 1; min-width: 0; padding-top: 5px; }
+.haps-face img { display: block; width: 32px; height: 32px; }
+/* Haps' hoved står inde i boblen, så retterne kan bruge hele bredden */
+.haps-bubble { padding: 12px 14px; border-radius: 4px 18px 18px 18px; background: var(--surface); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+.haps-rows { list-style: none; margin: 0; padding: 0; }
+.haps-rows li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.haps-rows span { color: var(--muted); }
+.haps-dish { border-top: 1px solid var(--line); padding-top: 8px; }
+.haps-note { display: block; font-size: 13px; font-weight: 600; color: var(--success-ink); padding-left: 4px; }
+.haps-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.haps-links .btn { flex: 1 1 auto; }
+@media (max-width: 370px) { .haps-dish .price-chip .per { display: none; } }
+/* Feltet bliver siddende i bunden, også når der ikke er spurgt om noget endnu */
+.sheet-body:has(.haps-ask) { flex: 1; }
+.haps-ask { margin-top: auto; }
+.haps-ask .input { flex: 1; min-width: 0; }
+.sheet-footer.haps-ask .btn.primary { flex: none; }
+
+.haps-group { font-size: 16px; color: var(--heading); margin-top: 4px; }
+.haps-messages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.haps-messages .next-week-card > svg { flex: none; color: var(--muted); }
+.haps-new { display: inline-block; vertical-align: 2px; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font: 700 12px/1.4 system-ui, sans-serif; background: var(--success-bg); color: var(--success-ink); }

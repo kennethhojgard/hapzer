@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react'
-import type { Recipe } from '../types'
 import { useData, useRecipes, useSuitable, pantryOf, addShoppingItem, setCupboard, setFridge } from '../store'
 import { FreezerCard } from './FreezerCard'
-import { cap, guessAisle, inPantry, shopName } from '../lib/ingredients'
+import { cap, guessAisle } from '../lib/ingredients'
 import { IngredientIcon } from './IngredientIcon'
 import { groupOf } from '../lib/ingredientGroups'
-import { isLeftoverDish } from '../lib/leftovers'
-import { cupboardOf, freezerTerm, fridgeOf, homeOf, ingredientHas as has } from '../lib/fridge'
+import { cupboardOf, freezerTerm, fridgeOf, homeOf } from '../lib/fridge'
+import { homeHits } from '../lib/homeHits'
 import { Icon } from './Icon'
 import { RecipeCard } from './RecipeCard'
 import { Sheet } from './Sheet'
@@ -19,11 +18,6 @@ const QUICK_FRIDGE = ['kylling', 'hakket oksekød', 'æg', 'mælk', 'smør', 'os
 const QUICK_CUPBOARD = ['ris', 'pasta', 'nudler', 'havregryn', 'mel', 'linser', 'kikærter', 'hakkede tomater', 'kokosmælk', 'couscous', 'bulgur', 'tun']
 
 type Sub = 'koel' | 'frys' | 'skab'
-interface Hit {
-  recipe: Recipe
-  got: string[]
-  missing: string[]
-}
 
 /**
  * "Derhjemme" under Indkøb: tre faner (køleskab, fryser, skab). Retterne vises først, når man beder om dem,
@@ -266,33 +260,7 @@ function HomeRecipes({ terms, stock = [], onOpen }: { terms: string[]; stock?: s
   const pantry = useData((d) => pantryOf(d.settings))
   const suitable = useSuitable()
 
-  const hits = useMemo<Hit[]>(() => {
-    const out: Hit[] = []
-    const seen = new Set<string>()
-    for (const r of all) {
-      if (isLeftoverDish(r)) continue
-      // Samme ret kan findes både som jeres egen og i kogebogen
-      const t = r.title.toLowerCase()
-      if (!suitable(r) || seen.has(t)) continue
-      seen.add(t)
-      const got = new Set<string>()
-      const missing: string[] = []
-      for (const ing of r.ingredients) {
-        if (ing.leftover) continue
-        const clean = shopName(ing.name)
-        const name = clean.name
-        if (!name || inPantry(name, pantry) || inPantry(ing.name, pantry)) continue
-        const match = terms.find((w) => has(name, w) || has(ing.name, w))
-        if (match) got.add(match)
-        else if (stock.some((w) => has(name, w) || has(ing.name, w))) continue
-        // Krydderier og urter står ikke som "mangler": dem har man som regel, eller kan undvære
-        else if (!clean.spice && !missing.includes(name)) missing.push(name)
-      }
-      if (got.size) out.push({ recipe: r, got: [...got], missing })
-    }
-    // Færrest ting at købe først; ved lige mange: flest af jeres ting brugt
-    return out.sort((a, b) => a.missing.length - b.missing.length || b.got.length - a.got.length || a.recipe.title.localeCompare(b.recipe.title, 'da')).slice(0, 40)
-  }, [terms, stock, all, pantry, suitable])
+  const hits = useMemo(() => homeHits(all, terms, stock, pantry, suitable), [terms, stock, all, pantry, suitable])
 
   if (!hits.length) return <p className="hint">Ingen retter bruger det. Prøv et andet ord, fx "kylling" i stedet for "kyllingebryst".</p>
   return (

@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { useData } from '../store'
-import { chainPriceOffers, useOffers } from '../offers/offers'
-import { chainName, storeChains } from '../offers/chains'
+import { useOffers } from '../offers/offers'
+import { chainName } from '../offers/chains'
 import { StoreBadge } from './StoreBadge'
-import { priceIngredient, withOffers, formatKr } from '../lib/prices'
-import { cap } from '../lib/ingredients'
+import { formatKr } from '../lib/prices'
+import { rankStores } from '../lib/bestStore'
 import './household.css'
 
 /** "Bedst at handle i …": hvilken af husstandens butikker der er billigst til indkøbslisten lige nu */
@@ -12,33 +12,7 @@ export function BestStoreCard() {
   const items = useData((d) => d.shopping)
   const stores = useData((d) => d.settings.stores)
   const s = useOffers()
-  const ranking = useMemo(() => {
-    const open = items.filter((i) => !i.checked)
-    const chains = [...new Set(s.matched.map((o) => o.chain).filter((c): c is string => !!c && storeChains(stores).includes(c)))]
-    return chains
-      .map((chain) => {
-        const offers = chainPriceOffers(chain)
-        let saved = 0
-        const names: string[] = []
-        const keys: string[] = []
-        withOffers(offers, () => {
-          for (const it of open) {
-            const p = priceIngredient({ name: it.name, amount: it.amount, unit: it.unit })
-            if (p.onOffer && p.normal - p.price >= 1) {
-              saved += p.normal - p.price
-              // Én gang pr. tilbud, med varens navn fra listen
-              if (!keys.includes(p.onOffer.match)) {
-                keys.push(p.onOffer.match)
-                names.push(cap(it.name))
-              }
-            }
-          }
-        })
-        return { chain, saved, names }
-      })
-      .filter((x) => x.saved >= 5)
-      .sort((a, b) => b.saved - a.saved)
-  }, [items, stores, s.matched])
+  const ranking = useMemo(() => rankStores(items, stores, s.matched), [items, stores, s.matched])
 
   if (!ranking.length) return null
   const [best, ...rest] = ranking
