@@ -112,6 +112,51 @@
     })
   }
 
+  // Haps hopper rundt om bordet og sætter sig ved et løfte ad gangen, indtil man selv vælger
+  const bord = document.querySelector('.bord')
+  if (bord) {
+    const gaest = bord.querySelector('.gaest')
+    const maerker = [...bord.querySelectorAll('.lap')]
+    const tallerkener = [...bord.querySelectorAll('.tal')]
+    // Stolene i samme rækkefølge som løfterne: øverst til venstre og højre, nederst til venstre og højre
+    const pladser = [[16, 25.5], [84, 25.5], [16, 95], [84, 95]]
+    const runde = [1, 3, 0, 2]
+    let nu = 0, hop
+    const saet = (i) => {
+      const [fx, fy] = pladser[nu], [x, y] = pladser[i]
+      const fra = hop?.playState === 'running' ? getComputedStyle(gaest) : { left: `${fx}%`, top: `${fy}%` }
+      const start = { left: fra.left, top: fra.top }
+      hop?.cancel()
+      maerker.forEach((m, k) => m.setAttribute('aria-pressed', k === i))
+      tallerkener.forEach((t, k) => t.classList.toggle('paa', k === i))
+      gaest.style.setProperty('--x', `${x}%`)
+      gaest.style.setProperty('--y', `${y}%`)
+      gaest.classList.toggle('hoejre', x > 50)
+      const sidder = () => gaest.classList.toggle('foran', y > 50)
+      if (ro || i === nu) { nu = i; return sidder() }
+      nu = i
+      gaest.classList.add('foran')
+      hop = gaest.animate([
+        { ...start, transform: 'scale(1.08, .88)', easing: 'cubic-bezier(.2,.7,.4,1)' },
+        { left: `${(fx + x) / 2}%`, top: `${Math.min(fy, y) - (fy === y ? 14 : 4)}%`, transform: 'scale(.95, 1.08)', offset: 0.5, easing: 'cubic-bezier(.6,0,.8,.3)' },
+        { left: `${x}%`, top: `${y}%`, transform: 'scale(1.1, .86)', offset: 0.86 },
+        { left: `${x}%`, top: `${y}%`, transform: 'none' },
+      ], { duration: 720 })
+      hop.onfinish = sidder
+    }
+    const vaelg = (i) => { bord.classList.remove('auto'); saet(i) }
+    saet(0)
+    maerker.forEach((m, i) => {
+      m.addEventListener('click', () => vaelg(i))
+      m.addEventListener('animationend', (e) => { if (e.animationName === 'fyld') saet(runde[i]) })
+    })
+    tallerkener.forEach((t, i) => t.addEventListener('click', () => vaelg(i)))
+    if (!ro) {
+      bord.classList.add('auto')
+      new IntersectionObserver(([e]) => bord.classList.toggle('ses', e.isIntersecting), { threshold: 0.35 }).observe(bord)
+    }
+  }
+
   // Turen fra plan til tallerken følger rulningen
   const rejse = document.querySelector('.rejse')
   const morgen = document.querySelector('.morgen')

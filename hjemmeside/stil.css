@@ -211,21 +211,30 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .qr p { margin: 10px auto 22px; max-width: 30ch; }
 
 /* Bordet */
-.bordet { position: relative; background: linear-gradient(var(--skov), #2C7340 60%); color: var(--cream); padding-block: calc(max(1440px, 100vw) * .104 + 50px) 170px; overflow: hidden; }
+.bordet { position: relative; background: linear-gradient(var(--skov), #2C7340 60%); color: var(--cream); padding-block: calc(max(1440px, 100vw) * .104 + 50px) 256px; overflow: hidden; }
 .bordet a { color: inherit; }
 .kalender h2, .spoerg h2 { color: var(--skov); }
 .lygter { position: absolute; top: -1px; left: 50%; translate: -50% 0; width: max(1440px, 100%); aspect-ratio: 1440 / 150; background: url(billeder/lyskaede.svg) 0 0 / 100% 100%; }
-/* bord.webp er kvadratisk og kan skiftes ud med et andet bord set oppefra */
+/* Haps hopper fra stol til stol. Hver stol har en tallerken og et løfte, som lyser op, når den er besøgt */
 .bord { margin-top: 36px; background: radial-gradient(closest-side, rgba(246,244,220,.3), rgba(246,244,220,.05) 60%, transparent) center / min(1000px, 100%) 100% no-repeat; }
-.bord img { width: min(600px, 100%); margin-inline: auto; }
+.runde { position: relative; width: min(640px, 92%); aspect-ratio: 1; margin-inline: auto; }
+.runde > svg { position: absolute; inset: 0; width: 100%; height: 100%; } .runde > .bordplade { z-index: 1; }
+.gaest { --x: 16%; --y: 25.5%; position: absolute; left: var(--x); top: var(--y); width: 32%; height: auto; translate: -43% -96%; transform-origin: 43% 96%; scale: -1 1; pointer-events: none; }
+.gaest.hoejre { scale: 1 1; } .gaest.foran { z-index: 2; }
+.tal { cursor: pointer; } .ring { opacity: 0; transition: opacity .3s; } .tal.paa .ring { opacity: 1; }
+.bord .lap { border: 0; cursor: pointer; background: linear-gradient(var(--lemon), var(--lemon)) no-repeat 0 / 0 100% var(--cream); }
+.bord .lap:hover { transform: translateY(-2px); } .bord .lap:focus-visible { outline: 3px solid var(--lemon); outline-offset: 5px; }
+.bord .lap[aria-pressed=true] { background-size: 100% 100%; color: var(--ink); }
+.bord.auto .lap[aria-pressed=true] { animation: fyld 3.4s linear both; }
+.bord.auto.ses:not(:has(li:hover)) .lap { animation-play-state: running !important; }
 .bord ul { padding: 0; list-style: none; }
-.bord h3 { font-size: 1.5rem; }
-.bord li p { margin-top: 6px; font-size: 1.08rem; }
+.bord h3 { font-size: 1rem; line-height: 1; }
+.bord li p { margin-top: 12px; font-size: 1.08rem; }
 @media (min-width: 861px) {
   .bord { position: relative; }
-  .bord img { width: 52%; }
-  .bord ul { position: absolute; inset: 0; display: grid; grid-template-columns: 22% 22%; grid-template-rows: 1fr 1fr; justify-content: space-between; padding-block: 5%; }
-  .bord li { align-self: center; }
+  .runde { width: 47%; }
+  .bord ul { position: absolute; inset: 0; display: grid; grid-template-columns: 22% 22%; grid-template-rows: 1fr 1fr; justify-content: space-between; padding-block: 4%; pointer-events: none; }
+  .bord li { pointer-events: auto; align-self: center; }
   .bord li:nth-child(odd) { text-align: right; }
 }
 .bordet .note { margin-top: 40px; }
@@ -399,9 +408,9 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .stop li { text-align: left; padding: 0; min-height: 108px; }
   .sti-lodret { display: block; position: absolute; left: 62px; top: 12px; bottom: 60px; border-left: 5px dotted var(--mint); opacity: .7; }
   .vandrer { width: 122px; height: 96px; margin: -30px 0 0 -54px; left: 64px; top: 0; }
-  .bordet { padding-top: 180px; padding-bottom: 150px; } .bordet > .park { height: 260px; } .park > .ting { display: none; }
+  .bordet { padding-top: 180px; padding-bottom: 200px; } .bordet > .park { height: 230px; } .park > .ting { display: none; }
   .rejse .fast { padding-bottom: 300px; } .rejse .fast > .egn { height: 260px; } .egn > .hus { left: 78%; bottom: 82%; } .egn > .ting:nth-of-type(3), .egn > .ting:nth-of-type(n+4):not(.hus) { display: none; }
-  .bord { margin-top: 24px; } .bord ul { display: grid; gap: 22px; margin-top: 20px; text-align: center; } .bord li p { margin-top: 2px; }
+  .bord { margin-top: 24px; } .bord ul { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 18px; margin-top: 28px; } .bord li p { margin-top: 10px; font-size: 1rem; line-height: 1.45; }
   .kalender { padding-block: 76px; } .kalender .to, .funk .w, .kontakt .w { grid-template-columns: 1fr; gap: 40px; }
   .funk { padding-block: 60px; } .funk:nth-of-type(even) .tlfplads { order: 0; } .funk .tlfplads { height: 440px; }
   .funk .tlfplads > img { display: none; }
