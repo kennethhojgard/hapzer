@@ -535,6 +535,13 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .retter, .kalender { min-height: calc(100lvh + 1px); }
   .morgen ~ .slut .bundlinje { font-size: .78rem; padding: 2px 12px calc(12px + env(safe-area-inset-bottom)); }
   .pris .skilt img { bottom: 40px; }
+  /* Første skærm: telefonen er det vigtigste, så teksten er kort, og Haps står ved foden af den */
+  .morgen { --jord: calc(36px + var(--ekstra)); --haps: 104px; } .js .morgen .lead .kun-lille { display: inline; }
+  .morgen .indhold { padding-top: 8px; } .morgen h1 { font-size: clamp(1.8rem, 9vw, 2.6rem); } .morgen .lead { margin-top: 8px; font-size: 1rem; }
+  .morgen .knapper { margin-top: 14px; } .morgen .knap.let { display: none; }
+  .morgen .tlf { width: min(236px, 65vw, 35svh); margin-top: 20px; transform: rotate(2deg); }
+  .morgen .land { height: 46svh; } .morgen .land .ting { scale: .7; } .morgen .forgrund { height: calc(var(--jord) + 38px); bottom: -5px; }
+  .morgen .bed { left: 6px; right: 14px; bottom: calc(12px + var(--ekstra)); justify-content: space-between; } .morgen .haps { width: var(--haps); margin: 0; } .morgen .boble { display: none; }
   .ruller *, .ruller *::before, .ruller *::after { animation-play-state: paused !important; }
   /* Det gule fyld som et lag, der kun skaleres: så hakker siden ikke, når man swiper */
   .auto .lap { position: relative; isolation: isolate; overflow: hidden; }
