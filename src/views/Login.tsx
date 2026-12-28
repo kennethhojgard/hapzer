@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Icon } from '../components/Icon'
-import logo from '../../brand/logo-moerk.svg'
+import logo from '../../brand/logo-moerk-klar.svg'
 import kitchen from '../assets/login.webp'
 import { sendReset, setLocalOnly, setNewPassword, signIn, signUp } from '../sync/sync'
 

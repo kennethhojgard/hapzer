@@ -373,7 +373,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
   padding: calc(env(safe-area-inset-top) + 28px) 24px 0; color: var(--banner-ink);
   display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
 }
-.login-logo { height: 50px; width: auto; position: relative; z-index: 1; }
+/* Klarere farver og lidt større end standardlogoet, så H'et ikke drukner på små skærme (Kenneth 28/12) */
+.login-logo { height: 56px; width: auto; position: relative; z-index: 1; }
 .login-hero p { position: relative; z-index: 1; font: 600 17px/1.35 var(--font-heading); max-width: 25ch; text-wrap: balance; }
 /* Den tomme væg øverst i billedet glider over i den grønne baggrund */
 .login-kitchen {
@@ -402,6 +403,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .login-links { display: flex; justify-content: center; gap: 8px; font-size: 13px; }
 .login-links a { color: var(--muted); padding: 6px 8px; }
 
+/* Lave skærme: mindre billede, så hovederne ikke rammer overskriften */
+@media (max-width: 899px) and (max-height: 780px) { .login-kitchen { height: 62%; } }
 @media (min-width: 900px) {
   .login { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(440px, 1fr); }
   .login-hero { padding-top: clamp(40px, 8vh, 96px); gap: 22px; }
