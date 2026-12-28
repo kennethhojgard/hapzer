@@ -234,6 +234,45 @@ function serverToken(): Promise<string | null> {
   return silent
 }
 
+// ---------- Samme Google-forbindelse på alle brugerens enheder ----------
+// Nøglen på serveren hører til brugeren, ikke til enheden. En ny enhed (fx Android-appen, hvor Google-login
+// ikke virker) forbinder sig derfor selv, når brugeren er logget ind og har forbundet et andet sted.
+// En enhed, hvor man selv har trykket "Afbryd", gør det ikke.
+const OFF_KEY = 'hapzer:google-off:v1'
+const deviceOptedOut = () => read<boolean>(OFF_KEY) === true
+
+let adopting: Promise<boolean> | null = null
+/** Forbind denne enhed via serverens varige nøgle, hvis brugeren har en. Ingen pop-up */
+export function adoptServerConnection(): Promise<boolean> {
+  if (!supabase) return Promise.resolve(false)
+  if (state.settings.connected && state.settings.server) return Promise.resolve(true)
+  adopting ??= (async () => {
+    try {
+      const { data: session } = await supabase!.auth.getSession()
+      if (!session.session) return false
+      const { data, error } = await supabase!.functions.invoke(FN, { body: { action: 'token' } })
+      if (error || !data?.access_token) return false
+      saveToken(data.access_token, data.expires_in)
+      updateGoogleSettings({ connected: true, server: true })
+      return true
+    } catch {
+      return false
+    } finally {
+      adopting = null
+    }
+  })()
+  return adopting
+}
+
+if (supabase) {
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (!session || (event !== 'INITIAL_SESSION' && event !== 'SIGNED_IN')) return
+    if (state.settings.connected || deviceOptedOut()) return
+    // Uden for auth-callback'en, så Supabase ikke låser sig selv
+    setTimeout(() => void adoptServerConnection(), 0)
+  })
+}
+
 /** Sørger for en gyldig adgangsnøgle uden pop-up, hvis det kan lade sig gøre */
 export async function ensureToken(): Promise<boolean> {
   if (tokenValid()) return true
@@ -334,6 +373,9 @@ async function api<T>(path: string, init: RequestInit = {}, interactive = false)
 
 export async function connectGoogle() {
   set({ error: null })
+  write(OFF_KEY, false)
+  // Har brugeren allerede forbundet på en anden enhed, bruges den forbindelse (virker også i Android-appen)
+  if (await adoptServerConnection()) return
   try {
     await getToken(true)
     updateGoogleSettings({ connected: true })
@@ -344,6 +386,7 @@ export async function connectGoogle() {
 }
 
 export function disconnectGoogle() {
+  write(OFF_KEY, true)
   const t = state.token?.value
   if (t) window.google?.accounts.oauth2.revoke(t)
   if (state.settings.server && supabase) supabase.functions.invoke(FN, { body: { action: 'disconnect' } }).catch(() => {})
