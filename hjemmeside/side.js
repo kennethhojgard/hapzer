@@ -44,7 +44,7 @@
       knappen.setAttribute('aria-label', 'Menu')
       if (ro) return lukket()
       menu.classList.add('lukker')
-      setTimeout(lukket, 270)
+      setTimeout(lukket, 310)
     }
     knappen.addEventListener('click', (e) => {
       if (menu.open) { e.preventDefault(); return luk() }
