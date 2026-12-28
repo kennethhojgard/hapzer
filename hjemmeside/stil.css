@@ -22,7 +22,7 @@ a { color: inherit; } a[role=button] { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--passata); outline-offset: 3px; border-radius: 8px; }
 .w { width: min(1160px, 100% - 40px); margin-inline: auto; }
 .midt { text-align: center; }
-.midt p { margin: 14px auto 0; max-width: 54ch; font-size: 1.12rem; }
+.midt p { text-wrap: balance; margin: 14px auto 0; max-width: 54ch; font-size: 1.12rem; }
 .lys { color: var(--cream); }
 .spring { position: absolute; left: -999px; }
 .spring:focus { left: 12px; top: 12px; z-index: 9; background: #fff; padding: 10px 14px; }
@@ -107,11 +107,12 @@ a { color: inherit; } a[role=button] { cursor: pointer; }
 .valg[aria-pressed=true]::after { opacity: 1; border-color: var(--lemon); }
 .auto .valg[aria-pressed=true] .lap { animation: fyld 5s linear both; } .auto:not(.ses) .lap, .auto:hover .lap { animation-play-state: paused !important; }
 @keyframes fyld { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
+.forklar { display: none; }
 .valg span + span { display: block; margin-top: 14px; text-wrap: balance; opacity: .92; transition: opacity .25s; } .valg[aria-pressed=true] span + span { opacity: 1; }
 
 /* Vejen fra plan til tallerken går over bakkerne og ender hjemme ved huset */
-.rejse { background: var(--skov); position: relative; }
-.rejse .fast { position: relative; background: linear-gradient(var(--skov), #2C7340 48%); overflow: hidden; } .rejse .fast > * { position: relative; }
+.rejse { background: linear-gradient(var(--cream), var(--cream)) bottom / 100% 6px no-repeat var(--skov); position: relative; }
+.rejse .fast { position: relative; background: linear-gradient(var(--cream), var(--cream)) bottom / 100% 6px no-repeat, linear-gradient(var(--skov), #2C7340 48%); overflow: hidden; } .rejse .fast > * { position: relative; }
 .rejse .fast > .egn, .bordet > .park { position: absolute; inset: auto 0 -1px; height: 64%; }
 .bordet > :not(.park, .lygter) { position: relative; } .bordet > .park { height: 520px; }
 .egn > svg, .park > svg { position: absolute; } .egn > .bakke, .park > .bakke { inset: 0; width: 100%; height: 100%; } .egn > .ting, .park > .ting { transform: translateX(-50%); }
@@ -211,7 +212,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .qr p { margin: 10px auto 22px; max-width: 30ch; }
 
 /* Bordet */
-.bordet { position: relative; background: linear-gradient(var(--skov), #2C7340 60%); color: var(--cream); padding-block: calc(max(1440px, 100vw) * .104 + 50px) 256px; overflow: hidden; }
+.bordet { position: relative; background: linear-gradient(var(--cream), var(--cream)) top / 100% 6px no-repeat, linear-gradient(var(--cream), var(--cream)) bottom / 100% 6px no-repeat, linear-gradient(var(--skov), #2C7340 60%); color: var(--cream); padding-block: calc(max(1440px, 100vw) * .104 + 50px) 256px; overflow: hidden; }
 .bordet a { color: inherit; }
 .kalender h2, .spoerg h2 { color: var(--skov); }
 .lygter { position: absolute; top: -1px; left: 50%; translate: -50% 0; width: max(1440px, 100%); aspect-ratio: 1440 / 150; background: url(billeder/lyskaede.svg) 0 0 / 100% 100%; }
@@ -401,12 +402,13 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .morgen .indhold { grid-template-columns: 1fr; gap: 0; text-align: center; padding-top: 36px; }
   .morgen .lead { margin-inline: auto; } .knapper { justify-content: center; }
   .morgen .tlf { width: min(250px, 66vw); margin: 44px auto -110px; }
-  .haven { padding-block: 56px 84px; } .eng { height: 250px; } .eng > .ting:nth-of-type(2) { display: none; }
-  .skaerme { grid-template: none / 1fr 1fr; gap: 28px 18px; margin-top: 34px; }
-  .skaerme .tlf { grid-column: 1 / 3; grid-row: 3; width: min(262px, 68vw); margin: 10px auto 0; left: 26px; }
-  .hjaelper { --b: 142px; position: absolute; grid-area: auto; left: calc(50% - min(131px, 34vw) - 70px); bottom: -26px; margin: 0; }
-  .valg:nth-of-type(n) { margin: 0; max-width: none; justify-self: start; } .valg:nth-of-type(-n+2) { grid-row: 1; } .valg:nth-of-type(n+3) { grid-row: 2; } .valg::after { display: none; }
-  .valg:nth-of-type(odd) { grid-column: 1; text-align: left; } .valg:nth-of-type(even) { grid-column: 2; }
+  .haven { padding-block: 22px 84px; } .eng { height: 250px; } .eng > .ting:nth-of-type(2) { display: none; }
+  /* Mærkerne på to rækker, én fælles tekst og telefonen lige under, så man ser skærmen skifte */
+  .skaerme { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 10px; margin-top: 26px; }
+  .skaerme .tlf { flex: none; width: min(230px, 60vw); margin: 0 calc(50% - 115px - 26px) 0 calc(50% - 115px + 26px); }
+  .forklar { display: block; flex: 0 0 100%; min-height: 3.2em; margin-top: 6px; color: var(--cream); font-size: 1.05rem; line-height: 1.5; text-align: center; text-wrap: balance; } .js .valg span + span { display: none; }
+  .hjaelper { --b: 142px; position: absolute; grid-area: auto; left: calc(50% - min(115px, 30vw) - 72px); bottom: -26px; margin: 0; }
+  .valg:nth-of-type(n) { margin: 0; text-align: center; } .valg::after { display: none; }
   .valg { font-size: 1rem; line-height: 1.45; } .lap { font-size: 1.02rem; padding: 8px 13px; }
   .rejse .fast { min-height: 0; padding-block: 90px 70px; }
   .vej { position: static; width: 0; height: 0; margin: 0; } .vej svg.vandret { display: none; }
@@ -455,7 +457,11 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
 @media (min-width: 861px) and (max-width: 1150px) { .eng > .ting { display: none; } }
 @media (max-width: 1699px) { .egn > .hus ~ .ting, .egn > .ting:nth-of-type(4), .park > .ting { display: none; } }
 @media (min-width: 861px) and (max-width: 1150px) { .egn > .hus, .park > .ting { display: none; } }
-@media (max-width: 480px) { .loefte { padding: 24px 22px 28px; } .fad { width: 128px; } .loefte h2 { font-size: 1.65rem; } .bord .lap { padding-inline: 10px; font-size: .97rem; } .bord .lap::after { margin-left: 5px; } }
+@media (max-width: 480px) { .loefte { padding: 24px 22px 28px; } .fad { width: 128px; } .loefte h2 { font-size: 1.65rem; } .bord ul { column-gap: 10px !important; } .bord .lap { padding-inline: 9px; font-size: .92rem; white-space: nowrap; } .bord .lap::after { margin-left: 4px; } }
 .loefte .luk { position: sticky; top: 0; right: auto; float: right; margin: -16px -26px -32px 0; }
 @media (max-width: 480px) { .loefte .luk { margin: -8px -8px -40px 0; } }
 @media (max-height: 760px) { .loefte { padding-block: 24px 26px; } .fad { width: 118px; } .mere ul { margin: 18px 0 20px; } }
+@media (max-width: 480px) { .skaerme { column-gap: 8px; } .valg .lap { padding: 9px 11px; font-size: .94rem; } }
+@media (max-width: 345px) { .valg .lap { padding: 8px; font-size: .84rem; } .forklar { min-height: 4.7em; } }
+/* Lyse afsnit går 1 px op over det forrige, så der ikke kommer en hårfin streg i samlingen */
+.retter, .kalender { position: relative; margin-top: -1px; }

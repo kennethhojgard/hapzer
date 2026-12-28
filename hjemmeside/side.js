@@ -100,6 +100,7 @@
     const hjaelper = [...ramme.querySelectorAll('.hjaelper img')]
     const vis = (i) => {
       valg.forEach((v, j) => v.setAttribute('aria-pressed', j === i))
+      ramme.querySelector('.forklar').textContent = valg[i].lastElementChild.textContent
       for (const r of [billeder, hjaelper]) r.forEach((b, j) => b.classList.toggle('paa', j === i))
     }
     if (!ro) {
