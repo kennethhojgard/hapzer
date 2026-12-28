@@ -33,16 +33,39 @@ a { color: inherit; } a[role=button] { cursor: pointer; }
 .maerke img { width: 44px; height: 44px; border-radius: 12px; }
 .logo img { width: auto; height: 44px; border-radius: 0; }
 .top nav { display: flex; gap: 26px; }
-.top nav a, .menu a { font-weight: 650; text-decoration: none; padding-block: 10px; }
-.top nav a:hover, .menu a:hover { text-decoration: underline; text-underline-offset: 5px; }
-.menu { display: none; position: relative; }
-.menu summary { list-style: none; cursor: pointer; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: #fff; }
-.menu summary span, .menu summary span::before, .menu summary span::after { display: block; width: 21px; height: 2.5px; border-radius: 2px; background: var(--skov); transition: transform .25s, background .2s; }
-.menu summary span::before, .menu summary span::after { content: ""; } .menu summary span::before { transform: translateY(-7px); } .menu summary span::after { transform: translateY(4.5px); }
-.menu[open] summary span { background: transparent; } .menu[open] summary span::before { transform: rotate(45deg); } .menu[open] summary span::after { transform: translateY(-2.5px) rotate(-45deg); }
+.top nav a { font-weight: 650; text-decoration: none; padding-block: 10px; }
+.top nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+/* Burgermenu: folder sig ud fra knappen og fylder hele skærmen. .lukker er den samme bevægelse baglæns (side.js) */
+.menu { display: none; }
+.menu summary { list-style: none; cursor: pointer; position: relative; z-index: 2; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: #fff; transition: background .3s; -webkit-tap-highlight-color: transparent; }
 .menu summary::-webkit-details-marker { display: none; }
-.menu div { position: absolute; right: 0; top: calc(100% + 8px); display: grid; padding: 12px 22px 20px; min-width: min(270px, 100vw - 40px); background: #fff; border-radius: 20px; box-shadow: 0 16px 36px rgba(23,34,25,.16); }
-.menu div a:not(.knap) { padding-block: 13px; font-size: 1.08rem; border-bottom: 1px solid var(--kant); } .top .menu .knap { margin-top: 16px; padding: 14px 20px; text-align: center; text-decoration: none; }
+.menu summary span, .menu summary span::before, .menu summary span::after { display: block; width: 22px; height: 2.5px; border-radius: 2px; background: var(--skov); transition: transform .4s cubic-bezier(.3,1.4,.5,1), background .3s; }
+.menu summary span { transform-origin: 100% 50%; transform: scaleX(.62); }
+.menu summary span::before, .menu summary span::after { content: ""; transform-origin: 100% 50%; }
+.menu summary span::before { transform: translateY(-7px) scaleX(1.613); } .menu summary span::after { transform: translateY(4.5px) scaleX(1.613); }
+.menu[open]:not(.lukker) summary { background: rgba(246,244,220,.14); }
+.menu[open]:not(.lukker) summary span { transform: none; background: transparent; }
+.menu[open]:not(.lukker) summary span::before, .menu[open]:not(.lukker) summary span::after { transform-origin: 50% 50%; background: var(--cream); }
+.menu[open]:not(.lukker) summary span::before { transform: rotate(45deg); } .menu[open]:not(.lukker) summary span::after { transform: translateY(-2.5px) rotate(-45deg); }
+.flade { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; padding: 14px 20px 22px; overflow-y: auto; overscroll-behavior: contain; background: linear-gradient(var(--nat), var(--skov) 60%, var(--basil)); color: var(--cream); text-align: center; animation: folder-ud .65s cubic-bezier(.45,.05,.35,1) both; }
+.flade .logo { align-self: flex-start; padding-block: 5px; } .flade .logo img { height: 36px; width: auto; }
+.top .flade nav { display: flex; flex-direction: column; flex: 1; justify-content: space-evenly; gap: 6px; padding-block: 14px 0; }
+.top .flade nav a { padding: 6px 0; font-weight: 500; font-size: 1rem; line-height: 1.4; color: #CFE3CF; animation: stiger .5s cubic-bezier(.2,.9,.3,1.1) both; } .top .flade nav a:hover { text-decoration: none; }
+.flade nav b { display: block; font-size: 1.75rem; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; color: var(--cream); } .flade nav a:active b { color: var(--lemon); }
+.flade nav a:nth-child(1) { animation-delay: .22s; } .flade nav a:nth-child(2) { animation-delay: .28s; } .flade nav a:nth-child(3) { animation-delay: .34s; } .flade nav a:nth-child(4) { animation-delay: .4s; }
+.boks { position: relative; isolation: isolate; flex: none; width: 100%; max-width: 440px; margin-inline: auto; margin-top: 104px; padding: 22px 20px 20px; animation: stiger .5s .4s cubic-bezier(.2,.9,.3,1.1) both; }
+.boks::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 26px; background: var(--nat); }
+/* Haps står bag boksen og hopper op, når den er på plads */
+.boks img { position: absolute; z-index: -2; left: 50%; bottom: calc(100% - 7px); width: 132px; margin-left: -61px; transform-origin: 46% 100%; animation: hopper-op .6s .72s cubic-bezier(.3,1.5,.5,1) both; }
+.boks p { font: 800 1.4rem/1.2 var(--rund); letter-spacing: -.02em; } .boks .knap { display: block; margin-top: 14px; }
+.lukker .flade { animation: folder-ind .28s cubic-bezier(.5,0,.8,.4) both; } .lukker .flade * { animation: none; }
+.js.ruller .menu * { animation-play-state: running !important; }
+html:has(.menu[open]:not(.lukker)) { overflow: hidden; } .top:has(.menu[open]) { z-index: 20; }
+@media (max-height: 620px) { .flade nav b { font-size: 1.4rem; } .top .flade nav a { padding: 3px 0; font-size: .94rem; } .boks { margin-top: 76px; padding: 14px 16px; } .boks img { width: 100px; margin-left: -46px; } .boks p { font-size: 1.15rem; } .boks .knap { margin-top: 10px; padding-block: 13px; } }
+@keyframes folder-ud { from { clip-path: circle(0 at calc(100% - 43px) 37px); } to { clip-path: circle(142vmax at calc(100% - 43px) 37px); } }
+@keyframes folder-ind { from { clip-path: circle(120vmax at calc(100% - 43px) 37px); } to { clip-path: circle(0 at calc(100% - 43px) 37px); } }
+@keyframes stiger { from { opacity: 0; transform: translateY(26px); } }
+@keyframes hopper-op { from { opacity: 0; transform: translateY(95%); } }
 .knap { display: inline-block; padding: 16px 28px; border-radius: 16px; background: var(--skov); color: var(--cream); font-weight: 700; font-size: 1.06rem; line-height: 1.2; text-decoration: none; border: 0; cursor: pointer; transition: transform .2s cubic-bezier(.2,.8,.2,1), background .2s; }
 .knap:hover { background: var(--basil); transform: translateY(-2px); }
 .knap:active { transform: scale(.98); }
@@ -333,8 +356,6 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .muld { position: relative; margin-top: 30px; }
 .stort { display: block; width: min(1500px, 100% - 40px); margin-inline: auto; height: auto; overflow: visible; }
 .jord { position: absolute; left: 0; bottom: -1px; width: 100%; height: clamp(34px, 8vw, 138px); }
-.oppe image { transform-box: fill-box; transform-origin: 50% 90%; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
-.oppe image:hover { transform: translateY(-12px) rotate(-7deg); }
 .bundlinje { position: relative; background: #0A1E10; text-align: center; text-wrap: balance; font-size: .95rem; padding: 6px 20px calc(30px + env(safe-area-inset-bottom)); color: var(--mint); }
 
 /* Undersider */
@@ -402,7 +423,7 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .sp { padding-top: 90px; } .chips { gap: 8px; } .chips button { padding: 11px 14px; font-size: .95rem; }
   .plade { padding: 24px 22px; font-size: 1.02rem; }
   .kort { gap: 10px; } .kort li { padding: 18px 14px; } .kort li > b { font-size: 1.6rem; }
-  .top nav, .top > .knap { display: none; } .menu { display: block; }
+  .top > nav, .top > .knap { display: none; } .menu { display: block; }
   .morgen .indhold { grid-template-columns: 1fr; gap: 0; text-align: center; padding-top: 36px; }
   .morgen .lead { margin-inline: auto; } .knapper { justify-content: center; }
   .morgen .tlf { width: min(250px, 66vw); margin: 44px auto -110px; }
@@ -438,7 +459,7 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .boble { width: min(170px, 39vw); font-size: .92rem; padding: 9px 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; } .haps, .hjaelper img.paa { animation: none; } * { transition: none !important; } .opskrift[open], .qr[open], .loefte[open], dialog::backdrop { animation: none; }
+  html { scroll-behavior: auto; } .haps, .hjaelper img.paa { animation: none; } * { transition: none !important; } .opskrift[open], .qr[open], .loefte[open], dialog::backdrop { animation: none; } .menu *, .menu *::before { animation: none !important; }
   .js .rejse { height: auto; } .js .rejse .fast { position: static; }
 }
 @media (min-width: 861px) and (max-width: 1200px) {
