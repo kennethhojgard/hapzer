@@ -3,6 +3,7 @@
 // andre køb venter, til I selv vælger, om de var madindkøb.
 import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle, SystemBarType } from '@capacitor/core'
 import { saveReceipt } from '../store'
+import { getSync, onSyncChange } from '../sync/sync'
 import { toKey } from './dates'
 
 export interface WalletPayment {
@@ -83,10 +84,36 @@ export function saveWalletPayment(p: WalletPayment, store?: string) {
   })
 }
 
+/** Beløb og butik ud fra notifikationens tekst ("REMA 1000 | 243,50 kr. med ..."), som WalletStore.java gør det */
+export function paymentFromRaw(n: WalletRaw): WalletPayment | undefined {
+  const re = /(?:kr\.?|DKK)\s*(\d[\d.\s]*(?:,\d{1,2})?)|(\d[\d.\s]*(?:,\d{1,2})?)\s*(?:kr|DKK)/i
+  // Titlen (butikken) kan selv slutte på et tal, så teksten læses først
+  const [title, ...rest] = n.raw.split(' | ')
+  const inText = re.exec(rest.join(' | '))
+  const m = inText ?? re.exec(title)
+  const num = (m?.[1] ?? m?.[2])?.replace(/\s/g, '')
+  if (!num) return undefined
+  const amount = Number(/\.\d{1,2}$/.test(num) ? num : num.replace(/\./g, '').replace(',', '.'))
+  if (!(amount > 0)) return undefined
+  // Samme id som i WalletStore.java, så et køb aldrig bliver gemt to gange
+  return { id: `w${Math.floor(n.time / 60000)}-${Math.round(amount * 100)}`, amount, merchant: inText ? title : (rest[0] ?? ''), raw: n.raw, time: n.time }
+}
+
+/**
+ * Køen må først tømmes, når husstanden er klar. Ellers bliver købet overskrevet, når husstandens data hentes,
+ * og så er det væk begge steder (Kenneth 28/12: et køb i Rema kom aldrig i Budget)
+ */
+const canSave = () => {
+  const { localOnly, phase } = getSync()
+  return localOnly || phase === 'disabled' || phase === 'ready'
+}
+
 /** Hent køen fra telefonen, gem dagligvarekøb og behold resten som ventende */
 export async function syncWalletPayments(): Promise<number> {
-  if (!isNativeApp()) return 0
+  if (!isNativeApp() || !canSave()) return 0
   const { payments } = await Wallet.getPending()
+  // Man kan være logget ud, mens telefonen svarede
+  if (!canSave()) return 0
   const done: string[] = []
   const rest: WalletPayment[] = []
   for (const p of payments) {
@@ -124,6 +151,12 @@ export function startWalletSync() {
   void SystemBars.setStyle({ style: SystemBarsStyle.Dark, bar: SystemBarType.StatusBar }).catch(() => {})
   const run = () => void syncWalletPayments().catch(() => {})
   run()
+  let ready = canSave()
+  onSyncChange(() => {
+    const now = canSave()
+    if (now && !ready) run()
+    ready = now
+  })
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') run()
   })

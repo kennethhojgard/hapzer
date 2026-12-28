@@ -3,13 +3,16 @@ import { Sheet } from './Sheet'
 import { Icon } from './Icon'
 import { formatKr } from '../lib/prices'
 import { shortDate } from '../lib/dates'
+import { useData } from '../store'
 import {
   decideWalletPayment,
   isNativeApp,
   onWalletChange,
   openAppInfo,
   openWalletSettings,
+  paymentFromRaw,
   recentWalletNotifications,
+  saveWalletPayment,
   walletEnabled,
   walletWaiting,
   type WalletRaw,
@@ -89,22 +92,36 @@ export function WalletSettings() {
 /** Hvad Hapzer har set fra Wallet: bruges til at rette genkendelsen, hvis et beløb ikke kommer med */
 function RawSheet({ onClose }: { onClose: () => void }) {
   const [list, setList] = useState<WalletRaw[] | null>(null)
+  const receipts = useData((d) => d.receipts)
   useEffect(() => {
     void recentWalletNotifications().then(setList).catch(() => setList([]))
   }, [])
   return (
     <Sheet title="Seneste Wallet-notifikationer" onClose={onClose}>
-      <p className="hint">Her står teksten fra de sidste notifikationer fra Google Wallet. Kom et køb ikke med, så send et skærmbillede af listen.</p>
+      <p className="hint">Her står teksten fra de sidste notifikationer fra Google Wallet. Kom et køb ikke med, så læg det i Budget her.</p>
       {list === null ? null : list.length === 0 ? (
         <p className="subtle">Ingen endnu. Betal med telefonen, så dukker den op her.</p>
       ) : (
         <ul className="wallet-raw">
-          {list.map((n, i) => (
+          {list.map((n, i) => {
+            const p = paymentFromRaw(n)
+            const saved = p && receipts?.some((r) => r.id === `wallet-${p.id}`)
+            return (
             <li key={i}>
               <span className="hint">{new Date(n.time).toLocaleString('da-DK', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
               <span>{n.raw}</span>
+              {saved ? (
+                <span className="hint">Ligger i Budget</span>
+              ) : (
+                p && (
+                  <button className="btn secondary" onClick={() => saveWalletPayment(p)}>
+                    Læg i Budget
+                  </button>
+                )
+              )}
             </li>
-          ))}
+            )
+          })}
         </ul>
       )}
     </Sheet>
