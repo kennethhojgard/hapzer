@@ -146,7 +146,21 @@
 
   // Pop-uppet med en længere forklaring. Teksterne står i siden ved det, de hører til
   const mere = document.querySelector('.loefte')
+  // Faner i et pop-up på telefon, så man ikke skal scrolle. Uden faner i brug viser stil.css det hele på én gang
+  const delOp = (boks, felt) => {
+    const knapper = [...boks.querySelectorAll('.faner button')]
+    const vaelg = (i) => {
+      felt.dataset.fane = i
+      knapper.forEach((k, n) => k.setAttribute('aria-pressed', n === i))
+      felt.scrollTop = 0
+    }
+    knapper.forEach((k, i) => k.addEventListener('click', () => vaelg(i)))
+    return vaelg
+  }
+  const visDel = mere && delOp(mere, mere.querySelector('.mere'))
   const forklar = (navn, indhold, ikon) => {
+    visDel(0)
+    mere.classList.toggle('delt', !ikon)
     const fad = mere.querySelector('.fad')
     fad.style.display = ikon ? '' : 'none'
     fad.innerHTML = ikon || ''
@@ -309,6 +323,7 @@
       const t = Math.floor(m / 60)
       return `${t}${m % 60 ? '½' : ''} ${m > 119 ? 'timer' : 'time'}`
     }
+    const visFane = delOp(pop, q('.ark'))
     let nr = 0
     const vis = (i) => {
       nr = (i + RETTER.length) % RETTER.length
@@ -337,6 +352,7 @@
     kort.forEach((a, i) => {
       knap(a, () => {
         vis(i)
+        visFane(0)
         pop.showModal()
         q('#ret-navn').focus({ preventScroll: true })
       })
