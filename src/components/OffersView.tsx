@@ -432,7 +432,7 @@ function DealCard({ recipe, saved, day, servings, onOpen }: { recipe: Recipe; sa
     if (!ok) return
     const st = getData()
     const hasPlanItems = st.shopping.some((i) => i.source === 'plan')
-    const base = st.settings.shopFor?.length ? st.settings.shopFor : hasPlanItems ? shopTripKeys(st.settings.shopDays) : []
+    const base = st.settings.shopFor ?? (hasPlanItems ? shopTripKeys(st.settings.shopDays) : [])
     generateShopping([...new Set([...base, key, ...(extra ? [extra] : [])])].sort())
     setListed(true)
   }
