@@ -53,29 +53,30 @@ a { color: inherit; } a[role=button] { cursor: pointer; }
 .tlf img { width: 100%; height: auto; border-radius: 9.5% / 4.4%; }
 
 /* Forsidens landskab */
-/* Toppen fylder hele skærmen. --jord er højden på den grønne forgrund, hvor Haps står */
-.morgen { --jord: clamp(170px, 24svh, 300px); position: relative; display: flex; flex-direction: column; min-height: clamp(620px, 100svh, 1320px); background: linear-gradient(#F6F4DC, #E6F0D2 45%, #C6E4CE 80%); overflow: hidden; }
+/* Toppen fylder hele skærmen. --jord er højden på den grønne forgrund, og --haps er bredden på Haps */
+.morgen { --jord: clamp(120px, 15.5svh, 195px); --haps: clamp(150px, 22svh, 275px); position: relative; display: flex; flex-direction: column; min-height: clamp(620px, 100svh, 1320px); background: linear-gradient(#F6F4DC, #E6F0D2 45%, #C6E4CE 80%); overflow: hidden; }
 .morgen .indhold { position: relative; z-index: 3; flex: 1; display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; padding-bottom: var(--jord); }
 .morgen h1 { color: var(--skov); font-size: clamp(2.5rem, 4.6vw, 4.2rem); } .hel { white-space: nowrap; }
 .morgen .lead { margin-top: 20px; max-width: 34ch; font-size: 1.25rem; line-height: 1.45; }
 .knapper { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-.morgen .tlf { align-self: end; width: clamp(230px, 27svh, 350px); margin: 24px auto -36px; transform: perspective(1100px) rotateY(calc(-13deg + var(--s, 0) * 13deg)) rotateZ(calc(2.5deg - var(--s, 0) * 2.5deg)); }
+.morgen .tlf { align-self: end; width: clamp(230px, 30svh, 370px); margin: 24px auto -36px; transform: perspective(1100px) rotateY(calc(-13deg + var(--s, 0) * 13deg)) rotateZ(calc(2.5deg - var(--s, 0) * 2.5deg)); }
 .land { position: absolute; inset: auto 0 calc(var(--jord) - 40px); height: 42svh; z-index: 1; }
 .land > svg { position: absolute; display: block; }
 .land > .bakke { inset: 0; width: 100%; height: 100%; }
 .land > .ting { transform: translateX(-50%); transform-origin: 0 100%; }
-.forgrund { position: absolute; z-index: 4; left: 0; right: 0; bottom: -1px; width: 100%; height: calc(var(--jord) + 66px); }
+.forgrund { position: absolute; z-index: 4; left: 0; right: 0; bottom: -1px; width: 100%; height: 130px; }
+.morgen .forgrund { height: calc(var(--jord) + 66px); }
 .sol { position: absolute; z-index: 0; width: 200px; height: 200px; border-radius: 50%; background: #F0ECB0; left: calc(50% - 20px); top: 14%; transform: translateY(calc(var(--s, 0) * 170px)); box-shadow: 0 0 0 60px rgba(240,236,176,.28); }
-/* Haps på sin egen bakke med grøntsagen til venstre og boblen til højre.
-   Tegningerne ligger i billeder/haps og kan skiftes ud med nye af samme navn */
-.bed { position: absolute; z-index: 5; bottom: calc(var(--jord) * .18); left: 50%; translate: -50% 0; display: flex; gap: 28px; align-items: flex-end; pointer-events: none; }
-.bed > img { flex: none; width: calc(var(--jord) * .24); }
-.hapsplads { display: flex; flex-direction: row-reverse; align-items: center; gap: 16px; pointer-events: auto; }
-.haps { flex: none; display: block; width: calc(var(--jord) * .95); margin: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transform-origin: 40% 96%; animation: aande 3.4s ease-in-out infinite alternate; }
+/* Haps står på bakkekanten mellem knapperne og telefonen med boblen over sig.
+   Tegningerne ligger i billeder/haps og billeder/flad og kan skiftes ud med nye af samme navn */
+.bed { position: absolute; z-index: 5; bottom: calc((var(--jord) + 66px) * .945 - var(--haps) * .2); left: calc(50% + var(--hen, 24px) - var(--haps) * .43); pointer-events: none; }
+.bed > img { position: absolute; right: calc(100% + 6px); bottom: calc(var(--haps) * -.05); width: calc(var(--haps) * .27); }
+.hapsplads { position: relative; pointer-events: auto; }
+.haps { flex: none; display: block; width: var(--haps); margin: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transform-origin: 40% 96%; animation: aande 3.4s ease-in-out infinite alternate; }
 .haps img { width: 100%; }
 @keyframes aande { to { transform: scale(1.02, .98); } }
-.boble { position: relative; width: 210px; padding: 12px 16px; border-radius: 18px; background: #fff; color: var(--skov); font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; box-shadow: 0 8px 22px rgba(23,34,25,.16); }
-.boble::after { content: ""; position: absolute; left: -9px; top: 50%; margin-top: -9px; border: 9px solid transparent; border-right-color: #fff; border-left: 0; }
+.boble { position: absolute; bottom: calc(100% + 12px); left: calc(var(--haps) * .43); translate: -50% 0; width: 236px; padding: 12px 16px; border-radius: 18px; background: #fff; color: var(--skov); font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; box-shadow: 0 8px 22px rgba(23,34,25,.16); }
+.boble::after { content: ""; position: absolute; left: 50%; top: 100%; margin: -1px 0 0 -9px; border: 9px solid transparent; border-top-color: #fff; border-bottom: 0; }
 .spist { visibility: hidden; }
 
 /* Skærme med fire lapper */
@@ -235,8 +236,9 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .svar details > p { padding: 0 24px 22px; max-width: 66ch; }
 
 /* Priser og spørgsmål i skumringen */
-.kalender { position: relative; padding-bottom: 190px; }
-.pris { position: relative; background: linear-gradient(var(--basil), var(--skov) 60%); color: var(--cream); padding-block: 56px 0; overflow: hidden; }
+.pris { position: relative; background: linear-gradient(var(--basil), var(--skov) 60%); color: var(--cream); padding-block: 130px 0; overflow: hidden; }
+/* Et bid af kanten lige før priserne. Bruges kun her (Kenneth 28/12) */
+.bid { position: absolute; top: -1px; right: 7%; width: clamp(120px, 11vw, 230px); fill: var(--cream); }
 .pris .to { position: relative; display: grid; grid-template-columns: 1.1fr 1fr; gap: 72px; align-items: center; }
 .toto { display: flex; justify-content: center; }
 .toto .tlf { flex: none; width: calc(262px * var(--k)); }
@@ -307,8 +309,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .funk li::before { content: ""; position: absolute; left: 3px; top: .38em; width: 16px; height: 8px; border: solid var(--leaf); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
 .funk .tlfplads { position: relative; height: 520px; border-radius: 36px; overflow: hidden; }
 .funk .tlf { width: min(280px, 74vw); margin: 44px auto 0; }
-.funk .tlfplads > img { position: absolute; width: 110px; bottom: 26px; }
-.funk .tlfplads > img:nth-of-type(1) { left: 5%; } .funk .tlfplads > img:nth-of-type(2) { right: 5%; bottom: 60px; }
+.funk .tlfplads > img { position: absolute; width: 84px; bottom: 30px; left: 3.5%; }
 .f-lys { background: var(--cream); } .f-lys h2, .f-mint h2 { color: var(--skov); } .f-lys .tlfplads { background: var(--mint); }
 .f-mint { background: var(--mint); } .f-mint .tlfplads { background: var(--basil); }
 .f-groen { background: var(--basil); color: var(--cream); } .f-groen li::before { border-color: var(--lemon); } .f-groen .tlfplads { background: var(--lemon); }
@@ -353,7 +354,7 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .js .rejse .fast { position: sticky; top: 0; }
 }
 @media (max-width: 860px) {
-  .pris { padding-top: 16px; } .pris .to { grid-template-columns: 1fr; gap: 56px; }
+  .pris { padding-top: 84px; } .pris .to { grid-template-columns: 1fr; gap: 56px; }
   .toto .tlf { width: min(200px, 47vw); }
   .sp { padding-top: 90px; } .chips { gap: 8px; } .chips button { padding: 11px 14px; font-size: .95rem; }
   .plade { padding: 24px 22px; font-size: 1.02rem; }
@@ -377,18 +378,17 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .bordet { padding-top: 112px; }
   .lygter { background-size: 300px 83px; }
   .bord { margin-top: 24px; } .bord ul { display: grid; gap: 22px; margin-top: 20px; text-align: center; } .bord li p { margin-top: 2px; }
-  .kalender { padding-block: 76px 140px; } .kalender .to, .funk .w, .kontakt .w { grid-template-columns: 1fr; gap: 40px; }
+  .kalender { padding-block: 76px; } .kalender .to, .funk .w, .kontakt .w { grid-template-columns: 1fr; gap: 40px; }
   .funk { padding-block: 60px; } .funk:nth-of-type(even) .tlfplads { order: 0; } .funk .tlfplads { height: 440px; }
-  .funk .tlfplads > img { width: 78px; }
+  .funk .tlfplads > img { display: none; }
   .maane { width: 52px; height: 52px; top: 34px; right: 9%; box-shadow: -14px 6px 0 0 var(--cream); }
   .slut { padding-top: 120px; } .gaa > img { width: 134px; left: 12px; top: -96px; } .gaa { flex-direction: column; align-items: flex-start; padding: 28px 24px; border-radius: 26px; }
   .veje { grid-template-columns: 1fr 1fr; gap: 34px 24px; margin-top: 48px; } .veje > div { grid-column: 1 / 3; }
   .stort { width: calc(100% - 24px); }
   .land > .ting { scale: .72; }
   .morgen { --jord: 134px; display: block; min-height: 0; } .hel { white-space: normal; } .morgen .land { height: 300px; } .sol { top: auto; bottom: calc(var(--jord) + 300px); left: calc(50% + 20px); }
-  .bed { left: 0; right: 0; translate: none; bottom: 14px; justify-content: center; align-items: center; gap: 10px; }
-  .bed > img { width: 46px; order: 1; }
-  .hapsplads { gap: 14px; } .haps { width: 128px; margin: 0 -6px 0 -8px; }
+  .bed { bottom: 14px; } .bed > img { width: 48px; }
+  .haps { width: 128px; margin: 0 -6px 0 -8px; }
   .boble { width: min(170px, 39vw); font-size: .92rem; padding: 9px 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -402,3 +402,13 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
 }
 @media (max-width: 860px) { .haps:focus-visible { outline-offset: -5px; } }
 @media (min-width: 861px) and (max-width: 1699px) { .land > .ting:nth-of-type(2) { display: none; } }
+@media (max-width: 1220px) {
+  .bed { left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 10px; }
+  .bed > img { position: static; order: 1; }
+  .hapsplads { display: flex; flex-direction: row-reverse; align-items: center; gap: 14px; }
+  .boble { position: relative; left: auto; bottom: auto; translate: none; }
+  .boble::after { left: -9px; top: 50%; margin: -9px 0 0; border: 9px solid transparent; border-right-color: #fff; border-left: 0; }
+}
+@media (min-width: 861px) and (max-width: 1220px) { .morgen { --jord: 170px; } .bed { bottom: 26px; } .bed > img { width: 48px; } }
+@media (min-width: 1700px) { .bed { --hen: -40px; } }
+@media (min-width: 1221px) and (max-width: 1699px) { .morgen { --haps: clamp(150px, 22svh, 190px); } .morgen .tlf { width: clamp(230px, 30svh, 310px); } }

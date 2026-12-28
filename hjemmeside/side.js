@@ -66,7 +66,7 @@
     const boble = document.querySelector('.boble')
     const figur = haps.querySelector('img')
     const mad = document.querySelector('.bed > img')
-    const groent = ['guleroedder', 'broccoli', 'hokkaido', 'roedbeder', 'aubergine']
+    const groent = ['gulerod', 'broccoli', 'graeskar', 'roedbede', 'aubergine']
     const ord = ['Haps!', 'Mums. En til?', 'Det smager af aftensmad', 'Haps, haps!', 'Bare en lille en mere']
     const vis = (navn) => (figur.src = `billeder/haps/${navn}-moerk.svg`)
     const vent = (ms) => new Promise((ok) => setTimeout(ok, ms))
@@ -82,7 +82,7 @@
       mad.classList.add('spist')
       vis('tygger')
       boble.textContent = ord[antal++ % ord.length]
-      mad.src = `billeder/${groent[antal % groent.length]}.webp`
+      mad.src = `billeder/flad/${groent[antal % groent.length]}.svg`
       if (!ro) haps.animate([{ transform: 'none' }, { transform: 'scale(1.07, .92)' }, { transform: 'scale(.97, 1.05)' }, { transform: 'none' }], { duration: 420, iterations: 2 })
       await vent(1000)
       vis('vink')
