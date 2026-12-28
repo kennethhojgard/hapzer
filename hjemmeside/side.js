@@ -8,6 +8,13 @@
   // Alle links til appen følger adresse.js
   document.querySelectorAll('[data-app]').forEach((a) => (a.href = APP_ADRESSE + a.dataset.app))
 
+  // Burgermenuen lukker, når man vælger noget, trykker ved siden af eller trykker Escape
+  const menu = document.querySelector('.menu')
+  if (menu) {
+    addEventListener('click', (e) => { if (menu.open && (!menu.contains(e.target) || e.target.closest('a'))) menu.open = false })
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.firstElementChild.focus() } })
+  }
+
   // Gør et link til en knap. Adressen fjernes helt, for nogle fremvisere åbner ethvert link
   // i en ny fane, selv om siden selv håndterer klikket
   const knap = (a, handling) => {

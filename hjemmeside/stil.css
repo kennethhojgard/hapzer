@@ -36,9 +36,13 @@ a { color: inherit; } a[role=button] { cursor: pointer; }
 .top nav a, .menu a { font-weight: 650; text-decoration: none; padding-block: 10px; }
 .top nav a:hover, .menu a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .menu { display: none; position: relative; }
-.menu summary { list-style: none; cursor: pointer; padding: 11px 18px; border-radius: 14px; background: #fff; font-weight: 650; }
+.menu summary { list-style: none; cursor: pointer; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: #fff; }
+.menu summary span, .menu summary span::before, .menu summary span::after { display: block; width: 21px; height: 2.5px; border-radius: 2px; background: var(--skov); transition: transform .25s, background .2s; }
+.menu summary span::before, .menu summary span::after { content: ""; } .menu summary span::before { transform: translateY(-7px); } .menu summary span::after { transform: translateY(4.5px); }
+.menu[open] summary span { background: transparent; } .menu[open] summary span::before { transform: rotate(45deg); } .menu[open] summary span::after { transform: translateY(-2.5px) rotate(-45deg); }
 .menu summary::-webkit-details-marker { display: none; }
-.menu div { position: absolute; right: 0; top: calc(100% + 8px); display: grid; padding: 10px 20px; min-width: 210px; background: #fff; border-radius: 20px; box-shadow: 0 16px 36px rgba(23,34,25,.16); }
+.menu div { position: absolute; right: 0; top: calc(100% + 8px); display: grid; padding: 12px 22px 20px; min-width: min(270px, 100vw - 40px); background: #fff; border-radius: 20px; box-shadow: 0 16px 36px rgba(23,34,25,.16); }
+.menu div a:not(.knap) { padding-block: 13px; font-size: 1.08rem; border-bottom: 1px solid var(--kant); } .top .menu .knap { margin-top: 16px; padding: 14px 20px; text-align: center; text-decoration: none; }
 .knap { display: inline-block; padding: 16px 28px; border-radius: 16px; background: var(--skov); color: var(--cream); font-weight: 700; font-size: 1.06rem; line-height: 1.2; text-decoration: none; border: 0; cursor: pointer; transition: transform .2s cubic-bezier(.2,.8,.2,1), background .2s; }
 .knap:hover { background: var(--basil); transform: translateY(-2px); }
 .knap:active { transform: scale(.98); }
@@ -465,3 +469,13 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
 @media (max-width: 345px) { .valg .lap { padding: 8px; font-size: .84rem; } .forklar { min-height: 4.7em; } }
 /* Lyse afsnit går 1 px op over det forrige, så der ikke kommer en hårfin streg i samlingen */
 .retter, .kalender { position: relative; margin-top: -1px; }
+/* Toppen på telefon: overskriften på to linjer og én tydelig knap, så man ser skærmen med det samme */
+@media (max-width: 860px) {
+  .top { padding-block: 14px; } .top .maerke img { height: 36px; width: auto; }
+  .morgen .indhold { padding-top: 22px; } .morgen h1 { font-size: clamp(1.9rem, 10vw, 3.2rem); }
+  .morgen .lead { margin-top: 14px; font-size: 1.06rem; text-wrap: balance; }
+  .morgen .knapper { flex-direction: column; align-items: center; gap: 4px; margin-top: 20px; } .morgen .knap { padding: 14px 24px; font-size: 1.02rem; }
+  .morgen .knap.let { padding: 9px 12px; background: none; box-shadow: none; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; font-size: .98rem; }
+  .morgen .tlf { margin-top: 22px; }
+}
+.sidetop:has(.menu[open]) { overflow: visible; z-index: 10; } .sidetop + main { margin-top: -1px; }
