@@ -103,7 +103,7 @@ export function paymentFromRaw(n: WalletRaw): WalletPayment | undefined {
  * Køen må først tømmes, når husstanden er klar. Ellers bliver købet overskrevet, når husstandens data hentes,
  * og så er det væk begge steder (Kenneth 28/12: et køb i Rema kom aldrig i Budget)
  */
-const canSave = () => {
+export const canSave = () => {
   const { localOnly, phase } = getSync()
   return localOnly || phase === 'disabled' || phase === 'ready'
 }

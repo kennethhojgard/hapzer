@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Aftensmad og indkøb</string>
+    <string name="widget_description">Aftenens ret og indkøbslisten. Træk i widgetten for at gøre den større eller mindre.</string>
+    <string name="widget_tonight">I aften</string>
+    <string name="widget_tomorrow">I morgen</string>
+    <string name="widget_open">Åbn Hapzer</string>
+    <string name="widget_open_sub">Så hentes jeres madplan og indkøbsliste</string>
+    <string name="widget_shopping_title">Indkøb</string>
+    <string name="widget_pick">Vælg ret</string>
+    <string name="widget_bought">Alt er købt</string>
+    <string name="widget_bought_short">Alt købt</string>
+    <string name="widget_list_empty">Indkøbslisten er tom</string>
+    <string name="widget_checked">Krydset af</string>
+    <string name="widget_unchecked">Mangler</string>
+    <plurals name="widget_missing">
+        <item quantity="one">%d vare mangler</item>
+        <item quantity="other">%d varer mangler</item>
+    </plurals>
+    <plurals name="widget_items">
+        <item quantity="one">%d vare</item>
+        <item quantity="other">%d varer</item>
+    </plurals>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Farverne fra src/index.css. Ret dem begge steder -->
+<resources>
+    <color name="widget_surface">#18241C</color>
+    <color name="widget_text">#F6F4DC</color>
+    <color name="widget_muted">#B9C7BC</color>
+    <color name="widget_line">#2B3D31</color>
+    <color name="widget_border">#5A7463</color>
+    <color name="widget_primary">#4BB86C</color>
+    <color name="widget_primary_ink">#101913</color>
+    <color name="widget_heading">#F6F4DC</color>
+    <color name="widget_when">#E1DC53</color>
+    <color name="widget_soft">#1D3324</color>
+    <color name="widget_soft_ink">#9FDDB2</color>
+    <color name="widget_time_0">#9ABCA4</color>
+    <color name="widget_time_0_bg">#1A3D24</color>
+    <color name="widget_time_0_line">#1B4B29</color>
+    <color name="widget_time_1">#B0C59A</color>
+    <color name="widget_time_1_bg">#2B441D</color>
+    <color name="widget_time_1_line">#36561E</color>
+    <color name="widget_time_2">#CABC91</color>
+    <color name="widget_time_2_bg">#403C16</color>
+    <color name="widget_time_2_line">#574A12</color>
+    <color name="widget_time_3">#D8AD98</color>
+    <color name="widget_time_3_bg">#4A311B</color>
+    <color name="widget_time_3_line">#67381B</color>
+    <color name="widget_time_4">#CC9898</color>
+    <color name="widget_time_4_bg">#41211C</color>
+    <color name="widget_time_4_line">#591F1B</color>
+</resources>
