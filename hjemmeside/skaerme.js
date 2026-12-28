@@ -1,4 +1,4 @@
-// Skærmene på funktionssiden er små udgaver af appen, som man kan trykke rundt i.
+// Skærmene på Funktioner og Hjælp er små udgaver af appen, som man kan trykke rundt i.
 // Hver skærm har fire tilstande, én pr. punkt i scenen (side.js sender hændelsen "punkt").
 // Retterne kommer fra retter.js. Uden dette script viser siden almindelige billeder af appen.
 {
@@ -233,15 +233,46 @@
     return (i) => { punkt = i; clearTimeout(ur); scan = 0; tegn() }
   }
 
-  const SKAERME = { madplan, opskrift, tilbered, indkob, derhjemme, budget }
-  document.querySelectorAll('.scene').forEach((scene) => {
+  // Hjælp-siden: de fire trin fra ny konto til indkøbsliste. Den grønne knap fører videre til næste trin
+  const start = (el, scene) => {
+    const personer = [['Voksen', new Set(), new Set([1])], ['Barn, 6 år', new Set([0]), new Set([0])]]
+    const kanIkkeFaa = ['Nødder', 'Mælk', 'Gluten', 'Skaldyr']
+    const kanIkkeLide = [['Champignon', 'champignon'], ['Oliven', 'oliven']]
+    const varer = [['Kyllingelår', '1 kg', 'kyllingelaar'], ['Tomater', '6 stk.', 'tomat'], ['Persille', '1 bundt', 'persille'], ['Spaghetti', '500 g', 'spaghetti'], ['Ris', '300 g', 'ris'], ['Løg', '4 stk.', 'loeg']]
+    let uge = ['bibimbap', 'gambas-al-ajillo', 'butter-chicken', 'frikadeller', 'pasta-al-pomodoro']
+    let punkt = 0, konto = false, p = 0, hentet = false, taget = new Set()
+    const piller = (navne, valgt, art) => `<div class="a-varer">${navne.map((n, i) => `<button type="button" data-${art}="${i}" aria-pressed="${valgt.has(i)}">${Array.isArray(n) ? ikon(n[1]) + n[0] : `<i></i>${n}`}</button>`).join('')}</div>`
+    const tegn = () => {
+      if (punkt === 0 && !konto) el.innerHTML = top('Hapzer', 'Ugens aftensmad, planlagt', 'kalender') + '<section class="a-boks a-konto"><button type="button" class="a-knap lys" data-opret>Fortsæt med Google</button><small>eller med e-mail</small><p class="a-felt">Dit navn</p><p class="a-felt">E-mail</p><p class="a-felt">Adgangskode</p><button type="button" class="a-knap" data-opret>Opret konto</button></section>'
+      else if (punkt === 0) el.innerHTML = top('Jeres husstand', 'Kun jer kan se den', 'kalender') + '<section class="a-boks a-konto a-ind"><h4>Opret ny husstand</h4><p class="a-felt fyldt">Familien Hansen</p><button type="button" class="a-knap" data-til="1">Opret husstand</button></section><section class="a-boks a-konto a-ind"><h4>Har I en kode?</h4><p>Så er en anden i familien allerede i gang.</p><button type="button" class="a-knap lys" data-til="1">Deltag med kode</button></section>'
+      else if (punkt === 1) el.innerHTML = top('Hvem spiser med?', 'Det husker Hapzer hver uge', 'opskrifter') + `<div class="a-piller">${personer.map((x, i) => `<button type="button" data-person="${i}" aria-pressed="${i === p}">${x[0]}</button>`).join('')}</div><section class="a-boks"><h4>Allergier</h4>${piller(kanIkkeFaa, personer[p][1], 'allergi')}<h4>Kan ikke lide</h4>${piller(kanIkkeLide, personer[p][2], 'lide')}</section><button type="button" class="a-knap" data-til="2">Gem</button>`
+      else if (punkt === 2) el.innerHTML = top('Uge 53', 'Tryk på en ret for at skifte den', 'kalender') + `<ul class="a-liste store">${uge.map((id, i) => `<li><button type="button" data-byt="${i}"><b class="a-dag">${DAGE[i]}</b>${foto(ret(id))}<span>${kort(ret(id))}</span><i>↻</i></button></li>`).join('')}</ul><button type="button" class="a-knap" data-til="3">Den er god</button>`
+      else if (!hentet) el.innerHTML = top('Indkøb', 'Listen er tom', 'indkob') + '<section class="a-boks a-konto"><h4>Skal vi skrive listen?</h4><p>Alle ingredienser fra ugens madplan bliver samlet og sorteret.</p><button type="button" class="a-knap" data-hent>↻ Fra madplan</button></section>'
+      else el.innerHTML = top('Indkøb', taget.size === varer.length ? 'Så er I klar til ugen!' : `${taget.size} af ${varer.length} i kurven`, 'indkob') + `<ul class="a-liste">${varer.map((v, i) => `<li class="${taget.has(i) ? 'taget' : ''}"><button type="button" data-tag="${i}" aria-pressed="${taget.has(i)}"><i class="a-kryds"></i>${ikon(v[2])}<span>${v[0]}</span><small>${v[1]}</small></button></li>`).join('')}</ul>`
+    }
+    const skift = (m, i) => { m.has(+i) ? m.delete(+i) : m.add(+i); tegn() }
+    tryk(el, {
+      opret: () => { konto = true; tegn() },
+      til: (i) => { punkt = +i; scene.marker?.(punkt); tegn() },
+      person: (i) => { p = +i; tegn() },
+      allergi: (i) => skift(personer[p][1], i),
+      lide: (i) => skift(personer[p][2], i),
+      byt: (i) => { const andre = RETTER.map((x) => x.id).filter((id) => !uge.includes(id)); uge[i] = andre[Math.floor(Math.random() * andre.length)]; tegn() },
+      hent: () => { hentet = true; tegn(); el.querySelector('.a-liste').classList.add('kommer') },
+      tag: (i) => skift(taget, i),
+    })
+    return (i) => { punkt = i; konto = false; hentet = false; taget = new Set(); tegn() }
+  }
+
+  const SKAERME = { madplan, opskrift, tilbered, indkob, derhjemme, budget, start }
+  document.querySelectorAll('.scene:has(.tlf)').forEach((scene) => {
     const tlf = scene.querySelector('.tlf')
     const billede = tlf.querySelector('img')
     const el = document.createElement('div')
     el.className = 'app'
     el.setAttribute('role', 'group')
     el.setAttribute('aria-label', `Prøv: ${billede.alt}`)
-    const vis = SKAERME[billede.getAttribute('src').match(/skaerm-(\w+)/)[1]](el, scene)
+    const vis = SKAERME[billede.dataset.skaerm ?? billede.getAttribute('src').match(/skaerm-(\w+)/)[1]](el, scene)
     billede.replaceWith(el)
     tlf.classList.add('levende')
     let punkt = 0, set = false
