@@ -26,3 +26,6 @@ public/offers.json
 
 # Lokal afprøvning af Cloudflare
 .wrangler/
+
+# UI-biblioteket (design/byg.mjs)
+design/ud

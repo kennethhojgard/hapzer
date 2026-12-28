@@ -41,6 +41,9 @@ const paths: Record<string, string> = {
   bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z',
 }
 
+/** Alle ikonnavne, til UI-biblioteket i design/ */
+export const iconNames = Object.keys(paths)
+
 export function Icon({ name, size = 22, filled = false }: { name: keyof typeof paths | string; size?: number; filled?: boolean }) {
   return (
     <svg

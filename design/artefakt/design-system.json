@@ -1,0 +1,71 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-28T13:57:12Z"
+ },
+ "title": "Hapzer designsystem",
+ "namespace": "Hapzer",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "Logoer"
+ ],
+ "assetGroups": {
+  "Logoer": {
+   "name": "Logoer",
+   "tile": "l",
+   "order": [
+    "logo-lys.svg",
+    "logo-moerk.svg",
+    "maerke-lys.svg",
+    "maerke-moerk.svg",
+    "app-ikon.svg"
+   ],
+   "files": {
+    "logo-lys.svg": {
+     "name": "logo-lys.svg",
+     "blob": "60c7f884e85d91258d03b3636809581c",
+     "size": 19959,
+     "type": "image/svg+xml"
+    },
+    "logo-moerk.svg": {
+     "name": "logo-moerk.svg",
+     "blob": "c10b48b706f1cbe1d7367b63e8aedc60",
+     "size": 19959,
+     "type": "image/svg+xml"
+    },
+    "maerke-lys.svg": {
+     "name": "maerke-lys.svg",
+     "blob": "ce8d4183c559c4c811d8035256560c13",
+     "size": 5071,
+     "type": "image/svg+xml"
+    },
+    "maerke-moerk.svg": {
+     "name": "maerke-moerk.svg",
+     "blob": "f2fab2872c7c0f1f4f2c2ccebe499138",
+     "size": 5071,
+     "type": "image/svg+xml"
+    },
+    "app-ikon.svg": {
+     "name": "app-ikon.svg",
+     "blob": "77b378f12f8e365e94b307416a6e162f",
+     "size": 5771,
+     "type": "image/svg+xml"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Kenneth",
+  "at": "2026-12-28T13:57:12Z",
+  "via": "Claude",
+  "note": "UI-bibliotek med 33 elementer"
+ }
+}
