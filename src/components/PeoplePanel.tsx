@@ -89,13 +89,17 @@ function PersonRow({ p, onClick, badge }: { p: Person; onClick: () => void; badg
   const household = useData((d) => d.settings.people)
   return (
     <li>
-      <button className="person-row" onClick={onClick}>
+      <button className="person-row" onClick={onClick} title={`Ret ${p.name || 'personen'}`}>
         <span className="person-avatar">{p.name.charAt(0).toUpperCase() || '?'}</span>
         <span className="person-info">
           <strong>{p.name || 'Uden navn'}</strong>
           <span className="hint">{personNotes(p, household).join(' · ') || 'Tryk for at tilføje alder'}</span>
         </span>
         <span className="portion-badge">{badge ?? formatPortions(personFactor(p))}</span>
+        {/* Viser, at personen kan rettes. Hele rækken er knappen (Kenneth 28/12) */}
+        <span className="person-edit">
+          <Icon name="edit" size={18} />
+        </span>
       </button>
     </li>
   )

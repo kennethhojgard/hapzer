@@ -169,7 +169,7 @@ function answer(raw: string, ctx: HapsContext): HapsAnswer {
     [/google|kalender/, 'Google Kalender forbinder du under Profil, i indstillingerne.', 'Åbn indstillinger', 'profil/indstillinger'],
     [/inviter|medlem|kode|konto|log ud|password|adgangskode|husstandens navn/, 'Husstanden og kontoen ligger under Profil, i indstillingerne.', 'Åbn indstillinger', 'profil/indstillinger'],
     [/indkøbsdag|butik/, 'Indkøbsdage og butikker vælger du under Indkøb, i indstillingerne.', 'Åbn indstillinger', 'indkob/indstillinger'],
-    [/allergi|tåle|person|fødselsdag/, 'Personer, allergier og fødselsdage retter du under Profil. Tryk på personen.', 'Åbn Profil', 'profil'],
+    [/allergi|tåle|person|fødselsdag/, 'Personer, allergier og fødselsdage retter du under Profil. Tryk på blyanten ved personen.', 'Åbn Profil', 'profil'],
     [/udstyr|ovn|grill|airfryer|thermomix/, 'Køkkenudstyret vælger du under Profil, på fanen Mit køkken.', 'Åbn Mit køkken', 'profil/koekken'],
     [/fisk|vegetar|proteiner|kød|smag|variation|madplanen bygges/, 'Hvordan madplanen bygges, vælger du under Profil, på fanen Madplan.', 'Åbn Madplan', 'profil/madplan'],
     [/kvittering|bon\b|forbrug/, 'Kvitteringer gemmer du under Budget.', 'Åbn Budget', 'budget'],
