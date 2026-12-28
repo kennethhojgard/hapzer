@@ -2,6 +2,30 @@
 {
   const ro = matchMedia('(prefers-reduced-motion: reduce)').matches
   const smal = matchMedia('(max-width: 860px)')
+  // Samme betingelse som i stil.css: hvert afsnit fylder én skærm, og et swipe går til det næste
+  const enSkaerm = matchMedia('(max-width: 600px) and (orientation: portrait) and (min-device-height: 730px)')
+  // Browseren afbryder et swipe, hvis noget flytter sig på siden imens. Derfor holder alt pause, til siden ligger stille
+  let ruller = false
+  const ventende = new Map()
+  const iRo = (navn, fn) => { if (ruller) ventende.set(navn, fn); else fn() }
+  if (enSkaerm.matches) {
+    let finger = false, stille
+    const stop = () => { ruller = true; document.documentElement.classList.add('ruller'); clearTimeout(stille) }
+    const start = () => {
+      clearTimeout(stille)
+      stille = setTimeout(() => {
+        if (finger) return
+        ruller = false
+        document.documentElement.classList.remove('ruller')
+        const alle = [...ventende.values()]
+        ventende.clear()
+        alle.forEach((fn) => fn())
+      }, 180)
+    }
+    addEventListener('touchstart', () => { finger = true; stop() }, { passive: true })
+    for (const h of ['touchend', 'touchcancel']) addEventListener(h, (e) => { finger = e.touches.length > 0; start() }, { passive: true })
+    addEventListener('scroll', () => { if (!ruller) stop(); start() }, { passive: true })
+  }
   const klem = (x) => Math.max(0, Math.min(1, x))
   document.documentElement.classList.add('js')
 
@@ -112,11 +136,33 @@
     }
     if (!ro) {
       ramme.classList.add('auto')
-      new IntersectionObserver(([e]) => ramme.classList.toggle('ses', e.isIntersecting), { threshold: 0.3 }).observe(ramme)
+      new IntersectionObserver(([e]) => iRo('ramme', () => ramme.classList.toggle('ses', e.isIntersecting)), { threshold: 0.3 }).observe(ramme)
     }
     valg.forEach((v, i) => {
       v.addEventListener('click', () => { ramme.classList.remove('auto'); vis(i) })
-      v.addEventListener('animationend', (e) => { if (e.animationName === 'fyld') vis((i + 1) % valg.length) })
+      v.addEventListener('animationend', (e) => { if (e.animationName.startsWith('fyld')) vis((i + 1) % valg.length) })
+    })
+  }
+
+  // Pop-uppet med en længere forklaring. Teksterne står i siden ved det, de hører til
+  const mere = document.querySelector('.loefte')
+  const forklar = (navn, indhold, ikon) => {
+    const fad = mere.querySelector('.fad')
+    fad.style.display = ikon ? '' : 'none'
+    fad.innerHTML = ikon || ''
+    mere.querySelector('h2').textContent = navn
+    mere.querySelector('.mere').replaceChildren(indhold)
+    mere.showModal()
+    mere.scrollTop = 0
+    mere.querySelector('h2').focus({ preventScroll: true })
+  }
+  if (mere) {
+    mere.querySelector('.luk').addEventListener('click', () => mere.close())
+    mere.addEventListener('click', (e) => { if (e.target === mere) mere.close() })
+    document.querySelector('.adgang').addEventListener('click', () => {
+      const f = document.createDocumentFragment()
+      f.append(document.querySelector('.brug').cloneNode(true), document.querySelector('.fin').cloneNode(true))
+      forklar('Adgang til jeres kalender', f)
     })
   }
 
@@ -152,18 +198,7 @@
       ], { duration: 720 })
       hop.onfinish = sidder
     }
-    // Pop-uppet med hele forklaringen. Teksten står i <template> ved hvert løfte
-    const mere = document.querySelector('.loefte')
-    const vis = (i) => {
-      mere.querySelector('.fad').innerHTML = tallerkener[i].innerHTML
-      mere.querySelector('h2').textContent = maerker[i].textContent
-      mere.querySelector('.mere').replaceChildren(maerker[i].closest('li').querySelector('template').content.cloneNode(true))
-      mere.showModal()
-      mere.scrollTop = 0
-      mere.querySelector('h2').focus({ preventScroll: true })
-    }
-    mere.querySelector('.luk').addEventListener('click', () => mere.close())
-    mere.addEventListener('click', (e) => { if (e.target === mere) mere.close() })
+    const vis = (i) => forklar(maerker[i].textContent, maerker[i].closest('li').querySelector('template').content.cloneNode(true), tallerkener[i].innerHTML)
     // Haps når at lande på stolen, før pop-uppet åbner
     let venter
     const vaelg = (i) => {
@@ -176,12 +211,12 @@
     saet(0)
     maerker.forEach((m, i) => {
       m.addEventListener('click', () => vaelg(i))
-      m.addEventListener('animationend', (e) => { if (e.animationName === 'fyld') saet(runde[i]) })
+      m.addEventListener('animationend', (e) => { if (e.animationName.startsWith('fyld')) saet(runde[i]) })
     })
     tallerkener.forEach((t, i) => t.addEventListener('click', () => vaelg(i)))
     if (!ro) {
       bord.classList.add('auto')
-      new IntersectionObserver(([e]) => bord.classList.toggle('ses', e.isIntersecting), { threshold: 0.35 }).observe(bord)
+      new IntersectionObserver(([e]) => iRo('bord', () => bord.classList.toggle('ses', e.isIntersecting)), { threshold: 0.35 }).observe(bord)
     }
   }
 
@@ -198,10 +233,38 @@
     const vedX = (x) => { let a = 0, b = laengde; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; sti.getPointAtLength(m).x < x ? (a = m) : (b = m) } return a }
     const punkter = [150, 450, 750, 1050].map(vedX)
     gaaet.style.strokeDasharray = `${laengde}`
+    // På telefon er afsnittet én skærm, og Haps går selv turen, når man når dertil
+    let tur = 0, gaar = 0
+    if (enSkaerm.matches && !ro) {
+      new IntersectionObserver(([e]) => iRo('tur', () => {
+        cancelAnimationFrame(gaar)
+        tur = 0
+        flyt()
+        if (!e.isIntersecting) return
+        let t = -0.47, foer = performance.now()
+        const trin = (nu) => {
+          if (!ruller) {
+            t += Math.min(50, nu - foer) / 1900
+            const hel = klem(t / 3) === 1 ? 3 : Math.max(0, Math.floor(t))
+            const x = klem((t - hel) / 0.55)
+            tur = Math.min(3, hel + x * x * (3 - 2 * x))
+            flyt()
+          }
+          foer = nu
+          if (tur < 3) gaar = requestAnimationFrame(trin)
+        }
+        gaar = requestAnimationFrame(trin)
+      }), { threshold: 0.6 }).observe(rejse)
+    }
     const flyt = () => {
-      if (morgen) morgen.style.setProperty('--s', ro ? 0 : klem(scrollY / 600).toFixed(3))
+      if (morgen && !enSkaerm.matches) morgen.style.setProperty('--s', ro ? 0 : klem(scrollY / 600).toFixed(3))
       let p
-      if (smal.matches) {
+      if (enSkaerm.matches && !ro) {
+        p = tur
+        const i = Math.min(2, Math.floor(p))
+        vandrer.style.left = ''
+        vandrer.style.top = `${stop[i].offsetTop + (stop[i + 1].offsetTop - stop[i].offsetTop) * (p - i)}px`
+      } else if (smal.matches) {
         const r = document.querySelector('.stiramme').getBoundingClientRect()
         const max = stop[3].offsetTop
         const y = ro ? 0 : Math.max(0, Math.min(max, innerHeight * 0.45 - r.top))
@@ -229,7 +292,7 @@
     }
     let venter = false
     const senere = () => { if (!venter) { venter = true; requestAnimationFrame(() => { venter = false; flyt() }) } }
-    addEventListener('scroll', senere, { passive: true })
+    if (!enSkaerm.matches) addEventListener('scroll', senere, { passive: true })
     addEventListener('resize', senere)
     flyt()
   }
@@ -297,7 +360,7 @@
     baand.addEventListener('pointerleave', () => { x = baand.scrollLeft; stop = false })
     const gled = () => {
       if (!synlig) return
-      if (!stop && !pop?.open) {
+      if (!stop && !ruller && !pop?.open) {
         x += 0.45
         if (x >= baand.scrollWidth - baand.clientWidth) x = 0
         baand.scrollLeft = x
