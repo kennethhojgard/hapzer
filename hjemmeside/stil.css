@@ -580,3 +580,18 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
 }
 @media (max-width: 600px) { .delt h2 { margin-inline: 40px; } }
 @media (max-width: 600px) and (max-height: 700px) { .ark .foto { min-height: 100px; flex-basis: 120px; } .opskrift h2 { font-size: 1.4rem; } .fortalt { font-size: .97rem; line-height: 1.42; } .gang { gap: 9px; } .gang li { font-size: .93rem; line-height: 1.38; } }
+
+/* Spørgsmålene på telefon: seks lige store knapper, og Haps svarer i en taleboble */
+.kort-navn, .skilt .svarer { display: none; }
+@media (max-width: 600px) {
+  .js .chips .stor { display: none; } .js .chips .kort-navn { display: inline; }
+  .js .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; } .js .chips button:nth-child(n) { order: 0; min-height: 48px; padding: 8px 6px; font-size: .98rem; }
+  .pris > .sp { position: relative; z-index: 1; justify-content: flex-end; padding-block: 24px 196px; }
+  .skilt { position: static; width: 100%; margin-top: 22px; padding: 0; } .skilt::before, .skilt::after { display: none; }
+  .skilt img:nth-of-type(n) { display: none; } .skilt .svarer:nth-of-type(n) { display: block; left: 44px; right: auto; bottom: 88px; width: 118px; height: auto; }
+  .plade { padding: 20px 22px; border-radius: 24px; box-shadow: none; font-size: 1rem; line-height: 1.48; } .js .plade > div { align-self: center; } .plade h3 { font-size: 1.2rem; }
+  .plade::after { content: ""; position: absolute; left: 84px; top: calc(100% - 1px); border: 12px solid transparent; border-top: 15px solid var(--cream); border-bottom: 0; }
+  .pris .forgrund { height: 100px; } .pris > .sp { padding-block: 20px 174px; } .skilt .svarer:nth-of-type(n) { bottom: 72px; }
+  .js .chips { gap: 8px; margin-top: 18px; } .js .chips button:nth-child(n) { min-height: 46px; } .skilt { margin-top: 18px; } .plade { padding: 16px 20px; font-size: .97rem; line-height: 1.45; }
+  .js .chips { width: 100%; margin-top: clamp(18px, 6svh - 21px, 30px); } .js .chips button:nth-child(n) { min-height: clamp(46px, 14svh - 46px, 58px); font-size: .94rem; } .skilt { margin-top: clamp(18px, 6svh - 21px, 26px); }
+}
