@@ -333,8 +333,6 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .muld { position: relative; margin-top: 30px; }
 .stort { display: block; width: min(1500px, 100% - 40px); margin-inline: auto; height: auto; overflow: visible; }
 .jord { position: absolute; left: 0; bottom: -1px; width: 100%; height: clamp(34px, 8vw, 138px); }
-.oppe image { transform-box: fill-box; transform-origin: 50% 90%; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
-.oppe image:hover { transform: translateY(-12px) rotate(-7deg); }
 .bundlinje { position: relative; background: #0A1E10; text-align: center; text-wrap: balance; font-size: .95rem; padding: 6px 20px calc(30px + env(safe-area-inset-bottom)); color: var(--mint); }
 
 /* Undersider */
