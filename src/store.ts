@@ -6,6 +6,7 @@ import { planWeek, prefsOf, summarizeWeek } from './lib/planner'
 import { leftoverCovered } from './lib/leftovers'
 import { addDays, fromKey, startOfWeek, toKey, weekDays } from './lib/dates'
 import { uid } from './lib/id'
+import { withoutDish, withoutRecipe } from './lib/dishItems'
 import { buildPlanItems, DEFAULT_PANTRY, guessAisle, parseIngredientLine } from './lib/ingredients'
 import { lunchboxItems } from './lib/lunchbox'
 import { recipeCost, setPriceOrganic, setPricePantry } from './lib/prices'
@@ -695,6 +696,48 @@ export const removeShoppingItem = (id: string) =>
 
 export const clearChecked = () => commit({ ...state, shopping: state.shopping.filter((i) => !i.checked) })
 export const clearShopping = () => commit({ ...state, shopping: [], settings: { ...state.settings, shopFor: undefined, shopRecipes: undefined } })
+/**
+ * Tag en rets varer af indkøbslisten (Kenneth 28/12). day er dagen i madplanen; uden day er retten lagt på fra opskriften.
+ * Madplanen ændres ikke. Returnerer, hvor mange varer der røg, og en fortryd
+ */
+export const removeDishItems = (recipeId: string, day?: string): { removed: number; less: number; undo: () => void } => {
+  const old = state.shopping
+  const { shopFor, shopRecipes } = state.settings
+  const recipes = allRecipes(state)
+  const recipe = recipes.find((r) => r.id === recipeId)
+  let list = old
+  let days = shopFor
+  if (day) {
+    const items = (keys: string[]) => buildPlanItems(state.plan, recipes, keys, pantryOf(state.settings))
+    days = (shopFor ?? []).filter((k) => k !== day)
+    list = withoutDish(list, items(shopFor ?? []), items(days))
+  }
+  if (recipe && shopRecipes?.includes(recipeId)) list = withoutRecipe(list, recipe)
+  // En fast basisvare, som retten dækkede, skal stadig købes
+  const names = (l: ShoppingItem[]) => new Set(l.map((i) => i.name.toLowerCase()))
+  const had = names(old)
+  const has = names(list)
+  for (const st of staplesOf(state.settings)) {
+    const ing = parseIngredientLine(st.line)
+    const n = ing.name.toLowerCase()
+    if (!st.auto || !had.has(n) || has.has(n)) continue
+    list = [...list, { id: uid(), name: ing.name, amount: ing.amount, unit: ing.unit, aisle: stapleAisle(st), checked: false, source: 'plan' }]
+  }
+  const added = list.filter((i) => !old.some((o) => o.id === i.id)).map((i) => i.id)
+  const touched = old.filter((o) => !list.includes(o))
+  commit({ ...state, shopping: list, settings: { ...state.settings, shopFor: days, shopRecipes: shopRecipes?.filter((x) => x !== recipeId) } })
+  return {
+    less: touched.filter((o) => list.some((i) => i.id === o.id)).length,
+    removed: touched.filter((o) => !list.some((i) => i.id === o.id)).length - added.length,
+    // Det, der er sket med listen siden, bliver stående
+    undo: () => {
+      const back = new Map(touched.map((i) => [i.id, i]))
+      const now = state.shopping.filter((i) => !added.includes(i.id)).map((i) => (back.has(i.id) ? { ...back.get(i.id)!, checked: i.checked, checkedBy: i.checkedBy } : i))
+      const gone = touched.filter((i) => !now.some((x) => x.id === i.id))
+      commit({ ...state, shopping: [...now, ...gone], settings: { ...state.settings, shopFor, shopRecipes } })
+    },
+  }
+}
 export const addShopRecipe = (id: string) =>
   commit({ ...state, settings: { ...state.settings, shopRecipes: [...(state.settings.shopRecipes ?? []).filter((x) => x !== id), id] } })
 

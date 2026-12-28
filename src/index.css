@@ -1072,7 +1072,10 @@ span.chip-equip-img { width: auto; height: auto; font-size: 16px; }
 .shop-for ul { margin-top: 4px !important; border-top: 1px solid var(--border) !important; }
 .shop-for ul { list-style: none; margin: 0; padding: 0; }
 .shop-for li + li { border-top: 1px solid var(--border); }
-.shop-for button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.shop-for li { display: flex; align-items: center; gap: 4px; }
+.shop-for .shop-for-dish { flex: 1; min-width: 0; }
+.shop-for > .hint { margin: 6px 0 4px; }
+.shop-for-head, .shop-for-dish { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .shop-for .shop-for-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .shop-for small { color: var(--muted); font-size: 12px; }
 .shop-for strong { font-size: 14px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

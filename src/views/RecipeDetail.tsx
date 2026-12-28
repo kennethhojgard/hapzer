@@ -109,6 +109,7 @@ export function RecipeDetail({ id, onClose, onEdit, shared, onTry, startServings
         amount: b.amount,
         unit: b.unit,
         aisle: guessAisle(sc.name),
+        recipeId: recipe.id,
       })
     })
     addShopRecipe(recipe.id)

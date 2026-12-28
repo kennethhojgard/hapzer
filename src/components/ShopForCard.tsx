@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import type { Recipe } from '../types'
 import { useData, useRecipes } from '../store'
 import { dayName, fromKey, shortDate, toKey } from '../lib/dates'
 import { RecipeImage } from './RecipeImage'
 import { Icon } from './Icon'
 
 /** "Du handler ind til": de retter, indkøbslisten blev lavet ud fra (seneste "Fra madplan") */
-export function ShopForCard({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
+export function ShopForCard({ onOpenRecipe, onRemove }: { onOpenRecipe: (id: string) => void; onRemove: (r: Recipe, day?: string) => void }) {
   const keys = useData((d) => d.settings.shopFor)
   const extra = useData((d) => d.settings.shopRecipes)
   const plan = useData((d) => d.plan)
@@ -40,32 +41,25 @@ export function ShopForCard({ onOpenRecipe }: { onOpenRecipe: (id: string) => vo
         <Icon name={open ? 'chevronUp' : 'chevronDown'} size={20} />
       </button>
       {open && (
-        <ul>
-          {rows.map(({ k, r }) => (
-            <li key={k}>
-              <button onClick={() => onOpenRecipe(r.id)}>
-                <RecipeImage recipe={r} size="xs" />
-                <span className="shop-for-text">
-                  <small>{label(k)}</small>
-                  <strong>{r.title}</strong>
-                </span>
-                <Icon name="chevronRight" size={18} />
-              </button>
-            </li>
-          ))}
-          {extras.map((r) => (
-            <li key={r.id}>
-              <button onClick={() => onOpenRecipe(r.id)}>
-                <RecipeImage recipe={r} size="xs" />
-                <span className="shop-for-text">
-                  <small>Fra opskrift</small>
-                  <strong>{r.title}</strong>
-                </span>
-                <Icon name="chevronRight" size={18} />
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul>
+            {[...rows.map(({ k, r }) => ({ key: k, day: k, when: label(k), r })), ...extras.map((r) => ({ key: r.id, day: undefined, when: 'Fra opskrift', r }))].map(({ key, day, when, r }) => (
+              <li key={key}>
+                <button className="shop-for-dish" onClick={() => onOpenRecipe(r.id)}>
+                  <RecipeImage recipe={r} size="xs" />
+                  <span className="shop-for-text">
+                    <small>{when}</small>
+                    <strong>{r.title}</strong>
+                  </span>
+                </button>
+                <button className="icon-btn small subtle" onClick={() => onRemove(r, day)} aria-label={`Fjern varerne til ${r.title} fra listen`}>
+                  <Icon name="close" size={16} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="hint">Krydset fjerner rettens varer fra listen. Madplanen bliver, som den er.</p>
+        </>
       )}
     </section>
   )

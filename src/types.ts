@@ -146,6 +146,8 @@ export interface ShoppingItem {
   source: 'plan' | 'manual'
   /** Hvem der lagde varen i kurven (vises i "Jeg handler nu") */
   checkedBy?: string
+  /** Opskriften, varen blev lagt på fra, så rettens varer kan tages af igen */
+  recipeId?: string
 }
 
 export interface Settings {

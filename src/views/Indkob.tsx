@@ -3,7 +3,7 @@ import { atHome, homeOf } from '../lib/fridge'
 import { useMemo, useState } from 'react'
 import { splitItems } from '../lib/itemList'
 import { askConfirm, showAlert } from '../components/Dialog'
-import { useRecipes, useSuitable, useData, shoppingNow, parentSwaps, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping, setMeal, getData } from '../store'
+import { useRecipes, useSuitable, useData, shoppingNow, parentSwaps, addShoppingItem, toggleShoppingItem, removeShoppingItem, clearChecked, clearShopping, generateShopping, removeDishItems, setMeal, getData } from '../store'
 import { aisleLabels, aisleOrder, cap, formatBuyAmount, guessAisle, parseIngredientLine } from '../lib/ingredients'
 import { packFor } from '../lib/buyable'
 import { restIdea } from '../lib/restIdea'
@@ -62,6 +62,7 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
   )
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
+  const [undo, setUndo] = useState<{ text: string; run: () => void } | null>(null)
   const [skipped, setSkipped] = useState<string[]>([])
   const done = items.filter((i) => i.checked).length
   const allSettings = useData((d) => d.settings)
@@ -113,7 +114,7 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
     const old = plan[key]
     setMeal(key, { recipeId, servings: old?.servings ?? servings, eaters: old?.eaters, guests: old?.guests })
     const st = getData()
-    const base = st.settings.shopFor?.length ? st.settings.shopFor : shopTripKeys(st.settings.shopDays)
+    const base = st.settings.shopFor ?? shopTripKeys(st.settings.shopDays)
     generateShopping([...new Set([...base, key])].sort())
   }
   const restLine = (i: (typeof items)[number]) => {
@@ -176,6 +177,7 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
 
 
   const fromPlan = async () => {
+    setUndo(null)
     // Faste indkøbsdage: aftenerne frem til næste indkøb. Ellers de næste 7 dage
     const { added: n, skipped: sk } = generateShopping(shopTripKeys(shopDays))
     setSkipped(sk)
@@ -274,7 +276,29 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
             )}
           </div>
 
-          {(items.some((i) => i.source === 'plan') || !!shopRecipes?.length) && items.length > 0 && <ShopForCard onOpenRecipe={onOpenRecipe} />}
+          {(items.some((i) => i.source === 'plan') || !!shopRecipes?.length) && items.length > 0 && (
+            <ShopForCard
+              onOpenRecipe={onOpenRecipe}
+              onRemove={(r, day) => {
+                const { removed, less, undo: run } = removeDishItems(r.id, day)
+                setUndo({ text: `${removed === 1 ? '1 vare' : `${removed} varer`} til ${r.title.replace(/ \(.*\)$/, '')} er taget af listen.${less ? ` ${less === 1 ? '1 vare' : `${less} varer`} bruges også til andet og er kun skruet ned.` : ''}`, run })
+              }}
+            />
+          )}
+          {undo && (
+            <p className="next-week-undo" role="status">
+              <span>{undo.text}</span>
+              <button
+                className="text-btn small"
+                onClick={() => {
+                  undo.run()
+                  setUndo(null)
+                }}
+              >
+                Fortryd
+              </button>
+            </p>
+          )}
           <BestStoreCard />
 
           {skipped.length > 0 && <p className="hint pantry-hint">Ikke med, fordi I har det derhjemme: {skipped.join(', ')}.</p>}
@@ -293,7 +317,7 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
                 onClick={() =>
                   void askConfirm('Fjern alle varer fra indkøbslisten?', {
                     ok: 'Fjern alt',
-                  }).then((ok): unknown => ok && clearShopping())
+                  }).then((ok): unknown => ok && (setUndo(null), clearShopping()))
                 }
               >
                 <Icon name="trash" size={16} /> Fjern alt
@@ -361,7 +385,7 @@ export function Indkob({ onOpenRecipe }: { onOpenRecipe: (id: string) => void })
                 onClick={() =>
                   void askConfirm('Fjern alle varer fra indkøbslisten?', {
                     ok: 'Fjern alt',
-                  }).then((ok): unknown => ok && clearShopping())
+                  }).then((ok): unknown => ok && (setUndo(null), clearShopping()))
                 }
               >
                 Fjern alt
