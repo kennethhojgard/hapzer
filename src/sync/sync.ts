@@ -1,8 +1,10 @@
 import { useSyncExternalStore } from 'react'
 import type { RealtimeChannel, Session } from '@supabase/supabase-js'
+import type { Settings } from '../types'
 import { supabase } from './client'
-import { allRecipes, applyRemote, getData, setCommitHook, emptyData } from '../store'
+import { allRecipes, applyRemote, getData, setCommitHook, emptyData, updateSettings } from '../store'
 import { toKey } from '../lib/dates'
+import { settleOldHome } from '../lib/fridge'
 import { applyEntries, diff, dishSnapshot, entryKey, fromEntries, toEntryMap, type Entry, type Kind } from './entries'
 
 export interface Household {
@@ -178,6 +180,13 @@ async function pull() {
   remote.shopping.sort((a, b) => (order.get(a.id) ?? 1e9) - (order.get(b.id) ?? 1e9))
   applyRemote(applyEntries(remote, Object.values(outbox)))
   queueDishes()
+  // Køleskab og skab lå før kun på enheden. Saml dem med husstandens, og tjek kort efter, at det kom med
+  const saved = rows.find((r) => r.kind === 'settings' && !r.deleted)?.data as Partial<Settings> | undefined
+  const patch = settleOldHome(outbox[entryKey('settings', 'settings')] ? undefined : saved, getData().settings)
+  if (patch) {
+    updateSettings(patch)
+    setTimeout(() => void refresh(), 5000)
+  }
 }
 
 // Kogebogsretter i madplanen de næste 14 dage, som databasen ikke kender (til påmindelserne)

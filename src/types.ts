@@ -195,6 +195,10 @@ export interface Settings {
   pantry?: string[]
   /** Det der ligger i fryseren, ældst først. Deles i husstanden */
   freezer?: FreezerItem[]
+  /** Det husstanden har skrevet under Køleskab i Derhjemme (små bogstaver). Læses med fridgeOf i lib/fridge.ts */
+  fridge?: string[]
+  /** Det samme for Skabet. Læses med cupboardOf */
+  cupboard?: string[]
   /** Dagene (YYYY-MM-DD), indkøbslisten sidst blev lavet ud fra med "Fra madplan" */
   shopFor?: string[]
   /** Retter lagt på indkøbslisten direkte fra en opskrift (vises i "Du handler ind til") */
