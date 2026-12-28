@@ -127,7 +127,7 @@
       const fra = hop?.playState === 'running' ? getComputedStyle(gaest) : { left: `${fx}%`, top: `${fy}%` }
       const start = { left: fra.left, top: fra.top }
       hop?.cancel()
-      maerker.forEach((m, k) => m.setAttribute('aria-pressed', k === i))
+      maerker.forEach((m, k) => m.classList.toggle('valgt', k === i))
       tallerkener.forEach((t, k) => t.classList.toggle('paa', k === i))
       gaest.style.setProperty('--x', `${x}%`)
       gaest.style.setProperty('--y', `${y}%`)
@@ -144,7 +144,27 @@
       ], { duration: 720 })
       hop.onfinish = sidder
     }
-    const vaelg = (i) => { bord.classList.remove('auto'); saet(i) }
+    // Pop-uppet med hele forklaringen. Teksten står i <template> ved hvert løfte
+    const mere = document.querySelector('.loefte')
+    const vis = (i) => {
+      mere.querySelector('.fad').innerHTML = tallerkener[i].innerHTML
+      mere.querySelector('h2').textContent = maerker[i].textContent
+      mere.querySelector('.mere').replaceChildren(maerker[i].closest('li').querySelector('template').content.cloneNode(true))
+      mere.showModal()
+      mere.scrollTop = 0
+      mere.querySelector('h2').focus({ preventScroll: true })
+    }
+    mere.querySelector('.luk').addEventListener('click', () => mere.close())
+    mere.addEventListener('click', (e) => { if (e.target === mere) mere.close() })
+    // Haps når at lande på stolen, før pop-uppet åbner
+    let venter
+    const vaelg = (i) => {
+      const flytter = i !== nu && !ro
+      bord.classList.remove('auto')
+      saet(i)
+      clearTimeout(venter)
+      venter = setTimeout(() => vis(i), flytter ? 560 : 0)
+    }
     saet(0)
     maerker.forEach((m, i) => {
       m.addEventListener('click', () => vaelg(i))

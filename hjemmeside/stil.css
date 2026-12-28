@@ -223,9 +223,16 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .gaest.hoejre { scale: 1 1; } .gaest.foran { z-index: 2; }
 .tal { cursor: pointer; } .ring { opacity: 0; transition: opacity .3s; } .tal.paa .ring { opacity: 1; }
 .bord .lap { border: 0; cursor: pointer; background: linear-gradient(var(--lemon), var(--lemon)) no-repeat 0 / 0 100% var(--cream); }
+.bord .lap::after { content: "+"; margin-left: 9px; font-weight: 800; opacity: .65; }
+.loefte { width: min(560px, 100vw - 32px); max-height: calc(100dvh - 32px); padding: 34px 44px 40px; border: 0; border-radius: 32px; background: var(--cream); color: var(--ink); text-align: center; overflow: auto; box-shadow: 0 40px 90px rgba(5,20,9,.5); }
+.loefte[open] { animation: op .42s cubic-bezier(.2,.8,.2,1); } .loefte::backdrop { background: rgba(10,30,15,.72); animation: ton .3s; }
+.fad { width: 168px; margin: 0 auto; } .fad .ring { opacity: 1; }
+.loefte h2 { margin-top: 14px; font-size: 2rem; color: var(--skov); outline: 0; } .mere > p { margin-top: 12px; font-size: 1.1rem; text-wrap: balance; }
+.mere ul { display: grid; gap: 14px; margin: 24px 0 28px; padding: 0; list-style: none; text-align: left; }
+.mere li { padding: 3px 0 3px 44px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='15' fill='%23BEE0C7'/%3E%3Cpath d='M9 15.500l4.200 4.200L21 11.500' fill='none' stroke='%231D4F27' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 2px / 30px no-repeat; }
 .bord .lap:hover { transform: translateY(-2px); } .bord .lap:focus-visible { outline: 3px solid var(--lemon); outline-offset: 5px; }
-.bord .lap[aria-pressed=true] { background-size: 100% 100%; color: var(--ink); }
-.bord.auto .lap[aria-pressed=true] { animation: fyld 3.4s linear both; }
+.bord .lap.valgt { background-size: 100% 100%; color: var(--ink); }
+.bord.auto .lap.valgt { animation: fyld 3.4s linear both; }
 .bord.auto.ses:not(:has(li:hover)) .lap { animation-play-state: running !important; }
 .bord ul { padding: 0; list-style: none; }
 .bord h3 { font-size: 1rem; line-height: 1; }
@@ -425,7 +432,7 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .boble { width: min(170px, 39vw); font-size: .92rem; padding: 9px 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; } .haps, .hjaelper img.paa { animation: none; } * { transition: none !important; } .opskrift[open], .qr[open], dialog::backdrop { animation: none; }
+  html { scroll-behavior: auto; } .haps, .hjaelper img.paa { animation: none; } * { transition: none !important; } .opskrift[open], .qr[open], .loefte[open], dialog::backdrop { animation: none; }
   .js .rejse { height: auto; } .js .rejse .fast { position: static; }
 }
 @media (min-width: 861px) and (max-width: 1200px) {
@@ -448,3 +455,7 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
 @media (min-width: 861px) and (max-width: 1150px) { .eng > .ting { display: none; } }
 @media (max-width: 1699px) { .egn > .hus ~ .ting, .egn > .ting:nth-of-type(4), .park > .ting { display: none; } }
 @media (min-width: 861px) and (max-width: 1150px) { .egn > .hus, .park > .ting { display: none; } }
+@media (max-width: 480px) { .loefte { padding: 24px 22px 28px; } .fad { width: 128px; } .loefte h2 { font-size: 1.65rem; } .bord .lap { padding-inline: 10px; font-size: .97rem; } .bord .lap::after { margin-left: 5px; } }
+.loefte .luk { position: sticky; top: 0; right: auto; float: right; margin: -16px -26px -32px 0; }
+@media (max-width: 480px) { .loefte .luk { margin: -8px -8px -40px 0; } }
+@media (max-height: 760px) { .loefte { padding-block: 24px 26px; } .fad { width: 118px; } .mere ul { margin: 18px 0 20px; } }
