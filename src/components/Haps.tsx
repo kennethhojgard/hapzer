@@ -1,34 +1,20 @@
-import { createContext, Fragment, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import hoved from '../assets/haps/hoved.svg'
-import hovedMoerk from '../assets/haps/hoved-moerk.svg'
-import vink from '../assets/haps/haps-vink.svg'
-import vinkMoerk from '../assets/haps/haps-vink-moerk.svg'
-import sover from '../assets/haps/haps-sover.svg'
-import soverMoerk from '../assets/haps/haps-sover-moerk.svg'
+import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { addShoppingItem, getData, removeShoppingItem, useData, useRecipes } from '../store'
 import { askHaps, HAPS_ASK, type HapsAnswer, type HapsTab } from '../lib/haps'
 import { loadChanges, markChangesSeen } from '../lib/hapsChanges'
+import { GUIDES, guidesDone, markGuideDone, type Guide } from '../lib/hapsGuides'
 import { hapsMessages, saveSeen, seenMessages, type HapsMessage } from '../lib/hapsMessages'
 import { useSync } from '../sync/sync'
 import { splitItems } from '../lib/itemList'
 import { cap, guessAisle, parseIngredientLine } from '../lib/ingredients'
 import { onWalletChange, walletWaiting } from '../lib/walletNative'
 import { useOffers } from '../offers/offers'
+import { HapsArt } from './HapsArt'
+import { HapsTour } from './HapsTour'
 import { Icon } from './Icon'
 import { RecipeCard } from './RecipeCard'
 import { Sheet } from './Sheet'
 import './haps.css'
-
-const art = { hoved: [hoved, hovedMoerk], vink: [vink, vinkMoerk], sover: [sover, soverMoerk] } as const
-/** Haps følger lyst og mørkt tema. fixed = altid den lyse udgave (på de cremefarvede bannerknapper) */
-function HapsArt({ pose, className, fixed }: { pose: keyof typeof art; className?: string; fixed?: boolean }) {
-  return (
-    <picture className={className}>
-      {!fixed && <source srcSet={art[pose][1]} media="(prefers-color-scheme: dark)" />}
-      <img src={art[pose][0]} alt="" />
-    </picture>
-  )
-}
 
 const HapsContext = createContext<{ open: () => void; count: number } | null>(null)
 
@@ -61,6 +47,14 @@ export function HapsProvider({ tab, onGo, onOpenRecipe, children }: { tab: HapsT
   const [seen, setSeen] = useState(seenMessages)
   const [open, setOpen] = useState(false)
   const [chat, setChat] = useState<Turn[]>([])
+  const [guide, setGuide] = useState<Guide | null>(null)
+  const closeGuide = useCallback(
+    (finished: boolean) => {
+      if (finished && guide) markGuideDone(guide.id)
+      setGuide(null)
+    },
+    [guide],
+  )
   const count = messages.filter((m) => m.kind !== 'tip' && !seen.includes(m.id)).length
   const ctx = useMemo(() => ({ open: () => setOpen(true), count }), [count])
   return (
@@ -86,9 +80,15 @@ export function HapsProvider({ tab, onGo, onOpenRecipe, children }: { tab: HapsT
             onGo(hash)
           }}
           onOpenRecipe={onOpenRecipe}
+          onGuide={(g) => {
+            setOpen(false)
+            onGo(g.steps[0].hash)
+            setGuide(g)
+          }}
         />
       )}
       {children}
+      {guide && <HapsTour guide={guide} onGo={onGo} onClose={closeGuide} />}
     </HapsContext.Provider>
   )
 }
@@ -112,6 +112,7 @@ function HapsSheet({
   onClose,
   onGo,
   onOpenRecipe,
+  onGuide,
 }: {
   tab: HapsTab
   messages: HapsMessage[]
@@ -123,10 +124,12 @@ function HapsSheet({
   onClose: () => void
   onGo: (hash: string) => void
   onOpenRecipe: (id: string, servings?: number, planKey?: string) => void
+  onGuide: (g: Guide) => void
 }) {
-  const [mode, setMode] = useState<'spoerg' | 'beskeder'>(startOnMessages ? 'beskeder' : 'spoerg')
+  const [mode, setMode] = useState<'spoerg' | 'beskeder' | 'guider'>(startOnMessages ? 'beskeder' : 'spoerg')
   // Prikkerne bliver stående, mens man kigger, men mærket på knappen er væk
   const [fresh] = useState(() => messages.filter((m) => !seen.includes(m.id)).map((m) => m.id))
+  const [done] = useState(guidesDone)
   const [text, setText] = useState('')
   const recipes = useRecipes()
   const offers = useOffers()
@@ -203,9 +206,34 @@ function HapsSheet({
         <button className={mode === 'beskeder' ? 'on' : ''} onClick={() => setMode('beskeder')}>
           Beskeder{messages.length ? ` (${messages.length})` : ''}
         </button>
+        <button className={mode === 'guider' ? 'on' : ''} onClick={() => setMode('guider')}>
+          Guider
+        </button>
       </div>
 
-      {mode === 'beskeder' ? (
+      {mode === 'guider' ? (
+        <>
+          <p className="subtle">Vælg en guide, så viser Haps vej på skærmen.</p>
+          <ul className="haps-messages">
+            {GUIDES.map((g) => (
+              <li key={g.id}>
+                <button className="next-week-card" onClick={() => onGuide(g)}>
+                  <span className="next-week-icon" aria-hidden="true">
+                    <Icon name={g.icon} size={22} />
+                  </span>
+                  <span className="next-week-text">
+                    <strong>{g.title}</strong>
+                    <span className={done.includes(g.id) ? 'haps-done' : ''}>
+                      {g.steps.length} trin{done.includes(g.id) ? ' · set' : ''}
+                    </span>
+                  </span>
+                  <Icon name="chevronRight" size={18} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : mode === 'beskeder' ? (
         messages.length ? (
           <>
             {groups.map((g) => (
@@ -236,7 +264,7 @@ function HapsSheet({
               {chat.map((t, i) => (
                 <li key={t.id} ref={i === chat.length - 1 ? last : undefined}>
                   <p className="haps-q">{t.q}</p>
-                  <Answer turn={t} last={i === chat.length - 1} onAsk={ask} onGo={onGo} onOpenRecipe={onOpenRecipe} onUndo={() => undo(t)} />
+                  <Answer turn={t} last={i === chat.length - 1} onAsk={ask} onGo={onGo} onOpenRecipe={onOpenRecipe} onGuide={onGuide} onUndo={() => undo(t)} />
                 </li>
               ))}
             </ol>
@@ -272,8 +300,9 @@ function Chips({ items, onPick }: { items: string[]; onPick: (q: string) => void
 }
 
 const FIRST = 3
-function Answer({ turn, last, onAsk, onGo, onOpenRecipe, onUndo }: { turn: Turn; last: boolean; onAsk: (q: string) => void; onGo: (hash: string) => void; onOpenRecipe: (id: string, servings?: number, planKey?: string) => void; onUndo: () => void }) {
+function Answer({ turn, last, onAsk, onGo, onOpenRecipe, onGuide, onUndo }: { turn: Turn; last: boolean; onAsk: (q: string) => void; onGo: (hash: string) => void; onOpenRecipe: (id: string, servings?: number, planKey?: string) => void; onGuide: (g: Guide) => void; onUndo: () => void }) {
   const { a, added } = turn
+  const guide = GUIDES.find((g) => g.id === a.guide)
   const recipes = useRecipes()
   const [all, setAll] = useState(false)
   // Dage i madplanen vises alle; ved forslag er tre nok til at begynde med
@@ -313,8 +342,13 @@ function Answer({ turn, last, onAsk, onGo, onOpenRecipe, onUndo }: { turn: Turn;
             Vis {more} mere
           </button>
         )}
-        {(a.link || added) && (
+        {(a.link || added || guide) && (
           <div className="haps-links">
+            {guide && (
+              <button className="btn primary" onClick={() => onGuide(guide)}>
+                Vis mig det
+              </button>
+            )}
             {a.link && (
               <button className="btn secondary" onClick={() => onGo(a.link!.hash)}>
                 {a.link.label}
