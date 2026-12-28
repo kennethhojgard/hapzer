@@ -5,6 +5,7 @@ import { coverLabel, dayLabel, nextTrip, sameEveningOf, tripTitle, upcomingRegul
 import { toKey } from '../lib/dates'
 import { enablePush, refreshPushStatus, updatePushPrefs, usePush } from '../push/push'
 import { useSync } from '../sync/sync'
+import { isNativeApp } from '../lib/walletNative'
 import { Icon } from './Icon'
 import type { ShopDays } from '../types'
 import './shopping-extras.css'
@@ -131,7 +132,7 @@ export function ShopDaysPanel() {
       ) : push.status === 'needs-install' ? (
         <p className="hint">På iPhone skal Hapzer ligge på hjemmeskærmen for at kunne sende påmindelser: Del-knappen i Safari → "Føj til hjemmeskærm".</p>
       ) : push.status === 'unsupported' ? (
-        <p className="hint">Denne browser kan ikke sende påmindelser.</p>
+        <p className="hint">{isNativeApp() ? 'Påmindelser kræver den nyeste udgave af Hapzer-appen.' : 'Denne browser kan ikke sende påmindelser.'}</p>
       ) : push.status === 'denied' ? (
         <p className="hint">Notifikationer er blokeret. Slå dem til for Hapzer i telefonens indstillinger.</p>
       ) : householdId ? (

@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@capacitor/core": "^8.7.2",
+    "@capacitor/local-notifications": "^8.3.2",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@supabase/supabase-js": "^2.120.1",
     "react": "^19.3.1",

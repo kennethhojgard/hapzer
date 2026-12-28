@@ -49,14 +49,12 @@ const set = (patch: Partial<SyncStatus>) => {
   status = { ...status, ...patch }
   listeners.forEach((l) => l())
 }
-export const useSync = () =>
-  useSyncExternalStore(
-    (l) => {
-      listeners.add(l)
-      return () => listeners.delete(l)
-    },
-    () => status,
-  )
+export const getSync = () => status
+export const onSyncChange = (l: () => void) => {
+  listeners.add(l)
+  return () => listeners.delete(l)
+}
+export const useSync = () => useSyncExternalStore(onSyncChange, getSync)
 
 // ---------- Udbakke: lokale ændringer der venter på at blive sendt ----------
 type Outbox = Record<string, Entry>
