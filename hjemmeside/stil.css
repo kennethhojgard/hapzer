@@ -479,3 +479,68 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .morgen .tlf { margin-top: 22px; }
 }
 .sidetop:has(.menu[open]) { overflow: visible; z-index: 10; } .sidetop + main { margin-top: -1px; }
+.kun-lille { display: none; }
+/* Én skærm pr. afsnit på telefon. --ekstra er adresselinjens plads: indholdet passer, også når linjen er fremme */
+@media (max-width: 600px) and (orientation: portrait) and (min-device-height: 730px) {
+  html:has(.morgen) { --ekstra: calc(100lvh - 100svh); scroll-snap-type: y mandatory; scroll-padding-top: 0; }
+  .morgen, .haven, .rejse, .retter, .bordet, .kalender, .pris > .to, .pris > .sp, .morgen ~ .slut { box-sizing: border-box; min-height: 100lvh; scroll-snap-align: start; scroll-snap-stop: always; }
+  .js .kun-lille { display: inline-block; } .js .kun-stor { display: none; }
+  .midt p { font-size: 1rem; line-height: 1.45; margin-top: 10px; }
+
+  .morgen { --jord: calc(112px + var(--ekstra)); height: 100lvh; overflow: hidden; } .morgen:has(.menu[open]) { overflow: visible; }
+  .morgen .bed { bottom: calc(8px + var(--ekstra)); }
+
+  .haven { display: flex; flex-direction: column; justify-content: center; padding-block: 26px calc(34px + var(--ekstra)); }
+  .skaerme { margin-top: 18px; row-gap: 12px; } .skaerme .tlf { width: min(200px, 54vw, 25svh); }
+  .forklar { font-size: 1rem; min-height: 3em; margin-top: 2px; }
+  .hjaelper { --b: 116px; bottom: -18px; left: calc(50% - 158px); }
+
+  .rejse { display: flex; } .rejse .fast { width: 100%; justify-content: center; padding-block: 26px calc(84px + var(--ekstra)); }
+  .rejse .fast > .egn { height: calc(200px + var(--ekstra)); } .egn > .hus, .egn > .ting { display: none; }
+  .stiramme { margin-top: 26px; } .stop { gap: 0; padding: 0 20px 0 118px; } .stop li { min-height: clamp(104px, 16.8svh, 132px); } .stop li:last-child { min-height: 0; }
+  .stop p { margin-top: 6px; font-size: .97rem; line-height: 1.4; } .sti-lodret { bottom: 80px; left: 56px; } .vandrer { left: 58px; width: 108px; height: 85px; margin: -22px 0 0 -48px; }
+
+  .retter { display: flex; flex-direction: column; justify-content: center; padding-block: 40px calc(40px + var(--ekstra)); } .baand { flex: none; margin-top: 28px; }
+
+  .bordet { display: flex; flex-direction: column; justify-content: center; padding-block: 104px calc(64px + var(--ekstra)); } .bordet > .park { height: calc(130px + var(--ekstra)); }
+  .bord { margin-top: 18px; } .runde { width: min(300px, 82vw, 40svh); } .bord li p, .bordet .note { display: none; }
+  .bord ul { margin-top: 22px; gap: 14px 10px; justify-items: center; }
+
+  .kalender { display: flex; flex-direction: column; justify-content: center; padding-block: 34px calc(34px + var(--ekstra)); } .kalender .to { gap: 24px; justify-items: center; }
+  .js .brug, .js .kalender .fin { display: none; } .js .mere .brug { display: grid; } .js .mere .fin { display: block; }
+  .kalender .to > div { width: 100%; } .kalender .to > div > p { margin-top: 12px; } .dag { box-sizing: border-box; }
+
+  .pris { padding: 0; } .pris > .to, .pris > .sp { display: flex; flex-direction: column; justify-content: center; }
+  .pris > .to { gap: 0; padding-block: 64px calc(34px + var(--ekstra)); } .toto { display: none; } .pris .lead { font-size: 1.06rem; line-height: 1.5; }
+  .pris > .sp { position: relative; z-index: 1; padding-block: 34px calc(24px + var(--ekstra)); } .chips { margin-top: 20px; gap: 7px; } .chips button { padding: 10px 12px; font-size: .88rem; }
+  .chips button:nth-child(3) { order: 2; } .chips button:nth-child(6) { order: 2; } .chips button:nth-child(4), .chips button:nth-child(5) { order: 3; }
+  .skilt { margin-top: 20px; } .plade { padding: 20px 20px; font-size: 1rem; line-height: 1.5; }
+
+  .morgen ~ .slut { display: flex; flex-direction: column; justify-content: flex-end; padding-top: 110px; padding-bottom: 0; }
+  .slut .gaa { padding: 22px 22px; gap: 16px; } .slut .gaa > div > p:last-child { display: none; } .slut .gaa > img { width: 112px; top: -80px; }
+  .slut .veje { margin-top: 28px; gap: 16px 20px; } .slut .veje > div { display: none; } .slut .veje nav:last-child { grid-column: 1 / 3; }
+  /* Finpudsning, så indholdet passer fra 360 x 640 og op */
+  .haven { padding-block: 20px calc(26px + var(--ekstra)); } .skaerme { margin-top: 14px; } .skaerme .tlf { width: min(200px, 54vw, 24svh); }
+  .stop { padding-left: 110px; }
+  .bordet { padding-block: 92px calc(44px + var(--ekstra)); } .runde { width: min(300px, 80vw, 37svh); }
+  .kalender { padding-block: 24px calc(28px + var(--ekstra)); } .kalender .to { gap: 18px; } .kalender .to > div > p { font-size: 1rem; line-height: 1.45; }
+  .dag { padding: 18px 16px; border-radius: 24px; } .dag h3 { margin-bottom: 10px; font-size: 1.1rem; } .aft { padding: 9px 12px; font-size: .97rem; line-height: 1.35; } .aft + .aft { margin-top: 8px; } .aft small { font-size: .86rem; }
+  .pris > .to { padding-block: 58px calc(26px + var(--ekstra)); } .snart { margin-top: 16px; } .pris .lead { margin-top: 10px; font-size: 1rem; } .pris .note { margin-top: 12px; font-size: .9rem; }
+  .plade { padding: 16px 18px; font-size: .97rem; line-height: 1.45; } .skilt { margin-top: 16px; padding-bottom: 90px; } .skilt::before, .skilt::after { height: 100px; } .skilt img { width: 62px; bottom: 22px; } .skilt img:nth-of-type(2) { width: 56px; bottom: 28px; }
+  .morgen ~ .slut { padding-top: 88px; } .slut .gaa { padding: 20px; gap: 14px; } .slut .gaa .plus { margin-bottom: 10px; font-size: .88rem; }
+  .slut .veje { margin-top: 18px; gap: 0 14px; } .slut .veje nav { display: contents; } .slut .veje h3 { display: none; } .slut .veje a { font-size: .95rem; white-space: nowrap; } .slut .muld { margin-top: 14px; }
+  .pris { overflow: clip; }
+  .stop p { margin-top: 4px; font-size: .94rem; line-height: 1.35; }
+  .slut .maane { top: 16px; right: 34px; scale: .75; } .slut .veje a { padding-block: 6px; } .slut .muld { margin-top: 6px; } .slut .muld p { font-size: .8rem; }
+  .retter, .kalender { min-height: calc(100lvh + 1px); }
+  .morgen ~ .slut .bundlinje { font-size: .78rem; padding: 2px 12px calc(12px + env(safe-area-inset-bottom)); }
+  .pris .skilt img { bottom: 40px; }
+  .ruller *, .ruller *::before, .ruller *::after { animation-play-state: paused !important; }
+  /* Det gule fyld som et lag, der kun skaleres: så hakker siden ikke, når man swiper */
+  .auto .lap { position: relative; isolation: isolate; overflow: hidden; }
+  .auto .valg[aria-pressed=true] .lap, .bord.auto .lap.valgt { animation: none; background-size: 0 100%; }
+  .auto .valg[aria-pressed=true] .lap::before, .bord.auto .lap.valgt::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--lemon); transform-origin: 0 50%; animation: fyld-lag 5s linear both; }
+  .bord.auto .lap.valgt::before { animation-duration: 3.4s; } .auto:not(.ses) .lap::before { animation-play-state: paused !important; }
+}
+@keyframes fyld-lag { from { transform: scaleX(0); } to { transform: none; } }
+.mere .brug { margin: 20px 0 0; text-align: left; } .mere .fin { margin: 18px 0 24px; padding: 0; border: 0; text-align: left; font-size: .97rem; text-wrap: wrap; }
