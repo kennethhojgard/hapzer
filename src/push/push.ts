@@ -1,10 +1,13 @@
 import { useSyncExternalStore } from 'react'
 import { supabase } from '../sync/client'
+import { isNativeApp } from '../lib/walletNative'
+import { disableNativeReminders, enableNativeReminders, nativeRemindersSupported, nativeStatus, refreshNativeReminders, startNativeReminders, testNativeReminder } from './native'
 
 /**
  * Web push. Telefonen tilmeldes i tabellen push_subscriptions, og Edge Function
  * "push-reminders" sender påmindelserne (se supabase/003_push.sql).
  * På iPhone virker det kun, når appen er lagt på hjemmeskærmen (iOS 16.4+).
+ * I Android-appen findes web push ikke; dér står telefonen selv for det (se native.ts).
  */
 export interface PushPrefs {
   thaw: boolean
@@ -41,12 +44,13 @@ const loadPrefs = (): PushPrefs => {
   }
 }
 
-const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+const supported = () => !isNativeApp() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 const standalone = () =>
   window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
 
 const initialStatus = (): Status => {
+  if (nativeRemindersSupported()) return 'off'
   if (!supported()) return isIos() && !standalone() ? 'needs-install' : 'unsupported'
   if (Notification.permission === 'denied') return 'denied'
   return 'off'
@@ -72,6 +76,7 @@ const currentSubscription = async () => {
 
 /** Tjek om denne telefon allerede er tilmeldt */
 export async function refreshPushStatus() {
+  if (nativeRemindersSupported()) return set({ status: await nativeStatus() })
   if (!supported()) return
   const sub = await currentSubscription()
   if (sub) set({ status: 'on' })
@@ -113,6 +118,10 @@ async function saveSubscription(sub: PushSubscription, householdId: string) {
 export async function enablePush(householdId: string) {
   set({ busy: true, error: null })
   try {
+    if (nativeRemindersSupported()) {
+      set({ status: (await enableNativeReminders()) ? 'on' : 'denied' })
+      return
+    }
     const perm = await Notification.requestPermission()
     if (perm !== 'granted') {
       set({ status: perm === 'denied' ? 'denied' : 'off' })
@@ -134,6 +143,11 @@ export async function enablePush(householdId: string) {
 export async function disablePush() {
   set({ busy: true, error: null })
   try {
+    if (nativeRemindersSupported()) {
+      await disableNativeReminders()
+      set({ status: 'off' })
+      return
+    }
     const sub = await currentSubscription()
     if (sub) {
       await supabase?.from('push_subscriptions').delete().eq('endpoint', sub.endpoint)
@@ -151,6 +165,7 @@ export async function updatePushPrefs(p: Partial<PushPrefs>) {
   const prefs = { ...state.prefs, ...p }
   localStorage.setItem(PREFS_KEY, JSON.stringify(prefs))
   set({ prefs, error: null })
+  if (nativeRemindersSupported()) return refreshNativeReminders().catch((e: Error) => set({ error: e.message }))
   const sub = await currentSubscription()
   if (sub && supabase) {
     const { error } = await supabase.from('push_subscriptions').update({ prefs, updated_at: new Date().toISOString() }).eq('endpoint', sub.endpoint)
@@ -161,6 +176,10 @@ export async function updatePushPrefs(p: Partial<PushPrefs>) {
 export async function testPush() {
   set({ busy: true, error: null })
   try {
+    if (nativeRemindersSupported()) {
+      await testNativeReminder()
+      return
+    }
     const sub = await currentSubscription()
     if (!sub) throw new Error('Telefonen er ikke tilmeldt.')
     await invoke({ action: 'test', endpoint: sub.endpoint })
@@ -170,3 +189,6 @@ export async function testPush() {
     set({ busy: false })
   }
 }
+
+/** Startes fra main.tsx. Gør kun noget i Android-appen */
+export const startReminders = () => startNativeReminders(() => state.prefs)

@@ -1,8 +1,10 @@
 import { useSyncExternalStore } from 'react'
 import type { RealtimeChannel, Session } from '@supabase/supabase-js'
+import type { Settings } from '../types'
 import { supabase } from './client'
-import { allRecipes, applyRemote, getData, setCommitHook, emptyData } from '../store'
+import { allRecipes, applyRemote, getData, setCommitHook, emptyData, updateSettings } from '../store'
 import { toKey } from '../lib/dates'
+import { settleOldHome } from '../lib/fridge'
 import { applyEntries, diff, dishSnapshot, entryKey, fromEntries, toEntryMap, type Entry, type Kind } from './entries'
 
 export interface Household {
@@ -49,14 +51,12 @@ const set = (patch: Partial<SyncStatus>) => {
   status = { ...status, ...patch }
   listeners.forEach((l) => l())
 }
-export const useSync = () =>
-  useSyncExternalStore(
-    (l) => {
-      listeners.add(l)
-      return () => listeners.delete(l)
-    },
-    () => status,
-  )
+export const getSync = () => status
+export const onSyncChange = (l: () => void) => {
+  listeners.add(l)
+  return () => listeners.delete(l)
+}
+export const useSync = () => useSyncExternalStore(onSyncChange, getSync)
 
 // ---------- Udbakke: lokale ændringer der venter på at blive sendt ----------
 type Outbox = Record<string, Entry>
@@ -180,6 +180,13 @@ async function pull() {
   remote.shopping.sort((a, b) => (order.get(a.id) ?? 1e9) - (order.get(b.id) ?? 1e9))
   applyRemote(applyEntries(remote, Object.values(outbox)))
   queueDishes()
+  // Køleskab og skab lå før kun på enheden. Saml dem med husstandens, og tjek kort efter, at det kom med
+  const saved = rows.find((r) => r.kind === 'settings' && !r.deleted)?.data as Partial<Settings> | undefined
+  const patch = settleOldHome(outbox[entryKey('settings', 'settings')] ? undefined : saved, getData().settings)
+  if (patch) {
+    updateSettings(patch)
+    setTimeout(() => void refresh(), 5000)
+  }
 }
 
 // Kogebogsretter i madplanen de næste 14 dage, som databasen ikke kender (til påmindelserne)
@@ -376,12 +383,15 @@ export async function setNewPassword(password: string) {
   await findHousehold(session)
 }
 
+/** Log ud på denne enhed. Andre telefoner og computere bliver ved med at være logget ind */
 export async function signOut() {
+  const { error } = await need().auth.signOut({ scope: 'local' })
+  // Uden net melder Supabase fejl, men enheden er som regel logget ud alligevel
+  if (error && (await need().auth.getSession()).data.session) throw new Error('Du kunne ikke logges ud. Tjek internettet og prøv igen.')
   leaveSession()
   rememberHousehold(null)
   outbox = {}
   saveOutbox()
-  await need().auth.signOut()
 }
 
 export async function createHousehold(name: string) {

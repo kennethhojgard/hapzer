@@ -1,4 +1,4 @@
-import type { FreezerItem, Recipe } from '../types'
+import type { FreezerItem, Recipe, Settings } from '../types'
 import { parseIngredientLine, shopName } from './ingredients'
 
 /** "gulerødder" finder også "gulerod" i en opskrift: sammenlign på ordets stamme */
@@ -71,29 +71,60 @@ export interface FreezerUse {
 export const freezerUses = (items: FreezerItem[] | undefined, today: string): FreezerUse[] =>
   (items ?? []).map((it) => ({ term: freezerTerm(it.line), days: Math.max(0, Math.round((Date.parse(today) - Date.parse(it.added)) / 86_400_000)) })).filter((u) => u.term)
 
-/** Det, I har skrevet under "I køleskabet" (gemmes kun på denne telefon) */
-export const FRIDGE_KEY = 'hapzer:fridge'
-export const loadFridge = (): string[] => {
+/**
+ * Køleskab og skab ligger i husstandens indstillinger (settings.fridge og settings.cupboard) og deles som fryseren.
+ * Før 28/12 lå de kun på den enkelte enhed under nøglerne her. Det, der stadig ligger der, vises sammen med
+ * husstandens liste, indtil sync/ har set, at det er kommet med på kontoen (se settleOldHome).
+ */
+type HomeList = 'fridge' | 'cupboard'
+const OLD_KEYS: Record<HomeList, string> = { fridge: 'hapzer:fridge', cupboard: 'hapzer:cupboard' }
+const LISTS: HomeList[] = ['fridge', 'cupboard']
+
+const readOld = (list: HomeList): string[] => {
   try {
-    const v = JSON.parse(localStorage.getItem(FRIDGE_KEY) ?? '[]')
+    const v = JSON.parse(localStorage.getItem(OLD_KEYS[list]) ?? '[]')
     return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []
   } catch {
     return []
   }
+}
+const writeOld = (list: HomeList, words: string[]) => {
+  if (words.length) localStorage.setItem(OLD_KEYS[list], JSON.stringify(words))
+  else localStorage.removeItem(OLD_KEYS[list])
+}
+const wordsOf = (s: Settings, list: HomeList): string[] => [...new Set([...(s[list] ?? []), ...readOld(list)])]
+
+/** Det, I har skrevet under "I køleskabet" */
+export const fridgeOf = (s: Settings): string[] => wordsOf(s, 'fridge')
+/** Det, I har skrevet under "I skabet": ris, pasta, dåser og det tørre */
+export const cupboardOf = (s: Settings): string[] => wordsOf(s, 'cupboard')
+/** Køleskab + skab: alt det, I har skrevet, I har derhjemme (fryseren står for sig) */
+export const homeOf = (s: Settings): string[] => [...new Set([...fridgeOf(s), ...cupboardOf(s)])]
+
+/** Er noget fjernet fra listen, skal det heller ikke komme igen fra enhedens gamle liste */
+export const forgetOld = (list: HomeList, kept: string[]) => {
+  const old = readOld(list)
+  if (old.length) writeOld(list, old.filter((w) => kept.includes(w)))
 }
 
-/** Det, I har skrevet under "I skabet": ris, pasta, dåser og det tørre (kun på denne telefon) */
-export const CUPBOARD_KEY = 'hapzer:cupboard'
-export const loadCupboard = (): string[] => {
-  try {
-    const v = JSON.parse(localStorage.getItem(CUPBOARD_KEY) ?? '[]')
-    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []
-  } catch {
-    return []
+/** Glem enhedens gamle lister helt (når alle data nulstilles) */
+export const clearOldHome = () => LISTS.forEach((l) => writeOld(l, []))
+
+/**
+ * Saml enhedens gamle lister med husstandens. onAccount er det, databasen har lige nu. Den gamle liste slettes først,
+ * når alt fra den står på kontoen, så to telefoner, der flytter samtidig, ikke kan overskrive hinanden.
+ * Giver det, der skal gemmes på kontoen, eller null når der ikke mangler noget
+ */
+export const settleOldHome = (onAccount: Partial<Settings> | undefined, now: Settings): Partial<Settings> | null => {
+  const patch: Partial<Settings> = {}
+  for (const list of LISTS) {
+    const old = readOld(list)
+    if (!old.length) continue
+    if (old.every((w) => onAccount?.[list]?.includes(w))) writeOld(list, [])
+    else if (old.some((w) => !now[list]?.includes(w))) patch[list] = wordsOf(now, list)
   }
+  return Object.keys(patch).length ? patch : null
 }
-/** Køleskab + skab: alt det, I har skrevet, I har derhjemme (fryseren står for sig) */
-export const loadHome = (): string[] => [...new Set([...loadFridge(), ...loadCupboard()])]
 
 /** Står varen på indkøbslisten allerede i køleskabet eller fryseren? Kun en påmindelse, styrer ikke madplanen */
 export const atHome = (name: string, fridge: string[], freezer: FreezerItem[] | undefined): 'køl' | 'fryser' | undefined => {

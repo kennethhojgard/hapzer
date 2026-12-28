@@ -366,7 +366,77 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .roadmap li { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
 .roadmap span { color: var(--muted); }
 
-/* ---------- Login og husstand ---------- */
+/* ---------- Login ---------- */
+.login { min-height: var(--app-h, 100dvh); display: flex; flex-direction: column; background: #1D4F27; }
+.login-hero {
+  flex: 1 1 auto; position: relative; overflow: hidden; padding: calc(env(safe-area-inset-top) + 18px) 24px 0; color: var(--banner-ink);
+  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+}
+/* Klarere farver og lidt større end standardlogoet, så H'et ikke drukner på små skærme (Kenneth 28/12) */
+.login-logo { height: 56px; width: auto; position: relative; z-index: 1; }
+.login-hero p { position: relative; z-index: 1; font: 600 16px/1.3 var(--font-heading); max-width: 25ch; text-wrap: balance; }
+/* Billedet står under teksten, så den aldrig ligger oven i ansigterne (Kenneth 28/12). Kun den tomme væg
+   øverst i billedet når op bag teksten, og den glider over i den grønne baggrund */
+.login-kitchen {
+  order: 1; flex: 1 0 182px; max-height: max(182px, 62vw); width: calc(100% + 48px); margin: auto -24px 0;
+  object-fit: cover; object-position: 54% 100%; mask-image: linear-gradient(transparent, #000 20%);
+}
+.login-hero p { margin-bottom: -22px; }
+.login-sheet {
+  position: relative; margin-top: -26px; padding: 20px 20px calc(env(safe-area-inset-bottom) + 14px);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg); box-shadow: 0 -8px 28px rgb(0 0 0 / 22%);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.login-sheet > * { width: 100%; max-width: 420px; margin-inline: auto; }
+.login-form { display: flex; flex-direction: column; gap: 12px; }
+.login .segmented button { min-height: 42px; font-size: 15px; }
+.login-field { display: flex; flex-direction: column; gap: 6px; }
+.login-field label { font-weight: 600; font-size: 14px; }
+.login-input { position: relative; }
+.login-input > svg { position: absolute; left: 15px; top: 50%; translate: 0 -50%; color: var(--primary); pointer-events: none; }
+.login-input .input { width: 100%; min-height: 52px; padding-left: 46px; }
+.login-input:has(.login-eye) .input { padding-right: 54px; }
+.login-eye { position: absolute; right: 3px; top: 50%; translate: 0 -50%; width: 46px; height: 46px; display: grid; place-items: center; color: var(--muted); }
+.login-forgot { align-self: flex-end; margin: -12px 0 -10px; }
+.login-form .btn.primary { min-height: 54px; font-size: 17px; box-shadow: 0 8px 18px rgb(51 149 81 / 28%); }
+.login-skip { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px; min-height: 48px; font-size: 13px; color: var(--muted); }
+.login-skip b { font-size: 15px; font-weight: 600; color: var(--heading); }
+.login-links { display: flex; justify-content: center; gap: 8px; font-size: 13px; }
+.login-links a { color: var(--muted); padding: 6px 8px; }
+
+@media (min-width: 900px) {
+  .login { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(440px, 1fr); }
+  .login-hero { padding-top: clamp(40px, 8vh, 96px); gap: 22px; }
+  .login-logo { height: clamp(64px, 5vw, 104px); }
+  .login-hero p { font-size: clamp(24px, 2vw, 40px); }
+  .login-kitchen {
+    position: absolute; left: 0; bottom: 0; margin: 0; width: 100%; max-height: none; height: min(68%, 36vw);
+    object-position: 78% 100%; mask-image: linear-gradient(transparent, #000 34%);
+  }
+  .login-sheet > * { max-width: clamp(420px, 19vw, 520px); }
+  .login-sheet { margin: 0 0 0 -28px; padding: 40px 32px; justify-content: center; border-radius: var(--radius-xl) 0 0 var(--radius-xl); }
+}
+
+/* Mørkt tema kun for login: skovgrøn i stedet for appens næsten sorte bund, og et dæmpet billede, der glider over i arket */
+@media (prefers-color-scheme: dark) {
+  .login {
+    --bg: #17351F; --surface: #22482D; --border: #64936F; --muted: #BDD0C1;
+    --seg-bg: #102817; --seg-on: #33633F; --primary: #58C578; --primary-hover: #6BD189; --primary-ink: #0F2415; --primary-soft: #2F5F3C;
+  }
+  .login-kitchen { filter: brightness(.8) saturate(.92); }
+  .login-hero::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(transparent 68%, color-mix(in srgb, var(--bg) 50%, transparent) 86%, var(--bg) calc(100% - 26px));
+  }
+  .login-sheet { box-shadow: none; }
+  .login-form .btn.primary { box-shadow: 0 8px 18px rgb(0 0 0 / 28%); }
+}
+@media (prefers-color-scheme: dark) and (min-width: 900px) {
+  .login-hero::after { background: linear-gradient(90deg, transparent 86%, var(--bg) calc(100% - 28px)); }
+}
+
+/* ---------- Husstand ---------- */
+.account-who { overflow-wrap: anywhere; }
 .auth {
   min-height: var(--app-h, 100dvh); max-width: 440px; margin: 0 auto;
   padding: calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 32px);
@@ -375,7 +445,6 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .auth-brand { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; margin-bottom: 8px; }
 .auth-brand h1 { font-size: 32px; line-height: 1.15; font-weight: 700; color: var(--heading); letter-spacing: -0.01em; }
 .auth-brand p { color: var(--muted); font-size: 16px; line-height: 1.5; max-width: 34ch; }
-.auth-logo { border-radius: 22px; box-shadow: var(--elev-2); margin-bottom: 8px; }
 .auth-card {
   background: var(--surface); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--elev-2);
   display: flex; flex-direction: column; gap: 14px;
@@ -388,11 +457,6 @@ textarea.input { resize: vertical; line-height: 1.45; }
   display: grid; place-items: center; background: var(--primary-soft); color: var(--primary);
 }
 .auth-icon.accent { background: #FFF0EB; color: #B84119; }
-.auth-skip { margin-top: 4px; }
-.auth-foot { font-size: 13px; max-width: 32ch; }
-.auth-links { margin: -8px 0 -16px; display: flex; justify-content: center; gap: 8px; font-size: 14px; }
-.auth-links a { color: var(--heading); padding: 8px; }
-.auth .segmented button { min-height: 40px; }
 .code-input { text-align: center; font-size: 24px; font-weight: 700; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; text-transform: uppercase; }
 .status-msg { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 14px; line-height: 1.45; }
 .error-msg { background: var(--danger-bg); color: var(--danger-ink); }
@@ -957,7 +1021,6 @@ input[type='checkbox']:focus-visible { outline: 2px solid var(--primary); outlin
 .fridge-panel h3 { display: flex; align-items: center; gap: 6px; }
 .fridge-panel .hint { margin-top: -6px; }
 .fridge-sub { margin: 0 0 -4px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.fridge-section { margin: 10px 0 -4px; font-size: 15px; font-weight: 700; }
 .fridge-items { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .fridge-item { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; max-width: 100%; padding: 3px 12px 3px 4px; border-radius: 999px; background: var(--primary-soft); color: var(--heading, var(--text)); font-weight: 600; font-size: 14px; border: 1px solid transparent; }
 .fridge-item > span:not(.ing-icon) { min-width: 0; overflow-wrap: anywhere; }
@@ -1088,7 +1151,10 @@ span.chip-equip-img { width: auto; height: auto; font-size: 16px; }
 .wp-day-type { flex: none; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 26px; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .wp-day-type > span { overflow: hidden; text-overflow: ellipsis; }
 .wp-day-type .theme-icon.small { width: 18px; height: 18px; margin: 0; vertical-align: 0; }
-.wp-day-note { font-size: 12px; color: var(--muted); }
+.wp-day-event { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.wp-day-event > svg { flex: none; }
+.wp-day-event > span:not(.more) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp-day-event .more { flex: none; font-weight: 600; }
 .wp-day-type.on { background: var(--primary-soft); color: var(--primary); }
 .wp-day > svg { flex: none; color: var(--muted); margin-left: -6px; }
 .wp-day.blocked { cursor: default; }
@@ -1148,3 +1214,4 @@ body::before {
   height: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   background: #1D4F27;
 }
+.cupboard-tabs { margin-top: 4px; }

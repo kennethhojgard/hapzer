@@ -140,6 +140,7 @@ const rows: Row[] = [
   ['Mælk (let)', ['mælk'], 100, 48, 3.5, 1.6, 4.6, 0, 1.3, 0.02, 0.44, 11.5, 0.03, 121, 33],  // Letmælk, konventionel (ikke-økologisk)
   ['Yoghurt', ['yoghurt'], 100, 62, 3.8, 3.6, 2.8, 0, 0.2, 0.1, 0.22, 21, 0.05, 132, 12],  // Yoghurt naturel, sødmælk
   ['Skyr', ['skyr'], 100, 70, 11, 0.2, 6, 0, 0, 0.04, 0.7, 1, 0.02, 120, 1693],  // Skyr, 0.2 % fedt
+  ['Smøreost', ['smøreost', 'flødeost', 'philadelphia'], 200, 250, 6, 23, 4, 0, 0, 0.2, 0.3, 10, 0.1, 80, 0],  // Skøn: flødeost 25 %, varedeklaration
   ['Smør', ['smør'], 15, 741, 0.65, 82, 1.2, 0, 0, 0.64, 0.17, 3, 0.01, 16.8, 1052],  // Smør, saltet
   ['Parmesan', ['parmesan', 'grana padano', 'pecorino'], 30, 360, 34, 24, 1.5, 0, 0, 0.24, 1.6, 7, 0.82, 1180, 309],  // Parmesan, 32+
   ['Revet mozzarella', ['revet mozzarella', 'pizzaost', 'revet ost'], 150, 315, 19.7, 23, 8.1, 0, 0.6, 0.32, 0.65, 7, 0.09, 574, 1768],  // Pizza topping (Revet ost, Mozzarella)
@@ -176,7 +177,11 @@ const rows: Row[] = [
   ['Leverpostej', ['leverpostej'], 250, 280, 11, 23, 6, 0.5, 2, 0.5, 15, 60, 5, 20, 0],  // Skøn: leverpostej, varedeklaration
   ['Tørrede tranebær', ['tranebær'], 75, 325, 0.1, 1.4, 76, 5.7, 0.2, 0, 0, 0, 0.5, 10, 0],  // Skøn: tørrede tranebær
   ['Ahornsirup', ['ahornsirup'], 15, 260, 0, 0.1, 67, 0, 0, 0, 0, 0, 0.1, 100, 0],  // Skøn: ahornsirup
-  ['Calvados', ['calvados'], 30, 230, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],  // Skøn: spiritus 40 %
+  ['Prosciutto', ['prosciutto', 'parmaskinke', 'serranoskinke'], 15, 250, 26, 16, 0, 0, 0, 0.5, 1, 3, 1, 10, 0],  // Skøn: lufttørret skinke
+  ['Artiskokhjerter', ['artiskok'], 250, 40, 2, 1, 4, 4, 5, 0, 0, 40, 0.8, 30, 0],  // Skøn: artiskokhjerter i lage
+  ['Calvados', ['calvados', 'vodka'], 30, 230, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],  // Skøn: spiritus 40 %
+  ['Hørfrøolie', ['hørfrøolie', 'linolie'], 15, 884, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0],  // Skøn: olie
+  ['Sherry', ['sherry'], 100, 120, 0, 0, 1.4, 0, 0, 0, 0, 0, 0.2, 8, 0],  // Skøn: tør sherry
   ['Sake', ['sake'], 30, 134, 0.5, 0, 5, 0, 0, 0, 0, 0, 0, 3, 0],  // Skøn: risvin
   ['Hot sauce', ['hot sauce'], 15, 20, 1, 0.5, 2, 0.5, 5, 0, 0, 5, 0.5, 8, 0],  // Skøn: chilisauce, varedeklaration
   // ---------- Tilføjet 24/12: varer der manglede næringsdata ----------

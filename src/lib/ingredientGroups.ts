@@ -35,6 +35,9 @@ export function groupOf(name: string): Group | null {
   // Krydderblade og tørre krydderier, der ellers ligner kød eller grønt (Kenneth 27/12: ryd op i Råvarer)
   if (/salamblade|bouquet garni|pandanblade|stødt ingefær|ingefær, stødt/.test(name)) return 'smag'
   if (/kartoffelmel|majsstivelse/.test(name)) return 'kolonial'
+  if (/leverpostej/.test(name)) return 'koed'
+  // Krydderiblandinger, pasta af krydderier og smagsgivere, ikke råvarer til et måltid
+  if (/khmeli suneli|laksapasta|bonitoflager|kakao|vaniljestang/.test(name)) return 'smag'
   if (FLAVOR.test(name) && !(guessAisle(name) === 'koed-fisk' && !/fond|bouillon|sauce/.test(name))) return 'smag'
   if (FOWL.test(name)) return 'fjerkrae'
   if (SEA.test(name)) return 'fisk'

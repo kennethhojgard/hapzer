@@ -1,4 +1,7 @@
 import { useState, type FormEvent } from 'react'
+import { Icon } from '../components/Icon'
+import logo from '../../brand/logo-moerk-klar.svg'
+import kitchen from '../assets/login.webp'
 import { sendReset, setLocalOnly, setNewPassword, signIn, signUp } from '../sync/sync'
 
 type Mode = 'login' | 'signup' | 'reset'
@@ -13,12 +16,39 @@ const danish = (msg: string) => {
   return msg
 }
 
-function Brand({ subtitle }: { subtitle: string }) {
+/** Familien i køkkenet med logo og overskrift: øverst på telefonen, til venstre på en bred skærm */
+function Hero({ title }: { title: string }) {
   return (
-    <div className="auth-brand">
-      <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" width={72} height={72} className="auth-logo" />
-      <h1>Hapzer</h1>
-      <p>{subtitle}</p>
+    <header className="login-hero">
+      <img className="login-kitchen" src={kitchen} alt="" />
+      <img className="login-logo" src={logo} alt="Hapzer" />
+      <p>{title}</p>
+    </header>
+  )
+}
+
+function PasswordField({ label, value, onChange, isNew }: { label: string; value: string; onChange: (v: string) => void; isNew: boolean }) {
+  const [shown, setShown] = useState(false)
+  return (
+    <div className="login-field">
+      <label htmlFor="login-password">{label}</label>
+      <div className="login-input">
+        <Icon name="lock" size={20} />
+        <input
+          id="login-password"
+          className="input"
+          type={shown ? 'text' : 'password'}
+          autoComplete={isNew ? 'new-password' : 'current-password'}
+          minLength={6}
+          required
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        <button type="button" className="login-eye" aria-label={shown ? 'Skjul adgangskode' : 'Vis adgangskode'} onClick={() => setShown(!shown)}>
+          <Icon name={shown ? 'eyeOff' : 'eye'} size={21} />
+        </button>
+      </div>
+      {isNew && <span className="hint">Mindst 6 tegn.</span>}
     </div>
   )
 }
@@ -63,10 +93,11 @@ export function Login() {
   }
 
   return (
-    <main className="auth">
-      <Brand subtitle="Husstandens madplan, opskrifter og indkøbsliste. Samme liste på alle jeres telefoner." />
+    <main className="login">
+      <Hero title="Ugens aftensmad, planlagt for hele husstanden" />
 
-      <form className="auth-card" onSubmit={submit}>
+      <div className="login-sheet">
+      <form className="login-form" onSubmit={submit}>
         {mode !== 'reset' ? (
           <div className="segmented" role="tablist">
             <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'on' : ''} onClick={() => switchTo('login')}>
@@ -84,29 +115,26 @@ export function Login() {
         )}
 
         {mode === 'signup' && (
-          <label>
-            Dit navn
-            <input className="input" autoComplete="given-name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Fx Kenneth" />
-          </label>
+          <div className="login-field">
+            <label htmlFor="login-name">Dit navn</label>
+            <div className="login-input">
+              <Icon name="profil" size={20} />
+              <input id="login-name" className="input" autoComplete="given-name" required value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+          </div>
         )}
-        <label>
-          E-mail
-          <input className="input" type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        </label>
-        {mode !== 'reset' && (
-          <label>
-            Adgangskode
-            <input
-              className="input"
-              type="password"
-              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-              minLength={6}
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            {mode === 'signup' && <span className="hint">Mindst 6 tegn.</span>}
-          </label>
+        <div className="login-field">
+          <label htmlFor="login-email">E-mail</label>
+          <div className="login-input">
+            <Icon name="mail" size={20} />
+            <input id="login-email" className="input" type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+        </div>
+        {mode !== 'reset' && <PasswordField key={mode} label="Adgangskode" value={password} onChange={setPassword} isNew={mode === 'signup'} />}
+        {mode === 'login' && (
+          <button type="button" className="text-btn login-forgot" onClick={() => switchTo('reset')}>
+            Glemt adgangskode?
+          </button>
         )}
 
         {error && <p className="status-msg error-msg" role="alert">{error}</p>}
@@ -116,26 +144,22 @@ export function Login() {
           {busy ? 'Et øjeblik …' : mode === 'login' ? 'Log ind' : mode === 'signup' ? 'Opret konto' : 'Send link'}
         </button>
 
-        {mode === 'login' && (
-          <button type="button" className="text-btn" onClick={() => switchTo('reset')}>
-            Glemt adgangskode?
-          </button>
-        )}
         {mode === 'reset' && (
-          <button type="button" className="text-btn" onClick={() => switchTo('login')}>
+          <button type="button" className="text-btn center" onClick={() => switchTo('login')}>
             Tilbage til log ind
           </button>
         )}
       </form>
 
-      <button className="btn ghost full auth-skip" onClick={() => setLocalOnly(true)}>
-        Brug kun på denne telefon
+      <button className="login-skip" onClick={() => setLocalOnly(true)}>
+        <b>Brug kun på denne telefon</b>
+        <span>Uden konto kan I ikke dele madplanen</span>
       </button>
-      <p className="subtle center auth-foot">Uden konto gemmes alt kun her, og I kan ikke dele madplanen.</p>
-      <p className="center auth-links">
+      <p className="center login-links">
         <a href={`${import.meta.env.BASE_URL}om.html`}>Om Hapzer</a>
         <a href={`${import.meta.env.BASE_URL}privatliv.html`}>Privatlivspolitik</a>
       </p>
+      </div>
     </main>
   )
 }
@@ -145,10 +169,11 @@ export function NewPassword() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   return (
-    <main className="auth">
-      <Brand subtitle="Vælg en ny adgangskode til din konto." />
+    <main className="login">
+      <Hero title="Vælg en ny adgangskode til din konto" />
+      <div className="login-sheet">
       <form
-        className="auth-card"
+        className="login-form"
         onSubmit={async (e) => {
           e.preventDefault()
           setBusy(true)
@@ -162,15 +187,13 @@ export function NewPassword() {
           }
         }}
       >
-        <label>
-          Ny adgangskode
-          <input className="input" type="password" autoComplete="new-password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} />
-        </label>
+        <PasswordField label="Ny adgangskode" value={password} onChange={setPassword} isNew />
         {error && <p className="status-msg error-msg" role="alert">{error}</p>}
         <button className="btn primary full" disabled={busy}>
           {busy ? 'Gemmer …' : 'Gem adgangskode'}
         </button>
       </form>
+      </div>
     </main>
   )
 }

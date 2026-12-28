@@ -1,13 +1,20 @@
 import { TimeField } from './Pickers'
 import { useEffect } from 'react'
 import { useSync } from '../sync/sync'
-import { disablePush, enablePush, refreshPushStatus, updatePushPrefs, usePush } from '../push/push'
+import { isNativeApp, openAppInfo } from '../lib/walletNative'
+import { disablePush, enablePush, refreshPushStatus, testPush, updatePushPrefs, usePush } from '../push/push'
 
 export function NotificationsPanel() {
   const sync = useSync()
   const p = usePush()
   useEffect(() => {
     void refreshPushStatus()
+    // Tilbage fra telefonens indstillinger: tjek igen, om der er givet lov
+    const again = () => {
+      if (document.visibilityState === 'visible') void refreshPushStatus()
+    }
+    document.addEventListener('visibilitychange', again)
+    return () => document.removeEventListener('visibilitychange', again)
   }, [])
 
   const householdId = sync.phase === 'ready' ? sync.household?.id : undefined
@@ -25,9 +32,20 @@ export function NotificationsPanel() {
           "Føj til hjemmeskærm", og åbn appen derfra.
         </p>
       )}
-      {p.status === 'unsupported' && <p className="subtle">Denne browser kan ikke modtage notifikationer.</p>}
+      {p.status === 'unsupported' && (
+        <p className="subtle">
+          {isNativeApp()
+            ? 'Påmindelser kræver den nyeste udgave af Hapzer-appen.'
+            : 'Denne browser kan ikke modtage notifikationer.'}
+        </p>
+      )}
       {p.status === 'denied' && (
         <p className="subtle">Notifikationer er blokeret. Slå dem til for Hapzer i telefonens indstillinger og prøv igen.</p>
+      )}
+      {p.status === 'denied' && isNativeApp() && (
+        <button className="btn secondary align-start" onClick={() => void openAppInfo()}>
+          Åbn telefonens indstillinger
+        </button>
       )}
 
       {(p.status === 'off' || p.status === 'denied') &&
@@ -81,6 +99,9 @@ export function NotificationsPanel() {
 
       {p.status === 'on' && (
         <div className="action-row">
+          <button className="btn secondary" disabled={p.busy} onClick={() => void testPush()}>
+            Send en prøve
+          </button>
           <button className="btn ghost" disabled={p.busy} onClick={() => void disablePush()}>
             Slå fra
           </button>

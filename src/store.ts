@@ -10,7 +10,7 @@ import { buildPlanItems, DEFAULT_PANTRY, guessAisle, parseIngredientLine } from 
 import { lunchboxItems } from './lib/lunchbox'
 import { recipeCost, setPriceOrganic, setPricePantry } from './lib/prices'
 import { stapleAisle, stapleEdits, staplesFor } from './lib/staples'
-import { freezerTerm, freezerUses, homeHas, loadHome, parentAtHome } from './lib/fridge'
+import { cupboardOf, fridgeOf, freezerTerm, freezerUses, forgetOld, clearOldHome, homeHas, homeOf, parentAtHome } from './lib/fridge'
 import { applyCustomOffers } from './offers/offers'
 import { storeChains } from './offers/chains'
 import { buildTaste } from './lib/taste'
@@ -104,6 +104,8 @@ export function useData<T>(select: (d: AppData) => T): T {
 }
 
 export const getData = () => state
+/** Lyt med uden for React (fx påmindelserne i Android-appen) */
+export const onDataChange = subscribe
 
 /** Er husstandens data hentet mindst én gang siden appen startede */
 export const useRemoteLoaded = () => useSyncExternalStore(subscribe, () => remoteSeen)
@@ -643,7 +645,7 @@ export const pantryOf = (s: Settings): string[] => s.pantry ?? DEFAULT_PANTRY
 export const homeWords = (s: Settings = state.settings, shopping = state.shopping): string[] => {
   const listed = new Set(shopping.filter((i) => !i.checked).map((i) => i.name.toLowerCase()))
   return [
-    ...loadHome(),
+    ...homeOf(s),
     ...staplesFor(s).filter((x) => x.group === 'mad').map((x) => parseIngredientLine(x.line).name.toLowerCase()).filter((n) => !listed.has(n)),
     ...(s.freezer ?? []).map((it) => freezerTerm(it.line)).filter((t): t is string => !!t),
   ]
@@ -665,6 +667,14 @@ export const parentSwaps = (names: string[]): Map<string, string> => {
 export const setPantry = (pantry: string[] | undefined) => updateSettings({ pantry })
 
 export const setFreezer = (freezer: FreezerItem[]) => updateSettings({ freezer })
+export const setFridge = (fridge: string[]) => {
+  forgetOld('fridge', fridge)
+  updateSettings({ fridge })
+}
+export const setCupboard = (cupboard: string[]) => {
+  forgetOld('cupboard', cupboard)
+  updateSettings({ cupboard })
+}
 
 // ---------- Basisvarer ----------
 export const staplesOf = (s: Settings): Staple[] => staplesFor(s)
@@ -706,15 +716,21 @@ export const pruneCustomOffers = () => {
   if (keep.length !== list.length) updateSettings({ customOffers: keep })
 }
 
-export const exportData = () => JSON.stringify(state, null, 2)
+export const exportData = () =>
+  JSON.stringify({ ...state, settings: { ...state.settings, fridge: fridgeOf(state.settings), cupboard: cupboardOf(state.settings) } }, null, 2)
 
 export const importData = (json: string) => {
   const parsed = JSON.parse(json) as AppData
   if (!parsed || !Array.isArray(parsed.recipes)) throw new Error('Ugyldig fil')
-  commit({ ...defaults(), ...parsed })
+  // Kopier fra før 28/12 kender ikke køleskab og skab. Så beholdes det, der står der nu
+  const { fridge, cupboard } = state.settings
+  commit({ ...defaults(), ...parsed, settings: { fridge, cupboard, ...defaults().settings, ...parsed.settings } })
 }
 
-export const resetData = () => commit(defaults())
+export const resetData = () => {
+  clearOldHome()
+  commit(defaults())
+}
 
 /** Tomme data uden eksempelopskrifter, bruges når man forlader en husstand */
 export const emptyData = (): AppData => ({ ...defaults(), recipes: [] })

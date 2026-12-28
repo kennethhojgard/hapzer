@@ -693,6 +693,15 @@ export async function scanBirthdays(force = false) {
   set({ birthdayScan: found })
 }
 
+/** Dagens aftaler omkring aftensmaden (15–20), dem der kan få betydning for, hvad man laver */
+export const eveningEvents = (day: BusyDay | undefined, key: string): BusyEvent[] =>
+  (day?.events ?? []).filter((e) => {
+    if (e.allDay) return false
+    const from = toKey(new Date(e.start)) === key ? minutesOf(e.start) : 0
+    const to = toKey(new Date(e.end)) === key ? minutesOf(e.end) : 24 * 60
+    return from < EVENING_TO && to > EVENING_FROM
+  })
+
 export const eventTime = (e: BusyEvent) => {
   if (e.allDay) return '(hele dagen)'
   const f = (iso: string) => new Date(iso).toLocaleTimeString('da-DK', { hour: '2-digit', minute: '2-digit' })

@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { clearChecked, toggleShoppingItem, useData } from '../store'
 import { aisleLabels, aisleOrder, cap, formatBuyAmount } from '../lib/ingredients'
 import { packFor } from '../lib/buyable'
 import { wantsOrganic } from '../lib/organic'
-import { atHome, loadHome } from '../lib/fridge'
+import { atHome, homeOf } from '../lib/fridge'
 import { displayName, useSync } from '../sync/sync'
 import { IngredientIcon } from './IngredientIcon'
 import { shopItemIcon } from '../lib/staples'
@@ -46,8 +46,9 @@ function useWakeLock() {
 export function ShopMode({ onClose, onReceipt }: { onClose: () => void; onReceipt: () => void }) {
   const items = useData((d) => d.shopping)
   const organic = useData((d) => d.settings.planPrefs?.organic)
-  const freezer = useData((d) => d.settings.freezer)
-  const [fridge] = useState(loadHome)
+  const settings = useData((d) => d.settings)
+  const freezer = settings.freezer
+  const fridge = useMemo(() => homeOf(settings), [settings])
   const { session } = useSync()
   const me = session ? displayName(session) : undefined
   const [undo, setUndo] = useState<{ id: string; name: string } | null>(null)

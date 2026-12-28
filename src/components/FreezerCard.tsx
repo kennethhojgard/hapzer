@@ -95,7 +95,7 @@ export function FreezerCard() {
           })}
         </div>
       ) : (
-        <p className="hint">Skriv det, I lægger i fryseren, så står det her, til det er brugt.</p>
+        <p className="hint">Skriv det, I lægger i fryseren, så kan hele husstanden se det her, til det er brugt.</p>
       )}
       <StapleStock place="frys" skip={[...have]} />
       {suggestions.length > 0 && (

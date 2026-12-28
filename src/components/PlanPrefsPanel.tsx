@@ -39,7 +39,7 @@ export function PrefsFields({
   prefs,
   set,
   week,
-  dayNotes,
+  dayEvents,
   dayDishes,
   dayDates,
   blocked,
@@ -47,7 +47,8 @@ export function PrefsFields({
   prefs: PlanPrefs
   set: (patch: Partial<PlanPrefs>) => void
   week?: boolean
-  dayNotes?: Partial<Record<number, string>>
+  /** Aftaler omkring aftensmaden fra Google Kalender, fx "17.00–19.00 Fodbold" */
+  dayEvents?: Partial<Record<number, string[]>>
   /** Retter, der allerede står på dagen i ugen (vises under dagen, Kenneth 27/12) */
   dayDishes?: Partial<Record<number, Recipe>>
   /** Datoen for hver ugedag, når det er én bestemt uge (fx "28. dec.") */
@@ -155,6 +156,7 @@ export function PrefsFields({
           if (week) {
             const dish = dayDishes?.[dow]
             const note = blocked?.[dow]
+            const events = dayEvents?.[dow] ?? []
             const type = (
               <span className={`wp-day-type${t ? ' on' : ''}`}>
                 {t ? (
@@ -186,11 +188,18 @@ export function PrefsFields({
                     {dayDates?.[dow] && <span className="wp-day-date"> {dayDates[dow]}</span>}
                   </small>
                   <strong>{note ?? dish?.title ?? 'Ingen ret endnu'}</strong>
-                  {/* Typen og en evt. travl aften står under retten, så titlen har hele bredden (Kenneth 27/12) */}
+                  {/* Aftalerne omkring aftensmaden, så man kan vælge en ret, der passer (Kenneth 28/12) */}
+                  {events.slice(0, 2).map((e, i) => (
+                    <span key={i} className="wp-day-event">
+                      <Icon name="kalender" size={14} />
+                      <span>{e}</span>
+                      {i === 1 && events.length > 2 && <span className="more">+{events.length - 2}</span>}
+                    </span>
+                  ))}
+                  {/* Typen står under retten, så titlen har hele bredden (Kenneth 27/12) */}
                   {!note && (
                     <span className="wp-day-meta">
                       {type}
-                      {dayNotes?.[dow] && <span className="wp-day-note">{dayNotes[dow]}</span>}
                     </span>
                   )}
                 </span>
@@ -203,7 +212,7 @@ export function PrefsFields({
                 </div>
               )
             return (
-              <button key={dow} className="wp-day" onClick={() => setPickDay(dow)} aria-label={`${label}: vælg type`}>
+              <button key={dow} className="wp-day" onClick={() => setPickDay(dow)} aria-label={[`${label}: vælg type`, ...events].join('. ')}>
                 {body}
                 <Icon name="chevronRight" size={16} />
               </button>
@@ -221,7 +230,6 @@ export function PrefsFields({
             <button key={dow} className={`theme-day${t ? ' on' : ''}`} onClick={() => setPickDay(dow)}>
               <span className="theme-day-name">
                 {label}
-                {dayNotes?.[dow] && <small>{dayNotes[dow]}</small>}
               </span>
               <span className="theme-day-value">
                 {t ? (
