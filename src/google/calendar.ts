@@ -264,6 +264,47 @@ export function adoptServerConnection(): Promise<boolean> {
   return adopting
 }
 
+// ---------- Google-login i en almindelig browser (Android-appen) ----------
+// Google tillader ikke login inde i appens WebView. Appen beder serveren om en signeret "state" for den
+// Hapzer-bruger, der er logget ind i appen, og åbner Googles login i telefonens browser. Google sender
+// koden til public/google-callback.html, som giver den til serveren. Når man kommer tilbage til appen,
+// henter den forbindelsen fra serveren. Det virker, uanset hvem der er logget ind i browseren.
+const PENDING_KEY = 'hapzer:google-pending:v1'
+const isNative = () => !!(window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()
+
+async function connectInBrowser() {
+  if (!supabase) throw new Error('Log ind i husstanden først')
+  const { data: session } = await supabase.auth.getSession()
+  if (!session.session) throw new Error('Log ind i husstanden først')
+  const redirect = new URL('google-callback.html', location.origin + import.meta.env.BASE_URL).href
+  const { data, error } = await supabase.functions.invoke(FN, { body: { action: 'start', redirect } })
+  if (error || !data?.state) throw new Error('Login i browseren kunne ikke startes. Er den nye udgave af google-token lagt op i Supabase?')
+  const q = new URLSearchParams({
+    client_id: data.client_id || clientId,
+    redirect_uri: redirect,
+    response_type: 'code',
+    scope: SCOPES,
+    access_type: 'offline',
+    prompt: 'select_account consent',
+    include_granted_scopes: 'true',
+    state: data.state,
+  })
+  write(PENDING_KEY, Date.now())
+  // Appen åbner adresser uden for Hapzer i telefonens browser
+  location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${q}`)
+}
+
+const pendingBrowserLogin = () => {
+  const t = read<number>(PENDING_KEY)
+  return !!t && Date.now() - t < 20 * 60 * 1000
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !pendingBrowserLogin()) return
+  void adoptServerConnection().then((ok) => {
+    if (ok) localStorage.removeItem(PENDING_KEY)
+  })
+})
+
 if (supabase) {
   supabase.auth.onAuthStateChange((event, session) => {
     if (!session || (event !== 'INITIAL_SESSION' && event !== 'SIGNED_IN')) return
@@ -376,6 +417,15 @@ export async function connectGoogle() {
   write(OFF_KEY, false)
   // Har brugeren allerede forbundet på en anden enhed, bruges den forbindelse (virker også i Android-appen)
   if (await adoptServerConnection()) return
+  if (isNative()) {
+    try {
+      await connectInBrowser()
+    } catch (e) {
+      set({ error: (e as Error).message })
+      throw e
+    }
+    return
+  }
   try {
     await getToken(true)
     updateGoogleSettings({ connected: true })
