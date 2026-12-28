@@ -780,8 +780,10 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .price-offer-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success-ink); margin-left: 2px; }
 @media (prefers-color-scheme: dark) {
   .chip.portion-chip { color: #D6D9D4; background: #3A3E3B; border-color: #4C514D; }
-  .chip.price-chip { color: #F3D77A; background: #4A3D12; border-color: #6B5719; }
-  .chip.price-chip svg { color: #F3D77A; }
+  /* Fyldt guld, så prisen ikke ligner den mørkegule tid (Kenneth 28/12) */
+  .chip.price-chip { color: #2A2104; background: #DCC064; border-color: #DCC064; }
+  .chip.price-chip svg { color: #2A2104; }
+  .price-chip .price-offer-dot { background: #1E6B34; }
 }
 @media (prefers-color-scheme: dark) {
   .chip.time-chip { color: color-mix(in srgb, var(--t) 45%, white); background: color-mix(in srgb, var(--t) 35%, var(--surface)); }
