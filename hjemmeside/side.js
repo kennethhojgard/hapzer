@@ -68,6 +68,62 @@
     flyt()
   }
 
+  // En ret åbner som pop-up her på siden. Uden script fører linket til appen
+  const pop = document.querySelector('.opskrift')
+  if (pop?.showModal) {
+    const q = (s) => pop.querySelector(s)
+    const kort = [...document.querySelectorAll('.baand a')]
+    const lav = (tag, klasse, tekst) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (tekst) e.textContent = tekst; return e }
+    const billede = (src, w, h) => { const e = lav('img'); e.alt = ''; e.width = w; e.height = h; e.src = src; return e }
+    const tid = (m) => {
+      if (m < 90) return `${m} min.`
+      const t = Math.floor(m / 60)
+      return `${t}${m % 60 ? '½' : ''} ${m > 119 ? 'timer' : 'time'}`
+    }
+    let nr = 0
+    const vis = (i) => {
+      nr = (i + RETTER.length) % RETTER.length
+      const r = RETTER[nr]
+      const foto = q('.foto')
+      foto.src = `billeder/stor-${r.id}.webp`
+      foto.alt = r.navn
+      q('#ret-navn').textContent = r.navn
+      q('.under').textContent = r.under
+      q('.fortalt').textContent = r.fortalt
+      q('.til').textContent = `Til ${r.til} personer`
+      const land = lav('li', '', r.land)
+      land.prepend(billede(`billeder/flag/${r.flag}.svg`, 24, 18))
+      q('.fakta').replaceChildren(land, lav('li', '', tid(r.min)), lav('li', '', `Ca. ${r.kr} kr. pr. person`))
+      q('.ing').replaceChildren(...r.ing.map(([maengde, navn, ikon]) => {
+        const li = lav('li')
+        li.append(billede(`billeder/ing/${ikon}.webp`, 40, 40), lav('span', '', navn), lav('b', '', maengde))
+        return li
+      }))
+      q('.gang').replaceChildren(...r.trin.map((t) => lav('li', '', t)))
+      q('.bund .knap').href = kort[nr].href
+      for (const e of [q('.ark'), q('.lav')]) e.scrollTop = 0
+    }
+    kort.forEach((a, i) => {
+      a.setAttribute('aria-haspopup', 'dialog')
+      a.addEventListener('click', (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return
+        e.preventDefault()
+        vis(i)
+        pop.showModal()
+        q('#ret-navn').focus({ preventScroll: true })
+      })
+    })
+    const skift = (d) => {
+      vis(nr + d)
+      if (!ro) q('.ark').animate([{ opacity: 0, transform: `translateX(${d * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' })
+    }
+    pop.querySelectorAll('[data-skift]').forEach((k) => k.addEventListener('click', () => skift(+k.dataset.skift)))
+    pop.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') skift(1); if (e.key === 'ArrowLeft') skift(-1) })
+    q('.luk').addEventListener('click', () => pop.close())
+    // Et tryk uden for pop-uppet rammer selve dialogen
+    pop.addEventListener('click', (e) => { if (e.target === pop) pop.close() })
+  }
+
   // Retterne glider stille, indtil man rører dem
   const baand = document.querySelector('.baand')
   if (baand && !ro) {
@@ -76,7 +132,7 @@
     baand.addEventListener('pointerleave', () => { x = baand.scrollLeft; stop = false })
     const gled = () => {
       if (!synlig) return
-      if (!stop) {
+      if (!stop && !pop?.open) {
         x += 0.45
         if (x >= baand.scrollWidth - baand.clientWidth) x = 0
         baand.scrollLeft = x
