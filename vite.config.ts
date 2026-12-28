@@ -14,8 +14,9 @@ export default defineConfig({
       // Push-notifikationer håndteres i public/push-sw.js
       workbox: {
         importScripts: ['push-sw.js'],
-        // Privatlivssiden skal vises som den er, ikke som selve appen
-        navigateFallbackDenylist: [/privatliv\.html$/, /google-callback\.html$/],
+        // Forsiden og privatlivssiden skal vises som de er, ikke som selve appen
+        // Adressen testes med ?-delen, og Google sender ?code=… med til google-callback.html
+        navigateFallbackDenylist: [/\/(om|privatliv|google-callback)\.html(\?|$)/],
         // Rettens fotos hentes fra Wikimedia Commons og gemmes, så de også vises uden net bagefter
         runtimeCaching: [
           {

@@ -2,7 +2,8 @@
 
 En gratis web-app (PWA) til madplan, opskrifter og indkøbsliste. Den kan installeres på telefonen direkte fra browseren, så der er ingen App Store eller Google Play.
 
-**Åbn appen:** https://kennethhojgard.github.io/hapzer/
+**Åbn appen:** https://kennethhojgard.github.io/hapzer/  
+**Om Hapzer (uden login):** https://kennethhojgard.github.io/hapzer/om.html
 
 ## Installér på telefonen
 - **iPhone (Safari):** Del-knappen → *Føj til hjemmeskærm*

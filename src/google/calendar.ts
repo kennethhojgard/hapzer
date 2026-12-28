@@ -19,10 +19,18 @@ const FALLBACK_CLIENT_ID = '74702702422-gp4cb7tjkk81l9sraud07lnlsbq1n2as.apps.go
 export const clientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) || FALLBACK_CLIENT_ID
 export const googleConfigured = !!clientId
 
+// Den mindste adgang, der dækker det, appen gør:
+// - calendar.events: læse aftaler i de valgte kalendere og skrive madplanen i en af dem. Begge dele kan være
+//   en delt kalender, som en anden ejer, så calendar.events.owned er ikke nok
+// - calendar.calendarlist.readonly: vise listen, man vælger kalendere fra
+// Står også i public/om.html og public/privatliv.html, så ret dem, hvis adgangen ændres
 const SCOPES = [
   'https://www.googleapis.com/auth/calendar.events',
   'https://www.googleapis.com/auth/calendar.calendarlist.readonly',
 ].join(' ')
+/** Kun de felter appen bruger. Beskrivelse, sted og deltagere hentes aldrig fra Google */
+const EVENT_FIELDS = 'nextPageToken,items(summary,eventType,status,transparency,start,end,extendedProperties/private)'
+const CALENDAR_FIELDS = 'items(id,summary,primary,accessRole,backgroundColor)'
 const API = 'https://www.googleapis.com/calendar/v3'
 
 const SETTINGS_KEY = 'hapzer:google:v1'
@@ -444,7 +452,7 @@ export function disconnectGoogle() {
 }
 
 export async function listCalendars(): Promise<CalendarListItem[]> {
-  const r = await api<{ items: CalendarListItem[] }>('/users/me/calendarList?minAccessRole=reader', {}, true)
+  const r = await api<{ items: CalendarListItem[] }>(`/users/me/calendarList?${new URLSearchParams({ minAccessRole: 'reader', fields: CALENDAR_FIELDS })}`, {}, true)
   return r.items.sort((a, b) => Number(!!b.primary) - Number(!!a.primary) || a.summary.localeCompare(b.summary, 'da'))
 }
 
@@ -608,6 +616,7 @@ export async function refreshBusy(dateKeys: string[], interactive = false) {
       singleEvents: 'true',
       orderBy: 'startTime',
       maxResults: '250',
+      fields: EVENT_FIELDS,
     })
     const r = await api<{ items: GEvent[] }>(`/calendars/${encodeURIComponent(cal)}/events?${q}`, {}, interactive)
     for (const e of r.items ?? []) {
@@ -666,7 +675,7 @@ export async function scanBirthdays(force = false) {
   for (const cal of s.busyCalendarIds) {
     let pageToken: string | undefined
     for (let page = 0; page < 8; page++) {
-      const q = new URLSearchParams({ timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: 'true', maxResults: '2500' })
+      const q = new URLSearchParams({ timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: 'true', maxResults: '2500', fields: EVENT_FIELDS })
       if (pageToken) q.set('pageToken', pageToken)
       const r = await api<{ items: GEvent[]; nextPageToken?: string }>(`/calendars/${encodeURIComponent(cal)}/events?${q}`)
       for (const e of r.items ?? []) {

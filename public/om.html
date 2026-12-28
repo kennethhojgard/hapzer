@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hapzer – madplan, opskrifter og indkøbsliste til hele husstanden</title>
+<meta name="description" content="Hapzer planlægger ugens aftensmad, skriver indkøbslisten og kan lægge madplanen i Google Kalender. Gratis og uden reklamer.">
+<meta name="theme-color" content="#1D4F27">
+<link rel="icon" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hapzer">
+<meta property="og:title" content="Hapzer – madplan">
+<meta property="og:description" content="Madplan, indkøbsliste og opskrifter for hele familien.">
+<meta property="og:image" content="https://kennethhojgard.github.io/hapzer/og-image.jpg">
+<meta property="og:locale" content="da_DK">
+<style>
+  @font-face { font-family: "Plus Jakarta Sans"; src: url("om/plus-jakarta-sans.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #F6F4DC; color: #172219; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1, h2, h3, .brand { font-family: "Plus Jakarta Sans", system-ui, sans-serif; line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; margin: 0; }
+  h2 { color: #1D4F27; font-size: clamp(1.6rem, 4.5vw, 2.2rem); }
+  h3 { color: #1D4F27; font-size: 1.2rem; }
+  p { margin: 0; }
+  a { color: #1D4F27; }
+  :focus-visible { outline: 3px solid #E1DC53; outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+  .hero { background: #1D4F27; color: #F6F4DC; border-radius: 0 0 28px 28px; overflow: hidden; padding-top: env(safe-area-inset-top); }
+  .hero a { color: inherit; }
+  .hero :focus-visible { outline-color: #E1DC53; }
+  .top { display: flex; align-items: center; justify-content: space-between; padding-block: 18px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 1.35rem; font-weight: 700; }
+  .brand img { border-radius: 11px; display: block; }
+  .hero-grid { display: grid; gap: 36px; padding-top: 20px; }
+  .hero h1 { font-size: clamp(2.2rem, 7.5vw, 3.5rem); font-weight: 700; }
+  .lead { margin-top: 16px; font-size: 1.12rem; max-width: 38ch; color: #E5EBD3; }
+  .btn { display: inline-block; margin-top: 26px; padding: 14px 26px; border-radius: 14px; background: #E1DC53; font-weight: 650; text-decoration: none; }
+  .hero .btn { color: #172219; }
+  .btn:hover { background: #ECE874; }
+  .free { margin-top: 14px; font-size: .95rem; color: #CFDDC3; }
+  .phone { display: block; width: 100%; max-width: 290px; height: auto; margin: 0 auto; border-radius: 30px; border: 7px solid #12301A; background: #12301A; }
+  .hero .phone { border-bottom: 0; border-radius: 30px 30px 0 0; height: 400px; object-fit: cover; object-position: top; }
+
+  .features { padding-block: 64px 0; }
+  .features { display: grid; gap: 52px; }
+  .feature { display: grid; gap: 24px; align-items: center; }
+  .feature h2 + p { margin-top: 12px; max-width: 46ch; }
+
+  .cal { margin-top: 60px; padding-block: 56px; background: #FAF9F3; border-block: 1px solid #E5E2CE; }
+  .cal .intro { margin-top: 12px; max-width: 60ch; }
+  .cal-grid { display: grid; gap: 36px; margin-top: 32px; }
+  .uses { margin: 0; display: grid; gap: 20px; }
+  .uses dt { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 700; color: #1D4F27; }
+  .uses dd { margin: 4px 0 0; }
+  .day { background: #fff; border: 1px solid #E5E2CE; border-radius: 20px; padding: 20px; align-self: start; }
+  .day h3 { margin-bottom: 14px; }
+  .ev { display: grid; grid-template-columns: 52px 1fr; gap: 12px; padding: 12px 14px; border-radius: 12px; font-size: .98rem; }
+  .ev + .ev { margin-top: 8px; }
+  .ev time { font-variant-numeric: tabular-nums; color: #4d5a4f; }
+  .ev small { display: block; color: #4d5a4f; font-size: .88rem; }
+  .ev.own { background: #F1EFE2; }
+  .ev.hap { background: #DCEEE2; }
+  .promise { margin-top: 36px; padding-top: 28px; border-top: 1px solid #E5E2CE; max-width: 68ch; display: grid; gap: 12px; }
+
+  footer { padding-block: 40px calc(48px + env(safe-area-inset-bottom)); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; }
+  footer a, .top a.lang { padding-block: 8px; }
+  .en { padding-block: 56px 0; }
+  .en-body { max-width: 68ch; display: grid; gap: 14px; margin-top: 14px; }
+  .en-body h3 { margin-top: 14px; }
+  .en-body ul { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+
+  @media (min-width: 760px) {
+    .hero-grid { grid-template-columns: 1.25fr 1fr; align-items: center; padding-top: 12px; }
+    .hero-copy { padding-bottom: 56px; }
+    .hero .phone { height: 460px; }
+    .feature { grid-template-columns: 1fr 1fr; gap: 56px; }
+    .feature:nth-child(even) .phone { order: -1; }
+    .cal-grid { grid-template-columns: 1.2fr 1fr; gap: 56px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <span class="brand"><img src="icon-192.png" alt="" width="44" height="44">Hapzer</span>
+      <a class="lang" href="#english" lang="en">English</a>
+    </div>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>Ugens aftensmad, planlagt for hele husstanden</h1>
+        <p class="lead">Hapzer foreslår retterne, skriver indkøbslisten og kan lægge madplanen i jeres kalender.</p>
+        <a class="btn" href="./">Åbn Hapzer</a>
+        <p class="free">Gratis og uden reklamer. Virker i browseren på telefon og computer.</p>
+      </div>
+      <img class="phone" src="om/kal.webp" width="640" height="1280" alt="Ugens madplan i Hapzer med en pastaret i dag, tid, antal personer og pris">
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap features">
+    <div class="feature">
+      <div>
+        <h2>Over 700 opskrifter fra hele verden</h2>
+        <p>Hver ret viser tid, pris, sundhed og hvor den kommer fra. Mængderne passer til dem, der spiser med, og I kan tilføje jeres egne opskrifter.</p>
+      </div>
+      <img class="phone" loading="lazy" src="om/opskrift.webp" width="640" height="1280" alt="Opskriften på coq au vin i Hapzer">
+    </div>
+    <div class="feature">
+      <div>
+        <h2>Indkøbslisten skriver sig selv</h2>
+        <p>Ingredienserne fra madplanen bliver lagt sammen og sorteret efter butikkens afdelinger. Alle i husstanden ser den samme liste, også mens en af jer handler.</p>
+      </div>
+      <img class="phone" loading="lazy" src="om/indkob.webp" width="640" height="1280" alt="Indkøbsliste i Hapzer sorteret efter afdelinger">
+    </div>
+  </section>
+
+  <section class="cal" id="kalender">
+    <div class="wrap">
+      <h2>Derfor beder Hapzer om adgang til Google Kalender</h2>
+      <p class="intro">Det er frivilligt at forbinde sin kalender, og resten af appen virker uden. Forbinder du den, bruges adgangen til dette:</p>
+      <div class="cal-grid">
+        <dl class="uses">
+          <div><dt>Vise listen over dine kalendere</dt><dd>Så du selv kan vælge, hvilke Hapzer må læse, og hvilken madplanen skal skrives i.</dd></div>
+          <div><dt>Læse aftaler i de kalendere, du vælger</dt><dd>Så du får en hurtig ret på travle aftener, dagen bliver markeret, når I spiser ude, og fødselsdage får et flag.</dd></div>
+          <div><dt>Skrive madplanen i din kalender</dt><dd>Aftensmaden og en påmindelse om at tage kød op af fryseren. Hapzer retter og sletter kun de aftaler, den selv har lagt ind.</dd></div>
+        </dl>
+        <div class="day">
+          <h3>Sådan kan en torsdag se ud</h3>
+          <div class="ev own"><time>16.30</time><div>Fodboldtræning<small>Din egen aftale. Hapzer vælger en hurtig ret.</small></div></div>
+          <div class="ev hap"><time>17.30</time><div>🍽 Kimchi-stegte ris med spejlæg<small>Lagt ind af Hapzer</small></div></div>
+          <div class="ev hap"><time>20.00</time><div>🧊 Tag op af fryseren<small>Lagt ind af Hapzer til fredagens ret</small></div></div>
+        </div>
+      </div>
+      <div class="promise">
+        <p>Hapzer henter kun aftalernes titel, tidspunkt og type, ikke beskrivelse, sted eller deltagere. Aftalerne gemmes på din egen enhed. Kun fødselsdage og titlen på aftaler, hvor I spiser ude, deles med din husstand i madplanen.</p>
+        <p>Data fra Google bruges aldrig til reklamer og bliver ikke solgt eller givet videre. Du kan afbryde forbindelsen i appen når som helst eller fjerne adgangen på <a href="https://myaccount.google.com/permissions">din Google-konto</a>. Alle detaljer står i <a href="privatliv.html">privatlivspolitikken</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap en" id="english" lang="en">
+    <h2>Hapzer in English</h2>
+    <div class="en-body">
+      <p>Hapzer is a free meal-planning app for households. It suggests dinners for the week from more than 700 recipes, turns the plan into a shopping list sorted by supermarket aisle, and keeps the plan and list in sync between everyone in the household. There are no ads. The app itself is in Danish.</p>
+      <h3>Why Hapzer asks for access to Google Calendar</h3>
+      <p>Connecting a calendar is optional, and the rest of the app works without it. If you connect one, Hapzer uses the access to:</p>
+      <ul>
+        <li><strong>Show the list of your calendars</strong>, so you can choose which ones Hapzer may read and which one the meal plan is written to.</li>
+        <li><strong>Read events in the calendars you choose</strong>, so it can suggest a quick dish on busy evenings, mark days when you are eating out, and show birthdays.</li>
+        <li><strong>Add the meal plan to your calendar</strong>: the dinner, and a reminder to take meat out of the freezer. Hapzer only changes or deletes events it added itself.</li>
+      </ul>
+      <p>Hapzer fetches only the title, time and type of each event, not its description, location or guests. Events are kept on your own device. Only birthdays and the titles of events that mean you are eating out are shared with your household in the meal plan.</p>
+      <p>Google data is never used for advertising, sold or passed on. You can disconnect in the app at any time, or remove access in <a href="https://myaccount.google.com/permissions">your Google Account</a>. Read the full <a href="privatliv.html#english">privacy policy</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="./">Åbn Hapzer</a>
+    <a href="privatliv.html">Privatlivspolitik</a>
+    <a href="https://github.com/kennethhojgard/hapzer/issues">Kontakt</a>
+  </div>
+</footer>
+</body>
+</html>
