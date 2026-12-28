@@ -265,3 +265,8 @@ form .knap { justify-self: start; }
   html { scroll-behavior: auto; } .svaev { animation: none; } * { transition: none !important; }
   .js .rejse { height: auto; } .js .rejse .fast { position: static; }
 }
+@media (min-width: 861px) and (max-width: 1200px) {
+  .morgen .land { height: 235px; } .morgen .ting { scale: .78; }
+  .morgen .svaev:nth-of-type(n+4) { display: none; }
+  .knap.let { background: rgba(255,255,255,.85); }
+}
