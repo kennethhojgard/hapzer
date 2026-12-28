@@ -132,6 +132,10 @@ export function Login() {
         Brug kun på denne telefon
       </button>
       <p className="subtle center auth-foot">Uden konto gemmes alt kun her, og I kan ikke dele madplanen.</p>
+      <p className="center auth-links">
+        <a href={`${import.meta.env.BASE_URL}om.html`}>Om Hapzer</a>
+        <a href={`${import.meta.env.BASE_URL}privatliv.html`}>Privatlivspolitik</a>
+      </p>
     </main>
   )
 }

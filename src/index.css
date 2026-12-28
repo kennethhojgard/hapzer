@@ -390,6 +390,8 @@ textarea.input { resize: vertical; line-height: 1.45; }
 .auth-icon.accent { background: #FFF0EB; color: #B84119; }
 .auth-skip { margin-top: 4px; }
 .auth-foot { font-size: 13px; max-width: 32ch; }
+.auth-links { margin: -8px 0 -16px; display: flex; justify-content: center; gap: 8px; font-size: 14px; }
+.auth-links a { color: var(--heading); padding: 8px; }
 .auth .segmented button { min-height: 40px; }
 .code-input { text-align: center; font-size: 24px; font-weight: 700; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; text-transform: uppercase; }
 .status-msg { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 14px; line-height: 1.45; }
