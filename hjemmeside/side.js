@@ -32,11 +32,40 @@
   // Alle links til appen følger adresse.js
   document.querySelectorAll('[data-app]').forEach((a) => (a.href = APP_ADRESSE + a.dataset.app))
 
-  // Burgermenuen lukker, når man vælger noget, trykker ved siden af eller trykker Escape
+  // Burgermenuen fylder skærmen. Den folder sig sammen igen, når man vælger noget, trykker på krydset eller Escape
   const menu = document.querySelector('.menu')
   if (menu) {
-    addEventListener('click', (e) => { if (menu.open && (!menu.contains(e.target) || e.target.closest('a'))) menu.open = false })
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.firstElementChild.focus() } })
+    const knappen = menu.firstElementChild
+    const resten = document.querySelectorAll('main, footer')
+    const lukket = () => { menu.open = false; menu.classList.remove('lukker') }
+    const luk = () => {
+      if (!menu.open || menu.classList.contains('lukker')) return
+      resten.forEach((e) => (e.inert = false))
+      knappen.setAttribute('aria-label', 'Menu')
+      if (ro) return lukket()
+      menu.classList.add('lukker')
+      setTimeout(lukket, 310)
+    }
+    knappen.addEventListener('click', (e) => {
+      if (menu.open) { e.preventDefault(); return luk() }
+      // Toppen skal stå helt oppe, så logo og kryds ligger samme sted som før
+      scrollTo({ top: 0, behavior: 'instant' })
+      resten.forEach((e) => (e.inert = true))
+      knappen.setAttribute('aria-label', 'Luk menuen')
+    })
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => {
+      luk()
+      // Et afsnit på samme side står klar bag menuen, når den folder sig sammen
+      const maal = a.hash && a.pathname === location.pathname && document.querySelector(a.hash)
+      if (!maal) return
+      e.preventDefault()
+      history.pushState(null, '', a.hash)
+      maal.scrollIntoView({ behavior: 'instant' })
+    }))
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { luk(); knappen.focus() } })
+    smal.addEventListener('change', () => { if (!smal.matches) luk() })
+    // Går man tilbage til siden, skal menuen ikke stå åben
+    addEventListener('pageshow', (e) => { if (e.persisted) luk() })
   }
 
   // Gør et link til en knap. Adressen fjernes helt, for nogle fremvisere åbner ethvert link
@@ -123,6 +152,42 @@
     })
   }
 
+  // Haps sover i bunden af siden. Et tryk vækker ham et øjeblik, og så falder han i søvn igen
+  const sover = document.querySelector('.gaa > img')
+  if (sover) {
+    const seng = document.createElement('button')
+    const siger = document.createElement('span')
+    seng.type = 'button'
+    seng.className = 'sover'
+    seng.setAttribute('aria-label', 'Væk Haps')
+    siger.setAttribute('role', 'status')
+    sover.replaceWith(seng)
+    seng.append(sover, siger)
+    const ord = ['Hvad? Er der mad?', 'Bare fem minutter til', 'Jeg drømte om pizza', 'Er det morgen?', 'Tys, jeg er så mæt']
+    const vis = (navn) => (sover.src = sover.src.replace(/[a-z]+-moerk/, `${navn}-moerk`))
+    const vent = (ms) => new Promise((ok) => setTimeout(ok, ms))
+    // Billederne hentes, når Haps er på vej ind på skærmen, så de er klar ved første tryk
+    new IntersectionObserver(([e], o) => {
+      if (!e.isIntersecting) return
+      o.disconnect()
+      for (const navn of ['vaagen', 'blunder', 'traet']) new Image().src = sover.src.replace('sover', navn)
+    }).observe(seng)
+    let antal = 0, vaagen = false
+    seng.addEventListener('click', async () => {
+      if (vaagen) return
+      vaagen = true
+      vis('vaagen')
+      siger.textContent = ord[antal++ % ord.length]
+      seng.classList.add('oppe')
+      if (!ro) seng.animate([{ transform: 'none' }, { transform: 'scale(1.08, .88)' }, { transform: 'translateY(-14px) scale(.95, 1.08)' }, { transform: 'scale(1.03, .96)' }, { transform: 'none' }], { duration: 520, easing: 'ease-out' })
+      for (const [navn, ms] of [['blunder', 1000], ['vaagen', 130], ['traet', 900], ['blunder', 550]]) { await vent(ms); vis(navn) }
+      seng.classList.remove('oppe')
+      await vent(400)
+      vis('sover')
+      vaagen = false
+    })
+  }
+
   // De fire skærme skifter selv, når mærket er fyldt op, indtil man selv vælger
   const valg = [...document.querySelectorAll('.valg')]
   if (valg.length) {
@@ -144,9 +209,45 @@
     })
   }
 
+  // Funktionssiden: et tryk på et punkt viser det på telefonen (skaerme.js). På mobil står forklaringen over telefonen
+  document.querySelectorAll('.scene:has(.tlf)').forEach((scene) => {
+    const navne = [...scene.querySelectorAll('.ord li b')]
+    const felt = document.createElement('p')
+    felt.className = 'valgte'
+    felt.setAttribute('aria-live', 'polite')
+    // Skærmen kalder selv marker, når man bladrer videre inde i den
+    scene.marker = (i) => {
+      navne.forEach((b, j) => b.setAttribute('aria-pressed', j === i))
+      felt.textContent = navne[i].nextElementSibling.textContent
+    }
+    const vaelg = (i) => { scene.marker(i); scene.dispatchEvent(new CustomEvent('punkt', { detail: i })) }
+    navne.forEach((b, i) => {
+      b.setAttribute('role', 'button')
+      b.tabIndex = 0
+      b.addEventListener('click', () => vaelg(i))
+      b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vaelg(i) } })
+    })
+    scene.querySelector('.ord').append(felt)
+    scene.marker(0)
+  })
+
   // Pop-uppet med en længere forklaring. Teksterne står i siden ved det, de hører til
   const mere = document.querySelector('.loefte')
+  // Faner i et pop-up på telefon, så man ikke skal scrolle. Uden faner i brug viser stil.css det hele på én gang
+  const delOp = (boks, felt) => {
+    const knapper = [...boks.querySelectorAll('.faner button')]
+    const vaelg = (i) => {
+      felt.dataset.fane = i
+      knapper.forEach((k, n) => k.setAttribute('aria-pressed', n === i))
+      felt.scrollTop = 0
+    }
+    knapper.forEach((k, i) => k.addEventListener('click', () => vaelg(i)))
+    return vaelg
+  }
+  const visDel = mere && delOp(mere, mere.querySelector('.mere'))
   const forklar = (navn, indhold, ikon) => {
+    visDel(0)
+    mere.classList.toggle('delt', !ikon)
     const fad = mere.querySelector('.fad')
     fad.style.display = ikon ? '' : 'none'
     fad.innerHTML = ikon || ''
@@ -309,6 +410,7 @@
       const t = Math.floor(m / 60)
       return `${t}${m % 60 ? '½' : ''} ${m > 119 ? 'timer' : 'time'}`
     }
+    const visFane = delOp(pop, q('.ark'))
     let nr = 0
     const vis = (i) => {
       nr = (i + RETTER.length) % RETTER.length
@@ -337,6 +439,7 @@
     kort.forEach((a, i) => {
       knap(a, () => {
         vis(i)
+        visFane(0)
         pop.showModal()
         q('#ret-navn').focus({ preventScroll: true })
       })
@@ -354,7 +457,43 @@
 
   // Retterne glider stille, indtil man rører dem
   const baand = document.querySelector('.baand')
-  if (baand && !ro) {
+  // På telefon er retterne store kort, man swiper sidelæns mellem. Flagene viser, hvor man er
+  const kortvisning = matchMedia('(max-width: 600px)').matches
+  if (baand && kortvisning && typeof RETTER !== 'undefined') {
+    const kort = [...baand.querySelectorAll('li')]
+    const flag = document.createElement('div')
+    flag.className = 'flagraekke'
+    flag.setAttribute('aria-hidden', 'true')
+    kort.forEach((k, i) => {
+      const r = RETTER[i]
+      const t = r.min < 90 ? `${r.min} min.` : `${String(r.min / 60).replace('.', ',')} timer`
+      k.querySelector('span').innerHTML = `<img src="billeder/flag/${r.flag}.svg" width="24" height="18" alt=""><span>${r.land}</span><i>${t}</i>`
+      flag.insertAdjacentHTML('beforeend', `<img src="billeder/flag/${r.flag}.svg" width="24" height="18" alt="">`)
+    })
+    baand.after(flag)
+    const midt = (k) => k.offsetLeft - (baand.clientWidth - k.offsetWidth) / 2
+    let nu = -1, roert = false, ur
+    const marker = () => {
+      const n = kort.reduce((b, k, i) => (Math.abs(midt(k) - baand.scrollLeft) < Math.abs(midt(kort[b]) - baand.scrollLeft) ? i : b), 0)
+      if (n === nu) return
+      flag.children[nu]?.classList.remove('paa')
+      flag.children[n].classList.add('paa')
+      nu = n
+    }
+    baand.addEventListener('scroll', () => iRo('flag', marker), { passive: true })
+    marker()
+    // Kortene skifter selv, indtil man rører dem
+    for (const h of ['pointerdown', 'touchstart', 'wheel', 'focusin']) baand.addEventListener(h, () => { roert = true }, { passive: true })
+    if (!ro) {
+      new IntersectionObserver(([e]) => {
+        clearInterval(ur)
+        if (e.isIntersecting) ur = setInterval(() => {
+          if (roert || nu >= kort.length - 1) return clearInterval(ur)
+          if (!ruller && !document.querySelector('dialog[open]')) baand.scrollTo({ left: midt(kort[nu + 1]), behavior: 'smooth' })
+        }, 3200)
+      }, { threshold: 0.7 }).observe(baand)
+    }
+  } else if (baand && !ro) {
     let stop = false, synlig = false, x = 0
     for (const h of ['pointerdown', 'pointerenter', 'wheel', 'focusin', 'touchstart']) baand.addEventListener(h, () => (stop = true), { passive: true })
     baand.addEventListener('pointerleave', () => { x = baand.scrollLeft; stop = false })
@@ -409,6 +548,7 @@
     const kvittering = document.querySelector('#kvittering')
     const send = form.querySelector('button')
     send.disabled = true
+    form.classList.remove('sendt')
     kvittering.textContent = 'Sender …'
     let r
     try {
@@ -419,7 +559,12 @@
       })
       const { ok, tekst } = await r.json()
       kvittering.textContent = tekst
-      if (ok) form.reset()
+      if (ok) {
+        form.reset()
+        // Postkortet får et stempel, når det er sendt
+        form.classList.add('sendt')
+        form.querySelector('.frimaerke img').src = 'billeder/haps/jubel.svg'
+      }
     } catch {
       kvittering.textContent = r
         ? `Beskeden blev ikke sendt, fordi der er en fejl hos os. Din tekst står her endnu. (Fejl: ${r.status})`
