@@ -211,6 +211,40 @@ html:has(.opskrift[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .svar details[open] summary::after { transform: translateY(5px) rotate(225deg); }
 .svar details > p { padding: 0 24px 22px; max-width: 66ch; }
 
+/* Priser og spørgsmål i skumringen */
+.kalender { position: relative; padding-bottom: 190px; }
+.pris { position: relative; background: linear-gradient(var(--basil), var(--skov) 60%); color: var(--cream); padding-block: 56px 0; overflow: hidden; }
+.pris .to { position: relative; display: grid; grid-template-columns: 1.1fr 1fr; gap: 72px; align-items: center; }
+.toto { display: flex; justify-content: center; }
+.toto .tlf { flex: none; width: calc(262px * var(--k)); }
+.toto .tlf:first-child { transform: rotate(-7deg) translateY(16px); margin-right: -34px; }
+.toto .tlf:last-child { position: relative; transform: rotate(5deg); }
+.pris .lead { margin-top: 18px; font-size: 1.15rem; max-width: 46ch; }
+.snart { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 1.1rem; }
+.snart span, .kort em { padding: 4px 11px; border-radius: 10px; background: var(--passata); color: var(--ink); font: 700 .88rem/1.35 var(--rund); }
+.kort { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 480px; margin: 22px 0 28px; padding: 0; list-style: none; }
+.kort li { position: relative; padding: 20px; border-radius: 20px; background: rgba(246,244,220,.12); }
+.kort .bedst { background: var(--cream); color: var(--ink); }
+.kort em { position: absolute; right: 14px; top: -14px; background: var(--lemon); }
+.kort li > span, .kort small { display: block; font-size: .95rem; line-height: 1.35; }
+.kort li > b { display: block; margin-block: 4px; font-size: 1.9rem; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
+.pris .note { margin-top: 18px; max-width: 50ch; font-size: .97rem; }
+.sp { padding-top: 120px; text-align: center; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 860px; margin: 30px auto 0; }
+.chips button { padding: 12px 18px; border: 0; border-radius: 16px; background: rgba(246,244,220,.13); color: var(--cream); font: 650 1rem/1.3 var(--rund); cursor: pointer; transition: background .2s; }
+.chips button:hover { background: rgba(246,244,220,.24); }
+.chips [aria-selected=true], .chips [aria-selected=true]:hover { background: var(--lemon); color: var(--ink); }
+.skilt { position: relative; width: min(760px, 100%); margin: 30px auto 0; padding-bottom: 188px; }
+.skilt::before, .skilt::after { content: ""; position: absolute; bottom: 0; width: 22px; height: 200px; background: var(--leaf); }
+.skilt::before { left: 15%; } .skilt::after { right: 15%; }
+.plade { position: relative; z-index: 1; display: grid; padding: 30px 36px; border-radius: 26px; background: var(--cream); color: var(--ink); box-shadow: 0 9px 0 #BDBA8E; text-align: left; font-size: 1.1rem; }
+.plade h3 { color: var(--skov); margin-bottom: 6px; }
+.plade > div + div { margin-top: 20px; }
+.js .plade > div { grid-area: 1 / 1; margin: 0; visibility: hidden; opacity: 0; }
+.js .plade > .paa { visibility: visible; opacity: 1; transition: opacity .3s; }
+.skilt img { position: absolute; z-index: 5; width: 92px; bottom: 58px; }
+.skilt img:nth-of-type(1) { right: 3%; } .skilt img:nth-of-type(2) { left: 3%; width: 82px; bottom: 82px; }
+
 /* Aften */
 .aften { position: relative; background: linear-gradient(#17352A, #143A1D 70%); color: var(--cream); overflow: hidden; text-align: center; padding-block: 110px 330px; }
 .aften p { margin: 14px auto 28px; font-size: 1.12rem; }
@@ -285,6 +319,11 @@ form .knap { justify-self: start; }
   .js .rejse .fast { position: sticky; top: 0; }
 }
 @media (max-width: 860px) {
+  .pris { padding-top: 16px; } .pris .to { grid-template-columns: 1fr; gap: 56px; }
+  .toto .tlf { width: min(200px, 47vw); }
+  .sp { padding-top: 90px; } .chips { gap: 8px; } .chips button { padding: 11px 14px; font-size: .95rem; }
+  .plade { padding: 24px 22px; font-size: 1.02rem; }
+  .kort { gap: 10px; } .kort li { padding: 18px 14px; } .kort li > b { font-size: 1.6rem; }
   .top nav, .top > .knap { display: none; } .menu { display: block; }
   .morgen .indhold { grid-template-columns: 1fr; gap: 0; text-align: center; min-height: 0; }
   .morgen .lead { margin-inline: auto; } .knapper { justify-content: center; }
@@ -310,7 +349,7 @@ form .knap { justify-self: start; }
   .tal { padding: 18px; font-size: .86rem; line-height: 1.3; } .tal b { font-size: .98rem; }
   .tal { box-shadow: 0 6px 18px rgba(23,34,25,.14), inset 0 0 0 7px #fff, inset 0 0 0 8px var(--kant); }
   .bordet .note { margin-top: 100px; }
-  .kalender { padding-block: 76px; } .kalender .to, .funk .w, .kontakt .w { grid-template-columns: 1fr; gap: 40px; }
+  .kalender { padding-block: 76px 140px; } .kalender .to, .funk .w, .kontakt .w { grid-template-columns: 1fr; gap: 40px; }
   .funk { padding-block: 60px; } .funk:nth-of-type(even) .tlfplads { order: 0; } .funk .tlfplads { height: 440px; }
   .funk .tlfplads > img { width: 78px; }
   .maane { width: 52px; height: 52px; top: 34px; right: 9%; box-shadow: -14px 6px 0 0 var(--cream); }
@@ -326,6 +365,7 @@ form .knap { justify-self: start; }
   .js .rejse { height: auto; } .js .rejse .fast { position: static; }
 }
 @media (min-width: 861px) and (max-width: 1200px) {
+  .pris .to { gap: 40px; } .toto .tlf { width: 21vw; }
   .morgen .land { height: 235px; } .morgen .ting { scale: .78; }
   .morgen .svaev:nth-of-type(n+4) { display: none; }
   .knap.let { background: rgba(255,255,255,.85); }

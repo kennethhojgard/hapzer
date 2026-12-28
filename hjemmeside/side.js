@@ -143,6 +143,37 @@
     oeje.observe(baand)
   }
 
+  // Priserne kommer fra priser.js
+  if (typeof PRISER !== 'undefined') {
+    const { maaned, aar } = PRISER
+    const tal = {
+      maaned, aar,
+      // Rundes til nærmeste 10 øre
+      prmaaned: (Math.round(aar / 1.2) / 10).toLocaleString('da-DK', { minimumFractionDigits: 2 }),
+      spar: Math.round((1 - aar / (maaned * 12)) * 100),
+    }
+    document.querySelectorAll('[data-pris]').forEach((e) => (e.textContent = tal[e.dataset.pris]))
+  }
+
+  // Spørgsmålene skifter svaret på skiltet
+  const faner = [...document.querySelectorAll('.chips button')]
+  const vaelg = (i) => faner.forEach((f, j) => {
+    f.setAttribute('aria-selected', j === i)
+    f.tabIndex = j === i ? 0 : -1
+    document.getElementById(f.getAttribute('aria-controls')).classList.toggle('paa', j === i)
+  })
+  faner.forEach((f, i) => {
+    f.addEventListener('click', () => vaelg(i))
+    f.addEventListener('keydown', (e) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+      if (!d) return
+      const n = (i + d + faner.length) % faner.length
+      vaelg(n)
+      faner[n].focus()
+    })
+  })
+  if (faner.length) vaelg(0)
+
   // Kontaktformularen er ikke koblet til endnu
   const form = document.querySelector('form')
   form?.addEventListener('submit', (e) => {
