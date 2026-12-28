@@ -1,6 +1,6 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
-// Android-udgaven af Hapzer. Appen henter altid den nyeste Hapzer fra GitHub Pages,
+// Android-udgaven af Hapzer. Appen henter altid den nyeste Hapzer fra app.hapzer.dk,
 // så nye funktioner kommer uden at installere appen igen. Kun det, der er skrevet i Java
 // (læsning af Wallet-notifikationer) eller ligger i et plugin (påmindelser), kræver en ny app-fil.
 const config: CapacitorConfig = {
@@ -8,9 +8,10 @@ const config: CapacitorConfig = {
   appName: 'Hapzer',
   webDir: 'dist',
   server: {
-    url: 'https://kennethhojgard.github.io/hapzer/',
+    url: 'https://app.hapzer.dk/',
     androidScheme: 'https',
-    allowNavigation: ['kennethhojgard.github.io', '*.supabase.co'],
+    // Den gamle adresse åbnes én gang for at hente enhedens indstillinger (src/move.ts). Alt andet åbnes i browseren
+    allowNavigation: ['app.hapzer.dk', 'kennethhojgard.github.io'],
   },
   android: {
     backgroundColor: '#1f3d2b',

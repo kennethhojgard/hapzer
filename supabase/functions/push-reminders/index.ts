@@ -19,8 +19,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import * as webpush from 'jsr:@negrel/webpush@0.5.0'
 
 const TZ = 'Europe/Copenhagen'
-const CONTACT = 'https://kennethhojgard.github.io/hapzer/'
-const APP_URL = 'https://kennethhojgard.github.io/hapzer/#kalender'
+const CONTACT = 'https://app.hapzer.dk/'
+const APP_URL = 'https://app.hapzer.dk/#kalender'
 /** Hvor længe efter det valgte tidspunkt en påmindelse stadig må sendes */
 const WINDOW_MIN = 45
 
