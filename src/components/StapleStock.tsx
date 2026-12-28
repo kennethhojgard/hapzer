@@ -38,20 +38,20 @@ export async function askToBuy(name: string, add: () => void) {
  * Basisvarerne i Derhjemme. Står en basisvare ikke på indkøbslisten, har I den.
  * Tryk på den, når den slipper op, så kan den komme på listen. Det er de samme varer som under Basisvarer.
  */
-export function StapleStock({ place, skip = [], lead, onClear, subs, heading }: {
+export function StapleStock({ place, skip = [], lead, onClear, subs, empty }: {
   place: HomePlace
   skip?: string[]
   lead?: ReactNode[]
   onClear?: () => void
   /** Kun basisvarer fra disse undergrupper (fx krydderier), så skabet kan deles op */
   subs?: (sub: string) => boolean
-  /** Overskrift i stedet for "Det har I" */
-  heading?: string
+  /** Vises, når der slet intet er */
+  empty?: string
 }) {
   const settings = useData((d) => d.settings)
   const listed = useListedStaples()
   const mine = foodStaples(settings).filter((x) => placeOf(x) === place && (!subs || subs(x.sub ?? '')) && !skip.includes(stapleName(x.line)))
-  if (!mine.length && !lead?.length) return null
+  if (!mine.length && !lead?.length) return empty ? <p className="hint">{empty}</p> : null
   const have = mine.filter((x) => !listed.has(stapleName(x.line)))
   const out = mine.filter((x) => listed.has(stapleName(x.line)))
 
@@ -62,9 +62,7 @@ export function StapleStock({ place, skip = [], lead, onClear, subs, heading }: 
 
   return (
     <>
-      {heading ? (
-        <h4 className="fridge-section">{heading}</h4>
-      ) : lead ? (
+      {lead ? (
         <p className="fridge-sub">Det har I · tryk, når noget slipper op</p>
       ) : (
         <p className="fridge-sub">Basisvarer I har · tryk, når noget slipper op</p>
