@@ -5,6 +5,45 @@
   const klem = (x) => Math.max(0, Math.min(1, x))
   document.documentElement.classList.add('js')
 
+  // Alle links til appen følger adresse.js
+  document.querySelectorAll('[data-app]').forEach((a) => (a.href = APP_ADRESSE + a.dataset.app))
+
+  // På computer viser knapperne en QR-kode til telefonen. På mobil åbner de appen direkte
+  const kode = document.querySelector('.qr')
+  const computer = matchMedia('(hover: hover) and (pointer: fine)')
+  // Tegner koden som SVG med plads til ikonet i midten. Niveau H tåler, at op til 30 % er dækket
+  const tegnKode = (adresse) => {
+    const q = qrcode(0, 'H')
+    q.addData(adresse)
+    q.make()
+    const n = q.getModuleCount()
+    const midt = n / 2
+    const fri = Math.round(n * 0.1)
+    let felter = ''
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const hjoerne = (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7)
+      const ikon = Math.abs(x + 0.5 - midt) < fri && Math.abs(y + 0.5 - midt) < fri
+      if (q.isDark(y, x) && !hjoerne && !ikon) felter += `M${x + 0.3} ${y}h.4a.3.3 0 0 1 .3.3v.4a.3.3 0 0 1-.3.3h-.4a.3.3 0 0 1-.3-.3v-.4a.3.3 0 0 1 .3-.3z`
+    }
+    const hjoerner = [[0, 0], [n - 7, 0], [0, n - 7]].map(([x, y]) => `<rect x="${x + 0.5}" y="${y + 0.5}" width="6" height="6" rx="1.7" fill="none" stroke="#143A1D"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx=".8" fill="#339551"/>`).join('')
+    const b = fri * 2 - 0.8
+    return `<svg viewBox="-4 -4 ${n + 8} ${n + 8}" role="img" aria-label="QR-kode, der åbner Hapzer"><path fill="#143A1D" d="${felter}"/>${hjoerner}<image href="billeder/ikon.png" x="${midt - b / 2}" y="${midt - b / 2}" width="${b}" height="${b}"/></svg>`
+  }
+  if (kode?.showModal) {
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-app]')
+      // Retterne i båndet har selv et pop-up
+      if (!a || a.closest('.baand') || !computer.matches || e.ctrlKey || e.metaKey || e.shiftKey || typeof qrcode === 'undefined') return
+      e.preventDefault()
+      kode.querySelector('.kode').innerHTML = tegnKode(a.href)
+      kode.querySelector('p').textContent = `Ret kameraet mod koden, så åbner ${a.dataset.app ? 'opskriften' : 'Hapzer'} på telefonen.`
+      kode.querySelector('a').href = a.href
+      kode.showModal()
+    })
+    kode.querySelector('.luk').addEventListener('click', () => kode.close())
+    kode.addEventListener('click', (e) => { if (e.target === kode) kode.close() })
+  }
+
   // De fire skærme skifter selv, indtil man selv vælger
   const valg = [...document.querySelectorAll('.valg')]
   const billeder = [...document.querySelectorAll('.skaerme .tlf img')]
@@ -101,6 +140,7 @@
       }))
       q('.gang').replaceChildren(...r.trin.map((t) => lav('li', '', t)))
       q('.bund .knap').href = kort[nr].href
+      q('.bund .knap').dataset.app = kort[nr].dataset.app
       for (const e of [q('.ark'), q('.lav')]) e.scrollTop = 0
     }
     kort.forEach((a, i) => {

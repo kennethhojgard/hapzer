@@ -113,10 +113,10 @@ a { color: inherit; }
 .baand span { opacity: .85; font-size: .95rem; }
 
 /* Opskriften som pop-up: foto og fortælling til venstre, ingredienser og trin til højre */
-html:has(.opskrift[open]) { overflow: hidden; scrollbar-gutter: stable; }
+html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .opskrift { width: min(1240px, 100vw - 64px); height: min(820px, 100dvh - 48px); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 32px; background: var(--cream); color: var(--ink); overflow: hidden; box-shadow: 0 40px 90px rgba(5,20,9,.5); }
 .opskrift[open] { display: flex; flex-direction: column; animation: op .42s cubic-bezier(.2,.8,.2,1); }
-.opskrift::backdrop { background: rgba(10,30,15,.72); animation: ton .3s; }
+.opskrift::backdrop, .qr::backdrop { background: rgba(10,30,15,.72); animation: ton .3s; }
 @keyframes op { from { opacity: 0; transform: translateY(36px) scale(.97); } }
 @keyframes ton { from { opacity: 0; } }
 .ark { flex: 1; min-height: 0; display: grid; grid-template-columns: 43fr 57fr; grid-template-rows: minmax(0, 1fr); }
@@ -171,6 +171,15 @@ html:has(.opskrift[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .bund p { display: none; } .bund .knap { margin-left: auto; }
   .luk { right: 14px; top: 14px; }
 }
+
+/* QR-kode til telefonen */
+.qr { width: min(420px, 100vw - 40px); max-height: calc(100dvh - 32px); padding: 40px 40px 36px; border: 0; border-radius: 32px; background: var(--skov); color: var(--cream); text-align: center; box-shadow: 0 40px 90px rgba(5,20,9,.5); }
+.qr[open] { animation: op .42s cubic-bezier(.2,.8,.2,1); }
+.qr::backdrop { backdrop-filter: blur(8px); }
+.kode { width: min(264px, 42dvh); margin: 0 auto; border-radius: 26px; background: #fff; box-shadow: 0 8px 0 #BDBA8E; overflow: hidden; }
+.kode svg { display: block; width: 100%; }
+.qr h2 { margin-top: 32px; font-size: 1.7rem; }
+.qr p { margin: 10px auto 22px; max-width: 30ch; }
 
 /* Bordet */
 .bordet { position: relative; background: var(--mint); padding-block: 96px 110px; }
@@ -361,7 +370,7 @@ form .knap { justify-self: start; }
 }
 @media (max-width: 420px) { .tal span { display: none; } .tal b { margin: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; } .svaev { animation: none; } * { transition: none !important; } .opskrift[open], .opskrift::backdrop { animation: none; }
+  html { scroll-behavior: auto; } .svaev { animation: none; } * { transition: none !important; } .opskrift[open], .qr[open], dialog::backdrop { animation: none; }
   .js .rejse { height: auto; } .js .rejse .fast { position: static; }
 }
 @media (min-width: 861px) and (max-width: 1200px) {
