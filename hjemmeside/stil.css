@@ -236,8 +236,9 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .svar details > p { padding: 0 24px 22px; max-width: 66ch; }
 
 /* Priser og spørgsmål i skumringen */
-.kalender { position: relative; padding-bottom: 190px; }
-.pris { position: relative; background: linear-gradient(var(--basil), var(--skov) 60%); color: var(--cream); padding-block: 56px 0; overflow: hidden; }
+.pris { position: relative; background: linear-gradient(var(--basil), var(--skov) 60%); color: var(--cream); padding-block: 130px 0; overflow: hidden; }
+/* Et bid af kanten lige før priserne. Bruges kun her (Kenneth 28/12) */
+.bid { position: absolute; top: -1px; right: 7%; width: clamp(120px, 11vw, 230px); fill: var(--cream); }
 .pris .to { position: relative; display: grid; grid-template-columns: 1.1fr 1fr; gap: 72px; align-items: center; }
 .toto { display: flex; justify-content: center; }
 .toto .tlf { flex: none; width: calc(262px * var(--k)); }
@@ -353,7 +354,7 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .js .rejse .fast { position: sticky; top: 0; }
 }
 @media (max-width: 860px) {
-  .pris { padding-top: 16px; } .pris .to { grid-template-columns: 1fr; gap: 56px; }
+  .pris { padding-top: 84px; } .pris .to { grid-template-columns: 1fr; gap: 56px; }
   .toto .tlf { width: min(200px, 47vw); }
   .sp { padding-top: 90px; } .chips { gap: 8px; } .chips button { padding: 11px 14px; font-size: .95rem; }
   .plade { padding: 24px 22px; font-size: 1.02rem; }
@@ -377,7 +378,7 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
   .bordet { padding-top: 112px; }
   .lygter { background-size: 300px 83px; }
   .bord { margin-top: 24px; } .bord ul { display: grid; gap: 22px; margin-top: 20px; text-align: center; } .bord li p { margin-top: 2px; }
-  .kalender { padding-block: 76px 140px; } .kalender .to, .funk .w, .kontakt .w { grid-template-columns: 1fr; gap: 40px; }
+  .kalender { padding-block: 76px; } .kalender .to, .funk .w, .kontakt .w { grid-template-columns: 1fr; gap: 40px; }
   .funk { padding-block: 60px; } .funk:nth-of-type(even) .tlfplads { order: 0; } .funk .tlfplads { height: 440px; }
   .funk .tlfplads > img { display: none; }
   .maane { width: 52px; height: 52px; top: 34px; right: 9%; box-shadow: -14px 6px 0 0 var(--cream); }
