@@ -42,12 +42,17 @@ revoke all on public.push_log, public.app_secrets from anon, authenticated;
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 
+-- Tidsplanen sender en nøgle med, så kun den kan starte udsendelsen af påmindelser
+insert into public.app_secrets (name, value)
+values ('cron', to_jsonb(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')))
+on conflict (name) do nothing;
+
 select cron.schedule(
   'hapzer-push',
   '*/10 * * * *',
   $$ select net.http_post(
        url := 'https://ammapgfxjwnxuseejvef.supabase.co/functions/v1/push-reminders',
-       headers := '{"Content-Type": "application/json"}'::jsonb,
+       headers := jsonb_build_object('Content-Type', 'application/json', 'x-hapzer-cron', (select value #>> '{}' from public.app_secrets where name = 'cron')),
        body := '{"action": "run"}'::jsonb
      ) $$
 );

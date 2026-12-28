@@ -223,6 +223,13 @@ async function run() {
   return { subscriptions: subs?.length ?? 0, sent }
 }
 
+/** Databasens tidsplan sender en nøgle med (supabase/007_koder.sql). Uden en gemt nøgle kræves den ikke */
+async function fromSchedule(req: Request) {
+  const { data, error } = await db.from('app_secrets').select('value').eq('name', 'cron').maybeSingle()
+  if (error) throw error
+  return !data || req.headers.get('x-hapzer-cron') === data.value
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   try {
@@ -235,6 +242,7 @@ Deno.serve(async (req) => {
       const ok = await send(data as Sub, { title: 'Hapzer', body: 'Notifikationer virker 🎉', tag: 'test', url: APP_URL })
       return json({ ok }, ok ? 200 : 502)
     }
+    if (!(await fromSchedule(req))) return json({ error: 'forbidden' }, 403)
     return json(await run())
   } catch (e) {
     console.error(e)

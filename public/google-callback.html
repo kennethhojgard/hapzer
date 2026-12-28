@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <title>Google Kalender – Hapzer</title>
 <link rel="icon" href="favicon.png?v=2">
 <style>
@@ -12,40 +13,34 @@
   img { width: 72px; height: 72px; border-radius: 18px; }
   h1 { color: #1D4F27; font-size: 1.4rem; margin: 16px 0 8px; }
   p { line-height: 1.5; }
+  .knap { display: inline-block; background: #1D4F27; color: #fff; text-decoration: none; font-weight: 700; padding: 14px 28px; border-radius: 14px; margin-top: 8px; }
 </style>
 </head>
 <body>
 <main>
   <img src="app-ikon-192.png" alt="">
-  <h1 id="title">Forbinder Google Kalender…</h1>
-  <p id="text">Vent et øjeblik.</p>
+  <h1 id="title">Tilbage til Hapzer</h1>
+  <p id="text">Åbner appen ikke af sig selv, så tryk her:</p>
+  <p><a class="knap" id="go" href="./" hidden>Åbn Hapzer</a></p>
 </main>
 <script>
-// Google sender brugeren hertil efter login. Koden og den signerede state gives videre til Hapzers server,
-// som gemmer forbindelsen for den Hapzer-bruger, der startede login i appen.
-(async () => {
-  const FN = 'https://ammapgfxjwnxuseejvef.supabase.co/functions/v1/google-token'
-  const KEY = 'sb_publishable_4Zc4djhyGSDJQFHDrjDMQw_nBhxQgL5'
+// Google sender brugeren hertil, når kalenderen forbindes fra Android-appen. Svaret gives videre til appen,
+// som tjekker det og afslutter med brugerens eget login (src/google/calendar.ts). "package" sørger for, at
+// ingen anden app kan få svaret.
+(() => {
   const q = new URLSearchParams(location.search)
+  history.replaceState(null, '', location.pathname)
   const show = (title, text) => {
     document.getElementById('title').textContent = title
     document.getElementById('text').textContent = text
   }
-  history.replaceState(null, '', location.pathname)
   if (q.get('error')) return show('Login blev afbrudt', 'Gå tilbage til Hapzer og prøv igen.')
   if (!q.get('code') || !q.get('state')) return show('Noget gik galt', 'Start forbindelsen fra Hapzer-appen.')
-  try {
-    const res = await fetch(FN, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: KEY },
-      body: JSON.stringify({ action: 'callback', code: q.get('code'), state: q.get('state') }),
-    })
-    const data = await res.json().catch(() => ({}))
-    if (!res.ok || !data.ok) throw new Error(data.error || res.status)
-    show('Google Kalender er forbundet', 'Gå tilbage til Hapzer-appen. Den henter forbindelsen af sig selv.')
-  } catch (e) {
-    show('Det lykkedes ikke', 'Gå tilbage til Hapzer og prøv igen. (' + e.message + ')')
-  }
+  const answer = new URLSearchParams({ kalender: '1', code: q.get('code'), state: q.get('state') })
+  const go = document.getElementById('go')
+  go.href = 'intent://login?' + answer + '#Intent;scheme=dk.hapzer.app;package=dk.hapzer.app;end'
+  go.hidden = false
+  location.href = go.href
 })()
 </script>
 </body>

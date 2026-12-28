@@ -78,8 +78,8 @@ export function HouseholdSetup() {
           className="input code-input"
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
-          placeholder="ABC123"
-          maxLength={6}
+          placeholder="Kode"
+          maxLength={16}
           autoCapitalize="characters"
           autoComplete="off"
           aria-label="Invitationskode"

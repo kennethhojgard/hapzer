@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react'
 import type { RealtimeChannel, Session } from '@supabase/supabase-js'
 import type { Settings } from '../types'
 import { supabase } from './client'
-import { allRecipes, applyRemote, getData, setCommitHook, emptyData, updateSettings } from '../store'
+import { allRecipes, applyRemote, getData, setCommitHook, emptyData, forgetData, updateSettings } from '../store'
+import { forgetGoogleOnDevice } from '../google/calendar'
 import { toKey } from '../lib/dates'
 import { settleOldHome } from '../lib/fridge'
 import { applyEntries, diff, dishSnapshot, entryKey, fromEntries, toEntryMap, type Entry, type Kind } from './entries'
@@ -414,6 +415,9 @@ export async function setNewPassword(password: string) {
 
 /** Log ud på denne enhed. Andre telefoner og computere bliver ved med at være logget ind */
 export async function signOut() {
+  // Uden husstand ligger data kun her på enheden, så dem rører vi ikke
+  const shared = !!status.household
+  if (shared) await flush()
   const { error } = await need().auth.signOut({ scope: 'local' })
   // Uden net melder Supabase fejl, men enheden er som regel logget ud alligevel
   if (error && (await need().auth.getSession()).data.session) throw new Error('Du kunne ikke logges ud. Tjek internettet og prøv igen.')
@@ -421,6 +425,10 @@ export async function signOut() {
   rememberHousehold(null)
   outbox = {}
   saveOutbox()
+  // Husstandens data ligger på kontoen og hentes igen ved næste login
+  // Kalenderen først, så den ikke retter sig efter den tomme madplan
+  forgetGoogleOnDevice()
+  if (shared) forgetData()
 }
 
 export async function createHousehold(name: string) {
@@ -435,7 +443,7 @@ export async function createHousehold(name: string) {
 }
 
 export async function joinHousehold(code: string) {
-  const { data, error } = await need().rpc('join_household', { code, member_name: displayName(status.session) })
+  const { data, error } = await need().rpc('join_household', { code: code.replace(/[^a-z0-9]/gi, ''), member_name: displayName(status.session) })
   if (error) throw new Error(error.message.includes('Ukendt kode') ? 'Koden findes ikke. Tjek at den er skrevet rigtigt.' : error.message)
   // Husstandens data erstatter det, der lå på telefonen
   outbox = {}
@@ -467,6 +475,12 @@ export async function removeMember(userId: string) {
   const { error } = await need().from('household_members').delete().eq('household_id', h.id).eq('user_id', userId)
   if (error) throw error
   await loadMembers()
+  // Koden bliver skiftet, når et medlem fjernes
+  const { data } = await need().from('households').select('id,name,invite_code').eq('id', h.id).maybeSingle()
+  if (data) {
+    rememberHousehold(data as Household)
+    set({ household: data as Household })
+  }
 }
 
 export async function newInviteCode() {
