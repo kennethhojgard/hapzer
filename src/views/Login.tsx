@@ -119,7 +119,7 @@ export function Login() {
             <label htmlFor="login-name">Dit navn</label>
             <div className="login-input">
               <Icon name="profil" size={20} />
-              <input id="login-name" className="input" autoComplete="given-name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Fx Kenneth" />
+              <input id="login-name" className="input" autoComplete="given-name" required value={name} onChange={(e) => setName(e.target.value)} />
             </div>
           </div>
         )}

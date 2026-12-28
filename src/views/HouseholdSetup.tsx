@@ -50,7 +50,7 @@ export function HouseholdSetup() {
         </div>
         <label>
           Navn
-          <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Fx Familien Højgård" />
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Fx Familien Hansen" />
         </label>
         <button className="btn primary full" disabled={!!busy}>
           {busy === 'create' ? 'Opretter …' : 'Opret husstand'}
