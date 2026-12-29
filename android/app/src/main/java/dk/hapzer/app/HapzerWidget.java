@@ -197,8 +197,8 @@ public class HapzerWidget extends AppWidgetProvider {
                 : left == 0 ? c.getString(R.string.widget_bought) : c.getResources().getQuantityString(R.plurals.widget_missing, left, left);
 
             if (layout == R.layout.widget_medium) {
-                // Usynlig frem for væk, så knappen bliver i bunden
-                v.setViewVisibility(R.id.widget_sub, h < MEDIUM_TALL ? View.INVISIBLE : View.VISIBLE);
+                // Usynlig frem for væk, så knappen bliver i bunden. Uden data er der ingen knap og derfor altid plads
+                v.setViewVisibility(R.id.widget_sub, day != null && h < MEDIUM_TALL ? View.INVISIBLE : View.VISIBLE);
                 if (w < MEDIUM_WIDE && total > 0 && left > 0) shopping = c.getResources().getQuantityString(R.plurals.widget_items, left, left);
                 if (!time.isEmpty()) {
                     int level = Math.max(0, Math.min(CHIP.length - 1, day.optInt("timeLevel")));

@@ -184,6 +184,8 @@ async function update() {
   if (next === last && !ticks.length) return
   const keys = [...images.keys()]
   const { keys: missing } = await Widget.missingImages({ keys })
+  // Teksten først: billederne kan tage tid, og Hapzer kan blive lukket imens
+  if (missing.length) await Widget.save({ data, images: keys, fetched: ticks })
   // Ét billede, der ikke kan hentes (fx uden net), må ikke stoppe resten
   let failed = false
   for (const key of missing) {
