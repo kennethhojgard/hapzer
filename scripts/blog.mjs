@@ -46,8 +46,8 @@ const KANT = '<svg class="kant" viewBox="0 0 1440 130" preserveAspectRatio="none
 rmSync(new URL('hjemmeside/blog/', rod), { recursive: true, force: true })
 mkdirSync(new URL('hjemmeside/blog/', rod))
 skriv('hjemmeside/blog.html', side({
-  sti: 'blog', titel: 'Hapzers blog', kort: 'Korte råd om madplan, rester og det, der ligger i fryseren.', klasse: 'blogtop', type: 'website',
-  top: '<h1>Læs, mens gryden simrer</h1><p class="lead">Korte råd om madplan, rester og det, der ligger i fryseren.</p>',
+  sti: 'blog', titel: 'Hapzers blog', kort: 'Idéer til aftensmaden og korte råd om madplan, rester og fryser.', klasse: 'blogtop', type: 'website',
+  top: '<h1>Læs, mens gryden simrer</h1><p class="lead">Idéer til aftensmaden og korte råd om madplan, rester og fryser.</p>',
   boble: 'Vælg en. Jeg rører rundt så længe.',
   indhold: `<section class="blogliste"><div class="w">${artikler.map((a, i) => kort(a, i === 0)).join('\n')}</div>\n${KANT}</section>`,
 }))
