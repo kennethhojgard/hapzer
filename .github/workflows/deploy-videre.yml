@@ -1,0 +1,23 @@
+name: Send hapzer.app videre til hapzer.dk
+
+on:
+  push:
+    branches: [main]
+    paths: ['videre/**', '.github/workflows/deploy-videre.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Nøglen skal også have adgang til domænet hapzer.app i Cloudflare
+      - run: npx --yes wrangler@4.177.0 deploy --config videre/wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
