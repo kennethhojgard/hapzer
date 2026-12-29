@@ -334,37 +334,26 @@
     const vedX = (x) => { let a = 0, b = laengde; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; sti.getPointAtLength(m).x < x ? (a = m) : (b = m) } return a }
     const punkter = [150, 450, 750, 1050].map(vedX)
     gaaet.style.strokeDasharray = `${laengde}`
-    // På telefon er afsnittet én skærm, og Haps går selv turen, når man når dertil
-    let tur = 0, gaar = 0
-    if (enSkaerm.matches && !ro) {
-      new IntersectionObserver(([e]) => iRo('tur', () => {
-        cancelAnimationFrame(gaar)
-        tur = 0
-        flyt()
-        if (!e.isIntersecting) return
-        let t = -0.47, foer = performance.now()
-        const trin = (nu) => {
-          if (!ruller) {
-            t += Math.min(50, nu - foer) / 1900
-            const hel = klem(t / 3) === 1 ? 3 : Math.max(0, Math.floor(t))
-            const x = klem((t - hel) / 0.55)
-            tur = Math.min(3, hel + x * x * (3 - 2 * x))
-            flyt()
-          }
-          foer = nu
-          if (tur < 3) gaar = requestAnimationFrame(trin)
-        }
-        gaar = requestAnimationFrame(trin)
-      }), { threshold: 0.6 }).observe(rejse)
+    // På telefon bliver afsnittet stående, mens hvert swipe går ét stop frem. Felterne .holdt er de fire steder, siden
+    // standser (stil.css). Haps følger fingeren med en CSS-tidslinje, og ældre browsere flytter ham, når siden ligger stille
+    const foelger = !ro && CSS.supports('animation-timeline: view()')
+    for (let i = 0; i < 4; i++) {
+      const h = document.createElement('i')
+      h.className = 'holdt'
+      h.style.setProperty('--nr', i)
+      rejse.append(h)
     }
+    rejse.classList.add('stopvis')
+    rejse.classList.toggle('foelger', foelger)
     const flyt = () => {
       if (morgen && !enSkaerm.matches) morgen.style.setProperty('--s', ro ? 0 : klem(scrollY / 600).toFixed(3))
       let p
-      if (enSkaerm.matches && !ro) {
-        p = tur
-        const i = Math.min(2, Math.floor(p))
+      if (enSkaerm.matches) {
         vandrer.style.left = ''
-        vandrer.style.top = `${stop[i].offsetTop + (stop[i + 1].offsetTop - stop[i].offsetTop) * (p - i)}px`
+        stop.forEach((e, i) => rejse.style.setProperty(`--y${i}`, `${e.offsetTop}px`))
+        const holdt = [...rejse.querySelectorAll('.holdt')].map((e) => Math.abs(e.getBoundingClientRect().top))
+        p = holdt.indexOf(Math.min(...holdt))
+        vandrer.style.top = foelger ? '' : `${stop[p].offsetTop}px`
       } else if (smal.matches) {
         const r = document.querySelector('.stiramme').getBoundingClientRect()
         const max = stop[3].offsetTop
@@ -393,7 +382,7 @@
     }
     let venter = false
     const senere = () => { if (!venter) { venter = true; requestAnimationFrame(() => { venter = false; flyt() }) } }
-    if (!enSkaerm.matches) addEventListener('scroll', senere, { passive: true })
+    addEventListener('scroll', () => { if (!enSkaerm.matches) senere(); else if (!foelger) iRo('tur', senere) }, { passive: true })
     addEventListener('resize', senere)
     flyt()
   }

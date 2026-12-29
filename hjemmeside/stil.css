@@ -776,3 +776,29 @@ form .knap { justify-self: start; } form .knap:disabled { opacity: .6; cursor: w
 }
 @media (prefers-reduced-motion: reduce) { .js .svarene .paa > :nth-child(n), .kommer li:nth-child(n) { animation: none; } .postkort.sendt::after { transition: none; } }
 @media (max-width: 600px) { .samtale .ord, .samtale .chat, .brev .ord, .brev .postkort { width: 100%; box-sizing: border-box; } }
+
+/* Fra plan til tallerken på telefon: billedet står stille, og hvert swipe går ét stop frem. --skridt er vejen mellem to stop */
+.holdt { display: none; }
+@media (max-width: 600px) and (orientation: portrait) and (min-device-height: 730px) {
+  .js .rejse.stopvis { --skridt: 60lvh; height: calc(100lvh + 3 * var(--skridt)); scroll-snap-align: none; }
+  .js .rejse.stopvis .fast { position: sticky; top: 0; align-self: flex-start; box-sizing: border-box; height: 100lvh; }
+  .stopvis .holdt { display: block; position: absolute; left: 0; top: calc(var(--nr) * var(--skridt)); width: 1px; height: 1px; scroll-snap-align: start; scroll-snap-stop: always; }
+  .stopvis .vandrer { transition: top .45s cubic-bezier(.4,0,.2,1); }
+  @supports (animation-timeline: view()) {
+    .js .foelger { view-timeline: --rejse block; }
+    .js .foelger .vandrer, .js .foelger .vandrer > *, .js .foelger .stop .lap { transition: none; animation: linear both; animation-timeline: --rejse; animation-range: contain 0% contain calc(3 * var(--skridt)); }
+    .js.ruller .foelger .vandrer, .js.ruller .foelger .vandrer > *, .js.ruller .foelger .stop .lap { animation-play-state: running !important; }
+    .js .foelger .vandrer { animation-name: haps-gaar; }
+    .js .foelger .vandrer > * { transform: none; animation-name: haps-1; } .js .foelger .vandrer > :nth-child(2) { animation-name: haps-2; } .js .foelger .vandrer > :nth-child(3) { animation-name: haps-3; } .js .foelger .vandrer > :nth-child(4) { animation-name: haps-4; }
+    .js .foelger .stop li:nth-child(n) .lap { background: var(--cream); color: var(--skov); } .js .foelger .stop li:first-child .lap { background: var(--lemon); color: var(--ink); animation: none; }
+    .js .foelger .stop li:nth-child(2) .lap { animation-name: lap-2; } .js .foelger .stop li:nth-child(3) .lap { animation-name: lap-3; } .js .foelger .stop li:nth-child(4) .lap { animation-name: lap-4; }
+  }
+}
+@keyframes haps-gaar { 0% { transform: translateY(var(--y0)); } 33.33% { transform: translateY(var(--y1)); } 66.67% { transform: translateY(var(--y2)); } 100% { transform: translateY(var(--y3)); } }
+@keyframes haps-1 { 0%, 13% { opacity: 1; } 20%, 100% { opacity: 0; } }
+@keyframes haps-2 { 0%, 13% { opacity: 0; } 20%, 47% { opacity: 1; } 54%, 100% { opacity: 0; } }
+@keyframes haps-3 { 0%, 47% { opacity: 0; } 54%, 80% { opacity: 1; } 87%, 100% { opacity: 0; } }
+@keyframes haps-4 { 0%, 80% { opacity: 0; } 87%, 100% { opacity: 1; } }
+@keyframes lap-2 { 0%, 22% { background: var(--cream); color: var(--skov); } 31%, 100% { background: var(--lemon); color: var(--ink); } }
+@keyframes lap-3 { 0%, 55% { background: var(--cream); color: var(--skov); } 64%, 100% { background: var(--lemon); color: var(--ink); } }
+@keyframes lap-4 { 0%, 88% { background: var(--cream); color: var(--skov); } 97%, 100% { background: var(--lemon); color: var(--ink); } }
