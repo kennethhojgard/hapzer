@@ -19,7 +19,7 @@
 .cook-progress span { display: block; height: 100%; background: var(--primary); border-radius: inherit; transition: width 0.25s ease; }
 .cook-card {
   flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 14px;
-  padding: 28px 24px; border-radius: 28px; background: var(--surface); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+  padding: 28px 24px; border-radius: var(--radius-xl); background: var(--surface); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
   animation: cook-step 0.2s ease-out;
 }
 @keyframes cook-step { from { opacity: 0; transform: translateX(12px); } }
@@ -35,7 +35,7 @@
 .cook-timer-btn { align-self: flex-start; }
 .cook-timer {
   display: grid; grid-template-columns: 64px 1fr; grid-template-areas: 'ring text' 'act act'; align-items: center; gap: 12px 14px;
-  padding: 14px; border-radius: 22px; background: var(--primary-soft); color: var(--primary);
+  padding: 14px; border-radius: var(--radius-lg); background: var(--primary-soft); color: var(--primary);
 }
 .cook-ring { grid-area: ring; width: 64px; height: 64px; transform: rotate(-90deg); }
 .cook-ring circle { fill: none; stroke-width: 9; }

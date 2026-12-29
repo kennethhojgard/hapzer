@@ -6,7 +6,7 @@
 .bell-btn { position: relative; overflow: visible; }
 .haps-btn { position: relative; width: 44px; padding: 0; overflow: visible; }
 .haps-btn img { display: block; width: 32px; height: 32px; }
-.haps-count { top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; font-size: 12px; background: var(--danger); box-shadow: 0 0 0 2px var(--hapzer-cream-100); }
+.haps-count { top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 999px; font-size: 12px; background: var(--danger); box-shadow: 0 0 0 2px var(--hapzer-cream-100); }
 @media (prefers-color-scheme: dark) { .haps-count { background: #C2410F; box-shadow: 0 0 0 2px var(--bg); } }
 
 .haps-figure img { display: block; width: 112px; height: auto; }
@@ -17,12 +17,12 @@
 .haps-chips .chip { cursor: pointer; }
 .haps-chat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
 .haps-chat > li { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 8px; }
-.haps-q { align-self: flex-end; max-width: 85%; padding: 10px 14px; border-radius: 18px 18px 4px 18px; background: var(--secondary); color: var(--secondary-ink); overflow-wrap: anywhere; }
+.haps-q { align-self: flex-end; max-width: 85%; padding: 10px 14px; border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg); background: var(--secondary); color: var(--secondary-ink); overflow-wrap: anywhere; }
 .haps-says { display: flex; align-items: flex-start; gap: 10px; }
 .haps-says p { flex: 1; min-width: 0; padding-top: 5px; }
 .haps-face img { display: block; width: 32px; height: 32px; }
 /* Haps' hoved står inde i boblen, så retterne kan bruge hele bredden */
-.haps-bubble { padding: 12px 14px; border-radius: 4px 18px 18px 18px; background: var(--surface); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+.haps-bubble { padding: 12px 14px; border-radius: var(--radius-xs) var(--radius-lg) var(--radius-lg) var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
 .haps-rows { list-style: none; margin: 0; padding: 0; }
 .haps-rows li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .haps-rows span { color: var(--muted); }
@@ -47,8 +47,8 @@
 /* padding-top læses i HapsTour.tsx: det, ringen sidder om, må ikke ligge under statuslinjen */
 .haps-tour { padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); position: fixed; inset: 0; z-index: 80; overflow: hidden; touch-action: none; }
 .haps-tour.plain { background: rgb(16 25 19 / 60%); }
-.haps-ring { position: absolute; border-radius: 16px; box-shadow: 0 0 0 3px var(--hapzer-cream-100), 0 0 0 9999px rgb(16 25 19 / 60%); }
-.haps-tour-card { position: absolute; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px); max-width: 480px; margin: 0 auto; padding: 14px; border-radius: 20px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), var(--shadow); display: flex; flex-direction: column; gap: 12px; }
+.haps-ring { position: absolute; border-radius: var(--radius-lg); box-shadow: 0 0 0 3px var(--hapzer-cream-100), 0 0 0 9999px rgb(16 25 19 / 60%); }
+.haps-tour-card { position: absolute; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px); max-width: 480px; margin: 0 auto; padding: 14px; border-radius: var(--radius-lg); background: var(--surface); box-shadow: 0 0 0 1px var(--line), var(--shadow); display: flex; flex-direction: column; gap: 12px; }
 .haps-tour-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .haps-tour-nav { display: flex; gap: 8px; }
 .haps-tour-nav .btn { flex: 1; }

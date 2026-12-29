@@ -1,8 +1,8 @@
 /* Husstand, udstyr, allergier og ingrediens-ikoner. Egen fil, så den ikke blandes med index.css */
-.ing-icon { width: 32px; height: 32px; flex: none; display: inline-grid; place-items: center; border-radius: 10px; background: var(--surface-2); overflow: hidden; font-size: 18px; line-height: 1; }
+.ing-icon { width: 32px; height: 32px; flex: none; display: inline-grid; place-items: center; border-radius: var(--radius-sm); background: var(--surface-2); overflow: hidden; font-size: 18px; line-height: 1; }
 .ing-icon img { width: 100%; height: 100%; object-fit: contain; }
-.ing-icon.small { width: 24px; height: 24px; font-size: 14px; border-radius: 8px; }
-.ing-icon.large { width: 72px; height: 72px; font-size: 40px; border-radius: 18px; }
+.ing-icon.small { width: 24px; height: 24px; font-size: 14px; border-radius: var(--radius-xs); }
+.ing-icon.large { width: 72px; height: 72px; font-size: 40px; border-radius: var(--radius-lg); }
 
 .ingredient-list li.with-icon { grid-template-columns: 32px 80px 1fr auto; align-items: center; cursor: pointer; }
 .ingredient-list li.with-icon .info-dot { color: var(--muted); font-size: 12px; }
@@ -15,7 +15,7 @@
 .person-avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); font-weight: 700; flex: none; }
 .person-info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .person-info .hint { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.person-edit { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: var(--secondary); color: var(--secondary-ink); }
+.person-edit { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--secondary); color: var(--secondary-ink); }
 .portion-badge { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--heading); white-space: nowrap; }
 .portion-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 4px; border-top: 1px solid var(--line); }
 
@@ -24,10 +24,12 @@
 .chip.small.warn { background: var(--alert-bg); color: var(--danger); }
 
 .equip-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+/* På de smalleste telefoner er der ikke plads til fire med læsbar tekst */
+@media (max-width: 345px) { .equip-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .equip-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; min-width: 0; min-height: 0; padding: 6px 2px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); font-weight: 600; font-size: 14px; }
 .equip-btn.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
 .equip-btn .e { font-size: 18px; flex: none; }
-.equip-label { min-width: 0; max-width: 100%; line-height: 1.15; font-size: clamp(10.5px, 3.1vw, 12px); hyphens: manual; overflow-wrap: normal; }
+.equip-label { min-width: 0; max-width: 100%; line-height: 1.15; font-size: 12px; hyphens: manual; overflow-wrap: normal; }
 
 .conflict-box { background: var(--alert-bg); color: var(--alert-ink); border-radius: var(--radius-md); padding: 10px 12px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
 .allergen-line { font-size: 14px; color: var(--muted); }
@@ -78,7 +80,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 12px;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--surface-2, rgba(0, 0, 0, 0.04));
 }
 .guest-names .hint {
@@ -120,9 +122,9 @@
 .equip-btn:not(.on) .equip-img { opacity: .55; filter: grayscale(.6); }
 .equip-label { hyphens: manual; }
 
-.shelf-life { margin: 4px 0 18px; padding: 14px; border-radius: 16px; background: var(--primary-soft); }
+.shelf-life { margin: 4px 0 18px; padding: 14px; border-radius: var(--radius-md); background: var(--primary-soft); }
 .shelf-life h3 { margin: 0 0 10px; font-size: 16px; }
-.shelf-tiles { display: flex; flex-direction: column; background: var(--surface, #fff); border-radius: 12px; overflow: hidden; }
+.shelf-tiles { display: flex; flex-direction: column; background: var(--surface, #fff); border-radius: var(--radius-sm); overflow: hidden; }
 .shelf-tile { display: flex; align-items: center; gap: 10px; padding: 10px 12px; color: var(--primary); min-width: 0; }
 .shelf-tile + .shelf-tile { border-top: 1px solid var(--line); }
 .shelf-tile > svg { flex: none; width: 32px; height: 32px; padding: 6px; border-radius: 50%; background: var(--primary-soft); }
@@ -139,7 +141,7 @@
 .ing-group h3 { margin: 0 0 8px; font-size: 16px; }
 .ing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
 .ing-tile .ing-icon { width: 52px; height: 52px; background: none; }
-.ing-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit; text-align: center; cursor: pointer; min-width: 0; }
+.ing-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit; text-align: center; cursor: pointer; min-width: 0; }
 .ing-tile strong { font-size: 13px; line-height: 1.2; color: var(--heading, var(--text)); overflow-wrap: normal; word-break: normal; }
 .ing-tile small { font-size: 12px; color: var(--muted); }
 
@@ -154,9 +156,9 @@
 .ing-dishes-intro { margin: 0 0 10px; }
 .ing-more { margin-top: 12px; width: 100%; }
 .nutri-macros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
-.nutri-macro { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; background: var(--surface, #fff); border-radius: 12px; min-width: 0; text-align: center; }
+.nutri-macro { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; background: var(--surface, #fff); border-radius: var(--radius-sm); min-width: 0; text-align: center; }
 .nutri-macro strong { font-size: 18px; color: var(--heading, var(--text)); line-height: 1.2; }
-.nutri-macro small { font-size: 11px; color: var(--muted); line-height: 1.2; overflow-wrap: normal; word-break: normal; }
+.nutri-macro small { font-size: 12px; color: var(--muted); line-height: 1.2; overflow-wrap: normal; word-break: normal; }
 .nutri-row { padding: 10px 12px; }
 .nutri-row + .nutri-row { border-top: 1px solid var(--line); }
 .nutri-row-top { display: flex; align-items: baseline; gap: 8px; }
@@ -178,7 +180,7 @@
 .best-store-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .best-store-body .subtle { margin: 0; }
 .staples-edit-btn { margin-top: 18px; }
-.offer-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--primary-soft); font-size: 26px; }
+.offer-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: var(--radius-sm); background: var(--primary-soft); font-size: 26px; }
 .offer-icon .ing-icon { width: 100%; height: 100%; background: none; border-radius: 0; font-size: 26px; }
 .offer-list .offer-icon img { width: 100%; height: 100%; padding: 4px; background: none; border-radius: 0; object-fit: contain; }
 .store-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 800; line-height: 1; letter-spacing: -.02em; vertical-align: -3px; }
@@ -219,7 +221,7 @@
 .leftover-links { background: var(--primary-soft); border-radius: var(--radius); padding: 14px 16px; margin: 12px 0; display: flex; flex-direction: column; gap: 8px; }
 .leftover-links h3 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--heading); }
 .leftover-links .subtle { margin: 0; font-size: 14px; }
-.leftover-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--surface); font: inherit; font-size: 14px; font-weight: 600; color: var(--text); text-align: left; cursor: pointer; }
+.leftover-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: var(--radius-md); background: var(--surface); font: inherit; font-size: 14px; font-weight: 600; color: var(--text); text-align: left; cursor: pointer; }
 .leftover-link span { min-width: 0; }
 .leftover-link svg { flex: none; color: var(--muted); }
 /* Ikoner på allergi- og fravalgsknapper */

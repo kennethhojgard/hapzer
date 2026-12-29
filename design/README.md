@@ -26,18 +26,19 @@ Hapzer er en madplans-app til danske husstande. Den skal føles som et varmt kø
 - `tone-veg`, `tone-sea`, `tone-bird`, `tone-meat` og `tone-pork` er baggrunde for retter uden foto.
 - Lys og mørk følger telefonen, eller det man har valgt under Profil → Indstillinger → Udseende. Skriv mørke regler med `@media (prefers-color-scheme: dark)` som før. Bygningen laver dem om, så begge dele virker. I kode bruges `useDark()` fra `src/lib/theme.ts`.
 - Hver farve har en mørk udgave. Skriver du en farve direkte i koden, bliver den forkert i mørk tilstand.
-- `primary-ink` på `primary` har kontrast 3,4 i lys tilstand, og `muted` på `bg` har 3,9. Begge er under de anbefalede 4,5. Brug dem ikke til lange tekster.
+- `primary` (#2B7D44) er lidt mørkere end logoets lyse grønne (#339551), så teksten på knapper kan læses. Logoet beholder sin egen farve.
+- Tekst skal have kontrast 4,5 eller mere. `primary-ink` på `primary` har 4,6, og `muted` på `bg` har 5,7.
 
 ## Skrift
 
 - Plus Jakarta Sans til overskrifter, telefonens egen skrift til resten.
-- Sideoverskrift 30 px, ark 21 px, kort 17 px, brødtekst 15 px, hjælpetekst 12 til 14 px. Intet under 12 px i nye elementer.
+- Sideoverskrift 30 px, ark 21 px, kort 17 px, brødtekst 15 px, hjælpetekst 12 til 14 px. Intet under 12 px. Eneste undtagelse er bogstaverne i butikkernes små runde mærker.
 - Tal, der står under hinanden, bruger `tabular-nums`.
 
 ## Afstand og form
 
 - 18 px til skærmens kant, 14 px mellem kort, 16 px inde i kort, 10 px mellem dele i et kort.
-- Hjørner: `radius-sm` til små felter, `radius-md` til knapper og felter, `radius-lg` til kort, `radius-xl` til ark og bannere. Chips er helt runde.
+- Hjørner er kun 6, 10, 14, 20 eller 28 px og skrives altid med navn: `radius-xs` til afkrydsning, `radius-sm` til små felter og ikonflader, `radius-md` til knapper og felter, `radius-lg` til kort, `radius-xl` til ark og bannere. Chips er helt runde.
 - Skygger er bløde og få. `elev-1` og `elev-2` til det, der ligger på siden, `elev-3` til bundmenuen.
 - Alt, der trykkes på, er mindst 44 px højt. Små knapper i rækker må være 36 px.
 - En side må gerne kunne være på én telefonskærm.

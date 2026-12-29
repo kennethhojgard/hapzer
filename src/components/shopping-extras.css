@@ -30,7 +30,7 @@
 .receipt-sum.warn { color: var(--danger-ink); }
 
 .spend-bars { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; align-items: end; height: 110px; }
-.spend-bars div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; font-size: 11px; color: var(--muted); }
+.spend-bars div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; font-size: 12px; color: var(--muted); }
 .spend-bars i { display: block; width: 100%; max-width: 34px; border-radius: 6px 6px 2px 2px; background: var(--primary); min-height: 2px; }
 .price-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .price-list li { display: flex; justify-content: space-between; gap: 10px; }
@@ -68,18 +68,18 @@
 .store-chips .chip { white-space: nowrap; }
 
 /* Wallet-køb i Android-appen */
-.wallet-box { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--primary-soft); }
+.wallet-box { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding: 12px; border-radius: var(--radius-md); background: var(--primary-soft); }
 .wallet-box .text-btn { align-self: flex-start; text-align: left; white-space: normal; }
 .wallet-on { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .wallet-badge { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); }
 .wallet-badge svg { width: 20px; height: 20px; }
 .wallet-waiting { display: flex; flex-direction: column; gap: 8px; }
-.wallet-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--surface); }
+.wallet-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--surface); }
 .wallet-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .wallet-row-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wallet-row-btns { flex: none; display: flex; gap: 6px; }
 .btn.wallet-btn { min-height: 36px; padding: 0 14px; }
 .wallet-raw { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.wallet-raw li { display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 12px; background: var(--surface); word-break: break-word; font-size: 14px; }
+.wallet-raw li { display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: var(--radius-sm); background: var(--surface); word-break: break-word; font-size: 14px; }
 .wallet-link { display: block; margin-top: 10px; text-align: left; white-space: normal; }
 .panel .wallet-on { margin-bottom: 4px; }

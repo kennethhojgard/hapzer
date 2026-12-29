@@ -81,19 +81,6 @@ const Kant = ({ kant }: { kant: ReactNode }) => (
   </div>
 )
 
-const NuNy = ({ nu, ny }: { nu: ReactNode; ny: ReactNode }) => (
-  <div className="nu-ny">
-    <div>
-      <small>Nu</small>
-      {nu}
-    </div>
-    <div>
-      <small>Forslag</small>
-      {ny}
-    </div>
-  </div>
-)
-
 const flise = (id: string, label: string, on: boolean) => (
   <button key={id} data-valg className={`equip-btn${on ? ' on' : ''}`}>
     <img className="equip-img" src={`${base}equipment/${id}.webp`} alt="" />
@@ -136,7 +123,6 @@ const NAV = 'Navigation og status'
 const KORT = 'Kort og moduler'
 const CHIP = 'Chips, badges og ikoner'
 const DIV = 'Sektions-dividere'
-const FOR = 'Forslag'
 
 export const elementer: Element[] = [
   {
@@ -789,33 +775,6 @@ export const elementer: Element[] = [
       <>
         <V t="1. Bakke" n="Standard"><Kant kant={<svg className="kant kant-bakke" viewBox="0 0 1440 130" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62C320 0 620 20 860 46s400 22 580-16v100H0z" /></svg>} /></V>
         <V t="2. Bid" n="Lige før priserne"><Kant kant={<svg className="kant kant-bid" viewBox="0 0 120 46" aria-hidden="true"><circle cx="24" cy="4" r="22" /><circle cx="58" cy="18" r="26" /><circle cx="94" cy="6" r="24" /></svg>} /></V>
-      </>
-    ),
-  },
-  {
-    id: 'Oprydning',
-    gruppe: FOR,
-    regel: `Steder, hvor appen i dag ser forskellig ud uden grund. Intet af det er ændret endnu. Fejlene i mørkt tema er rettet 28/12.
-
-1. **Små mærker** har tre skriftstørrelser (10, 11 og 12 px). Forslaget er 12 px overalt.
-2. **Runde hjørner** findes i 12, 16 og 18 px ud over de aftalte 10, 14 og 20.
-3. **Den grønne knap** har creme tekst med kontrast 3,4. Anbefalingen er 4,5. En lidt mørkere grøn (\`#2B7D44\`) når 4,6.
-4. **Den grå hjælpetekst** har kontrast 3,9 på creme. En lidt mørkere grå (\`#5F6156\`) når 5,7.`,
-    vis: (
-      <>
-        <V t="1. Små mærker"><NuNy
-          nu={<><span className="season-tag last" style={{ position: 'static', transform: 'none' }}>Sidste chance</span><span className="organic-tag" style={{ margin: 0 }}>Øko</span><span className="next-week-new">Ny</span></>}
-          ny={<>{[['season-tag last', 'Sidste chance'], ['organic-tag', 'Øko'], ['next-week-new', 'Ny']].map(([c, t]) => <span key={t} className={c} style={{ position: 'static', transform: 'none', margin: 0, fontSize: 12, padding: '1px 8px', lineHeight: 1.45 }}>{t}</span>)}</>} /></V>
-        <V t="2. Runde hjørner"><NuNy
-          nu={<div className="raekke">{[10, 12, 14, 16, 18, 20].map((r) => <span key={r} style={{ width: 52, height: 52, borderRadius: r, background: 'var(--secondary)' }} />)}</div>}
-          ny={<div className="raekke">{[10, 14, 20].map((r) => <span key={r} style={{ width: 52, height: 52, borderRadius: r, background: 'var(--secondary)' }} />)}</div>} /></V>
-        <V t="3. Den grønne knap" n="Kun i lys tilstand"><NuNy
-          nu={<span className="btn full" style={{ background: '#339551', color: '#F6F4DC' }}>Gem</span>}
-          ny={<span className="btn full" style={{ background: '#2B7D44', color: '#F6F4DC' }}>Gem</span>} /></V>
-        <V t="4. Grå hjælpetekst" n="Kun i lys tilstand"><div className="nu-ny">
-          <div style={{ background: '#F6F4DC', color: '#172219' }}><small>Nu</small><span style={{ color: '#787A6D', fontSize: 13 }}>Vises for alle i husstanden</span></div>
-          <div style={{ background: '#F6F4DC', color: '#172219' }}><small>Forslag</small><span style={{ color: '#5F6156', fontSize: 13 }}>Vises for alle i husstanden</span></div>
-        </div></V>
       </>
     ),
   },
