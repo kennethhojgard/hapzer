@@ -269,6 +269,14 @@
     })
   }
 
+  // Sammenligningen af Gratis og Plus
+  const sammen = document.querySelector('.sammen')
+  if (sammen) {
+    document.querySelector('[data-sammenlign]').addEventListener('click', () => { sammen.showModal(); sammen.querySelector('h2').focus({ preventScroll: true }) })
+    sammen.querySelector('.luk').addEventListener('click', () => sammen.close())
+    sammen.addEventListener('click', (e) => { if (e.target === sammen) sammen.close() })
+  }
+
   // Haps hopper rundt om bordet og sætter sig ved et løfte ad gangen, indtil man selv vælger
   const bord = document.querySelector('.bord')
   if (bord) {
