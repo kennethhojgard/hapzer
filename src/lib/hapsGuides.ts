@@ -138,3 +138,20 @@ export const markGuideDone = (id: string) => {
     /* fluebenet er kun pynt */
   }
 }
+
+/** Sat, når fanen Guider har været åbnet, så prikken på Haps-knappen ikke bliver ved */
+const SHOWN = 'hapzer:haps-guider-vist'
+export const guidesShown = (): boolean => {
+  try {
+    return localStorage.getItem(SHOWN) === '1' || guidesDone().length > 0
+  } catch {
+    return true
+  }
+}
+export const markGuidesShown = () => {
+  try {
+    localStorage.setItem(SHOWN, '1')
+  } catch {
+    /* så kommer prikken bare igen */
+  }
+}

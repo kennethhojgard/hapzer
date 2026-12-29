@@ -2,7 +2,7 @@ import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, u
 import { addShoppingItem, getData, removeShoppingItem, useData, useRecipes } from '../store'
 import { askHaps, HAPS_ASK, type HapsAnswer, type HapsTab } from '../lib/haps'
 import { loadChanges, markChangesSeen } from '../lib/hapsChanges'
-import { GUIDES, guidesDone, markGuideDone, type Guide } from '../lib/hapsGuides'
+import { GUIDES, guidesDone, guidesShown, markGuideDone, markGuidesShown, type Guide } from '../lib/hapsGuides'
 import { hapsMessages, saveSeen, seenMessages, type HapsMessage } from '../lib/hapsMessages'
 import { useSync } from '../sync/sync'
 import { splitItems } from '../lib/itemList'
@@ -19,6 +19,8 @@ import './haps.css'
 interface HapsState {
   open: () => void
   count: number
+  /** Guiderne er aldrig åbnet på denne telefon: giver en prik på knappen */
+  newGuides: boolean
   messages: HapsMessage[]
   seen: string[]
   markSeen: () => void
@@ -27,14 +29,14 @@ interface HapsState {
 const HapsContext = createContext<HapsState | null>(null)
 export const useHaps = () => useContext(HapsContext)
 
-/** Den firkantede knap øverst til venstre i banneret. Tallet er nye beskeder, der venter på jer */
+/** Den firkantede knap øverst til venstre i banneret. Tallet er nye beskeder, der venter på jer. Prikken er guider, en ny bruger ikke har opdaget */
 export function HapsButton() {
   const haps = useContext(HapsContext)
   if (!haps) return null
   return (
-    <button className="banner-btn primary haps-btn" onClick={haps.open} aria-label={haps.count ? `Spørg Haps. ${haps.count} nye beskeder` : 'Spørg Haps'} title="Spørg Haps">
+    <button className="banner-btn primary haps-btn" onClick={haps.open} aria-label={haps.count ? `Spørg Haps. ${haps.count} nye beskeder` : haps.newGuides ? 'Spørg Haps. Nye guider' : 'Spørg Haps'} title="Spørg Haps">
       <HapsArt pose="hoved" />
-      {haps.count > 0 && <span className="nav-badge haps-count">{haps.count}</span>}
+      {haps.count > 0 ? <span className="nav-badge haps-count">{haps.count}</span> : haps.newGuides && <span className="new-dot haps-btn-dot" />}
     </button>
   )
 }
@@ -58,9 +60,17 @@ export function HapsProvider({ tab, onGo, onOpenRecipe, children }: { tab: HapsT
   const [open, setOpen] = useState(false)
   const [chat, setChat] = useState<Turn[]>([])
   const [guide, setGuide] = useState<Guide | null>(null)
+  const [newGuides, setNewGuides] = useState(() => !guidesShown())
+  const guidesSeen = useCallback(() => {
+    markGuidesShown()
+    setNewGuides(false)
+  }, [])
   const closeGuide = useCallback(
     (finished: boolean) => {
-      if (finished && guide) markGuideDone(guide.id)
+      if (finished && guide) {
+        markGuideDone(guide.id)
+        setNewGuides(false)
+      }
       setGuide(null)
     },
     [guide],
@@ -72,7 +82,7 @@ export function HapsProvider({ tab, onGo, onOpenRecipe, children }: { tab: HapsT
     markChangesSeen()
     setSeen(ids)
   }, [messages])
-  const ctx = useMemo(() => ({ open: () => setOpen(true), count, messages, seen, markSeen, go: onGo }), [count, messages, seen, markSeen, onGo])
+  const ctx = useMemo(() => ({ open: () => setOpen(true), count, newGuides, messages, seen, markSeen, go: onGo }), [count, newGuides, messages, seen, markSeen, onGo])
   return (
     <HapsContext.Provider value={ctx}>
       {/* Før resten af appen, så en opskrift, der åbnes fra et svar, lægger sig ovenpå */}
@@ -82,7 +92,8 @@ export function HapsProvider({ tab, onGo, onOpenRecipe, children }: { tab: HapsT
           messages={messages}
           seen={seen}
           onSeen={markSeen}
-          startOnMessages={count > 0}
+          onGuidesSeen={guidesSeen}
+          startOn={count > 0 ? 'beskeder' : newGuides ? 'guider' : 'spoerg'}
           chat={chat}
           setChat={setChat}
           onClose={() => setOpen(false)}
@@ -147,12 +158,14 @@ const GROUPS = [
   { title: 'Godt at vide', kind: 'tip' },
 ]
 
+type HapsMode = 'spoerg' | 'beskeder' | 'guider'
 function HapsSheet({
   tab,
   messages,
   seen,
   onSeen,
-  startOnMessages,
+  onGuidesSeen,
+  startOn,
   chat,
   setChat,
   onClose,
@@ -164,7 +177,8 @@ function HapsSheet({
   messages: HapsMessage[]
   seen: string[]
   onSeen: () => void
-  startOnMessages: boolean
+  onGuidesSeen: () => void
+  startOn: HapsMode
   chat: Turn[]
   setChat: (f: (c: Turn[]) => Turn[]) => void
   onClose: () => void
@@ -172,10 +186,11 @@ function HapsSheet({
   onOpenRecipe: (id: string, servings?: number, planKey?: string) => void
   onGuide: (g: Guide) => void
 }) {
-  const [mode, setMode] = useState<'spoerg' | 'beskeder' | 'guider'>(startOnMessages ? 'beskeder' : 'spoerg')
+  const [mode, setMode] = useState<HapsMode>(startOn)
   // Prikkerne bliver stående, mens man kigger, men mærket på knappen er væk
   const [fresh] = useState(() => messages.filter((m) => !seen.includes(m.id)).map((m) => m.id))
   const [done] = useState(guidesDone)
+  const unseenGuides = GUIDES.filter((g) => !done.includes(g.id)).length
   const [text, setText] = useState('')
   const recipes = useRecipes()
   const offers = useOffers()
@@ -184,6 +199,7 @@ function HapsSheet({
 
   useEffect(() => {
     if (mode === 'beskeder') onSeen()
+    if (mode === 'guider') onGuidesSeen()
     // Kun når fanen vises
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode])
@@ -225,6 +241,9 @@ function HapsSheet({
         </button>
         <button className={mode === 'guider' ? 'on' : ''} onClick={() => setMode('guider')}>
           Guider
+          {unseenGuides > 0 && (
+            <span className="new-dot" role="img" aria-label={`${unseenGuides} nye`} />
+          )}
         </button>
       </div>
 
@@ -241,7 +260,7 @@ function HapsSheet({
                   <span className="next-week-text">
                     <strong>{g.title}</strong>
                     <span className={done.includes(g.id) ? 'haps-done' : ''}>
-                      {g.steps.length} trin{done.includes(g.id) ? ' · set' : ''}
+                      {g.steps.length} trin{done.includes(g.id) ? ' · set' : <span className="haps-new">Ny</span>}
                     </span>
                   </span>
                   <Icon name="chevronRight" size={18} />

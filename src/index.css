@@ -1274,3 +1274,7 @@ body::before {
   background: #1D4F27;
 }
 .cupboard-tabs { margin-top: 4px; }
+
+/* Prik: noget nyt bag en knap eller fane, som ikke haster */
+.new-dot { display: inline-block; flex: none; width: 8px; height: 8px; margin-left: 5px; border-radius: 50%; vertical-align: 2px; background: var(--danger); }
+@media (prefers-color-scheme: dark) { .new-dot { background: #E8703A; } }

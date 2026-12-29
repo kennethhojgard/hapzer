@@ -253,6 +253,7 @@ Bittesmå mærker ved siden af et navn. De kan ikke trykkes på.
 - Grøn: øko og nyt. Blå: derhjemme eller i fryseren. Gul: tilbud og sidste chance. Orange: helligdag.
 - Ét ord, højst to. Højst to mærker på samme navn.
 - Tal i menuen og på filterknappen er altid hvide på orange.
+- Prik: der er noget nyt bag knappen eller fanen, men det haster ikke. Den forsvinder, når man har set det. Et tal går forud for prikken.
 
 ### UiIkoner
 

@@ -699,12 +699,14 @@ export const elementer: Element[] = [
 
 - Grøn: øko og nyt. Blå: derhjemme eller i fryseren. Gul: tilbud og sidste chance. Orange: helligdag.
 - Ét ord, højst to. Højst to mærker på samme navn.
-- Tal i menuen og på filterknappen er altid hvide på orange.`,
+- Tal i menuen og på filterknappen er altid hvide på orange.
+- Prik: der er noget nyt bag knappen eller fanen, men det haster ikke. Den forsvinder, når man har set det. Et tal går forud for prikken.`,
     vis: (
       <>
         <V t="Ved en vare"><div className="raekke"><span className="organic-tag">Øko</span><span className="home-tag">Derhjemme</span><span className="price-tag offer">Tilbud</span><span className="price-tag guess">Anslået</span></div></V>
         <V t="Ved en dag eller ret"><div className="raekke"><span className="day-tag" style={{ margin: 0 }}>Nytårsdag</span><span className="next-week-new">Ny</span><span className="season-tag new" style={{ position: 'static', transform: 'none' }}>Ny i sæson</span><span className="season-tag last" style={{ position: 'static', transform: 'none' }}>Sidste chance</span></div></V>
         <V t="Tal"><div className="raekke"><span className="nav-badge" style={{ position: 'static' }}>12</span><span className="filter-count" style={{ position: 'static' }}>3</span><span className="staple-count">4 på listen</span></div></V>
+        <V t="Prik"><div className="raekke"><span>Guider<span className="new-dot" /></span></div></V>
       </>
     ),
   },
