@@ -276,13 +276,19 @@
     // Stolene i samme rækkefølge som løfterne: øverst til venstre og højre, nederst til venstre og højre
     const pladser = [[16, 25.5], [84, 25.5], [16, 95], [84, 95]]
     const runde = [1, 3, 0, 2]
+    const tur = [0, 1, 3, 2]
     let nu = 0, hop
-    const saet = (i) => {
+    // Haps' plads skrives med det samme, og selve hoppet er kun en forskydning, så siden ikke skal regne om undervejs
+    const forskudt = (dx, dy) => `${-43 + dx / 0.32}% ${-96 + dy / 0.2517}%`
+    const saet = (i, lyser = [i]) => {
       const [fx, fy] = pladser[nu], [x, y] = pladser[i]
-      const fra = hop?.playState === 'running' ? getComputedStyle(gaest) : { left: `${fx}%`, top: `${fy}%` }
-      const start = { left: fra.left, top: fra.top }
-      hop?.cancel()
-      maerker.forEach((m, k) => m.classList.toggle('valgt', k === i))
+      let start = forskudt(fx - x, fy - y)
+      if (hop?.playState === 'running') {
+        const [a, b] = getComputedStyle(gaest).translate.split(' ').map(parseFloat)
+        start = forskudt(fx - x + (a + 43) * 0.32, fy - y + (b + 96) * 0.2517)
+      }
+      if (i !== nu) hop?.cancel()
+      maerker.forEach((m, k) => m.classList.toggle('valgt', lyser.includes(k)))
       tallerkener.forEach((t, k) => t.classList.toggle('paa', k === i))
       gaest.style.setProperty('--x', `${x}%`)
       gaest.style.setProperty('--y', `${y}%`)
@@ -292,20 +298,46 @@
       nu = i
       gaest.classList.add('foran')
       hop = gaest.animate([
-        { ...start, transform: 'scale(1.08, .88)', easing: 'cubic-bezier(.2,.7,.4,1)' },
-        { left: `${(fx + x) / 2}%`, top: `${Math.min(fy, y) - (fy === y ? 14 : 4)}%`, transform: 'scale(.95, 1.08)', offset: 0.5, easing: 'cubic-bezier(.6,0,.8,.3)' },
-        { left: `${x}%`, top: `${y}%`, transform: 'scale(1.1, .86)', offset: 0.86 },
-        { left: `${x}%`, top: `${y}%`, transform: 'none' },
+        { translate: start, transform: 'scale(1.08, .88)', easing: 'cubic-bezier(.2,.7,.4,1)' },
+        { translate: forskudt((fx - x) / 2, Math.min(fy, y) - y - (fy === y ? 14 : 4)), transform: 'scale(.95, 1.08)', offset: 0.5, easing: 'cubic-bezier(.6,0,.8,.3)' },
+        { translate: forskudt(0, 0), transform: 'scale(1.1, .86)', offset: 0.86 },
+        { translate: forskudt(0, 0), transform: 'none' },
       ], { duration: 720 })
       hop.onfinish = sidder
     }
     const vis = (i) => forklar(maerker[i].textContent, maerker[i].closest('li').querySelector('template').content.cloneNode(true), tallerkener[i].innerHTML)
+    // På computer og telefon bliver afsnittet stående, til Haps har været hele vejen rundt. Ellers går han selv rundt
+    const bordet = bord.closest('.bordet')
+    const bordTur = matchMedia('(min-width: 861px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)')
+    const paaTur = () => enSkaerm.matches || bordTur.matches
+    for (let i = 0; i < 4; i++) {
+      const h = document.createElement('i')
+      h.className = 'holdt'
+      h.style.setProperty('--nr', i)
+      bordet.append(h)
+    }
+    bordet.classList.add('stopvis')
+    let trin = -1
+    const sid = (k) => { if (k !== trin) { trin = k; saet(tur[k], tur.slice(0, k + 1)) } }
+    const gaaTil = (k) => {
+      const r = bordet.getBoundingClientRect()
+      sid(k)
+      scrollTo({ top: scrollY + r.top + (r.height - bordet.querySelector('.fast').offsetHeight) * (enSkaerm.matches ? k / 3 : (k + 0.5) / 4), behavior: 'instant' })
+    }
+    const maal = () => {
+      if (!paaTur()) { trin = -1; return }
+      const r = bordet.getBoundingClientRect()
+      const t = klem(-r.top / (r.height - bordet.querySelector('.fast').offsetHeight))
+      sid(enSkaerm.matches ? Math.round(t * 3) : Math.min(3, Math.floor(t * 4)))
+    }
+    addEventListener('scroll', () => { if (enSkaerm.matches) iRo('bordtur', maal); else maal() }, { passive: true })
     // Haps når at lande på stolen, før pop-uppet åbner
     let venter
     const vaelg = (i) => {
       const flytter = i !== nu && !ro
       bord.classList.remove('auto')
-      saet(i)
+      if (paaTur()) gaaTil(tur.indexOf(i))
+      else saet(i)
       clearTimeout(venter)
       venter = setTimeout(() => vis(i), flytter ? 560 : 0)
     }
@@ -315,8 +347,10 @@
       m.addEventListener('animationend', (e) => { if (e.animationName.startsWith('fyld')) saet(runde[i]) })
     })
     tallerkener.forEach((t, i) => t.addEventListener('click', () => vaelg(i)))
+    const indstil = () => { bord.classList.toggle('auto', !ro && !paaTur()); maal() }
+    indstil()
+    addEventListener('resize', () => iRo('bordtur', indstil))
     if (!ro) {
-      bord.classList.add('auto')
       new IntersectionObserver(([e]) => iRo('bord', () => bord.classList.toggle('ses', e.isIntersecting)), { threshold: 0.35 }).observe(bord)
     }
   }
