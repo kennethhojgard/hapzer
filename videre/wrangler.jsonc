@@ -1,0 +1,13 @@
+{
+  // hapzer.app sender alle videre til hapzer.dk. Lægges op af .github/workflows/deploy-videre.yml.
+  // Den har sin egen opsætning, så hjemmesidens domæner ikke bliver rørt
+  "name": "hapzer-videre",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "hapzer.app", "custom_domain": true },
+    { "pattern": "www.hapzer.app", "custom_domain": true }
+  ]
+}
