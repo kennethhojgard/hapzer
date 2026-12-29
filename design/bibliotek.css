@@ -18,10 +18,6 @@ body::before { display: none; }
 .ikoner > div { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: var(--radius-sm); background: var(--surface); color: var(--heading); min-width: 0; }
 .ikoner span:last-child { font-size: 12px; color: var(--text); overflow-wrap: anywhere; text-align: center; }
 .ikoner img { width: 48px; height: 48px; object-fit: contain; }
-.nu-ny { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.nu-ny > div { min-width: 0; padding: 14px; border-radius: var(--radius-md); background: var(--surface); color: var(--text); display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
-.nu-ny small { font-size: 13px; font-weight: 700; }
-.nu-ny [data-theme='dark'], .nu-ny > [data-theme='dark'] { background: #18241C; color: #F6F4DC; }
 
 /* ---------- Sektions-dividere til hjemmesiden ---------- */
 .kant-vis { border-radius: var(--radius-md); overflow: hidden; }
