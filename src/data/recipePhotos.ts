@@ -302,6 +302,12 @@ export const LOCAL_PHOTOS: readonly string[] = [
   'hz-japchae',
   'hz-jambalaya',
   'hz-irish-stew',
+  'hz-pad-kra-pao',
+  'hz-larb-moo',
+  'hz-pad-see-ew',
+  'hz-tom-kha-kylling-majs',
+  'hz-pad-thai',
+  'hz-khao-soi',
 ]
 
 /** Retter, der låner et andet billede, fordi de ligner hinanden: opskrift → opskrift med billede */
