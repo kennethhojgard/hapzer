@@ -29,3 +29,6 @@ public/offers.json
 
 # UI-biblioteket (design/byg.mjs)
 design/ud
+
+# Udkastet af appen til claude.ai (udkast/byg.mjs)
+udkast/ud
