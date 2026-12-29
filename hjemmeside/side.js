@@ -269,6 +269,14 @@
     })
   }
 
+  // Sammenligningen af Gratis og Plus
+  const sammen = document.querySelector('.sammen')
+  if (sammen) {
+    document.querySelector('[data-sammenlign]').addEventListener('click', () => { sammen.showModal(); sammen.querySelector('h2').focus({ preventScroll: true }) })
+    sammen.querySelector('.luk').addEventListener('click', () => sammen.close())
+    sammen.addEventListener('click', (e) => { if (e.target === sammen) sammen.close() })
+  }
+
   // Haps hopper rundt om bordet og sætter sig ved et løfte ad gangen, indtil man selv vælger
   const bord = document.querySelector('.bord')
   if (bord) {
@@ -427,7 +435,7 @@
   const pop = document.querySelector('.opskrift')
   if (pop?.showModal) {
     const q = (s) => pop.querySelector(s)
-    const kort = [...document.querySelectorAll('.baand a')]
+    const kort = [...document.querySelectorAll('.baand a, .retliste a')]
     const lav = (tag, klasse, tekst) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (tekst) e.textContent = tekst; return e }
     const billede = (src, w, h) => { const e = lav('img'); e.alt = ''; e.width = w; e.height = h; e.src = src; return e }
     const tid = (m) => {
@@ -441,18 +449,19 @@
       nr = (i + RETTER.length) % RETTER.length
       const r = RETTER[nr]
       const foto = q('.foto')
-      foto.src = `billeder/stor-${r.id}.webp`
+      foto.src = ROD + (r.tegning ?? `billeder/stor-${r.id}.webp`)
+      foto.classList.toggle('tegning', !!r.tegning)
       foto.alt = r.navn
       q('#ret-navn').textContent = r.navn
       q('.under').textContent = r.under
       q('.fortalt').textContent = r.fortalt
       q('.til').textContent = `Til ${r.til} personer`
       const land = lav('li', '', r.land)
-      land.prepend(billede(`billeder/flag/${r.flag}.svg`, 24, 18))
+      if (r.flag) land.prepend(billede(`${ROD}billeder/flag/${r.flag}.svg`, 24, 18))
       q('.fakta').replaceChildren(land, lav('li', '', tid(r.min)), lav('li', '', `Ca. ${r.kr} kr. pr. person`))
       q('.ing').replaceChildren(...r.ing.map(([maengde, navn, ikon]) => {
         const li = lav('li')
-        li.append(billede(`billeder/ing/${ikon}.webp`, 40, 40), lav('span', '', navn), lav('b', '', maengde))
+        li.append(ikon ? billede(`${ROD}billeder/ing/${ikon}.webp`, 40, 40) : lav('i'), lav('span', '', navn), lav('b', '', maengde))
         return li
       }))
       q('.gang').replaceChildren(...r.trin.map((t) => lav('li', '', t)))
