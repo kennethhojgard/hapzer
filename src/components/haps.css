@@ -10,7 +10,7 @@
 @media (prefers-color-scheme: dark) { .haps-count { background: #C2410F; box-shadow: 0 0 0 2px var(--bg); } }
 
 .new-dot.haps-btn-dot { position: absolute; top: -4px; right: -4px; width: 14px; height: 14px; margin: 0; box-shadow: 0 0 0 2px var(--hapzer-cream-100); }
-@media (prefers-color-scheme: dark) { .haps-btn-dot { box-shadow: 0 0 0 2px var(--bg); } }
+@media (prefers-color-scheme: dark) { .new-dot.haps-btn-dot { box-shadow: 0 0 0 2px var(--bg); } }
 
 .haps-figure img { display: block; width: 112px; height: auto; }
 .haps-hello { display: flex; align-items: center; gap: 12px; }
