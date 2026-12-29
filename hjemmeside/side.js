@@ -1,5 +1,7 @@
 // Bevægelse på siden. Alt indhold kan læses uden dette script.
 {
+  // Bloggens artikler ligger i en mappe, så billederne findes ud fra scriptets egen adresse
+  const ROD = new URL('.', document.currentScript.src).href
   const ro = matchMedia('(prefers-reduced-motion: reduce)').matches
   const smal = matchMedia('(max-width: 860px)')
   // Samme betingelse som i stil.css: hvert afsnit fylder én skærm, og et swipe går til det næste
@@ -101,7 +103,7 @@
     }
     const hjoerner = [[0, 0], [n - 7, 0], [0, n - 7]].map(([x, y]) => `<rect x="${x + 0.5}" y="${y + 0.5}" width="6" height="6" rx="1.7" fill="none" stroke="#143A1D"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx=".8" fill="#339551"/>`).join('')
     const b = fri * 2 - 0.8
-    return `<svg viewBox="-4 -4 ${n + 8} ${n + 8}" role="img" aria-label="QR-kode, der åbner Hapzer"><path fill="#143A1D" d="${felter}"/>${hjoerner}<image href="billeder/ikon.png" x="${midt - b / 2}" y="${midt - b / 2}" width="${b}" height="${b}"/></svg>`
+    return `<svg viewBox="-4 -4 ${n + 8} ${n + 8}" role="img" aria-label="QR-kode, der åbner Hapzer"><path fill="#143A1D" d="${felter}"/>${hjoerner}<image href="${ROD}billeder/ikon.png" x="${midt - b / 2}" y="${midt - b / 2}" width="${b}" height="${b}"/></svg>`
   }
   const computer = !matchMedia('(pointer: coarse)').matches && kode?.showModal && typeof qrcode !== 'undefined'
   if (computer) {
@@ -128,10 +130,10 @@
     const mad = document.querySelector('.bed > img')
     const groent = ['gulerod', 'broccoli', 'graeskar', 'roedbede', 'aubergine']
     const ord = ['Haps!', 'Mums. En til?', 'Det smager af aftensmad', 'Haps, haps!', 'Bare en lille en mere']
-    const vis = (navn) => (figur.src = `billeder/haps/${navn}-moerk.svg`)
+    const vis = (navn) => (figur.src = `${ROD}billeder/haps/${navn}-moerk.svg`)
     const vent = (ms) => new Promise((ok) => setTimeout(ok, ms))
     let antal = 0, optaget = false
-    new Image().src = 'billeder/haps/tygger-moerk.svg'
+    new Image().src = ROD + 'billeder/haps/tygger-moerk.svg'
     haps.addEventListener('click', async () => {
       if (optaget) return
       optaget = true
@@ -142,7 +144,7 @@
       mad.classList.add('spist')
       vis('tygger')
       boble.textContent = ord[antal++ % ord.length]
-      mad.src = `billeder/flad/${groent[antal % groent.length]}.svg`
+      mad.src = `${ROD}billeder/flad/${groent[antal % groent.length]}.svg`
       if (!ro) haps.animate([{ transform: 'none' }, { transform: 'scale(1.07, .92)' }, { transform: 'scale(.97, 1.05)' }, { transform: 'none' }], { duration: 420, iterations: 2 })
       await vent(1000)
       vis('vink')
@@ -586,7 +588,7 @@
         form.reset()
         // Postkortet får et stempel, når det er sendt
         form.classList.add('sendt')
-        form.querySelector('.frimaerke img').src = 'billeder/haps/jubel.svg'
+        form.querySelector('.frimaerke img').src = ROD + 'billeder/haps/jubel.svg'
       }
     } catch {
       kvittering.textContent = r
