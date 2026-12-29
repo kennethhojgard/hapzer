@@ -10,7 +10,8 @@
  "libraries": [],
  "sections": {},
  "groups": [
-  "Logoer"
+  "Logoer",
+  "Haps"
  ],
  "assetGroups": {
   "Logoer": {
@@ -55,6 +56,175 @@
      "type": "image/svg+xml"
     }
    }
+  },
+  "Haps": {
+   "name": "Haps",
+   "tile": "m",
+   "order": [
+    "vink.svg",
+    "vink-moerk.svg",
+    "sover.svg",
+    "sover-moerk.svg",
+    "hapset.svg",
+    "hapset-moerk.svg",
+    "kok.svg",
+    "kok-moerk.svg",
+    "kurv.svg",
+    "kurv-moerk.svg",
+    "klokke.svg",
+    "klokke-moerk.svg",
+    "tygger.svg",
+    "tygger-moerk.svg",
+    "jubel.svg",
+    "jubel-moerk.svg",
+    "sulten.svg",
+    "sulten-moerk.svg",
+    "hoved.svg",
+    "hoved-moerk.svg",
+    "traet-moerk.svg",
+    "blunder-moerk.svg",
+    "vaagen-moerk.svg"
+   ],
+   "files": {
+    "vink.svg": {
+     "name": "vink.svg",
+     "blob": "05fd73b9018c2151233b80fc688b990f",
+     "size": 10427,
+     "type": "image/svg+xml"
+    },
+    "vink-moerk.svg": {
+     "name": "vink-moerk.svg",
+     "blob": "85c651273069c7caabb1f06eb3fab519",
+     "size": 10427,
+     "type": "image/svg+xml"
+    },
+    "sover.svg": {
+     "name": "sover.svg",
+     "blob": "9f6674b5560d2135aa29c5a55180ce2f",
+     "size": 9939,
+     "type": "image/svg+xml"
+    },
+    "sover-moerk.svg": {
+     "name": "sover-moerk.svg",
+     "blob": "c879198a73baec3a658bf429d2b3820c",
+     "size": 9939,
+     "type": "image/svg+xml"
+    },
+    "hapset.svg": {
+     "name": "hapset.svg",
+     "blob": "8c87c5c89518459d8095c1afd6892320",
+     "size": 11386,
+     "type": "image/svg+xml"
+    },
+    "hapset-moerk.svg": {
+     "name": "hapset-moerk.svg",
+     "blob": "b3ee809b3de88c6a1aeaa2a306bb76ca",
+     "size": 11386,
+     "type": "image/svg+xml"
+    },
+    "kok.svg": {
+     "name": "kok.svg",
+     "blob": "5eab5ce6b67080e65af6da3b6a4b4d0a",
+     "size": 11025,
+     "type": "image/svg+xml"
+    },
+    "kok-moerk.svg": {
+     "name": "kok-moerk.svg",
+     "blob": "69a531199fccbe0711d368f0c88d7c27",
+     "size": 11025,
+     "type": "image/svg+xml"
+    },
+    "kurv.svg": {
+     "name": "kurv.svg",
+     "blob": "57fa256e80e3be2ef09d40762fe20f21",
+     "size": 11175,
+     "type": "image/svg+xml"
+    },
+    "kurv-moerk.svg": {
+     "name": "kurv-moerk.svg",
+     "blob": "6e36b010601c032022ae491763c73de0",
+     "size": 11175,
+     "type": "image/svg+xml"
+    },
+    "klokke.svg": {
+     "name": "klokke.svg",
+     "blob": "4d4ed1c5dc4310b7ce508e981cde74f7",
+     "size": 11049,
+     "type": "image/svg+xml"
+    },
+    "klokke-moerk.svg": {
+     "name": "klokke-moerk.svg",
+     "blob": "a95b7820efbe687cd9f3228d74186d1d",
+     "size": 11049,
+     "type": "image/svg+xml"
+    },
+    "tygger.svg": {
+     "name": "tygger.svg",
+     "blob": "a64a83e9198965c09fc7c684d5910f81",
+     "size": 9923,
+     "type": "image/svg+xml"
+    },
+    "tygger-moerk.svg": {
+     "name": "tygger-moerk.svg",
+     "blob": "f8f284441ab727ce3a15e786089fe62d",
+     "size": 9923,
+     "type": "image/svg+xml"
+    },
+    "jubel.svg": {
+     "name": "jubel.svg",
+     "blob": "287308455d4c715d6ed25978ced3fe19",
+     "size": 11000,
+     "type": "image/svg+xml"
+    },
+    "jubel-moerk.svg": {
+     "name": "jubel-moerk.svg",
+     "blob": "6295ac05b17b923d87324a31df332aaa",
+     "size": 11000,
+     "type": "image/svg+xml"
+    },
+    "sulten.svg": {
+     "name": "sulten.svg",
+     "blob": "3552acb4bf2036ca2807ac24faeb4ea0",
+     "size": 10153,
+     "type": "image/svg+xml"
+    },
+    "sulten-moerk.svg": {
+     "name": "sulten-moerk.svg",
+     "blob": "f62a905f47baae99a2b874f54237dda2",
+     "size": 10153,
+     "type": "image/svg+xml"
+    },
+    "hoved.svg": {
+     "name": "hoved.svg",
+     "blob": "2c0720682e014c9051673382b38f5c24",
+     "size": 8752,
+     "type": "image/svg+xml"
+    },
+    "hoved-moerk.svg": {
+     "name": "hoved-moerk.svg",
+     "blob": "4859fe5d3d0321aaf7289a3c3d1a67aa",
+     "size": 8752,
+     "type": "image/svg+xml"
+    },
+    "traet-moerk.svg": {
+     "name": "traet-moerk.svg",
+     "blob": "09093938583bb0ce537dccd0c83fb240",
+     "size": 2375,
+     "type": "image/svg+xml"
+    },
+    "blunder-moerk.svg": {
+     "name": "blunder-moerk.svg",
+     "blob": "28382a58ef5c41930a24c3fa5a2a6ec7",
+     "size": 1907,
+     "type": "image/svg+xml"
+    },
+    "vaagen-moerk.svg": {
+     "name": "vaagen-moerk.svg",
+     "blob": "f5f4516c4bf9f25d282173481a11c0ec",
+     "size": 2064,
+     "type": "image/svg+xml"
+    }
+   }
   }
  },
  "blobs": {},
@@ -64,8 +234,8 @@
  },
  "lastChange": {
   "by": "Kenneth",
-  "at": "2026-12-28T13:57:12Z",
+  "at": "2026-12-29T09:53:00Z",
   "via": "Claude",
-  "note": "UI-bibliotek med 33 elementer"
+  "note": "Haps, lyde og SoMe samlet her"
  }
 }

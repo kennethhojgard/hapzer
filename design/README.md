@@ -2,7 +2,7 @@ Hapzer er en madplans-app til danske husstande. Den skal føles som et varmt kø
 
 ## Sådan bruger du biblioteket
 
-1. Find elementet i en af de fire grupper: knapper og kontrolelementer, navigation og status, kort og moduler, chips, badges og ikoner.
+1. Find elementet i en af de fire grupper: knapper og kontrolelementer, navigation og status, kort og moduler, chips, badges og ikoner. Haps, lyde og SoMe har deres egne grupper.
 2. Brug den komponent eller klasse, der står i reglen. Farver og hjørner skrives altid med navn, fx `var(--primary)` og `var(--radius-md)`, aldrig som et tal.
 3. Findes elementet ikke, så byg det af dem, der findes, og tilføj det til biblioteket i samme ændring.
 4. Tjek i lys og mørk tilstand og ved 320, 360 og 390 px bredde. Tekst må aldrig løbe ud over en knap.
@@ -54,3 +54,19 @@ Hapzer er en madplans-app til danske husstande. Den skal føles som et varmt kø
 - Streg-ikoner til handlinger, tegnede råvarer til mad, flag til lande. Emoji bruges kun til bedømmelsen af retter.
 - Fotos er 4:3 på skovgrønt bord. Teksten oven på et foto er hvid med en mørk toning bag.
 - Logoet findes i en lys og en mørk udgave. Brug den lyse på creme og hvid, den mørke på grønt.
+
+## Haps
+
+- Haps er figuren, der har taget en bid af logoet. Filerne ligger i `brand/haps/`, og reglerne står under Haps i biblioteket.
+- Haps hjælper i appen med rolige, almindelige sætninger. Den frække tone hører kun til på sociale medier.
+- Haps kan ikke tale. Der er ingen stemme i appen eller i videoer, kun tekst på skærmen.
+
+## Lyde
+
+- Alle lyde er forslag, og ingen af dem er i appen endnu. Timeren bruger stadig tre korte bip.
+- Vælger Kenneth lyde til appen, er der kun fire øjeblikke med lyd: timer, påmindelse, ny besked og alt er købt. Almindelige tryk er stille.
+
+## SoMe
+
+- Opslag, stories og reels har egne regler for tone, farver og skrift. De står i afsnittene om SoMe og gælder ikke i appen eller på hjemmesiden.
+- Hvid tekst på orange er kun til opslag. I appen gælder kravet om kontrast på 4,5 altid.

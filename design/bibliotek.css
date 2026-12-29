@@ -28,6 +28,15 @@ body::before { display: none; }
 .kant-bakke { width: 100%; height: 48px; fill: #266533; }
 .kant-bid { top: -1px; bottom: auto; left: auto; right: 7%; width: 120px; height: 46px; fill: #F6F4DC; }
 
+/* ---------- Haps ---------- */
+.haps-par { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.haps-par span { display: grid; place-items: center; padding: 12px; border-radius: var(--radius-md); }
+.haps-par .lys { background: #F6F4DC; }
+.haps-par .moerk { background: #1D4F27; }
+.haps-par img { display: block; width: 100%; max-width: 128px; height: 100px; object-fit: contain; }
+.haps-farver { display: flex; border-radius: var(--radius-md); overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.haps-farver i { flex: 1; height: 48px; }
+
 /* Forsiden */
 .forside { height: 300px; margin: -22px; position: relative; overflow: hidden; background: var(--bg); }
 .forside svg { position: absolute; right: 0; top: 0; }

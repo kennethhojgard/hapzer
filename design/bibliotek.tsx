@@ -111,6 +111,15 @@ const vare = (navn: string, antal: string, ekstra?: ReactNode, checked?: boolean
   </li>
 )
 
+const Haps = ({ navn, tekst }: { navn: string; tekst: string }) => (
+  <V t={tekst} n={`${navn}.svg og ${navn}-moerk.svg`}>
+    <div className="haps-par">
+      <span className="lys"><img src={`/brand/haps/${navn}.svg`} alt="" /></span>
+      <span className="moerk"><img src={`/brand/haps/${navn}-moerk.svg`} alt="" /></span>
+    </div>
+  </V>
+)
+
 interface Element {
   id: string
   gruppe: string
@@ -123,6 +132,7 @@ const NAV = 'Navigation og status'
 const KORT = 'Kort og moduler'
 const CHIP = 'Chips, badges og ikoner'
 const DIV = 'Sektions-dividere'
+const HAPS = 'Haps'
 
 export const elementer: Element[] = [
   {
@@ -777,6 +787,68 @@ export const elementer: Element[] = [
       <>
         <V t="1. Bakke" n="Standard"><Kant kant={<svg className="kant kant-bakke" viewBox="0 0 1440 130" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62C320 0 620 20 860 46s400 22 580-16v100H0z" /></svg>} /></V>
         <V t="2. Bid" n="Lige før priserne"><Kant kant={<svg className="kant kant-bid" viewBox="0 0 120 46" aria-hidden="true"><circle cx="24" cy="4" r="22" /><circle cx="58" cy="18" r="26" /><circle cx="94" cy="6" r="24" /></svg>} /></V>
+      </>
+    ),
+  },
+  {
+    id: 'HapsFigur',
+    gruppe: HAPS,
+    regel: `Haps er det lille væsen, der har taget en bid af logoet. Kenneth valgte figuren og ansigtet 28/12.
+
+- Omridset er et H: to ører op og to ben ned. Der er altid præcis tre tænder, én for hver bue i logoets bid. Stykket i hånden er det, der mangler i logoet.
+- Haps kan ikke tale. Replikker står som tekst.
+- Filerne ligger i \`brand/haps/\`. I appen bruges \`<HapsArt pose="…" />\`, som selv følger lyst og mørkt tema.
+- Den lyse udgave (\`-moerk\` i filnavnet) er til mørk og farvet bund. Den anden er til creme, hvid og mint.
+- Én Haps pr. skærm eller billede. Haps strækkes, drejes, omfarves og omtegnes ikke.
+- Logoet ændres ikke, og Haps erstatter det ikke.
+- De ni situationer er tegnet færdigt. Hvad de bruges til, er et forslag, undtagen vink og sover, som allerede er i appen.`,
+    vis: (
+      <>
+        <Haps navn="vink" tekst="Velkomst, i appen" />
+        <Haps navn="sover" tekst="Ingen beskeder, i appen" />
+        <Haps navn="hapset" tekst="Bidder af (forslag: logoets historie)" />
+        <Haps navn="kok" tekst="Kok (forslag: tilbered)" />
+        <Haps navn="kurv" tekst="Kurv (forslag: indkøb)" />
+        <Haps navn="klokke" tekst="Klokke (forslag: påmindelser)" />
+        <Haps navn="tygger" tekst="Tygger (forslag: indlæsning)" />
+        <Haps navn="jubel" tekst="Jubel (forslag: ugen er planlagt)" />
+        <Haps navn="sulten" tekst="Sulten (forslag: tom liste)" />
+      </>
+    ),
+  },
+  {
+    id: 'HapsHoved',
+    gruppe: HAPS,
+    regel: `Kun hovedet, til små størrelser, hvor hele figuren bliver utydelig.
+
+- Bruges under 40 px. Mindste størrelse er 24 px. Til 16 px bruges logoets mærke.
+- Haps-knappen i topbanneret er hovedet på 32 px i en knap på 44 px.`,
+    vis: (
+      <>
+        <Haps navn="hoved" tekst="Hovedet" />
+        <V t="Størrelser" n="40, 32 og 24 px"><div className="raekke">{[40, 32, 24].map((n) => <img key={n} src="/brand/haps/hoved.svg" width={n} height={n} alt="" />)}</div></V>
+      </>
+    ),
+  },
+  {
+    id: 'HapsFarver',
+    gruppe: HAPS,
+    regel: `Haps' egne farver. De bruges kun i tegningerne, ikke til knapper og flader.
+
+| Del | På lys bund | På mørk bund |
+| --- | --- | --- |
+| Krop | #339551 | #54CB79 |
+| Skygge | #266533 | #2F9150 |
+| Kinder | #4BAE69 | #7BDD99 |
+| Stykket fra logoet | #5DBB79 | #A9E8BC |
+| Øjne og mund | #172219 | #172219 |
+| Tænder | #F6F4DC | #F6F4DC |
+| Tunge | #F16838 | #F16838 |`,
+    vis: (
+      <>
+        {([['På lys bund', ['#339551', '#266533', '#4BAE69', '#5DBB79', '#172219', '#F6F4DC', '#F16838']], ['På mørk bund', ['#54CB79', '#2F9150', '#7BDD99', '#A9E8BC', '#172219', '#F6F4DC', '#F16838']]] as const).map(([t, farver]) => (
+          <V key={t} t={t} n="Krop, skygge, kinder, stykke, øjne, tænder, tunge"><div className="haps-farver">{farver.map((f) => <i key={f} style={{ background: f }} />)}</div></V>
+        ))}
       </>
     ),
   },
