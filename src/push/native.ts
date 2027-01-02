@@ -11,7 +11,15 @@ import { upcomingReminders, type Reminder } from './reminders'
  * ur viser dem. De lægges ud på ny, hver gang Hapzer åbnes, eller madplanen ændres.
  */
 const ON_KEY = 'hapzer:native-reminders:v1'
-const CHANNEL = 'paamindelser'
+const OLD_CHANNEL = 'paamindelser'
+/** Kanalen med Hapzers egen lyd. App-filen laver den (MainActivity.java), så ældre app-filer har den ikke */
+const SOUND_CHANNEL = 'paamindelser-lyd'
+
+let channel: Promise<string> | null = null
+const findChannel = () =>
+  (channel ??= LocalNotifications.listChannels()
+    .then(({ channels }) => (channels.some((c) => c.id === SOUND_CHANNEL) ? SOUND_CHANNEL : OLD_CHANNEL))
+    .catch(() => OLD_CHANNEL))
 
 /** Ældre app-filer mangler den indbyggede del og skal opdateres først */
 export const nativeRemindersSupported = () => isNativeApp() && Capacitor.isPluginAvailable('LocalNotifications')
@@ -28,12 +36,12 @@ let readPrefs: (() => PushPrefs) | null = null
 let last = ''
 let queue: Promise<void> = Promise.resolve()
 
-const toNotification = (r: Reminder, exact: boolean) => ({
+const toNotification = (r: Reminder, exact: boolean, channelId: string) => ({
   id: r.id,
   title: r.title,
   body: r.body,
   largeBody: r.body,
-  channelId: CHANNEL,
+  channelId,
   isExactNotification: exact,
   schedule: { at: r.at, allowWhileIdle: true },
   extra: { hash: r.hash },
@@ -56,10 +64,13 @@ async function apply() {
   if (next === last) return
   // Må telefonen ikke ramme på minuttet, vises de lidt senere i stedet for at åbne indstillingerne
   const exact = (await LocalNotifications.checkExactNotificationSetting()).exact_alarm === 'granted'
+  const channelId = await findChannel()
   last = ''
   await LocalNotifications.cancelAll()
-  if (reminders.length) await LocalNotifications.schedule({ notifications: reminders.map((r) => toNotification(r, exact)) })
+  if (reminders.length) await LocalNotifications.schedule({ notifications: reminders.map((r) => toNotification(r, exact, channelId)) })
   last = next
+  // Først når alle påmindelser bruger den nye kanal, må den gamle forsvinde fra telefonens indstillinger
+  if (channelId === SOUND_CHANNEL) await LocalNotifications.deleteChannel({ id: OLD_CHANNEL }).catch(() => {})
 }
 
 /** Én ad gangen, så to ændringer lige efter hinanden ikke blander sig */
@@ -84,14 +95,14 @@ export async function disableNativeReminders() {
   await refreshNativeReminders()
 }
 
-export const testNativeReminder = () =>
+export const testNativeReminder = async () =>
   LocalNotifications.schedule({
     notifications: [
       {
         id: 1,
         title: 'Hapzer',
         body: 'Påmindelser virker 🎉',
-        channelId: CHANNEL,
+        channelId: await findChannel(),
         isExactNotification: false,
         extra: { hash: 'kalender' },
       },
@@ -104,7 +115,10 @@ export function startNativeReminders(prefs: () => PushPrefs) {
   if (started || !nativeRemindersSupported()) return
   started = true
   readPrefs = prefs
-  void LocalNotifications.createChannel({ id: CHANNEL, name: 'Påmindelser', description: 'Aftensmad, optøning, indkøbsdage og næste uge', importance: 3 }).catch(() => {})
+  void findChannel().then((id) => {
+    if (id === OLD_CHANNEL)
+      void LocalNotifications.createChannel({ id, name: 'Påmindelser', description: 'Aftensmad, optøning, indkøbsdage og næste uge', importance: 3 }).catch(() => {})
+  })
   void LocalNotifications.addListener('localNotificationActionPerformed', ({ notification }) => {
     const hash = (notification?.extra as { hash?: string } | undefined)?.hash
     if (hash) location.hash = hash

@@ -63,8 +63,8 @@ Hapzer er en madplans-app til danske husstande. Den skal føles som et varmt kø
 
 ## Lyde
 
-- Alle lyde er forslag, og ingen af dem er i appen endnu. Timeren bruger stadig tre korte bip.
-- Vælger Kenneth lyde til appen, er der kun fire øjeblikke med lyd: timer, påmindelse, ny besked og alt er købt. Almindelige tryk er stille.
+- Timeren og påmindelser bruger lyd A, som Kenneth valgte 29/12. Ny besked og alt er købt er stadig forslag. Almindelige tryk er stille.
+- Timerens lyd ligger i `src/assets/lyde/`. Påmindelsens lyd ligger i Android-appen (`android/app/src/main/res/raw/`). På iPhone og i browseren bestemmer telefonen lyden på påmindelser.
 
 ## SoMe
 
